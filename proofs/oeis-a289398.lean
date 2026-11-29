@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a289398
-import Mathlib
 
 /-!
 # Proof of OEIS A289398 Conjecture
@@ -18,25 +17,25 @@ For `n ≥ 1`, `a(n) = 7 * n` iff every prime factor of `n` lies in A042999
 
 namespace OeisA289398Proof
 
-private lemma isValid_seven (n : ℕ) (hn : 1 ≤ n) : OMA.S_oeis_a289398.IsValid n (7 * n) := by
+lemma isValid_seven (n : ℕ) (hn : 1 ≤ n) : OMA.S_oeis_a289398.IsValid n (7 * n) := by
   refine ⟨by omega, 5 * n, ?_⟩
   ring
 
-private lemma a_le_seven (n : ℕ) (hn : 1 ≤ n) : OMA.S_oeis_a289398.a n ≤ 7 * n :=
+lemma a_le_seven (n : ℕ) (hn : 1 ≤ n) : OMA.S_oeis_a289398.a n ≤ 7 * n :=
   Nat.sInf_le (isValid_seven n hn)
 
-private lemma a_isValid (n : ℕ) (hn : 1 ≤ n) :
+lemma a_isValid (n : ℕ) (hn : 1 ≤ n) :
     OMA.S_oeis_a289398.IsValid n (OMA.S_oeis_a289398.a n) :=
   Nat.sInf_mem (s := { m : ℕ | OMA.S_oeis_a289398.IsValid n m }) ⟨7 * n, isValid_seven n hn⟩
 
-private lemma seven_le_of_one {m : ℕ} (hm : OMA.S_oeis_a289398.IsValid 1 m) : 7 ≤ m := by
+lemma seven_le_of_one {m : ℕ} (hm : OMA.S_oeis_a289398.IsValid 1 m) : 7 ≤ m := by
   rcases hm with ⟨h1m, k, hk⟩
   by_contra hlt
   push Not at hlt
   have hk_lt : k < 6 := by nlinarith
   interval_cases m <;> interval_cases k <;> omega
 
-private lemma prime_dvd_of_odd_mod8 {p n m k : ℕ} (hprime : p.Prime)
+lemma prime_dvd_of_odd_mod8 {p n m k : ℕ} (hprime : p.Prime)
     (hmod : p % 8 = 3 ∨ p % 8 = 5) (hpn : p ∣ n) (heq : n ^ 2 + m ^ 2 = 2 * k ^ 2) :
     p ∣ m ∧ p ∣ k := by
   have hp_ne2 : p ≠ 2 := by omega
@@ -50,21 +49,10 @@ private lemma prime_dvd_of_odd_mod8 {p n m k : ℕ} (hprime : p.Prime)
     have hnz : (n : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff n p).mpr hpn
     have hzeq : (m : ZMod p) ^ 2 = 2 * (k : ZMod p) ^ 2 := by
       have hcast := congrArg (Nat.cast (R := ZMod p)) heq
-      push_cast at hcast
-      rw [hnz, zero_pow (by decide : 2 ≠ 0), zero_add] at hcast
-      exact hcast
-    have hkz : (k : ZMod p) ≠ 0 := by
-      intro hk0
-      rw [hk0, zero_pow (by decide : 2 ≠ 0), mul_zero] at hzeq
-      exact hmz (sq_eq_zero_iff.mp hzeq)
+      grind
+    have hkz : (k : ZMod p) ≠ 0 := by grind
     refine hno2 ⟨(m : ZMod p) * (k : ZMod p)⁻¹, ?_⟩
-    have hsq : ((m : ZMod p) * (k : ZMod p)⁻¹) * ((m : ZMod p) * (k : ZMod p)⁻¹) = 2 := by
-      calc ((m : ZMod p) * (k : ZMod p)⁻¹) * ((m : ZMod p) * (k : ZMod p)⁻¹)
-          = (m : ZMod p) ^ 2 * ((k : ZMod p) ^ 2)⁻¹ := by rw [← inv_pow]; ring
-        _ = (2 * (k : ZMod p) ^ 2) * ((k : ZMod p) ^ 2)⁻¹ := by rw [hzeq]
-        _ = 2 * ((k : ZMod p) ^ 2 * ((k : ZMod p) ^ 2)⁻¹) := by ring
-        _ = 2 := by rw [mul_inv_cancel₀ (pow_ne_zero 2 hkz), mul_one]
-    exact hsq.symm
+    grind
   have hk : p ∣ k := by
     rcases hpn with ⟨n', rfl⟩
     rcases hm with ⟨m', rfl⟩
@@ -76,7 +64,7 @@ private lemma prime_dvd_of_odd_mod8 {p n m k : ℕ} (hprime : p.Prime)
     exact hprime.dvd_of_dvd_pow (dvd_trans (dvd_pow_self p (by decide : 2 ≠ 0)) hk2)
   exact ⟨hm, hk⟩
 
-private lemma prime_dvd_of_inA042999 {p n m k : ℕ} (hp : OMA.S_oeis_a289398.InA042999 p)
+lemma prime_dvd_of_inA042999 {p n m k : ℕ} (hp : OMA.S_oeis_a289398.InA042999 p)
     (hpn : p ∣ n) (heq : n ^ 2 + m ^ 2 = 2 * k ^ 2) : p ∣ m ∧ p ∣ k := by
   rcases hp with ⟨hprime, hp2 | hp35⟩
   · subst hp2
@@ -90,7 +78,7 @@ private lemma prime_dvd_of_inA042999 {p n m k : ℕ} (hp : OMA.S_oeis_a289398.In
     exact ⟨⟨m', rfl⟩, hprime.dvd_of_dvd_pow hk2⟩
   · exact prime_dvd_of_odd_mod8 hprime hp35 hpn heq
 
-private lemma seven_mul_le_of_all_inA042999 :
+lemma seven_mul_le_of_all_inA042999 :
     ∀ n : ℕ, 1 ≤ n →
       (∀ p : ℕ, p.Prime → p ∣ n → OMA.S_oeis_a289398.InA042999 p) →
       ∀ m : ℕ, OMA.S_oeis_a289398.IsValid n m → 7 * n ≤ m := by
@@ -109,20 +97,14 @@ private lemma seven_mul_le_of_all_inA042999 :
       rcases hpn with ⟨n', hn'⟩
       rcases hpm with ⟨m', hm'⟩
       rcases hpk with ⟨k', hk'⟩
-      have hn'_pos : 1 ≤ n' := by
-        rcases Nat.eq_zero_or_pos n' with rfl | hpos
-        · simp at hn'; omega
-        · exact hpos
+      have hn'_pos : 1 ≤ n' := by grind
       have hn'_lt : n' < n := by
         rw [hn']
         exact lt_mul_of_one_lt_left (by omega) hp.one_lt
-      have hall' : ∀ q : ℕ, q.Prime → q ∣ n' → OMA.S_oeis_a289398.InA042999 q := by
-        intro q hq hqn'
-        exact hall q hq (by rw [hn']; exact dvd_mul_of_dvd_right hqn' n.minFac)
+      have hall' : ∀ q : ℕ, q.Prime → q ∣ n' → OMA.S_oeis_a289398.InA042999 q := by grind
       have hm'_valid : OMA.S_oeis_a289398.IsValid n' m' := by
         refine ⟨?_, k', ?_⟩
-        · rw [hn', hm'] at hnm
-          exact Nat.lt_of_mul_lt_mul_left hnm
+        · nlinarith
         · have hsq : n.minFac ^ 2 * (n' ^ 2 + m' ^ 2) = n.minFac ^ 2 * (2 * k' ^ 2) := by
             calc n.minFac ^ 2 * (n' ^ 2 + m' ^ 2)
                 = (n.minFac * n') ^ 2 + (n.minFac * m') ^ 2 := by ring
@@ -136,22 +118,14 @@ private lemma seven_mul_le_of_all_inA042999 :
       calc 7 * (n.minFac * n') = n.minFac * (7 * n') := by ring
         _ ≤ n.minFac * m' := Nat.mul_le_mul_left n.minFac hle
 
-private lemma not_two_mul_sq_eq_sq {x y : ℕ} (hxy : x ≠ 0 ∨ y ≠ 0) : 2 * y ^ 2 ≠ x ^ 2 := by
+lemma not_two_mul_sq_eq_sq {x y : ℕ} (hxy : x ≠ 0 ∨ y ≠ 0) : 2 * y ^ 2 ≠ x ^ 2 := by
   intro h
   have hy : y ≠ 0 := by
     intro hy0
     rw [hy0] at h
-    have hx0 : x = 0 := by
-      have : x ^ 2 = 0 := by simpa using h.symm
-      exact sq_eq_zero_iff.mp this
-    rcases hxy with hx | hy'
-    · exact hx hx0
-    · exact hy' hy0
-  have hx : x ≠ 0 := by
-    intro hx0
-    rw [hx0] at h
-    have hy0 : y ^ 2 = 0 := by omega
-    exact hy (sq_eq_zero_iff.mp hy0)
+    have hx0 : x = 0 := by nlinarith
+    omega
+  have hx : x ≠ 0 := by aesop
   have h1 := congrArg (fun n => Nat.factorization n 2) h
   simp only [Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) (pow_ne_zero 2 hy),
              Nat.factorization_pow, Finsupp.coe_add, Finsupp.coe_smul,
@@ -159,7 +133,7 @@ private lemma not_two_mul_sq_eq_sq {x y : ℕ} (hxy : x ≠ 0 ∨ y ≠ 0) : 2 *
              Nat.Prime.factorization_self Nat.prime_two] at h1
   omega
 
-private lemma exists_rep_of_prime_mod8 {q : ℕ} (hq : q.Prime) (hmod : q % 8 = 1 ∨ q % 8 = 7) :
+lemma exists_rep_of_prime_mod8 {q : ℕ} (hq : q.Prime) (hmod : q % 8 = 1 ∨ q % 8 = 7) :
     ∃ x y : ℕ, 0 < x ∧ x < y ∧ 2 * y ^ 2 = x ^ 2 + q := by
   have hq_ne2 : q ≠ 2 := by omega
   have : Fact q.Prime := ⟨hq⟩
@@ -182,61 +156,34 @@ private lemma exists_rep_of_prime_mod8 {q : ℕ} (hq : q.Prime) (hmod : q % 8 = 
     fun p => (p.1.val : ZMod q) - t * (p.2.val : ZMod q)
   have hcard : Fintype.card (ZMod q) < Fintype.card (Fin (B + 1) × Fin (B + 1)) := by
     rw [ZMod.card, Fintype.card_prod, Fintype.card_fin, ← sq]
-    exact hq_lt
+    omega
   obtain ⟨⟨a₁, b₁⟩, ⟨a₂, b₂⟩, hne, hfeq⟩ := Fintype.exists_ne_map_eq_of_card_lt f hcard
   set X : ℤ := (a₁.val : ℤ) - (a₂.val : ℤ)
   set Y : ℤ := (b₁.val : ℤ) - (b₂.val : ℤ)
-  have hXY_ne : X ≠ 0 ∨ Y ≠ 0 := by
-    by_contra hboth
-    push Not at hboth
-    dsimp only [X, Y] at hboth
-    rcases hboth with ⟨hX, hY⟩
-    apply hne
-    exact Prod.ext (Fin.ext (by exact_mod_cast sub_eq_zero.mp hX))
-                   (Fin.ext (by exact_mod_cast sub_eq_zero.mp hY))
+  have hXY_ne : X ≠ 0 ∨ Y ≠ 0 := by grind
   have hX_cast : (X : ZMod q) = t * (Y : ZMod q) := by
     have h1 : (a₁.val : ZMod q) - t * (b₁.val : ZMod q) =
               (a₂.val : ZMod q) - t * (b₂.val : ZMod q) := hfeq
     dsimp only [X, Y]
     push_cast
-    linear_combination h1
-  have hsq_zmod : (2 * Y ^ 2 - X ^ 2 : ZMod q) = 0 := by
-    calc (2 * Y ^ 2 - X ^ 2 : ZMod q)
-        = 2 * (Y : ZMod q) ^ 2 - (t * (Y : ZMod q)) ^ 2 := by rw [hX_cast]
-      _ = (2 - t * t) * (Y : ZMod q) ^ 2 := by ring
-      _ = (2 - 2) * (Y : ZMod q) ^ 2 := by rw [← ht]
-      _ = 0 := by ring
+    grind
+  have hsq_zmod : (2 * Y ^ 2 - X ^ 2 : ZMod q) = 0 := by grind
   have hqdvd : (q : ℤ) ∣ (2 * Y ^ 2 - X ^ 2) := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    simpa using hsq_zmod
+    grind
   set x := X.natAbs
   set y := Y.natAbs
-  have hx_le : x ≤ B := by
-    have ha1 := a₁.isLt; have ha2 := a₂.isLt
-    dsimp only [x, X]; omega
-  have hy_le : y ≤ B := by
-    have hb1 := b₁.isLt; have hb2 := b₂.isLt
-    dsimp only [y, Y]; omega
+  have hx_le : x ≤ B := by omega
+  have hy_le : y ≤ B := by omega
   have hx2_lt : x ^ 2 < q := lt_of_le_of_lt (Nat.pow_le_pow_left hx_le 2) hB2_lt
   have hy2_lt : y ^ 2 < q := lt_of_le_of_lt (Nat.pow_le_pow_left hy_le 2) hB2_lt
   have hX2 : X ^ 2 = (x : ℤ) ^ 2 := (Int.natAbs_sq X).symm
   have hY2 : Y ^ 2 = (y : ℤ) ^ 2 := (Int.natAbs_sq Y).symm
-  have hxy_ne : x ≠ 0 ∨ y ≠ 0 := by
-    rcases hXY_ne with hX | hY
-    · exact Or.inl (Int.natAbs_ne_zero.mpr hX)
-    · exact Or.inr (Int.natAbs_ne_zero.mpr hY)
+  have hxy_ne : x ≠ 0 ∨ y ≠ 0 := by omega
   rcases hqdvd with ⟨c, hc⟩
   rw [hX2, hY2] at hc
-  have hc_ge : 0 ≤ c := by
-    by_contra hneg
-    push Not at hneg
-    have : (q : ℤ) * c ≤ -(q : ℤ) := by nlinarith
-    nlinarith
-  have hc_lt : c < 2 := by
-    by_contra hge2
-    push Not at hge2
-    have : 2 * (q : ℤ) ≤ (q : ℤ) * c := by nlinarith
-    nlinarith
+  have hc_ge : 0 ≤ c := by nlinarith
+  have hc_lt : c < 2 := by nlinarith
   have hc_ne0 : c ≠ 0 := by
     intro hc0
     rw [hc0, mul_zero] at hc
@@ -244,15 +191,8 @@ private lemma exists_rep_of_prime_mod8 {q : ℕ} (hq : q.Prime) (hmod : q % 8 = 
     exact not_two_mul_sq_eq_sq hxy_ne hnat
   have hc1 : c = 1 := by omega
   rw [hc1, mul_one] at hc
-  have hrep : 2 * y ^ 2 = x ^ 2 + q := by
-    have : (2 * y ^ 2 : ℤ) = (x ^ 2 + q : ℤ) := by linarith
-    exact_mod_cast this
-  have hx_pos : 0 < x := by
-    by_contra hx0
-    have hx0' : x = 0 := by omega
-    rw [hx0'] at hrep
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_add] at hrep
-    omega
+  have hrep : 2 * y ^ 2 = x ^ 2 + q := by grind
+  have hx_pos : 0 < x := by grind
   have hx_lt_y : x < y := by
     by_contra hge
     push Not at hge
@@ -260,29 +200,14 @@ private lemma exists_rep_of_prime_mod8 {q : ℕ} (hq : q.Prime) (hmod : q % 8 = 
     omega
   exact ⟨x, y, hx_pos, hx_lt_y, hrep⟩
 
-private lemma exists_lt_seven_mul_of_prime {q : ℕ} (hq : q.Prime) (hmod : q % 8 = 1 ∨ q % 8 = 7) :
+lemma exists_lt_seven_mul_of_prime {q : ℕ} (hq : q.Prime) (hmod : q % 8 = 1 ∨ q % 8 = 7) :
     ∃ m : ℕ, OMA.S_oeis_a289398.IsValid q m ∧ m < 7 * q := by
   obtain ⟨x, y, hx_pos, hx_lt_y, hrep⟩ := exists_rep_of_prime_mod8 hq hmod
-  have hq_eq : (q : ℤ) = 2 * (y : ℤ) ^ 2 - (x : ℤ) ^ 2 := by
-    have hrepZ : 2 * (y : ℤ) ^ 2 = (x : ℤ) ^ 2 + (q : ℤ) := by exact_mod_cast hrep
-    linarith
+  have hq_eq : (q : ℤ) = 2 * (y : ℤ) ^ 2 - (x : ℤ) ^ 2 := by grind
   refine ⟨x ^ 2 + 4 * x * y + 2 * y ^ 2, ⟨?_, x ^ 2 + 2 * x * y + 2 * y ^ 2, ?_⟩, ?_⟩
   · nlinarith
-  · have hZ : ((q ^ 2 + (x ^ 2 + 4 * x * y + 2 * y ^ 2) ^ 2 : ℕ) : ℤ) =
-        ((2 * (x ^ 2 + 2 * x * y + 2 * y ^ 2) ^ 2 : ℕ) : ℤ) := by
-      push_cast
-      rw [hq_eq]
-      ring
-    exact_mod_cast hZ
-  · have hdiff : (7 * (q : ℤ)) - ((x : ℤ) ^ 2 + 4 * (x : ℤ) * (y : ℤ) + 2 * (y : ℤ) ^ 2) =
-        4 * (3 * (y : ℤ) + 2 * (x : ℤ)) * ((y : ℤ) - (x : ℤ)) := by
-      rw [hq_eq]; ring
-    have hpos : (0 : ℤ) < 4 * (3 * (y : ℤ) + 2 * (x : ℤ)) * ((y : ℤ) - (x : ℤ)) := by
-      have : (0 : ℤ) < (y : ℤ) - (x : ℤ) := by omega
-      positivity
-    have hltZ : ((x ^ 2 + 4 * x * y + 2 * y ^ 2 : ℕ) : ℤ) < ((7 * q : ℕ) : ℤ) := by
-      push_cast; linarith
-    exact_mod_cast hltZ
+  · grind
+  · nlinarith
 
 end OeisA289398Proof
 
@@ -302,19 +227,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a289398.main := by
       omega
     obtain ⟨m, ⟨hqm, k, hkeq⟩, hm7⟩ := OeisA289398Proof.exists_lt_seven_mul_of_prime hq hmod
     rcases hqn with ⟨r, rfl⟩
-    have hr_pos : 0 < r := by
-      rcases Nat.eq_zero_or_pos r with rfl | hpos
-      · simp at hn
-      · exact hpos
+    have hr_pos : 0 < r := by grind
     have hvalid : OMA.S_oeis_a289398.IsValid (q * r) (m * r) := by
       refine ⟨Nat.mul_lt_mul_of_pos_right hqm hr_pos, k * r, ?_⟩
       calc (q * r) ^ 2 + (m * r) ^ 2 = (q ^ 2 + m ^ 2) * r ^ 2 := by ring
         _ = (2 * k ^ 2) * r ^ 2 := by rw [hkeq]
         _ = 2 * (k * r) ^ 2 := by ring
     have hle : OMA.S_oeis_a289398.a (q * r) ≤ m * r := Nat.sInf_le hvalid
-    have hlt : m * r < 7 * (q * r) := by
-      calc m * r < (7 * q) * r := Nat.mul_lt_mul_of_pos_right hm7 hr_pos
-        _ = 7 * (q * r) := by ring
+    have hlt : m * r < 7 * (q * r) := by nlinarith
     omega
   · intro hall
     exact le_antisymm (OeisA289398Proof.a_le_seven n hn)

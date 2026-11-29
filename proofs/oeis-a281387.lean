@@ -36,25 +36,15 @@ theorem a281387_desc (c : ℕ → ℕ) (hc0 : c 0 = 1) (hc1 : c 1 = 4)
     intro y k hx hxy hk h
     rcases (show x = 1 ∨ x = 2 ∨ 3 ≤ x by omega) with rfl | rfl | hx3
     · have e : y * y = k * y + 4 := by linarith
-      have hky : k < y := by
-        by_contra hc
-        have p1 : y * y ≤ k * y := Nat.mul_le_mul_right y (not_lt.mp hc)
-        omega
-      have hy4 : y ≤ 4 := by
-        have p1 : (k + 1) * y ≤ y * y := Nat.mul_le_mul_right y (show k + 1 ≤ y by omega)
-        linarith
+      have hky : k < y := by nlinarith
+      have hy4 : y ≤ 4 := by nlinarith
       interval_cases y
-      · exfalso
-        omega
-      · exfalso
-        omega
-      · exact ⟨by omega, 0, hc0.symm, hc1.symm⟩
+      · omega
+      · omega
+      · grind
     · exfalso
       have e : y * y = 2 * k * y + 1 := by linarith
-      have hky : 2 * k < y := by
-        by_contra hc
-        have p1 : y * y ≤ 2 * k * y := Nat.mul_le_mul_right y (not_lt.mp hc)
-        omega
+      have hky : 2 * k < y := by nlinarith
       have p2 : (2 * k + 1) * y ≤ y * y := Nat.mul_le_mul_right y (show 2 * k + 1 ≤ y by omega)
       linarith
     · have h1 : y < k * x := by
@@ -97,20 +87,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       fun n => (Nat.rec (motive := fun _ => ℕ × ℕ) ((1, 3) : ℕ × ℕ)
         (fun _ p => (p.1 + p.2, p.1 + 2 * p.2)) n).2,
       rfl, rfl, fun _ => rfl, fun _ => rfl⟩
-  have hc1 : c 1 = 4 := by
-    have h : c 1 = c 0 + d 0 := hcs 0
-    rw [h, hc0, hd0]
-  have hcr : ∀ n, c (n + 2) + c n = 3 * c (n + 1) := by
-    intro n
-    show c (n + 1 + 1) + c n = 3 * c (n + 1)
-    rw [hcs (n + 1), hds n, hcs n]
-    ring
-  have hc2 : c 2 = 11 := by
-    have h : c 2 + c 0 = 3 * c 1 := hcr 0
-    omega
-  have hc3 : c 3 = 29 := by
-    have h : c 3 + c 1 = 3 * c 2 := hcr 1
-    omega
+  have hc1 : c 1 = 4 := by grind
+  have hcr : ∀ n, c (n + 2) + c n = 3 * c (n + 1) := by grind
+  have hc2 : c 2 = 11 := by grind
+  have hc3 : c 3 = 29 := by grind
   have hdpos : ∀ n, 0 < d n := by
     intro n
     induction n with
@@ -123,8 +103,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
   have hx4 : ∀ m, 4 ≤ c (m + 1) := by
     intro m
     have h := hcm.monotone (show 1 ≤ m + 1 by omega)
-    rw [hc1] at h
-    exact h
+    omega
   have hH3 : ∀ n, (c (n + 1) : ℤ) ^ 2 + (c n : ℤ) ^ 2 = 3 * (c n : ℤ) * (c (n + 1) : ℤ) + 5 := by
     intro n
     induction n with
@@ -137,16 +116,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       show (c (k + 2) : ℤ) ^ 2 + (c (k + 1) : ℤ) ^ 2 =
         3 * (c (k + 1) : ℤ) * (c (k + 2) : ℤ) + 5
       linear_combination ih + ((c (k + 2) : ℤ) - (c k : ℤ)) * h2
-  have hH3N : ∀ n, c (n + 1) ^ 2 + c n ^ 2 = 3 * c n * c (n + 1) + 5 := by
-    intro n
-    exact_mod_cast hH3 n
-  have hsq : ∀ n, c (n + 1) ^ 2 = c n * c (n + 2) + 5 := by
-    intro n
-    have h1 := hH3 n
-    have h2 : (c (n + 2) : ℤ) + (c n : ℤ) = 3 * (c (n + 1) : ℤ) := by exact_mod_cast hcr n
-    have hz : (c (n + 1) : ℤ) ^ 2 = (c n : ℤ) * (c (n + 2) : ℤ) + 5 := by
-      linear_combination h1 - (c n : ℤ) * h2
-    exact_mod_cast hz
+  have hH3N : ∀ n, c (n + 1) ^ 2 + c n ^ 2 = 3 * c n * c (n + 1) + 5 := by grind
+  have hsq : ∀ n, c (n + 1) ^ 2 = c n * c (n + 2) + 5 := by grind
   have hmod2 : ∀ n, (c n % 5 = 1 ∧ c (n + 1) % 5 = 4) ∨ (c n % 5 = 4 ∧ c (n + 1) % 5 = 1) := by
     intro n
     induction n with
@@ -182,23 +153,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
           exact Nat.gcd_dvd_left _ _
         have hm := hmod2 (m + 1)
         omega
-    have hdy : c (m + 2) ∣ c (m + 1) ^ 2 - 5 := by
-      rw [hsq m, Nat.add_sub_cancel]
-      exact dvd_mul_left _ _
+    have hdy : c (m + 2) ∣ c (m + 1) ^ 2 - 5 := by aesop
     have hdx : c (m + 1) ∣ c (m + 2) ^ 2 - 5 := by
       have hs2 : c (m + 2) ^ 2 = c (m + 1) * c (m + 3) + 5 := hsq (m + 1)
       rw [hs2, Nat.add_sub_cancel]
-      exact dvd_mul_right _ _
+      simp
     have q1 : 4 * 4 ≤ c (m + 1) * c (m + 1) := Nat.mul_le_mul h4 h4
     have q2 : 5 * 5 ≤ c (m + 2) * c (m + 2) :=
       Nat.mul_le_mul (show 5 ≤ c (m + 2) by omega) (show 5 ≤ c (m + 2) by omega)
-    have hx5 : 5 < c (m + 1) ^ 2 := by
-      rw [pow_two]
-      omega
-    have hy5 : 5 < c (m + 2) ^ 2 := by
-      rw [pow_two]
-      omega
-    exact ⟨hxy, (hSol _ _).2 ⟨by omega, by omega, hcop, hx5, hdy, hy5, hdx⟩⟩
+    grind
   -- every solution pair with x < y is a pair (c (m+1), c (m+2))
   have hbwd : ∀ x y, x < y → Sol x y → ∃ m, x = c (m + 1) ∧ y = c (m + 2) := by
     intro x y hxy hS
@@ -207,33 +170,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
     obtain ⟨v, hv⟩ := hdx
     have hu' : x ^ 2 = y * u + 5 := by omega
     have hv' : y ^ 2 = x * v + 5 := by omega
-    have hM : x * (x + v) = y * (u + y) := by
-      have h1 : (x : ℤ) ^ 2 = (y : ℤ) * (u : ℤ) + 5 := by exact_mod_cast hu'
-      have h2 : (y : ℤ) ^ 2 = (x : ℤ) * (v : ℤ) + 5 := by exact_mod_cast hv'
-      have h3 : (x : ℤ) * ((x : ℤ) + (v : ℤ)) = (y : ℤ) * ((u : ℤ) + (y : ℤ)) := by
-        linear_combination h1 - h2
-      exact_mod_cast h3
+    have hM : x * (x + v) = y * (u + y) := by grind
     have hd : x * y ∣ x * (x + v) :=
       Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop (dvd_mul_right x (x + v))
         (by rw [hM]; exact dvd_mul_right y (u + y))
     obtain ⟨k, hk⟩ := hd
-    have hkey : x ^ 2 + y ^ 2 = k * x * y + 5 := by
-      have h1 : (x : ℤ) * ((x : ℤ) + (v : ℤ)) = (x : ℤ) * (y : ℤ) * (k : ℤ) := by exact_mod_cast hk
-      have h2 : (y : ℤ) ^ 2 = (x : ℤ) * (v : ℤ) + 5 := by exact_mod_cast hv'
-      have h3 : (x : ℤ) ^ 2 + (y : ℤ) ^ 2 = (k : ℤ) * (x : ℤ) * (y : ℤ) + 5 := by
-        linear_combination h1 + h2
-      exact_mod_cast h3
-    have hk0 : 0 < k := by
-      rcases Nat.eq_zero_or_pos k with h0 | h0
-      · rw [h0, Nat.zero_mul, Nat.zero_mul] at hkey
-        omega
-      · exact h0
+    have hkey : x ^ 2 + y ^ 2 = k * x * y + 5 := by grind
+    have hk0 : 0 < k := by grind
     obtain ⟨-, m, hxm, hym⟩ := a281387_desc c hc0 hc1 hcr x y k hx0 hxy hk0 hkey
     rcases m with _ | m
-    · exfalso
-      rw [hc0] at hxm
-      subst hxm
-      norm_num at hx5
+    · grind
     · exact ⟨m, hxm, hym⟩
   have hxs : ∀ m, xs m = c (m + 1) := by
     intro m
@@ -241,11 +187,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
     have hp : ∀ k, (∃ y, k < y ∧ Sol k y) ↔ ∃ i, c (i + 1) = k := by
       intro k
       constructor
-      · rintro ⟨y, hky, hS⟩
-        obtain ⟨j, hj, -⟩ := hbwd k y hky hS
-        exact ⟨j, hj.symm⟩
-      · rintro ⟨i, rfl⟩
-        exact ⟨c (i + 2), (hfwd i).1, (hfwd i).2⟩
+      · grind
+      · grind
     exact a281387_nth (fun x => ∃ y, x < y ∧ Sol x y) (fun i => c (i + 1))
       (fun i j hij => hcm (show i + 1 < j + 1 by omega)) hp m
   have hys : ∀ m, ys m = c (m + 2) := by
@@ -258,8 +201,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
       have hy' : c (m + 1) < y ∧ Sol (c (m + 1)) y := hy
       obtain ⟨j, hj1, hj2⟩ := hbwd (c (m + 1)) y hy'.1 hy'.2
       have hjm : m + 1 = j + 1 := hcm.injective hj1
-      obtain rfl : j = m := by omega
-      exact hj2
+      grind
     exact huniq _ (Nat.sInf_mem ⟨_, hmem⟩)
   have ha : ∀ n, 1 ≤ n → a n = c (n / 2 + 1) := by
     intro n hn
@@ -275,22 +217,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
     rw [ha n (by omega), ha (n - 2) (by omega), ha (n - 4) (by omega)]
     have e1 : n / 2 + 1 = (n - 4) / 2 + 1 + 2 := by omega
     have e2 : (n - 2) / 2 + 1 = (n - 4) / 2 + 1 + 1 := by omega
-    rw [e1, e2]
-    have h := hcr ((n - 4) / 2 + 1)
-    omega
+    grind
   refine ⟨hrec, ?_⟩
-  have a1 : a 1 = 4 := by
-    rw [ha 1 (by norm_num)]
-    norm_num [hc1]
-  have a2 : a 2 = 11 := by
-    rw [ha 2 (by norm_num)]
-    norm_num [hc2]
-  have a3 : a 3 = 11 := by
-    rw [ha 3 (by norm_num)]
-    norm_num [hc2]
-  have a4 : a 4 = 29 := by
-    rw [ha 4 (by norm_num)]
-    norm_num [hc3]
+  have a1 : a 1 = 4 := by grind
+  have a2 : a 2 = 11 := by grind
+  have a3 : a 3 = 11 := by grind
+  have a4 : a 4 = 29 := by grind
   have hrecQ : ∀ k, (a (k + 5) : ℚ) = 3 * (a (k + 3) : ℚ) - (a (k + 1) : ℚ) := by
     intro k
     have h := hrec (k + 5) (by omega)
@@ -298,7 +230,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a281387.main := by
     have h' : ((a (k + 5) : ℤ) : ℚ) = ((3 * (a (k + 3) : ℤ) - (a (k + 1) : ℤ) : ℤ) : ℚ) := by
       rw [h]
     push_cast at h'
-    exact h'
+    omega
   have e : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
       (PowerSeries.X ^ 4 - 3 * PowerSeries.X ^ 2 + 1) =
       PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * PowerSeries.X ^ 4

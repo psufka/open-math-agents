@@ -394,6 +394,19 @@ lead() {
       REQS+=("$R")
     done
     [ "${#REQS[@]}" -gt 0 ] || return 0
+    # Push spacing (29 Nov): ~3,200 merge commits in two hours swamped GitHub's event pipeline for this repository
+    # (no push-triggered workflow ran, dispatches answered 502). At most one group push every PUSH_GAP seconds; the
+    # requests that arrive meanwhile join the same chain. base/.github/merger-push-gap overrides it (0 disables).
+    if [ "$TRY" = 1 ]; then
+      local gap last wait_s
+      gap=$(tr -cd '0-9' < base/.github/merger-push-gap 2>/dev/null); gap=${gap:-${OMA_PUSH_GAP:-60}}
+      last=$(cat /tmp/oma-last-group-push 2>/dev/null | tr -cd '0-9'); last=${last:-0}
+      wait_s=$(( last + gap - $(date +%s) ))
+      if (( wait_s > 0 )); then
+        sleep "$wait_s"
+        continue   # re-read the spool: the chain has grown while we waited
+      fi
+    fi
     # main and every head not here yet, in one fetch
     T0=$(date +%s.%N)
     push_context=(); push_env=(); transfer_note=""
@@ -407,6 +420,7 @@ lead() {
       # push.negotiate: find what GitHub already has through the fetch protocol, which sees refs/pull/*, so the heads'
       # trees and blobs (already on GitHub) are not sent again; without it a chain of ten merges uploaded ten trees
       if OUT=$(env "${push_env[@]}" $G "${push_context[@]}" -c push.negotiate=true push -q origin "$TIP:refs/heads/main" 2>&1) || recover_group_transport; then
+        date +%s > /tmp/oma-last-group-push
         N=$(grep -c $'\tOK\t' gm_results)
         echo "group commit: $N merges in one push ($TIP) fetch=$(echo "$T1 - $T0" | bc)s build=$(echo "$T2 - $T1" | bc)s push=$(echo "$(date +%s.%N) - $T2" | bc)s builder=$BUILDER$transfer_note slot=$leader_slot requests=${#REQS[@]}" >&2
       elif [[ ( $BUILDER == filtered || $BUILDER == slots ) && $OUT == *"from promisor remote"* && $OUT == *"unpack failed"* ]]; then

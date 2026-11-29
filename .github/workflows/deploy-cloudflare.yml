@@ -13,6 +13,10 @@ on:
     # workflow deploys code changes too (app, components, lib, content, worker, public, config).
     paths: ["statements/**", "data/**", "scripts/**", "app/**", "components/**", "lib/**", "content/**", "worker/**", "public/**", "types/**", "package.json", "package-lock.json", "next.config.mjs", "vite.config.ts", "cloudflare.config.ts"]
   workflow_dispatch:
+  # Fallback (29 Nov): GitHub stopped starting push-triggered runs for hours under the merger's volume. The job deploys
+  # the latest main, so a periodic run catches up whatever a lost push event skipped.
+  schedule:
+    - cron: "7,37 * * * *"
 permissions:
   contents: read
 concurrency:

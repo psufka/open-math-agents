@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a381707
-import Mathlib
 
 namespace OMA.A381707Proof
 
@@ -9,11 +8,11 @@ open OMA.S_oeis_a381707
 
 theorem T_odd {v : ℕ} (h : v % 2 = 1) : T v = (3 * v + 1) / 2 := by
   unfold T
-  rw [if_pos h]
+  grind
 
 theorem T_even {v : ℕ} (h : v % 2 = 0) : T v = v / 2 := by
   unfold T
-  rw [if_neg (show ¬(v % 2 = 1) by omega)]
+  grind
 
 /-- After `j ≤ n` rises: `2^j (T^[j] x + 1) = 3^j (x + 1)`. -/
 theorem rises (n x : ℕ) (h : ∀ j < n, T^[j] x % 2 = 1) :
@@ -36,9 +35,7 @@ theorem rises (n x : ℕ) (h : ∀ j < n, T^[j] x % 2 = 1) :
 
 theorem ge_of_rel {j v x : ℕ} (h : 2 ^ j * (v + 1) = 3 ^ j * (x + 1)) : x ≤ v := by
   have h1 : 2 ^ j ≤ 3 ^ j := Nat.pow_le_pow_left (by norm_num) j
-  have h2 : 2 ^ j * (x + 1) ≤ 2 ^ j * (v + 1) := by
-    rw [h]
-    exact Nat.mul_le_mul h1 le_rfl
+  have h2 : 2 ^ j * (x + 1) ≤ 2 ^ j * (v + 1) := by aesop
   have h3 := Nat.le_of_mul_le_mul_left h2 (by positivity)
   omega
 
@@ -73,10 +70,7 @@ theorem residue {n x : ℕ} (hn : 2 ≤ n) (hx : UnimodalGlide n x) :
   obtain ⟨hr, m, hf, hlt, hge⟩ := hx
   have key := rises n x hr n le_rfl
   have hlow := ge_of_rel key
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [Nat.add_zero] at hlt
-    omega
+  have hm0 : m ≠ 0 := by grind
   have hven : T^[n] x % 2 = 0 := hf n le_rfl (by omega)
   have hstep : T^[n + 1] x = T^[n] x / 2 := by
     rw [Function.iterate_succ_apply', T_even hven]
@@ -86,34 +80,23 @@ theorem residue {n x : ℕ} (hn : 2 ≤ n) (hx : UnimodalGlide n x) :
     rw [hstep] at hlt
     have h3 : 2 * 2 ^ n ≤ 3 ^ n := by
       have := two_pow_succ_le_three_pow hn
-      rw [pow_succ] at this
       omega
     generalize T^[n] x = v at key hven hlt
     generalize 2 ^ n = P at key h3 hP
     generalize 3 ^ n = Q at key h3
     have hv : v + 2 ≤ 2 * x := by omega
-    have h5 : 2 * P * (x + 1) ≤ Q * (x + 1) := Nat.mul_le_mul h3 le_rfl
-    have h6 : P * (v + 2) ≤ P * (2 * x) := Nat.mul_le_mul le_rfl hv
     nlinarith
-  have hv2 : T^[n] x / 2 % 2 = 0 := by
-    have := hf (n + 1) (by omega) (by omega)
-    rwa [hstep] at this
+  have hv2 : T^[n] x / 2 % 2 = 0 := by grind
   have hv4 : T^[n] x % 4 = 0 := by omega
   have hcop : Nat.Coprime (2 ^ n) (3 ^ n) := Nat.Coprime.pow n n (by norm_num)
   have hdvd : 2 ^ n ∣ x + 1 := hcop.dvd_of_dvd_mul_left (Dvd.intro _ key)
   obtain ⟨t, ht⟩ := hdvd
-  have hvt : T^[n] x + 1 = 3 ^ n * t := by
-    have h' : 2 ^ n * (T^[n] x + 1) = 2 ^ n * (3 ^ n * t) := by
-      rw [key, ht]
-      ring
-    exact Nat.eq_of_mul_eq_mul_left hP h'
+  have hvt : T^[n] x + 1 = 3 ^ n * t := by nlinarith
   have h3t : 3 ^ n * t % 4 = 1 := by omega
   have ht4 : t % 4 = if n % 2 = 0 then 1 else 3 := by
     rw [Nat.mul_mod, three_pow_mod_four] at h3t
     split_ifs at h3t ⊢ <;> omega
-  have hpow : 2 ^ (n + 2) = 4 * 2 ^ n := by
-    rw [pow_add]
-    ring
+  have hpow : 2 ^ (n + 2) = 4 * 2 ^ n := by ring
   rw [hpow]
   split_ifs at ht4 ⊢
   · exact mod_aux hP ht ht4 (by norm_num)
@@ -123,20 +106,16 @@ theorem residue {n x : ℕ} (hn : 2 ≤ n) (hx : UnimodalGlide n x) :
 theorem nonempty_glide (n : ℕ) (hn : 1 ≤ n) : ∃ x, UnimodalGlide n x := by
   have hcop : Nat.Coprime (3 ^ n) (2 ^ (n + 1)) := Nat.Coprime.pow n (n + 1) (by norm_num)
   have hP : 0 < 2 ^ n := by positivity
-  have h1 : 1 < 2 ^ (n + 1) := by
-    rw [pow_succ]
-    omega
+  have h1 : 1 < 2 ^ (n + 1) := by omega
   obtain ⟨t, -, ht⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop h1
   have ht0 : 0 < t := by
     rcases Nat.eq_zero_or_pos t with h | h
-    · rw [h, Nat.mul_zero, Nat.zero_mod] at ht
-      omega
+    · aesop
     · exact h
   obtain ⟨c, hc⟩ : ∃ c, 3 ^ n * t = 2 ^ (n + 1) * c + 1 := by
     refine ⟨3 ^ n * t / 2 ^ (n + 1), ?_⟩
     have := Nat.div_add_mod (3 ^ n * t) (2 ^ (n + 1))
-    rw [ht] at this
-    exact this.symm
+    omega
   obtain ⟨x, hx⟩ : ∃ x, x + 1 = 2 ^ n * t :=
     ⟨2 ^ n * t - 1, by have := Nat.mul_pos hP ht0; omega⟩
   have hrise : ∀ j ≤ n, T^[j] x + 1 = 3 ^ j * 2 ^ (n - j) * t := by
@@ -163,9 +142,7 @@ theorem nonempty_glide (n : ℕ) (hn : 1 ≤ n) : ∃ x, UnimodalGlide n x := by
     have h1 := hrise j hj.le
     obtain ⟨d, hd⟩ : ∃ d, n - j = d + 1 := ⟨n - j - 1, by omega⟩
     rw [hd, pow_succ] at h1
-    have e : 3 ^ j * (2 ^ d * 2) * t = 2 * (3 ^ j * 2 ^ d * t) := by ring
-    rw [e] at h1
-    omega
+    grind
   have hlow : ∀ j ≤ n, x ≤ T^[j] x := by
     intro j hj
     have h1 := hrise j hj
@@ -174,12 +151,8 @@ theorem nonempty_glide (n : ℕ) (hn : 1 ≤ n) : ∃ x, UnimodalGlide n x := by
     have h3 : 2 ^ j ≤ 3 ^ j := Nat.pow_le_pow_left (by norm_num) j
     have h4 : 2 ^ j * 2 ^ (n - j) * t ≤ 3 ^ j * 2 ^ (n - j) * t :=
       Nat.mul_le_mul (Nat.mul_le_mul h3 le_rfl) le_rfl
-    rw [h2] at h4
-    omega
-  have hv : T^[n] x = 2 ^ (n + 1) * c := by
-    have h1 := hrise n le_rfl
-    rw [Nat.sub_self, pow_zero, Nat.mul_one, hc] at h1
-    omega
+    nlinarith
+  have hv : T^[n] x = 2 ^ (n + 1) * c := by grind
   have hfall : ∀ i ≤ n + 1, T^[n + i] x = 2 ^ (n + 1 - i) * c := by
     intro i
     induction i with
@@ -198,24 +171,13 @@ theorem nonempty_glide (n : ℕ) (hn : 1 ≤ n) : ∃ x, UnimodalGlide n x := by
       omega
   have hcx : c < x := by
     by_contra hcon
-    have hP2 : 2 ≤ 2 ^ n := by
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
+    have hP2 : 2 ≤ 2 ^ n := by grind
     have hQ : 3 ^ n ≤ 2 ^ n * 2 ^ n := by
       rw [← mul_pow]
       exact Nat.pow_le_pow_left (by norm_num) n
     rw [pow_succ] at hc
-    generalize 2 ^ n = P at hP2 hQ hc hx
-    generalize 3 ^ n = Q at hQ hc
-    have h1 : Q * t ≤ P * P * t := Nat.mul_le_mul hQ le_rfl
-    have h2 : P * P * 1 ≤ P * P * t := Nat.mul_le_mul le_rfl ht0
-    have h3 : 2 * P ≤ P * P := Nat.mul_le_mul hP2 le_rfl
-    have h4 : 2 * P * (x + 1) ≤ 2 * P * (c + 1) := Nat.mul_le_mul le_rfl (by omega)
-    rw [hx] at h4
     nlinarith
-  have hlast : T^[n + (n + 1)] x < x := by
-    rw [hfall (n + 1) le_rfl, Nat.sub_self, pow_zero, Nat.one_mul]
-    exact hcx
+  have hlast : T^[n + (n + 1)] x < x := by aesop
   have hex : ∃ i, T^[n + i] x < x := ⟨n + 1, hlast⟩
   refine ⟨x, ?_⟩
   unfold UnimodalGlide
@@ -243,17 +205,10 @@ theorem a_mem (n : ℕ) (hn : 1 ≤ n) : UnimodalGlide n (A381707 n) := by
 theorem glide_one_five : UnimodalGlide 1 5 := by
   unfold UnimodalGlide
   refine ⟨?_, 1, ?_, ?_, ?_⟩
-  · intro j hj
-    obtain rfl : j = 0 := by omega
-    decide
-  · intro j hj1 hj2
-    obtain rfl : j = 1 := by omega
-    decide
+  · simp
   · decide
-  · intro j hj
-    rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
-    · decide
-    · decide
+  · decide
+  · decide
 
 theorem not_glide_small (x : ℕ) (hx : x < 5) : ¬UnimodalGlide 1 x := by
   rintro ⟨hr, m, hf, hlt, hge⟩
@@ -301,24 +256,19 @@ theorem cfgE_mk (a b : ℤ) :
 
 theorem cfgZ_mk (a b : ℤ) : cfgZ (a, b) = decide (2 ≤ a ∨ a ≤ -2 ∨ 2 ≤ b ∨ b ≤ -2) := rfl
 
-theorem or5 {A B C D E : Prop} (h : A ∨ B ∨ C ∨ D) : A ∨ B ∨ C ∨ D ∨ E := by
-  rcases h with h | h | h | h
-  · exact Or.inl h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr (Or.inl h))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+theorem or5 {A B C D E : Prop} (h : A ∨ B ∨ C ∨ D) : A ∨ B ∨ C ∨ D ∨ E := by grind
 
 theorem cfg1_out (a b : ℤ) (h : 2 ≤ a ∨ a ≤ -2 ∨ 2 ≤ b ∨ b ≤ -2) : cfg1 (a, b) = true := by
   rw [cfg1_mk]
-  exact decide_eq_true (or5 h)
+  grind
 
 theorem cfgE_out (a b : ℤ) (h : 2 ≤ a ∨ a ≤ -2 ∨ 2 ≤ b ∨ b ≤ -2) : cfgE (a, b) = true := by
   rw [cfgE_mk]
-  exact decide_eq_true (or5 h)
+  grind
 
 theorem cfgZ_out (a b : ℤ) (h : 2 ≤ a ∨ a ≤ -2 ∨ 2 ≤ b ∨ b ≤ -2) : cfgZ (a, b) = true := by
   rw [cfgZ_mk]
-  exact decide_eq_true h
+  grind
 
 theorem inB (a b : ℤ) (h : ¬(2 ≤ a ∨ a ≤ -2 ∨ 2 ≤ b ∨ b ≤ -2)) :
     (a = -1 ∨ a = 0 ∨ a = 1) ∧ (b = -1 ∨ b = 0 ∨ b = 1) := by
@@ -343,10 +293,7 @@ theorem step_out (f : ℤ × ℤ → Bool)
 
 theorem stage0_off (a b : ℤ) (h : a ≠ 0 ∨ b ≠ 0) : stage 0 (a, b) = false := by
   show decide ((a, b) = ((0 : ℤ), (0 : ℤ))) = false
-  apply decide_eq_false
-  intro hab
-  rw [Prod.mk.injEq] at hab
-  omega
+  grind
 
 theorem step0_eq (a b : ℤ) : step641 (stage 0) (a, b) = cfg1 (a, b) := by
   by_cases h : 2 ≤ a ∨ a ≤ -2 ∨ 2 ≤ b ∨ b ≤ -2
@@ -433,9 +380,7 @@ theorem cfgE_term (k i : ℕ) : (if cfgE ((i : ℤ), 0) = true then 2 ^ (k - i) 
     · have hS : cfgE (((0 : ℕ) : ℤ), 0) = true := by decide
       rw [if_pos hS]
       simp
-    · have hS : cfgE (((1 : ℕ) : ℤ), 0) = false := by decide
-      rw [hS]
-      simp
+    · tauto
   · have hS : cfgE ((i : ℤ), 0) = true := by
       rw [cfgE_mk]
       exact decide_eq_true (Or.inl (by omega))
@@ -488,5 +433,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a381707.main := by
       rw [a_one]
       decide
     · exact residue h (a_mem n hn)
-  have := hR.trans hA.symm
   omega

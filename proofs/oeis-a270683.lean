@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a270683
-import Mathlib
 /-!
 Proof of the conjectures of the statement oeis-a270683 (OEIS A270683), Rule 190.
 
@@ -18,9 +17,7 @@ def nxt (code : ℕ) (g : ℤ → ℤ → Bool) : ℤ → ℤ → Bool := fun i 
   code.testBit ((g i j).toNat + 2 * ((g (i + 1) j).toNat + (g (i - 1) j).toNat +
     (g i (j + 1)).toNat + (g i (j - 1)).toNat))
 
-theorem cell_succ (code t : ℕ) : cell code (t + 1) = nxt code (cell code t) := by
-  funext i j
-  rfl
+theorem cell_succ (code t : ℕ) : cell code (t + 1) = nxt code (cell code t) := by tauto
 
 /-- The diamond `|x| + |y| ≤ t`. -/
 abbrev Dm (t : ℕ) (x y : ℤ) : Prop :=
@@ -51,12 +48,8 @@ theorem cellF (t : ℕ) : cell 190 t = F t := by
     apply decide_eq_decide.mpr
     push_cast
     constructor
-    · rintro ⟨rfl, rfl⟩
-      simp only [Dm, Ev]
-      omega
-    · intro h
-      simp only [Dm, Ev] at h
-      omega
+    · omega
+    · omega
   | succ t ih =>
     rw [cell_succ, ih]
     funext x y
@@ -70,9 +63,7 @@ theorem symsum (t : ℕ) (f : ℕ → ℕ) :
   have h1 : ∑ x ∈ Finset.range t, f ((t - x) + (x - t)) = ∑ k ∈ Finset.range t, f (k + 1) := by
     rw [← Finset.sum_range_reflect (fun k => f (k + 1)) t]
     refine Finset.sum_congr rfl (fun x hx => ?_)
-    have := Finset.mem_range.mp hx
-    congr 1
-    omega
+    grind
   have h2 : ∑ x ∈ Finset.range t, f ((t - (t + 1 + x)) + (t + 1 + x - t)) =
       ∑ k ∈ Finset.range t, f (k + 1) := by
     refine Finset.sum_congr rfl (fun x _ => ?_)
@@ -144,8 +135,7 @@ theorem countDm (t : ℕ) :
   have h : ∑ k ∈ Finset.range t, (2 * t + 1 - 2 * (k + 1)) = t ^ 2 := by
     rw [← odd_sum t, ← Finset.sum_range_reflect (fun k => 2 * k + 1) t]
     refine Finset.sum_congr rfl (fun k hk => ?_)
-    have := Finset.mem_range.mp hk
-    omega
+    grind
   rw [h]
   simp only [mul_zero, Nat.sub_zero]
   ring
@@ -213,167 +203,144 @@ theorem cO (m : ℕ) (hm : 1 ≤ m) :
   push_cast [Nat.cast_sub (show 1 ≤ 2 * m by omega)] at hq
   rw [hq]
 
-theorem cV0 : (onCount 190 0 : ℚ) = 1 := by
-  have h := cnt190 0
-  norm_num at h
-  exact_mod_cast h
+theorem cV0 : (onCount 190 0 : ℚ) = 1 := by tauto
 
-theorem cV1 : (onCount 190 1 : ℚ) = 5 := by
-  have h := cnt190 1
-  norm_num at h
-  exact_mod_cast h
+theorem cV1 : (onCount 190 1 : ℚ) = 5 := by tauto
 
-theorem cV2 : (onCount 190 2 : ℚ) = 12 := by
-  rw [show (2 : ℕ) = 2 * 1 by norm_num, cE 1 (by norm_num)]
-  try norm_num
+theorem cV2 : (onCount 190 2 : ℚ) = 12 := by tauto
 
-theorem cV3 : (onCount 190 3 : ℚ) = 24 := by
-  rw [show (3 : ℕ) = 2 * 1 + 1 by norm_num, cO 1 (by norm_num)]
-  try norm_num
+theorem cV3 : (onCount 190 3 : ℚ) = 24 := by tauto
 
-theorem cV4 : (onCount 190 4 : ℚ) = 32 := by
-  rw [show (4 : ℕ) = 2 * 2 by norm_num, cE 2 (by norm_num)]
-  try norm_num
+theorem cV4 : (onCount 190 4 : ℚ) = 32 := by tauto
 
 theorem cV5 : (onCount 190 5 : ℚ) = 52 := by
   rw [show (5 : ℕ) = 2 * 2 + 1 by norm_num, cO 2 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV6 : (onCount 190 6 : ℚ) = 60 := by
   rw [show (6 : ℕ) = 2 * 3 by norm_num, cE 3 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV7 : (onCount 190 7 : ℚ) = 88 := by
   rw [show (7 : ℕ) = 2 * 3 + 1 by norm_num, cO 3 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV8 : (onCount 190 8 : ℚ) = 96 := by
   rw [show (8 : ℕ) = 2 * 4 by norm_num, cE 4 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV9 : (onCount 190 9 : ℚ) = 132 := by
   rw [show (9 : ℕ) = 2 * 4 + 1 by norm_num, cO 4 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV10 : (onCount 190 10 : ℚ) = 140 := by
   rw [show (10 : ℕ) = 2 * 5 by norm_num, cE 5 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV11 : (onCount 190 11 : ℚ) = 184 := by
   rw [show (11 : ℕ) = 2 * 5 + 1 by norm_num, cO 5 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV12 : (onCount 190 12 : ℚ) = 192 := by
   rw [show (12 : ℕ) = 2 * 6 by norm_num, cE 6 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV13 : (onCount 190 13 : ℚ) = 244 := by
   rw [show (13 : ℕ) = 2 * 6 + 1 by norm_num, cO 6 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV14 : (onCount 190 14 : ℚ) = 252 := by
   rw [show (14 : ℕ) = 2 * 7 by norm_num, cE 7 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV15 : (onCount 190 15 : ℚ) = 312 := by
   rw [show (15 : ℕ) = 2 * 7 + 1 by norm_num, cO 7 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV16 : (onCount 190 16 : ℚ) = 320 := by
   rw [show (16 : ℕ) = 2 * 8 by norm_num, cE 8 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV17 : (onCount 190 17 : ℚ) = 388 := by
   rw [show (17 : ℕ) = 2 * 8 + 1 by norm_num, cO 8 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV18 : (onCount 190 18 : ℚ) = 396 := by
   rw [show (18 : ℕ) = 2 * 9 by norm_num, cE 9 (by norm_num)]
-  try norm_num
+  grind
 
 theorem cV19 : (onCount 190 19 : ℚ) = 472 := by
   rw [show (19 : ℕ) = 2 * 9 + 1 by norm_num, cO 9 (by norm_num)]
-  try norm_num
+  grind
 
 def G (n : ℕ) : ℚ := (((3 : ℚ) / 2) * (n : ℚ) ^ 0 + ((7 : ℚ) / 6) * (n : ℚ) ^ 1 + (3 : ℚ) * (n : ℚ) ^ 2 + ((1 : ℚ) / 3) * (n : ℚ) ^ 3) + (-1 : ℚ) ^ n * (((1 : ℚ) / 2) * (n : ℚ) ^ 0 + ((-1 : ℚ) / 2) * (n : ℚ) ^ 1)
 
 theorem a_succ (n : ℕ) : (a (n + 1) : ℚ) = a n + (onCount 190 (n + 1) : ℚ) := by
   simp only [a]
   rw [Finset.sum_range_succ]
-  push_cast
-  ring
+  simp
 
-theorem aV0 : (a 0 : ℚ) = 1 := by
-  simp only [a, Finset.sum_range_one]
-  exact cV0
+theorem aV0 : (a 0 : ℚ) = 1 := by tauto
 
-theorem aV1 : (a 1 : ℚ) = 6 := by
-  rw [a_succ, aV0, cV1]
-  norm_num
+theorem aV1 : (a 1 : ℚ) = 6 := by tauto
 
-theorem aV2 : (a 2 : ℚ) = 18 := by
-  rw [a_succ, aV1, cV2]
-  norm_num
+theorem aV2 : (a 2 : ℚ) = 18 := by tauto
 
-theorem aV3 : (a 3 : ℚ) = 42 := by
-  rw [a_succ, aV2, cV3]
-  norm_num
+theorem aV3 : (a 3 : ℚ) = 42 := by tauto
 
-theorem aV4 : (a 4 : ℚ) = 74 := by
-  rw [a_succ, aV3, cV4]
-  norm_num
+theorem aV4 : (a 4 : ℚ) = 74 := by tauto
 
 theorem aV5 : (a 5 : ℚ) = 126 := by
   rw [a_succ, aV4, cV5]
-  norm_num
+  grind
 
 theorem aV6 : (a 6 : ℚ) = 186 := by
   rw [a_succ, aV5, cV6]
-  norm_num
+  grind
 
 theorem aV7 : (a 7 : ℚ) = 274 := by
   rw [a_succ, aV6, cV7]
-  norm_num
+  grind
 
 theorem aV8 : (a 8 : ℚ) = 370 := by
   rw [a_succ, aV7, cV8]
-  norm_num
+  grind
 
 theorem aV9 : (a 9 : ℚ) = 502 := by
   rw [a_succ, aV8, cV9]
-  norm_num
+  grind
 
 theorem aV10 : (a 10 : ℚ) = 642 := by
   rw [a_succ, aV9, cV10]
-  norm_num
+  grind
 
 theorem aV11 : (a 11 : ℚ) = 826 := by
   rw [a_succ, aV10, cV11]
-  norm_num
+  grind
 
 theorem aV12 : (a 12 : ℚ) = 1018 := by
   rw [a_succ, aV11, cV12]
-  norm_num
+  grind
 
 theorem aV13 : (a 13 : ℚ) = 1262 := by
   rw [a_succ, aV12, cV13]
-  norm_num
+  grind
 
 theorem aV14 : (a 14 : ℚ) = 1514 := by
   rw [a_succ, aV13, cV14]
-  norm_num
+  grind
 
 theorem aV15 : (a 15 : ℚ) = 1826 := by
   rw [a_succ, aV14, cV15]
-  norm_num
+  grind
 
 theorem aV16 : (a 16 : ℚ) = 2146 := by
   rw [a_succ, aV15, cV16]
-  norm_num
+  grind
 
 theorem aV17 : (a 17 : ℚ) = 2534 := by
   rw [a_succ, aV16, cV17]
-  norm_num
+  grind
 
 theorem aG (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = G n := by
   induction n, hn using Nat.le_induction with
@@ -414,10 +381,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270683.main := by
       ring
   · intro n hn0 hp
     rcases Nat.lt_or_ge n 2 with h | h
-    · interval_cases n
-      all_goals first
-        | (norm_num [aV0, aV1, aV2, aV3, aV4, aV5, aV6, aV7, aV8, aV9, aV10, aV11, aV12, aV13, aV14, aV15, aV16, aV17]; done)
-        | (exfalso; revert hp; decide)
+    · grind
     · rw [aG n h]
       simp only [G]
       rw [Even.neg_one_pow hp]

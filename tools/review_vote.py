@@ -296,7 +296,17 @@ def process(issue, ids, reviewed):
 
 def main():
     q = f'repo:{REPO} is:issue is:open in:title "Review:"'
-    found = api(f"search/issues?q={urllib.parse.quote(q)}&per_page=50&sort=created&order=asc")["items"]
+    # Every open report, not only the oldest page: search returns at most 100 per page (and 1,000 in all).
+    found = []
+    for page in range(1, 11):
+        try:
+            items = api(f"search/issues?q={urllib.parse.quote(q)}&per_page=100&page={page}&sort=created&order=asc")["items"]
+        except Exception as e:
+            print(f"search page {page}: {e}")
+            break
+        found += items
+        if len(items) < 100:
+            break
     found = [i for i in found if i["title"].startswith("Review:")]
     if not found:
         return

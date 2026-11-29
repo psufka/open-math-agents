@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a248336
+open Nat List
 
 namespace OMA.P_oeis_a248336
 
@@ -27,7 +28,7 @@ private lemma lev_le_max_length (xs ys : List ℕ) : lev xs ys ≤ max xs.length
       have h3 : lev (x :: xs) (y :: ys) ≤ lev xs ys + (if x = y then 0 else 1) := by
         rw [lev]; exact min_le_right _ _
       have hih := ih ys
-      split_ifs at h3 <;> simp only [List.length_cons] <;> omega
+      split_ifs at h3 <;> simp only [length_cons] <;> omega
 
 private lemma length_le_add_lev (xs ys : List ℕ) : xs.length ≤ ys.length + lev xs ys := by
   induction xs generalizing ys with
@@ -40,14 +41,14 @@ private lemma length_le_add_lev (xs ys : List ℕ) : xs.length ≤ ys.length + l
       have h2 := ihy
       have h3 := ih ys
       rw [lev]
-      simp only [List.length_cons] at h1 h2 h3 ⊢
+      simp only [length_cons] at h1 h2 h3 ⊢
       split_ifs <;> omega
 
 private lemma lev_append_le (u₁ u₂ v₁ v₂ : List ℕ) :
     lev (u₁ ++ u₂) (v₁ ++ v₂) ≤ lev u₁ v₁ + lev u₂ v₂ := by
   induction u₁ generalizing v₁ with
   | nil =>
-    simp only [List.nil_append, lev_nil_left]
+    simp only [nil_append, lev_nil_left]
     induction v₁ with
     | nil => simp
     | cons y v₁ ihv =>
@@ -56,20 +57,20 @@ private lemma lev_append_le (u₁ u₂ v₁ v₂ : List ℕ) :
       | cons x u₂' =>
         have h1 : lev (x :: u₂') (y :: (v₁ ++ v₂)) ≤ lev (x :: u₂') (v₁ ++ v₂) + 1 := by
           rw [lev]; exact le_trans (min_le_left _ _) (min_le_right _ _)
-        simp only [List.cons_append, List.length_cons] at ihv ⊢
+        simp only [cons_append, length_cons] at ihv ⊢
         omega
   | cons x u₁ ih =>
     induction v₁ with
     | nil =>
-      simp only [List.nil_append, lev_nil_right]
+      simp only [nil_append, lev_nil_right]
       cases v₂ with
       | nil => simp [lev_nil_right]
       | cons y v₂' =>
         have h1 : lev (x :: (u₁ ++ u₂)) (y :: v₂') ≤ lev (u₁ ++ u₂) (y :: v₂') + 1 := by
           rw [lev]; exact le_trans (min_le_left _ _) (min_le_left _ _)
         have hih := ih []
-        simp only [List.nil_append, lev_nil_right] at hih
-        simp only [List.cons_append, List.length_cons]
+        simp only [nil_append, lev_nil_right] at hih
+        simp only [cons_append, length_cons]
         omega
     | cons y v₁ ihv =>
       have h1 : lev (x :: (u₁ ++ u₂)) (y :: (v₁ ++ v₂)) ≤ lev (u₁ ++ u₂) (y :: (v₁ ++ v₂)) + 1 := by
@@ -85,7 +86,7 @@ private lemma lev_append_le (u₁ u₂ v₁ v₂ : List ℕ) :
       have hlev : lev (x :: u₁) (y :: v₁) =
           min (min (lev u₁ (y :: v₁) + 1) (lev (x :: u₁) v₁ + 1))
             (lev u₁ v₁ + if x = y then 0 else 1) := by rw [lev]
-      simp only [List.cons_append] at ih1 ih2 ih3 ⊢
+      simp only [cons_append] at ih1 ih2 ih3 ⊢
       rw [hlev]
       split_ifs at h3 ⊢ <;> omega
 
@@ -190,172 +191,172 @@ private lemma lev_disjoint_lb :
     | nil =>
       cases B₁ with
       | nil =>
-        simp only [List.nil_append, lev_nil_left, List.length_append, List.length_nil,
-          Nat.cast_add, Nat.cast_zero, lbVal]
+        simp only [nil_append, lev_nil_left, length_append, length_nil,
+          cast_add, cast_zero, lbVal]
         omega
       | cons x B₁' =>
         cases B₂ with
         | nil =>
           cases A₂ with
           | nil =>
-            simp only [List.nil_append, lev_nil_right, List.length_cons, List.length_nil,
-              Nat.cast_add, Nat.cast_zero, lbVal]
+            simp only [nil_append, lev_nil_right, length_cons, length_nil,
+              cast_add, cast_zero, lbVal]
             omega
           | cons y A₂' =>
             have hxy : x ≠ y := by
               have hx := hB₁ x (by simp)
               have hy := hA₂ y (by simp)
               omega
-            have h1 := ih (n - 1) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-              [] B₁' [] (y :: A₂') (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+            have h1 := ih (n - 1) (by simp only [length_cons, length_nil] at hlen; omega)
+              [] B₁' [] (y :: A₂') (by simp only [length_cons, length_nil] at hlen ⊢; omega)
               (by simp) (fun z hz => hB₁ z (by simp [hz])) (by simp) hA₂
-            have h2 := ih (n - 1) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-              [] (x :: B₁') [] A₂' (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+            have h2 := ih (n - 1) (by simp only [length_cons, length_nil] at hlen; omega)
+              [] (x :: B₁') [] A₂' (by simp only [length_cons, length_nil] at hlen ⊢; omega)
               (by simp) hB₁ (by simp) (fun z hz => hA₂ z (by simp [hz]))
-            have h3 := ih (n - 2) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-              [] B₁' [] A₂' (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+            have h3 := ih (n - 2) (by simp only [length_cons, length_nil] at hlen; omega)
+              [] B₁' [] A₂' (by simp only [length_cons, length_nil] at hlen ⊢; omega)
               (by simp) (fun z hz => hB₁ z (by simp [hz])) (by simp) (fun z hz => hA₂ z (by simp [hz]))
-            simp only [List.nil_append, List.length_cons, List.length_nil,
-              Nat.cast_add, Nat.cast_one, Nat.cast_zero] at h1 h2 h3 ⊢
+            simp only [nil_append, length_cons, length_nil,
+              cast_add, cast_one, cast_zero] at h1 h2 h3 ⊢
             rw [lev, if_neg hxy]
             push_cast
-            exact lbVal_step_0_0_ne _ _ _ _ _ (Nat.cast_nonneg _) (Nat.cast_nonneg _) h1 h2 h3
+            exact lbVal_step_0_0_ne _ _ _ _ _ (cast_nonneg _) (cast_nonneg _) h1 h2 h3
         | cons y B₂' =>
-          have h1 := ih (n - 1) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-            [] B₁' (y :: B₂') A₂ (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+          have h1 := ih (n - 1) (by simp only [length_cons, length_nil] at hlen; omega)
+            [] B₁' (y :: B₂') A₂ (by simp only [length_cons, length_nil] at hlen ⊢; omega)
             (by simp) (fun z hz => hB₁ z (by simp [hz])) hB₂ hA₂
-          have h2 := ih (n - 1) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-            [] (x :: B₁') B₂' A₂ (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+          have h2 := ih (n - 1) (by simp only [length_cons, length_nil] at hlen; omega)
+            [] (x :: B₁') B₂' A₂ (by simp only [length_cons, length_nil] at hlen ⊢; omega)
             (by simp) hB₁ (fun z hz => hB₂ z (by simp [hz])) hA₂
-          have h3 := ih (n - 2) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-            [] B₁' B₂' A₂ (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+          have h3 := ih (n - 2) (by simp only [length_cons, length_nil] at hlen; omega)
+            [] B₁' B₂' A₂ (by simp only [length_cons, length_nil] at hlen ⊢; omega)
             (by simp) (fun z hz => hB₁ z (by simp [hz])) (fun z hz => hB₂ z (by simp [hz])) hA₂
-          simp only [List.nil_append, List.cons_append, List.length_cons, List.length_nil,
-            Nat.cast_add, Nat.cast_one, Nat.cast_zero] at h1 h2 h3 ⊢
+          simp only [nil_append, cons_append, length_cons, length_nil,
+            cast_add, cast_one, cast_zero] at h1 h2 h3 ⊢
           rw [lev]
           have hstep := lbVal_step_a10 _ _ _ _ _ _
-            (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) h1 h2 h3
+            (cast_nonneg _) (cast_nonneg _) (cast_nonneg _) h1 h2 h3
           split_ifs <;> push_cast <;> omega
     | cons x A₁' =>
       cases B₂ with
       | nil =>
         cases A₂ with
         | nil =>
-          simp only [List.nil_append, lev_nil_right, List.length_append, List.length_cons,
-            List.length_nil, lbVal]
+          simp only [nil_append, lev_nil_right, length_append, length_cons,
+            length_nil, lbVal]
           omega
         | cons y A₂' =>
-          have h1 := ih (n - 1) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-            A₁' B₁ [] (y :: A₂') (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+          have h1 := ih (n - 1) (by simp only [length_cons, length_nil] at hlen; omega)
+            A₁' B₁ [] (y :: A₂') (by simp only [length_cons, length_nil] at hlen ⊢; omega)
             (fun z hz => hA₁ z (by simp [hz])) hB₁ (by simp) hA₂
-          have h2 := ih (n - 1) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-            (x :: A₁') B₁ [] A₂' (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+          have h2 := ih (n - 1) (by simp only [length_cons, length_nil] at hlen; omega)
+            (x :: A₁') B₁ [] A₂' (by simp only [length_cons, length_nil] at hlen ⊢; omega)
             hA₁ hB₁ (by simp) (fun z hz => hA₂ z (by simp [hz]))
-          have h3 := ih (n - 2) (by simp only [List.length_cons, List.length_nil] at hlen; omega)
-            A₁' B₁ [] A₂' (by simp only [List.length_cons, List.length_nil] at hlen ⊢; omega)
+          have h3 := ih (n - 2) (by simp only [length_cons, length_nil] at hlen; omega)
+            A₁' B₁ [] A₂' (by simp only [length_cons, length_nil] at hlen ⊢; omega)
             (fun z hz => hA₁ z (by simp [hz])) hB₁ (by simp) (fun z hz => hA₂ z (by simp [hz]))
-          simp only [List.nil_append, List.cons_append, List.length_cons, List.length_nil,
-            Nat.cast_add, Nat.cast_one, Nat.cast_zero] at h1 h2 h3 ⊢
+          simp only [nil_append, cons_append, length_cons, length_nil,
+            cast_add, cast_one, cast_zero] at h1 h2 h3 ⊢
           rw [lev]
           have hstep := lbVal_step_b20 _ _ _ _ _ _
-            (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) h1 h2 h3
+            (cast_nonneg _) (cast_nonneg _) (cast_nonneg _) h1 h2 h3
           split_ifs <;> push_cast <;> omega
       | cons y B₂' =>
         have hxy : x ≠ y := by
           have hx := hA₁ x (by simp)
           have hy := hB₂ y (by simp)
           omega
-        have h1 := ih (n - 1) (by simp only [List.length_cons] at hlen; omega)
-          A₁' B₁ (y :: B₂') A₂ (by simp only [List.length_cons] at hlen ⊢; omega)
+        have h1 := ih (n - 1) (by simp only [length_cons] at hlen; omega)
+          A₁' B₁ (y :: B₂') A₂ (by simp only [length_cons] at hlen ⊢; omega)
           (fun z hz => hA₁ z (by simp [hz])) hB₁ hB₂ hA₂
-        have h2 := ih (n - 1) (by simp only [List.length_cons] at hlen; omega)
-          (x :: A₁') B₁ B₂' A₂ (by simp only [List.length_cons] at hlen ⊢; omega)
+        have h2 := ih (n - 1) (by simp only [length_cons] at hlen; omega)
+          (x :: A₁') B₁ B₂' A₂ (by simp only [length_cons] at hlen ⊢; omega)
           hA₁ hB₁ (fun z hz => hB₂ z (by simp [hz])) hA₂
-        have h3 := ih (n - 2) (by simp only [List.length_cons] at hlen; omega)
-          A₁' B₁ B₂' A₂ (by simp only [List.length_cons] at hlen ⊢; omega)
+        have h3 := ih (n - 2) (by simp only [length_cons] at hlen; omega)
+          A₁' B₁ B₂' A₂ (by simp only [length_cons] at hlen ⊢; omega)
           (fun z hz => hA₁ z (by simp [hz])) hB₁ (fun z hz => hB₂ z (by simp [hz])) hA₂
-        simp only [List.cons_append, List.length_cons, Nat.cast_add, Nat.cast_one] at h1 h2 h3 ⊢
+        simp only [cons_append, length_cons, cast_add, cast_one] at h1 h2 h3 ⊢
         rw [lev, if_neg hxy]
         push_cast
         exact lbVal_step_ne _ _ _ _ _ _ _
-          (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) h1 h2 h3
+          (cast_nonneg _) (cast_nonneg _) (cast_nonneg _) (cast_nonneg _) h1 h2 h3
 
 /-- Split a list into its leading zeros and the remainder (either empty or starting with nonzero). -/
 private lemma split_leading_zeros (l : List ℕ) :
-    ∃ (t : ℕ) (w : List ℕ), l = List.replicate t 0 ++ w ∧ (w = [] ∨ ∃ c w', w = c :: w' ∧ c ≠ 0) := by
+    ∃ (t : ℕ) (w : List ℕ), l = replicate t 0 ++ w ∧ (w = [] ∨ ∃ c w', w = c :: w' ∧ c ≠ 0) := by
   induction l with
   | nil => exact ⟨0, [], rfl, Or.inl rfl⟩
   | cons x xs ih =>
     by_cases hx : x = 0
     · rcases ih with ⟨t, w, hxs, hw⟩
       refine ⟨t + 1, w, ?_, hw⟩
-      rw [hx, hxs, List.replicate_succ, List.cons_append]
+      rw [hx, hxs, replicate_succ, cons_append]
     · exact ⟨0, x :: xs, rfl, Or.inr ⟨x, xs, rfl, hx⟩⟩
 
-private lemma ofDigits_replicate_zero (t : ℕ) : Nat.ofDigits 10 (List.replicate t 0) = 0 := by
+private lemma ofDigits_replicate_zero (t : ℕ) : ofDigits 10 (replicate t 0) = 0 := by
   induction t with
   | zero => rfl
-  | succ t ih => simp [List.replicate_succ, Nat.ofDigits, ih]
+  | succ t ih => simp [replicate_succ, ofDigits, ih]
 
 private lemma ofDigits_append_zeros (w : List ℕ) (t : ℕ) :
-    Nat.ofDigits 10 (w ++ List.replicate t 0) = Nat.ofDigits 10 w := by
+    ofDigits 10 (w ++ replicate t 0) = ofDigits 10 w := by
   induction w with
-  | nil => simp [ofDigits_replicate_zero, Nat.ofDigits]
-  | cons x xs ih => simp [Nat.ofDigits, ih]
+  | nil => simp [ofDigits_replicate_zero, ofDigits]
+  | cons x xs ih => simp [ofDigits, ih]
 
 private lemma digits_rev_eq (m : ℕ) (t : ℕ) (w : List ℕ)
-    (hd : Nat.digits 10 m = List.replicate t 0 ++ w)
+    (hd : digits 10 m = replicate t 0 ++ w)
     (hw : w = [] ∨ ∃ c w', w = c :: w' ∧ c ≠ 0) :
-    Nat.digits 10 (rev m) = w.reverse := by
+    digits 10 (rev m) = w.reverse := by
   unfold rev
-  rw [hd, List.reverse_append, List.reverse_replicate, ofDigits_append_zeros]
+  rw [hd, reverse_append, reverse_replicate, ofDigits_append_zeros]
   rcases hw with rfl | ⟨c, w', rfl, hc⟩
-  · simp [Nat.ofDigits]
-  · apply Nat.digits_ofDigits 10 (by omega)
+  · simp [ofDigits]
+  · apply digits_ofDigits 10 (by omega)
     · intro l hl
-      have hmem : l ∈ Nat.digits 10 m := by
+      have hmem : l ∈ digits 10 m := by
         rw [hd]
-        exact List.mem_append_right _ (List.mem_reverse.mp hl)
-      exact Nat.digits_lt_base (by omega) hmem
+        exact mem_append_right _ (mem_reverse.mp hl)
+      exact digits_lt_base (by omega) hmem
     · intro hne
       simp [hc]
 
-private lemma levRev_le_digits_len (m : ℕ) : levRev m ≤ (Nat.digits 10 m).length := by
-  obtain ⟨t, w, hd, hw⟩ := split_leading_zeros (Nat.digits 10 m)
+private lemma levRev_le_digits_len (m : ℕ) : levRev m ≤ (digits 10 m).length := by
+  obtain ⟨t, w, hd, hw⟩ := split_leading_zeros (digits 10 m)
   unfold levRev
   rw [digits_rev_eq m t w hd hw, hd]
-  have hle := lev_le_max_length (List.replicate t 0 ++ w) w.reverse
-  simp only [List.length_append, List.length_replicate, List.length_reverse] at hle ⊢
+  have hle := lev_le_max_length (replicate t 0 ++ w) w.reverse
+  simp only [length_append, length_replicate, length_reverse] at hle ⊢
   omega
 
 private lemma list_split_at {α : Type*} (l : List α) (i : ℕ) (hi : i < l.length) :
     ∃ (u v : List α), l = u ++ l[i] :: v ∧ u.length = i ∧ v.length = l.length - i - 1 := by
   refine ⟨l.take i, l.drop (i + 1), ?_, ?_, ?_⟩
-  · have h1 := List.take_append_drop i l
-    have h2 : l.drop i = l[i] :: l.drop (i + 1) := List.drop_eq_getElem_cons hi
+  · have h1 := take_append_drop i l
+    have h2 : l.drop i = l[i] :: l.drop (i + 1) := drop_eq_getElem_cons hi
     rw [h2] at h1
     exact h1.symm
-  · simp [Nat.min_eq_left (Nat.le_of_lt hi)]
+  · simp [min_eq_left (le_of_lt hi)]
   · simp; omega
 
 /-- Any number with `2 * k + 1` decimal digits has `levRev m ≤ 2 * k`. -/
-private lemma levRev_le_of_len_odd (m k : ℕ) (hlen : (Nat.digits 10 m).length = 2 * k + 1) :
+private lemma levRev_le_of_len_odd (m k : ℕ) (hlen : (digits 10 m).length = 2 * k + 1) :
     levRev m ≤ 2 * k := by
-  obtain ⟨t, w, hd, hw⟩ := split_leading_zeros (Nat.digits 10 m)
+  obtain ⟨t, w, hd, hw⟩ := split_leading_zeros (digits 10 m)
   have hlen_tw : t + w.length = 2 * k + 1 := by
-    have := congrArg List.length hd
-    simp only [List.length_append, List.length_replicate] at this
+    have := congrArg length hd
+    simp only [length_append, length_replicate] at this
     omega
   have hw_ne : w ≠ [] := by
     intro hnil
-    rw [hnil, List.append_nil] at hd
-    have hlast := Nat.getLast_digit_ne_zero 10 (m := m) (by
+    rw [hnil, append_nil] at hd
+    have hlast := getLast_digit_ne_zero 10 (m := m) (by
       intro hm; subst hm; simp at hlen)
-    have h0 : (Nat.digits 10 m).getLast (by intro h; rw [h] at hlen; simp at hlen) = 0 := by
-      have : ∀ (l : List ℕ) (hl : l ≠ []), l = List.replicate t 0 → l.getLast hl = 0 := by
+    have h0 : (digits 10 m).getLast (by intro h; rw [h] at hlen; simp at hlen) = 0 := by
+      have : ∀ (l : List ℕ) (hl : l ≠ []), l = replicate t 0 → l.getLast hl = 0 := by
         intro l hl heq
         subst heq
-        exact List.getLast_replicate hl
+        exact getLast_replicate hl
       exact this _ _ hd
     exact hlast h0
   unfold levRev
@@ -366,64 +367,64 @@ private lemma levRev_le_of_len_odd (m k : ℕ) (hlen : (Nat.digits 10 m).length 
     obtain ⟨w₁, w₂, hwx, hw₁, hw₂⟩ := list_split_at w j hj
     set x := w[j]
     have hrev : w.reverse = w₂.reverse ++ x :: w₁.reverse := by
-      rw [hwx, List.reverse_append, List.reverse_cons, List.append_assoc]; rfl
-    rw [hrev, hwx, ← List.append_assoc]
-    have hsp := lev_split_eq (List.replicate t 0 ++ w₁) w₂ w₂.reverse w₁.reverse x
-    have h1 := lev_le_max_length (List.replicate t 0 ++ w₁) w₂.reverse
+      rw [hwx, reverse_append, reverse_cons, append_assoc]; rfl
+    rw [hrev, hwx, ← append_assoc]
+    have hsp := lev_split_eq (replicate t 0 ++ w₁) w₂ w₂.reverse w₁.reverse x
+    have h1 := lev_le_max_length (replicate t 0 ++ w₁) w₂.reverse
     have h2 := lev_le_max_length w₂ w₁.reverse
-    simp only [List.length_append, List.length_replicate, List.length_reverse] at h1 h2
+    simp only [length_append, length_replicate, length_reverse] at h1 h2
     omega
   · set j := w.length / 2
-    have hw_pos : 0 < w.length := List.length_pos_of_ne_nil hw_ne
+    have hw_pos : 0 < w.length := length_pos_of_ne_nil hw_ne
     have hj_pos : 1 ≤ j := by omega
     have ht_pos : 1 ≤ t := by omega
     obtain ⟨w₁, w₂, hwx, hw₁, hw₂⟩ := list_split_at w (j - 1) (by omega)
     set x := w[j - 1]
     have hrev : w.reverse = w₂.reverse ++ x :: w₁.reverse := by
-      rw [hwx, List.reverse_append, List.reverse_cons, List.append_assoc]; rfl
-    rw [hrev, hwx, ← List.append_assoc]
-    have hsp := lev_split_eq (List.replicate t 0 ++ w₁) w₂ w₂.reverse w₁.reverse x
-    have h1 := lev_le_max_length (List.replicate t 0 ++ w₁) w₂.reverse
+      rw [hwx, reverse_append, reverse_cons, append_assoc]; rfl
+    rw [hrev, hwx, ← append_assoc]
+    have hsp := lev_split_eq (replicate t 0 ++ w₁) w₂ w₂.reverse w₁.reverse x
+    have h1 := lev_le_max_length (replicate t 0 ++ w₁) w₂.reverse
     have h2 := lev_le_max_length w₂ w₁.reverse
-    simp only [List.length_append, List.length_replicate, List.length_reverse] at h1 h2
+    simp only [length_append, length_replicate, length_reverse] at h1 h2
     omega
 
 private lemma digits_pow_ten (n : ℕ) :
-    Nat.digits 10 (10 ^ n) = List.replicate n 0 ++ [1] := by
-  have hval : Nat.ofDigits 10 (List.replicate n 0 ++ [1]) = 10 ^ n := by
+    digits 10 (10 ^ n) = replicate n 0 ++ [1] := by
+  have hval : ofDigits 10 (replicate n 0 ++ [1]) = 10 ^ n := by
     induction n with
-    | zero => simp [Nat.ofDigits]
+    | zero => simp [ofDigits]
     | succ n ih =>
-      simp only [List.replicate_succ, List.cons_append, Nat.ofDigits, zero_add, ih]
+      simp only [replicate_succ, cons_append, ofDigits, zero_add, ih]
       ring
   rw [← hval]
-  apply Nat.digits_ofDigits 10 (by omega)
+  apply digits_ofDigits 10 (by omega)
   · intro l hl
-    simp only [List.mem_append, List.mem_replicate, List.mem_singleton] at hl
+    simp only [mem_append, mem_replicate, mem_singleton] at hl
     rcases hl with ⟨_, rfl⟩ | rfl <;> omega
   · intro _
     simp
 
 private lemma levRev_pow_ten (n : ℕ) : levRev (10 ^ n) = n := by
   have hd := digits_pow_ten n
-  have hr : Nat.digits 10 (rev (10 ^ n)) = [1] := by
+  have hr : digits 10 (rev (10 ^ n)) = [1] := by
     simpa using digits_rev_eq (10 ^ n) n [1] hd (Or.inr ⟨1, [], rfl, by omega⟩)
   unfold levRev
   rw [hd, hr]
   apply le_antisymm
-  · have h1 := lev_split_eq (List.replicate n 0) [] [] [] 1
-    simp only [lev_nil_right, lev_nil_left, List.length_replicate, List.length_nil, add_zero] at h1
+  · have h1 := lev_split_eq (replicate n 0) [] [] [] 1
+    simp only [lev_nil_right, lev_nil_left, length_replicate, length_nil, add_zero] at h1
     exact h1
-  · have h2 := length_le_add_lev (List.replicate n 0 ++ [1]) [1]
-    simp only [List.length_append, List.length_replicate, List.length_singleton] at h2
+  · have h2 := length_le_add_lev (replicate n 0 ++ [1]) [1]
+    simp only [length_append, length_replicate, length_singleton] at h2
     omega
 
 private lemma digits_len_le_of_lt_pow (m n : ℕ) (hm : m < 10 ^ n) :
-    (Nat.digits 10 m).length ≤ n := by
+    (digits 10 m).length ≤ n := by
   by_cases hm0 : m = 0
   · subst hm0; simp
-  · rw [Nat.digits_len 10 m (by omega) hm0]
-    have hlog : Nat.log 10 m < n := Nat.log_lt_of_lt_pow hm0 hm
+  · rw [digits_len 10 m (by omega) hm0]
+    have hlog : log 10 m < n := log_lt_of_lt_pow hm0 hm
     omega
 
 private lemma a_odd (k : ℕ) : a (2 * k + 1) = 10 ^ (2 * k + 1) := by
@@ -434,7 +435,7 @@ private lemma a_odd (k : ℕ) : a (2 * k + 1) = 10 ^ (2 * k + 1) := by
   by_contra hlt
   push_neg at hlt
   have hlen := digits_len_le_of_lt_pow m (2 * k + 1) hlt
-  by_cases heq : (Nat.digits 10 m).length = 2 * k + 1
+  by_cases heq : (digits 10 m).length = 2 * k + 1
   · have := levRev_le_of_len_odd m k heq
     have : levRev m = 2 * k + 1 := hm
     omega
@@ -450,176 +451,176 @@ private lemma nine_dvd_pow_sub_one (k : ℕ) : 9 ∣ 10 ^ k - 1 := by
   induction k with
   | zero => simp
   | succ k ih =>
-    have h1 : 1 ≤ 10 ^ k := Nat.one_le_pow k 10 (by omega)
+    have h1 : 1 ≤ 10 ^ k := one_le_pow k 10 (by omega)
     have h2 : 10 ^ (k + 1) - 1 = 10 * (10 ^ k - 1) + 9 := by
       rw [pow_succ]; omega
     rw [h2]
     exact dvd_add (dvd_mul_of_dvd_right ih 10) (dvd_refl 9)
 
 private lemma ofDigits_replicate_two (k : ℕ) :
-    Nat.ofDigits 10 (List.replicate k 2) = 2 * ((10 ^ k - 1) / 9) := by
+    ofDigits 10 (replicate k 2) = 2 * ((10 ^ k - 1) / 9) := by
   induction k with
-  | zero => simp [Nat.ofDigits]
+  | zero => simp [ofDigits]
   | succ k ih =>
-    simp only [List.replicate_succ, Nat.ofDigits, ih]
+    simp only [replicate_succ, ofDigits, ih]
     have h9 := nine_dvd_pow_sub_one k
     have h9' := nine_dvd_pow_sub_one (k + 1)
-    have h1 : 1 ≤ 10 ^ k := Nat.one_le_pow k 10 (by omega)
+    have h1 : 1 ≤ 10 ^ k := one_le_pow k 10 (by omega)
     have h2 : 10 ^ (k + 1) = 10 * 10 ^ k := by ring
     omega
 
 private lemma ofDigits_append_general (u v : List ℕ) :
-    Nat.ofDigits 10 (u ++ v) = Nat.ofDigits 10 u + 10 ^ u.length * Nat.ofDigits 10 v := by
+    ofDigits 10 (u ++ v) = ofDigits 10 u + 10 ^ u.length * ofDigits 10 v := by
   induction u with
-  | nil => simp [Nat.ofDigits]
+  | nil => simp [ofDigits]
   | cons x xs ih =>
-    simp only [List.cons_append, Nat.ofDigits, ih, List.length_cons]
+    simp only [cons_append, ofDigits, ih, length_cons]
     ring
 
 private lemma digits_evenVal (k : ℕ) (hk : 1 ≤ k) :
-    Nat.digits 10 (evenVal k) = List.replicate k 2 ++ List.replicate (k - 1) 0 ++ [1] := by
-  have hval : Nat.ofDigits 10 (List.replicate k 2 ++ List.replicate (k - 1) 0 ++ [1]) = evenVal k := by
-    rw [List.append_assoc, ofDigits_append_general, ofDigits_append_general,
+    digits 10 (evenVal k) = replicate k 2 ++ replicate (k - 1) 0 ++ [1] := by
+  have hval : ofDigits 10 (replicate k 2 ++ replicate (k - 1) 0 ++ [1]) = evenVal k := by
+    rw [append_assoc, ofDigits_append_general, ofDigits_append_general,
       ofDigits_replicate_two, ofDigits_replicate_zero]
-    simp only [Nat.ofDigits, Nat.cast_id, List.length_replicate, mul_zero, add_zero, zero_add, mul_one]
+    simp only [ofDigits, cast_id, length_replicate, mul_zero, add_zero, zero_add, mul_one]
     unfold evenVal
     have hpow : 10 ^ k * 10 ^ (k - 1) = 10 ^ (2 * k - 1) := by
       rw [← pow_add]; congr 1; omega
     rw [hpow, add_comm]
   rw [← hval]
-  apply Nat.digits_ofDigits 10 (by omega)
+  apply digits_ofDigits 10 (by omega)
   · intro l hl
-    simp only [List.mem_append, List.mem_replicate, List.mem_singleton] at hl
+    simp only [mem_append, mem_replicate, mem_singleton] at hl
     rcases hl with (⟨_, rfl⟩ | ⟨_, rfl⟩) | rfl <;> omega
   · intro _
     simp
 
 private lemma levRev_evenVal (k : ℕ) (hk : 1 ≤ k) : levRev (evenVal k) = 2 * k := by
   have hd := digits_evenVal k hk
-  have hd' : Nat.digits 10 (evenVal k) =
-      List.replicate 0 0 ++ (List.replicate k 2 ++ (List.replicate (k - 1) 0 ++ [1])) := by
-    simpa [List.append_assoc] using hd
-  have hhead : ∃ c w', List.replicate k 2 ++ (List.replicate (k - 1) 0 ++ [1]) = c :: w' ∧ c ≠ 0 := by
+  have hd' : digits 10 (evenVal k) =
+      replicate 0 0 ++ (replicate k 2 ++ (replicate (k - 1) 0 ++ [1])) := by
+    simpa [append_assoc] using hd
+  have hhead : ∃ c w', replicate k 2 ++ (replicate (k - 1) 0 ++ [1]) = c :: w' ∧ c ≠ 0 := by
     cases k with
     | zero => omega
-    | succ k' => exact ⟨2, List.replicate k' 2 ++ (List.replicate k' 0 ++ [1]), rfl, by omega⟩
-  have hr : Nat.digits 10 (rev (evenVal k)) =
-      (1 :: List.replicate (k - 1) 0) ++ List.replicate k 2 := by
+    | succ k' => exact ⟨2, replicate k' 2 ++ (replicate k' 0 ++ [1]), rfl, by omega⟩
+  have hr : digits 10 (rev (evenVal k)) =
+      (1 :: replicate (k - 1) 0) ++ replicate k 2 := by
     rw [digits_rev_eq (evenVal k) 0 _ hd' (Or.inr hhead)]
-    simp [List.reverse_append, List.reverse_replicate]
+    simp [reverse_append, reverse_replicate]
   unfold levRev
-  rw [hd, hr, List.append_assoc]
+  rw [hd, hr, append_assoc]
   apply le_antisymm
-  · have hle := lev_le_max_length (List.replicate k 2 ++ (List.replicate (k - 1) 0 ++ [1]))
-      ((1 :: List.replicate (k - 1) 0) ++ List.replicate k 2)
-    simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil] at hle
+  · have hle := lev_le_max_length (replicate k 2 ++ (replicate (k - 1) 0 ++ [1]))
+      ((1 :: replicate (k - 1) 0) ++ replicate k 2)
+    simp only [length_append, length_replicate, length_cons, length_nil] at hle
     omega
   · have hlb := lev_disjoint_lb (4 * k)
-      (List.replicate k 2) (List.replicate (k - 1) 0 ++ [1])
-      (1 :: List.replicate (k - 1) 0) (List.replicate k 2)
-      (by simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega)
-      (by intro x hx; exact (List.mem_replicate.mp hx).2)
-      (by intro x hx; simp only [List.mem_append, List.mem_replicate, List.mem_singleton] at hx
+      (replicate k 2) (replicate (k - 1) 0 ++ [1])
+      (1 :: replicate (k - 1) 0) (replicate k 2)
+      (by simp only [length_append, length_replicate, length_cons, length_nil]; omega)
+      (by intro x hx; exact (mem_replicate.mp hx).2)
+      (by intro x hx; simp only [mem_append, mem_replicate, mem_singleton] at hx
           rcases hx with ⟨_, rfl⟩ | rfl <;> omega)
-      (by intro x hx; simp only [List.mem_cons, List.mem_replicate] at hx
+      (by intro x hx; simp only [mem_cons, mem_replicate] at hx
           rcases hx with rfl | ⟨_, rfl⟩ <;> omega)
-      (by intro x hx; exact (List.mem_replicate.mp hx).2)
-    simp only [lbVal, List.length_append, List.length_replicate, List.length_cons,
-      List.length_nil] at hlb
+      (by intro x hx; exact (mem_replicate.mp hx).2)
+    simp only [lbVal, length_append, length_replicate, length_cons,
+      length_nil] at hlb
     omega
 
 /-- If a list of `k` decimal digits has `ofDigits < 2*(10^k - 1)/9`, some digit is `< 2`. -/
 private lemma exists_digit_lt_two (cs : List ℕ) (hc : ∀ d ∈ cs, d < 10)
-    (hlt : Nat.ofDigits 10 cs < 2 * ((10 ^ cs.length - 1) / 9)) :
+    (hlt : ofDigits 10 cs < 2 * ((10 ^ cs.length - 1) / 9)) :
     ∃ j : ℕ, ∃ hj : j < cs.length, cs[j] < 2 := by
   by_contra hall
   push Not at hall
-  have hge : 2 * ((10 ^ cs.length - 1) / 9) ≤ Nat.ofDigits 10 cs := by
+  have hge : 2 * ((10 ^ cs.length - 1) / 9) ≤ ofDigits 10 cs := by
     rw [← ofDigits_replicate_two]
     have haux : ∀ l : List ℕ, (∀ d ∈ l, 2 ≤ d) →
-        Nat.ofDigits 10 (List.replicate l.length 2) ≤ Nat.ofDigits 10 l := by
+        ofDigits 10 (replicate l.length 2) ≤ ofDigits 10 l := by
       intro l hl
       induction l with
-      | nil => simp [Nat.ofDigits]
+      | nil => simp [ofDigits]
       | cons x xs ih =>
-        simp only [List.length_cons, List.replicate_succ, Nat.ofDigits, Nat.cast_id]
+        simp only [length_cons, replicate_succ, ofDigits, cast_id]
         have hx : 2 ≤ x := hl x (by simp)
         have hxs := ih (fun d hd => hl d (by simp [hd]))
         omega
     apply haux cs
     intro d hd
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hd
+    obtain ⟨j, hj, rfl⟩ := mem_iff_getElem.mp hd
     exact hall j hj
   omega
 
-/-- If `m < evenVal k` and `(Nat.digits 10 m).length = 2 * k`, then `levRev m < 2 * k`. -/
+/-- If `m < evenVal k` and `(digits 10 m).length = 2 * k`, then `levRev m < 2 * k`. -/
 private lemma levRev_lt_of_lt_evenVal (k m : ℕ) (hk : 1 ≤ k) (hm : m < evenVal k)
-    (hlen : (Nat.digits 10 m).length = 2 * k) : levRev m < 2 * k := by
-  set d := Nat.digits 10 m
+    (hlen : (digits 10 m).length = 2 * k) : levRev m < 2 * k := by
+  set d := digits 10 m
   have hm_ne : m ≠ 0 := by intro h; subst h; simp [d] at hlen; omega
   -- Split d = c ++ rest where c = d.take k, rest = d.drop k
   set c := d.take k
   set rest := d.drop k
   have hc_len : c.length = k := by simp [c, hlen]; omega
   have hrest_len : rest.length = k := by simp [rest, hlen]; omega
-  have hd_eq : d = c ++ rest := (List.take_append_drop k d).symm
-  have hm_of : m = Nat.ofDigits 10 c + 10 ^ k * Nat.ofDigits 10 rest := by
-    have h1 : Nat.ofDigits 10 d = m := Nat.ofDigits_digits 10 m
+  have hd_eq : d = c ++ rest := (take_append_drop k d).symm
+  have hm_of : m = ofDigits 10 c + 10 ^ k * ofDigits 10 rest := by
+    have h1 : ofDigits 10 d = m := ofDigits_digits 10 m
     rw [← h1, hd_eq, ofDigits_append_general, hc_len]
   -- rest has length k and represents a number >= 10^(k-1) (since last digit of d is nonzero)
-  have hrest_ge : 10 ^ (k - 1) ≤ Nat.ofDigits 10 rest := by
+  have hrest_ge : 10 ^ (k - 1) ≤ ofDigits 10 rest := by
     have h1 : 10 ^ (2 * k - 1) ≤ m := by
-      have hlog : 2 * k - 1 = Nat.log 10 m := by
-        have := Nat.length_digits (b := 10) (n := m) (by omega) hm_ne
-        change d.length = Nat.log 10 m + 1 at this
+      have hlog : 2 * k - 1 = log 10 m := by
+        have := length_digits (b := 10) (n := m) (by omega) hm_ne
+        change d.length = log 10 m + 1 at this
         omega
       rw [hlog]
-      exact Nat.pow_log_le_self 10 hm_ne
-    have hc_lt : Nat.ofDigits 10 c < 10 ^ k := by
-      have hsub : ∀ l : List ℕ, (∀ x ∈ l, x < 10) → Nat.ofDigits 10 l < 10 ^ l.length := by
+      exact pow_log_le_self 10 hm_ne
+    have hc_lt : ofDigits 10 c < 10 ^ k := by
+      have hsub : ∀ l : List ℕ, (∀ x ∈ l, x < 10) → ofDigits 10 l < 10 ^ l.length := by
         intro l hl
         induction l with
-        | nil => simp [Nat.ofDigits]
+        | nil => simp [ofDigits]
         | cons x xs ih =>
-          simp only [Nat.ofDigits, Nat.cast_id, List.length_cons, pow_succ']
+          simp only [ofDigits, cast_id, length_cons, pow_succ']
           have hx := hl x (by simp)
           have hxs := ih (fun y hy => hl y (by simp [hy]))
           omega
       rw [← hc_len]
-      exact hsub c (fun x hx => Nat.digits_lt_base (by omega) (List.mem_of_mem_take hx))
+      exact hsub c (fun x hx => digits_lt_base (by omega) (mem_of_mem_take hx))
     have hpow : 10 ^ (2 * k - 1) = 10 ^ k * 10 ^ (k - 1) := by
       rw [← pow_add]; congr 1; omega
-    have hpos : 0 < 10 ^ k := Nat.pos_of_ne_zero (by positivity)
+    have hpos : 0 < 10 ^ k := pos_of_ne_zero (by positivity)
     nlinarith
-  have hrest_le : Nat.ofDigits 10 rest ≤ 10 ^ (k - 1) := by
+  have hrest_le : ofDigits 10 rest ≤ 10 ^ (k - 1) := by
     have hpow : 10 ^ (2 * k - 1) = 10 ^ k * 10 ^ (k - 1) := by
       rw [← pow_add]; congr 1; omega
     have h2lt : 2 * ((10 ^ k - 1) / 9) < 10 ^ k := by
-      have h1 : 1 ≤ 10 ^ k := Nat.one_le_pow k 10 (by omega)
+      have h1 : 1 ≤ 10 ^ k := one_le_pow k 10 (by omega)
       omega
     unfold evenVal at hm
     by_contra hgt
     push Not at hgt
-    have hmul : 10 ^ k * (10 ^ (k - 1) + 1) ≤ 10 ^ k * Nat.ofDigits 10 rest :=
-      Nat.mul_le_mul_left _ hgt
+    have hmul : 10 ^ k * (10 ^ (k - 1) + 1) ≤ 10 ^ k * ofDigits 10 rest :=
+      mul_le_mul_left _ hgt
     rw [mul_add, mul_one, ← hpow] at hmul
     omega
-  have hrest_val : Nat.ofDigits 10 rest = 10 ^ (k - 1) := le_antisymm hrest_le hrest_ge
-  have hrest_eq : rest = List.replicate (k - 1) 0 ++ [1] := by
-    have hdig : Nat.digits 10 (Nat.ofDigits 10 rest) = rest := by
-      apply Nat.digits_ofDigits 10 (by omega)
+  have hrest_val : ofDigits 10 rest = 10 ^ (k - 1) := le_antisymm hrest_le hrest_ge
+  have hrest_eq : rest = replicate (k - 1) 0 ++ [1] := by
+    have hdig : digits 10 (ofDigits 10 rest) = rest := by
+      apply digits_ofDigits 10 (by omega)
       · intro l hl
-        exact Nat.digits_lt_base (by omega) (List.mem_of_mem_drop hl)
+        exact digits_lt_base (by omega) (mem_of_mem_drop hl)
       · intro hne
-        have hlast_d := Nat.getLast_digit_ne_zero 10 hm_ne
+        have hlast_d := getLast_digit_ne_zero 10 hm_ne
         have hget : rest.getLast hne = d.getLast (by intro h; rw [h] at hlen; simp at hlen; omega) := by
           simp only [rest]
-          exact List.getLast_drop hne
+          exact getLast_drop hne
         rw [hget]
         exact hlast_d
     rw [← hdig, hrest_val, digits_pow_ten]
   -- Now Nat.ofDigits 10 c < 2 * ((10^k - 1) / 9)
-  have hc_lt_twos : Nat.ofDigits 10 c < 2 * ((10 ^ c.length - 1) / 9) := by
+  have hc_lt_twos : ofDigits 10 c < 2 * ((10 ^ c.length - 1) / 9) := by
     rw [hc_len]
     unfold evenVal at hm
     have hpow : 10 ^ (2 * k - 1) = 10 ^ k * 10 ^ (k - 1) := by
@@ -629,74 +630,74 @@ private lemma levRev_lt_of_lt_evenVal (k m : ℕ) (hk : 1 ≤ k) (hm : m < evenV
   -- Split leading zeros of c
   obtain ⟨t, w, hcw, hw⟩ := split_leading_zeros c
   have htw_len : t + w.length = k := by
-    have := congrArg List.length hcw
-    simp only [List.length_append, List.length_replicate] at this
+    have := congrArg length hcw
+    simp only [length_append, length_replicate] at this
     omega
   -- Case 1: t = k (so w = [], c = replicate k 0, m = 10^(2k-1))
   by_cases htk : t = k
   · have hw_nil : w = [] := by
       have : w.length = 0 := by omega
-      exact List.eq_nil_of_length_eq_zero this
-    have hc_zeros : c = List.replicate k 0 := by simpa [htk, hw_nil] using hcw
-    have hd_pow : d = List.replicate (2 * k - 1) 0 ++ [1] := by
-      rw [hd_eq, hc_zeros, hrest_eq, ← List.append_assoc, ← List.replicate_add]
+      exact eq_nil_of_length_eq_zero this
+    have hc_zeros : c = replicate k 0 := by simpa [htk, hw_nil] using hcw
+    have hd_pow : d = replicate (2 * k - 1) 0 ++ [1] := by
+      rw [hd_eq, hc_zeros, hrest_eq, ← append_assoc, ← replicate_add]
       congr 2; omega
-    have hr : Nat.digits 10 (rev m) = [1] := by
+    have hr : digits 10 (rev m) = [1] := by
       simpa using digits_rev_eq m (2 * k - 1) [1] hd_pow (Or.inr ⟨1, [], rfl, by omega⟩)
     unfold levRev
-    change lev d (Nat.digits 10 (rev m)) < 2 * k
+    change lev d (digits 10 (rev m)) < 2 * k
     rw [hd_pow, hr]
-    have hsp := lev_split_eq (List.replicate (2 * k - 1) 0) [] [] [] 1
-    simp only [List.nil_append, lev_nil_right, List.length_replicate, List.length_nil, add_zero] at hsp
+    have hsp := lev_split_eq (replicate (2 * k - 1) 0) [] [] [] 1
+    simp only [nil_append, lev_nil_right, length_replicate, length_nil, add_zero] at hsp
     omega
   · -- So t < k, hence w ≠ []
     have hw_ne : w ≠ [] := by
-      intro hnil; rw [hnil, List.length_nil] at htw_len; omega
+      intro hnil; rw [hnil, length_nil] at htw_len; omega
     have hw_cons : ∃ c₀ w', w = c₀ :: w' ∧ c₀ ≠ 0 := by
       rcases hw with rfl | h
       · exact (hw_ne rfl).elim
       · exact h
-    have hd_split : d = List.replicate t 0 ++ (w ++ List.replicate (k - 1) 0 ++ [1]) := by
+    have hd_split : d = replicate t 0 ++ (w ++ replicate (k - 1) 0 ++ [1]) := by
       rw [hd_eq, hcw, hrest_eq]
-      simp [List.append_assoc]
-    have hr : Nat.digits 10 (rev m) = (1 :: List.replicate (k - 1) 0) ++ w.reverse := by
-      have hw2 : ∃ c₀ w', w ++ List.replicate (k - 1) 0 ++ [1] = c₀ :: w' ∧ c₀ ≠ 0 := by
+      simp [append_assoc]
+    have hr : digits 10 (rev m) = (1 :: replicate (k - 1) 0) ++ w.reverse := by
+      have hw2 : ∃ c₀ w', w ++ replicate (k - 1) 0 ++ [1] = c₀ :: w' ∧ c₀ ≠ 0 := by
         rcases hw_cons with ⟨c₀, w', rfl, hc₀⟩
-        exact ⟨c₀, w' ++ List.replicate (k - 1) 0 ++ [1], rfl, hc₀⟩
-      rw [digits_rev_eq m t (w ++ List.replicate (k - 1) 0 ++ [1]) hd_split (Or.inr hw2)]
-      simp [List.reverse_append, List.reverse_replicate]
+        exact ⟨c₀, w' ++ replicate (k - 1) 0 ++ [1], rfl, hc₀⟩
+      rw [digits_rev_eq m t (w ++ replicate (k - 1) 0 ++ [1]) hd_split (Or.inr hw2)]
+      simp [reverse_append, reverse_replicate]
     -- Case 2: 1 ≤ t (and t < k, so k ≥ 2!)
     by_cases ht1 : 1 ≤ t
     · have hk2 : 2 ≤ k := by omega
-      have hrep_k : List.replicate (k - 1) 0 = 0 :: List.replicate (k - 2) 0 := by
+      have hrep_k : replicate (k - 1) 0 = 0 :: replicate (k - 2) 0 := by
         have : k - 1 = (k - 2) + 1 := by omega
-        rw [this, List.replicate_succ]
-      have hrep_k' : List.replicate (k - 1) 0 = List.replicate (k - 2) 0 ++ [0] := by
+        rw [this, replicate_succ]
+      have hrep_k' : replicate (k - 1) 0 = replicate (k - 2) 0 ++ [0] := by
         have : k - 1 = (k - 2) + 1 := by omega
-        rw [this, List.replicate_succ']
+        rw [this, replicate_succ']
       unfold levRev
-      change lev d (Nat.digits 10 (rev m)) < 2 * k
+      change lev d (digits 10 (rev m)) < 2 * k
       rw [hd_eq, hrest_eq, hr]
-      have hd_form : c ++ (List.replicate (k - 1) 0 ++ [1]) =
-          c ++ 0 :: (List.replicate (k - 2) 0 ++ [1]) := by
+      have hd_form : c ++ (replicate (k - 1) 0 ++ [1]) =
+          c ++ 0 :: (replicate (k - 2) 0 ++ [1]) := by
         rw [hrep_k]; simp
-      have hr_form : (1 :: List.replicate (k - 1) 0) ++ w.reverse =
-          (1 :: List.replicate (k - 2) 0) ++ 0 :: w.reverse := by
-        rw [hrep_k']; simp [List.append_assoc]
+      have hr_form : (1 :: replicate (k - 1) 0) ++ w.reverse =
+          (1 :: replicate (k - 2) 0) ++ 0 :: w.reverse := by
+        rw [hrep_k']; simp [append_assoc]
       rw [hd_form, hr_form]
-      have hsp := lev_split_eq c (List.replicate (k - 2) 0 ++ [1])
-        (1 :: List.replicate (k - 2) 0) w.reverse 0
-      have h1 := lev_le_max_length c (1 :: List.replicate (k - 2) 0)
-      have h2 := lev_le_max_length (List.replicate (k - 2) 0 ++ [1]) w.reverse
-      simp only [List.length_append, List.length_replicate, List.length_cons,
-        List.length_nil, List.length_reverse] at h1 h2
+      have hsp := lev_split_eq c (replicate (k - 2) 0 ++ [1])
+        (1 :: replicate (k - 2) 0) w.reverse 0
+      have h1 := lev_le_max_length c (1 :: replicate (k - 2) 0)
+      have h2 := lev_le_max_length (replicate (k - 2) 0 ++ [1]) w.reverse
+      simp only [length_append, length_replicate, length_cons,
+        length_nil, length_reverse] at h1 h2
       omega
     · -- Case 3: t = 0, so w = c and r = (1 :: replicate (k-1) 0) ++ c.reverse
       have ht0 : t = 0 := by omega
       have hwc : w = c := by simpa [ht0] using hcw.symm
       rw [hwc] at hr
       obtain ⟨j, hj, hcj⟩ := exists_digit_lt_two c
-        (fun x hx => Nat.digits_lt_base (by omega) (List.mem_of_mem_take hx)) hc_lt_twos
+        (fun x hx => digits_lt_base (by omega) (mem_of_mem_take hx)) hc_lt_twos
       have hj_k : j < k := by omega
       obtain ⟨c₁, c₂, hcx, hc₁_len, hc₂_len⟩ := list_split_at c j hj
       set x : ℕ := (c)[j]
@@ -706,70 +707,70 @@ private lemma levRev_lt_of_lt_evenVal (k m : ℕ) (hk : 1 ≤ k) (hm : m < evenV
       · have hj_pos : 1 ≤ j := by
           by_contra hj0
           have hj0' : j = 0 := by omega
-          have hc₁_nil : c₁ = [] := List.eq_nil_of_length_eq_zero (by omega)
-          rw [hc₁_nil, List.nil_append, hx0] at hcx
+          have hc₁_nil : c₁ = [] := eq_nil_of_length_eq_zero (by omega)
+          rw [hc₁_nil, nil_append, hx0] at hcx
           rcases hw_cons with ⟨c₀, w', hw', hc₀⟩
           rw [hwc, hcx] at hw'
           simp at hw'
           exact hc₀ hw'.1.symm
         -- Split replicate (k-1) 0 = replicate (j-1) 0 ++ 0 :: replicate (k-1-j) 0
-        have hrep_split : List.replicate (k - 1) 0 =
-            List.replicate (j - 1) 0 ++ 0 :: List.replicate (k - 1 - j) 0 := by
+        have hrep_split : replicate (k - 1) 0 =
+            replicate (j - 1) 0 ++ 0 :: replicate (k - 1 - j) 0 := by
           have h1 : k - 1 = (j - 1) + ((k - 1 - j) + 1) := by omega
-          conv_lhs => rw [h1, List.replicate_add, List.replicate_succ]
+          conv_lhs => rw [h1, replicate_add, replicate_succ]
         unfold levRev
-        change lev d (Nat.digits 10 (rev m)) < 2 * k
+        change lev d (digits 10 (rev m)) < 2 * k
         rw [hd_eq, hrest_eq, hr, hcx, hx0, hrep_split]
-        have hd_form : (c₁ ++ 0 :: c₂) ++ (List.replicate (j - 1) 0 ++ 0 :: List.replicate (k - 1 - j) 0 ++ [1]) =
-            c₁ ++ 0 :: (c₂ ++ (List.replicate (j - 1) 0 ++ 0 :: List.replicate (k - 1 - j) 0 ++ [1])) := by
-          simp [List.append_assoc]
-        have hr_form : (1 :: (List.replicate (j - 1) 0 ++ 0 :: List.replicate (k - 1 - j) 0)) ++ (c₁ ++ 0 :: c₂).reverse =
-            (1 :: List.replicate (j - 1) 0) ++ 0 :: (List.replicate (k - 1 - j) 0 ++ (c₁ ++ 0 :: c₂).reverse) := by
-          simp [List.append_assoc]
+        have hd_form : (c₁ ++ 0 :: c₂) ++ (replicate (j - 1) 0 ++ 0 :: replicate (k - 1 - j) 0 ++ [1]) =
+            c₁ ++ 0 :: (c₂ ++ (replicate (j - 1) 0 ++ 0 :: replicate (k - 1 - j) 0 ++ [1])) := by
+          simp [append_assoc]
+        have hr_form : (1 :: (replicate (j - 1) 0 ++ 0 :: replicate (k - 1 - j) 0)) ++ (c₁ ++ 0 :: c₂).reverse =
+            (1 :: replicate (j - 1) 0) ++ 0 :: (replicate (k - 1 - j) 0 ++ (c₁ ++ 0 :: c₂).reverse) := by
+          simp [append_assoc]
         rw [hd_form, hr_form]
-        have hsp := lev_split_eq c₁ (c₂ ++ (List.replicate (j - 1) 0 ++ 0 :: List.replicate (k - 1 - j) 0 ++ [1]))
-          (1 :: List.replicate (j - 1) 0) (List.replicate (k - 1 - j) 0 ++ (c₁ ++ 0 :: c₂).reverse) 0
-        have h1 := lev_le_max_length c₁ (1 :: List.replicate (j - 1) 0)
-        have h2 := lev_le_max_length (c₂ ++ (List.replicate (j - 1) 0 ++ 0 :: List.replicate (k - 1 - j) 0 ++ [1]))
-          (List.replicate (k - 1 - j) 0 ++ (c₁ ++ 0 :: c₂).reverse)
-        simp only [List.length_append, List.length_replicate, List.length_cons,
-          List.length_nil, List.length_reverse] at h1 h2
+        have hsp := lev_split_eq c₁ (c₂ ++ (replicate (j - 1) 0 ++ 0 :: replicate (k - 1 - j) 0 ++ [1]))
+          (1 :: replicate (j - 1) 0) (replicate (k - 1 - j) 0 ++ (c₁ ++ 0 :: c₂).reverse) 0
+        have h1 := lev_le_max_length c₁ (1 :: replicate (j - 1) 0)
+        have h2 := lev_le_max_length (c₂ ++ (replicate (j - 1) 0 ++ 0 :: replicate (k - 1 - j) 0 ++ [1]))
+          (replicate (k - 1 - j) 0 ++ (c₁ ++ 0 :: c₂).reverse)
+        simp only [length_append, length_replicate, length_cons,
+          length_nil, length_reverse] at h1 h2
         omega
       · -- Subcase 3b & 3c: x = 1!
         have hx1 : x = 1 := by omega
         -- Use our unified 7-piece alignment! (Works for BOTH j = 0 AND 1 ≤ j ≤ k - 1!!)
         -- d = c₁ ++ [1] ++ c₂ ++ replicate j 0 ++ replicate (k - 1 - j) 0 ++ [1]
         -- r = [] ++ [1] ++ replicate (k - 1 - j) 0 ++ replicate j 0 ++ c₂.reverse ++ [1] ++ c₁.reverse
-        have hrep_d : List.replicate (k - 1) 0 =
-            List.replicate j 0 ++ List.replicate (k - 1 - j) 0 := by
-          rw [← List.replicate_add]; congr 1; omega
-        have hrep_r : List.replicate (k - 1) 0 =
-            List.replicate (k - 1 - j) 0 ++ List.replicate j 0 := by
-          rw [← List.replicate_add]; congr 1; omega
+        have hrep_d : replicate (k - 1) 0 =
+            replicate j 0 ++ replicate (k - 1 - j) 0 := by
+          rw [← replicate_add]; congr 1; omega
+        have hrep_r : replicate (k - 1) 0 =
+            replicate (k - 1 - j) 0 ++ replicate j 0 := by
+          rw [← replicate_add]; congr 1; omega
         have hcrev : c.reverse = c₂.reverse ++ 1 :: c₁.reverse := by
-          rw [hcx, hx1, List.reverse_append, List.reverse_cons, List.append_assoc]; rfl
+          rw [hcx, hx1, reverse_append, reverse_cons, append_assoc]; rfl
         unfold levRev
-        change lev d (Nat.digits 10 (rev m)) < 2 * k
+        change lev d (digits 10 (rev m)) < 2 * k
         rw [hd_eq, hrest_eq, hr, hcrev, hcx, hx1]
-        have hd_form : (c₁ ++ 1 :: c₂) ++ (List.replicate (k - 1) 0 ++ [1]) =
-            c₁ ++ 1 :: ((c₂ ++ List.replicate j 0) ++ (List.replicate (k - 1 - j) 0 ++ [1])) := by
-          rw [hrep_d]; simp only [List.append_assoc, List.cons_append]
-        have hr_form : (1 :: List.replicate (k - 1) 0) ++ (c₂.reverse ++ 1 :: c₁.reverse) =
-            [] ++ 1 :: ((List.replicate (k - 1 - j) 0 ++ List.replicate j 0) ++ (c₂.reverse ++ 1 :: c₁.reverse)) := by
-          rw [hrep_r]; simp only [List.append_assoc, List.cons_append, List.nil_append]
+        have hd_form : (c₁ ++ 1 :: c₂) ++ (replicate (k - 1) 0 ++ [1]) =
+            c₁ ++ 1 :: ((c₂ ++ replicate j 0) ++ (replicate (k - 1 - j) 0 ++ [1])) := by
+          rw [hrep_d]; simp only [append_assoc, cons_append]
+        have hr_form : (1 :: replicate (k - 1) 0) ++ (c₂.reverse ++ 1 :: c₁.reverse) =
+            [] ++ 1 :: ((replicate (k - 1 - j) 0 ++ replicate j 0) ++ (c₂.reverse ++ 1 :: c₁.reverse)) := by
+          rw [hrep_r]; simp only [append_assoc, cons_append, nil_append]
         rw [hd_form, hr_form]
-        have hsp1 := lev_split_eq c₁ ((c₂ ++ List.replicate j 0) ++ (List.replicate (k - 1 - j) 0 ++ [1]))
-          [] ((List.replicate (k - 1 - j) 0 ++ List.replicate j 0) ++ (c₂.reverse ++ 1 :: c₁.reverse)) 1
-        have hsp2 := lev_append_le (c₂ ++ List.replicate j 0) (List.replicate (k - 1 - j) 0 ++ [1])
-          (List.replicate (k - 1 - j) 0 ++ List.replicate j 0) (c₂.reverse ++ 1 :: c₁.reverse)
-        have hsp3 := lev_append_le c₂ (List.replicate j 0) (List.replicate (k - 1 - j) 0) (List.replicate j 0)
-        have hsp4 := lev_split_eq (List.replicate (k - 1 - j) 0) [] c₂.reverse c₁.reverse 1
+        have hsp1 := lev_split_eq c₁ ((c₂ ++ replicate j 0) ++ (replicate (k - 1 - j) 0 ++ [1]))
+          [] ((replicate (k - 1 - j) 0 ++ replicate j 0) ++ (c₂.reverse ++ 1 :: c₁.reverse)) 1
+        have hsp2 := lev_append_le (c₂ ++ replicate j 0) (replicate (k - 1 - j) 0 ++ [1])
+          (replicate (k - 1 - j) 0 ++ replicate j 0) (c₂.reverse ++ 1 :: c₁.reverse)
+        have hsp3 := lev_append_le c₂ (replicate j 0) (replicate (k - 1 - j) 0) (replicate j 0)
+        have hsp4 := lev_split_eq (replicate (k - 1 - j) 0) [] c₂.reverse c₁.reverse 1
         have h1 := lev_le_max_length c₁ []
-        have h2 := lev_le_max_length c₂ (List.replicate (k - 1 - j) 0)
-        have h3 := lev_self (List.replicate j 0)
-        have h4 := lev_le_max_length (List.replicate (k - 1 - j) 0) c₂.reverse
+        have h2 := lev_le_max_length c₂ (replicate (k - 1 - j) 0)
+        have h3 := lev_self (replicate j 0)
+        have h4 := lev_le_max_length (replicate (k - 1 - j) 0) c₂.reverse
         have h5 := lev_le_max_length [] c₁.reverse
-        simp only [List.length_nil, List.length_replicate, List.length_reverse] at h1 h2 h4 h5
+        simp only [length_nil, length_replicate, length_reverse] at h1 h2 h4 h5
         omega
 
 private lemma a_even (k : ℕ) (hk : 1 ≤ k) : a (2 * k) = evenVal k := by
@@ -786,7 +787,7 @@ private lemma a_even (k : ℕ) (hk : 1 ≤ k) : a (2 * k) = evenVal k := by
     unfold evenVal at hlt
     omega
   have hlen := digits_len_le_of_lt_pow m (2 * k) hlt_pow
-  by_cases heq : (Nat.digits 10 m).length = 2 * k
+  by_cases heq : (digits 10 m).length = 2 * k
   · have := levRev_lt_of_lt_evenVal k m hk hlt heq
     have : levRev m = 2 * k := hm
     omega
@@ -797,12 +798,12 @@ private lemma a_even (k : ℕ) (hk : 1 ≤ k) : a (2 * k) = evenVal k := by
 private lemma a_zero : a 0 = 0 := by
   unfold a
   apply IsLeast.csInf_eq
-  refine ⟨by simp [levRev, rev, lev], fun _ _ => Nat.zero_le _⟩
+  refine ⟨by simp [levRev, rev, lev], fun _ _ => zero_le _⟩
 
 private lemma nine_mul_evenVal (k : ℕ) :
     (9 : ℤ) * (evenVal k : ℤ) = 9 * (10 : ℤ) ^ (2 * k - 1) + 2 * ((10 : ℤ) ^ k - 1) := by
   have hd := nine_dvd_pow_sub_one k
-  have h1 : 1 ≤ 10 ^ k := Nat.one_le_pow k 10 (by omega)
+  have h1 : 1 ≤ 10 ^ k := one_le_pow k 10 (by omega)
   have hnat : 9 * evenVal k + 2 = 9 * 10 ^ (2 * k - 1) + 2 * 10 ^ k := by
     unfold evenVal
     have hmul : 9 * ((10 ^ k - 1) / 9) = 10 ^ k - 1 := Nat.mul_div_cancel' hd

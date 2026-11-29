@@ -32,7 +32,7 @@ lemma A_ge_lin (n : ℕ) : 2 * (n : ℝ) ≤ A n := by
   have h0 : A 0 = 2 := by simp [A]
   rw [h0, zero_add] at h
   have : (n : ℝ) ≤ 2 ^ n := by exact_mod_cast (Nat.lt_two_pow_self).le
-  linarith
+  grind
 
 lemma prod_A (N : ℕ) : ∏ n ∈ Finset.range N, A n = A N / 2 := by
   induction N with
@@ -106,21 +106,16 @@ lemma x_bound (B : ℕ) (Av c0 c1 b0 b1 t : ℝ) (hA : 2 ≤ Av) (hAB : 2 * (B :
     constructor <;> nlinarith [sq_nonneg (b0 : ℝ)]
   have hden : Av ^ 3 / 4 ≤ c0 * c1 := by
     have := mul_le_mul hc0 hc1 (by positivity) hc0p.le
-    nlinarith
+    grind
   have hterm1 : |(c0 ^ 2 - c0 - c1) / (c0 * c1)| ≤ 16 * ((B : ℝ) + 1) ^ 2 / Av ^ 2 := by
     rw [abs_div, abs_of_pos (mul_pos hc0p hc1p), div_le_div_iff₀ (mul_pos hc0p hc1p) (by positivity)]
-    have hB2 : (0 : ℝ) ≤ 4 * ((B : ℝ) + 1) ^ 2 * Av := by positivity
-    calc |c0 ^ 2 - c0 - c1| * Av ^ 2 ≤ 4 * ((B : ℝ) + 1) ^ 2 * Av * Av ^ 2 :=
-          mul_le_mul_of_nonneg_right hnum (by positivity)
-      _ = 16 * ((B : ℝ) + 1) ^ 2 * (Av ^ 3 / 4) := by ring
-      _ ≤ 16 * ((B : ℝ) + 1) ^ 2 * (c0 * c1) := mul_le_mul_of_nonneg_left hden (by positivity)
+    nlinarith
   have hc0le : c0 ≤ 2 * Av := by rw [h0]; linarith
   have hterm2 : |(c0 - 1) * t| ≤ 8 / Av ^ 2 := by
     have hc01 : 0 ≤ c0 - 1 := by linarith
     rw [abs_of_nonneg (mul_nonneg hc01 ht0)]
     have h4 : 4 / Av ^ 4 * (2 * Av) ≤ 8 / Av ^ 2 := by
       rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
-      have : 8 * Av ^ 2 ≤ 8 * Av ^ 3 := by nlinarith
       nlinarith
     calc (c0 - 1) * t ≤ (2 * Av) * (4 / Av ^ 4) := mul_le_mul (by linarith) ht1 ht0 (by linarith)
       _ = 4 / Av ^ 4 * (2 * Av) := by ring
@@ -151,7 +146,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     have := A_ge_lin n
     have hb := (abs_le.mp (hB n)).1
     have : (B : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
+    grind
   have hfpos : ∀ n, B ≤ n → 0 < f n := by
     intro n hn
     have := hlarge n hn
@@ -168,9 +163,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     rw [div_le_iff₀ (by linarith)]
     have : (2 / A N) * (1 / 2) ^ k * (A N * 2 ^ k) = 2 := by
       have e : ((1:ℝ) / 2) ^ k * 2 ^ k = 1 := by rw [← mul_pow]; norm_num
-      rw [show (2 / A N) * (1 / 2) ^ k * (A N * 2 ^ k) = 2 * ((1 / 2) ^ k * 2 ^ k) * (A N / A N) by
-        ring, e, div_self h3.ne']
-      ring
+      grind
     have h5 : 0 ≤ (2 / A N) * (1 / 2) ^ k := by positivity
     nlinarith
   have hsumN : ∀ N, B ≤ N → Summable (fun k => f (k + N)) := by
@@ -184,8 +177,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     intro N
     simp only [hT]
     rw [(hsumall N).tsum_eq_zero_add, zero_add]
-    congr 1
-    apply tsum_congr; intro k; congr 1; ring
+    grind
   have hTnn : ∀ N, B ≤ N → 0 ≤ T N := by
     intro N hN
     exact tsum_nonneg (fun k => (hfpos (k + N) (by omega)).le)
@@ -193,8 +185,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     intro N hN
     have := Summable.tsum_le_tsum (hfle N hN) (hsumall N) ((summable_geometric_two).mul_left _)
     rw [tsum_mul_left, tsum_geometric_two] at this
-    have e : 2 / A N * 2 = 4 / A N := by ring
-    simp only [hT]; linarith
+    grind
   have hS : ∀ N, ∑' n, f n = ∑ n ∈ Finset.range N, f n + T N := by
     intro N
     induction N with
@@ -218,9 +209,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     have hsum' : ∑ n ∈ Finset.range N, f n = ∑ n ∈ Finset.range N, 1 / (cZ b n : ℝ) := by
       apply Finset.sum_congr rfl; intro n _; simp only [hf, hcR]
     simp only [hI, Int.cast_sub, Int.cast_mul, Int.cast_natCast]
-    rw [h2, ← hsum']
-    have : T N = p / d - ∑ n ∈ Finset.range N, f n := by linarith
-    rw [this]; field_simp
+    grind
   have hIrec : ∀ N, I (N + 1) = cZ b N * I N - d * D b N := by
     intro N; simp only [hI, P, D, Finset.prod_range_succ]; ring
   have hDabs : ∀ N, |(D b N : ℝ)| ≤ ((B : ℝ) + 1) ^ N * (A N / 2) := by
@@ -283,8 +272,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     have : (d : ℝ) * D b N * ((A N + b N - 1) * T N - 1) = 0 := by
       rw [← hdiff, hz]; simp
     have hdD : (d : ℝ) * D b N ≠ 0 := mul_ne_zero hd.ne' (by exact_mod_cast hDne N)
-    have := (mul_eq_zero.mp this).resolve_left hdD
-    linarith
+    grind
   -- contradiction
   have k0 := hkey N1 le_rfl
   have k1 := hkey (N1 + 1) (by omega)
@@ -310,7 +298,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     have : M ≤ (d : ℝ) * M * ((B : ℝ) + 1) ^ N1 := by
       have hM0 : 0 ≤ M := by positivity
       nlinarith [mul_le_mul hd1 hpow zero_le_one (by linarith)]
-    linarith
+    grind
   have hb0 := abs_le.mp (hB N1)
   have hb1 := abs_le.mp (hB (N1 + 1))
   have hBn : (0 : ℝ) ≤ B := by positivity
@@ -326,7 +314,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     have h3 : A N1 * (2 * b N1 - 1) ≤ - A N1 := by linarith
     have h4 : -((B : ℝ) + 1) ^ 2 ≤ b (N1 + 1) - 1 - (b N1) ^ 2 + b N1 := by
       have : ((B : ℝ) + 1) ^ 2 = B ^ 2 + 2 * B + 1 := by ring
-      linarith [hb0.1, hb1.1]
+      grind
     have : (0 : ℝ) ≤ ((B : ℝ) + 1) ^ 2 := by positivity
     linarith
   · have h1 : (1 : ℝ) ≤ b N1 := by exact_mod_cast hpos
@@ -335,8 +323,7 @@ theorem main (b : ℕ → ℤ) (hbu : BddAbove (Set.range b)) (hbl : BddBelow (S
     have h3 : A N1 ≤ A N1 * (2 * b N1 - 1) := by linarith
     have h4 : b (N1 + 1) - 1 - (b N1) ^ 2 + b N1 ≤ ((B : ℝ) + 1) ^ 2 := by
       have : ((B : ℝ) + 1) ^ 2 = B ^ 2 + 2 * B + 1 := by ring
-      have : (0 : ℝ) ≤ (b N1) ^ 2 := sq_nonneg _
-      linarith [hb0.2, hb1.2]
+      nlinarith
     have : (0 : ℝ) ≤ ((B : ℝ) + 1) ^ 2 := by positivity
     linarith
 
@@ -344,9 +331,6 @@ end OMA264
 
 theorem OMA.solution : type_of% @Erdos264.erdos_264.variants.example := by
   intro b hbu hbl h0 _
-  have hc : ∀ n, OMA264.cZ b n ≠ 0 := by
-    intro n h
-    apply h0
-    exact ⟨n, by simpa [OMA264.cZ] using h⟩
+  have hc : ∀ n, OMA264.cZ b n ≠ 0 := by tauto
   have := OMA264.main b hbu hbl hc
   simpa [OMA264.A] using this

@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a308066
-import Mathlib
 
 /-!
 # A308066: Barker's recurrence
@@ -86,14 +85,8 @@ theorem I3_dE (r j : ℕ) (hj : 1 ≤ j) :
   split_ifs with h
   · rw [Finset.sum_eq_single (r / 2 - 2 * j)]
     · rw [if_pos (by omega)]
-    · intro b hb hne
-      rw [Finset.mem_range] at hb
-      rw [if_neg (by omega)]
-    · intro hn
-      exfalso
-      apply hn
-      rw [Finset.mem_range]
-      omega
+    · grind
+    · grind
   · refine Finset.sum_eq_zero fun u hu => ?_
     rw [Finset.mem_range] at hu
     rw [if_neg (by omega)]
@@ -110,25 +103,19 @@ theorem cnt8 (r K : ℕ) :
 theorem deg8 (r : ℕ) : H3 dE r 1 = D8 r := by
   unfold H3 D8
   rw [Finset.sum_congr rfl fun s _ => I3_dE r (1 + s) (by omega), cnt8]
-  split_ifs <;> omega
+  grind
 
 theorem sliceE (r : ℕ) : I3 wE (r + 3) 1 = 0 := by
   unfold I3 wE
-  exact Finset.sum_eq_zero fun u _ => if_neg (by omega)
+  simp
 
 theorem sliceO (r : ℕ) : I3 wO (r + 3) 1 = if r % 4 = 0 then 1 else 0 := by
   unfold I3 wO
   by_cases h : r % 2 = 0
   · rw [Finset.sum_eq_single (r / 2)]
     · split_ifs <;> omega
-    · intro b hb hne
-      rw [Finset.mem_range] at hb
-      rw [if_neg (by omega)]
-    · intro hn
-      exfalso
-      apply hn
-      rw [Finset.mem_range]
-      omega
+    · grind
+    · simp
   · rw [Finset.sum_eq_zero fun u hu => by rw [Finset.mem_range] at hu; rw [if_neg (by omega)],
       if_neg (by omega)]
 
@@ -145,11 +132,11 @@ theorem relO (r : ℕ) : O (r + 3) = E r + D8 r + (if r % 4 = 0 then 1 else 0) :
 theorem relA (r : ℕ) : E (r + 6) = E r + D8 r + J 0 r + J 4 r := by
   rw [show r + 6 = r + 3 + 3 by omega, relE, relO]
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem relD8 (r : ℕ) : 8 * D8 r + 4 * J 4 r = r * J 0 r + r * J 4 r := by
   unfold D8 J
-  split_ifs <;> omega
+  grind
 
 theorem relU (r : ℕ) :
     J 0 r + J 1 r + J 2 r + J 3 r + J 4 r + J 5 r + J 6 r + J 7 r = 1 := by
@@ -158,35 +145,35 @@ theorem relU (r : ℕ) :
 
 theorem relS0 (r : ℕ) : J 0 (r + 1) = J 7 r := by
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem relS1 (r : ℕ) : J 1 (r + 1) = J 0 r := by
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem relS2 (r : ℕ) : J 2 (r + 1) = J 1 r := by
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem relS3 (r : ℕ) : J 3 (r + 1) = J 2 r := by
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem relS4 (r : ℕ) : J 4 (r + 1) = J 3 r := by
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem relS5 (r : ℕ) : J 5 (r + 1) = J 4 r := by
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem relS6 (r : ℕ) : J 6 (r + 1) = J 5 r := by
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem relS7 (r : ℕ) : J 7 (r + 1) = J 6 r := by
   unfold J
-  split_ifs <;> omega
+  grind
 
 theorem a_eq (n : ℕ) : OMA.S_oeis_a308066.a n = E n := by
   unfold OMA.S_oeis_a308066.a E H3
@@ -289,22 +276,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a308066.main := by
     exact_mod_cast PA308066.relU (m + 10)
   have hU_11 : (PA308066.J 0 (m + 11) : ℚ) + PA308066.J 1 (m + 11) + PA308066.J 2 (m + 11) + PA308066.J 3 (m + 11) + PA308066.J 4 (m + 11) + PA308066.J 5 (m + 11) + PA308066.J 6 (m + 11) + PA308066.J 7 (m + 11) = 1 := by
     exact_mod_cast PA308066.relU (m + 11)
-  linear_combination ((1 : ℚ)) * hA_0 + ((-1 : ℚ)) * hA_4 + ((-1 : ℚ)) * hA_8 + ((1 : ℚ)) * hA_12 + ((1 / 8 : ℚ))
-    * hD8_0 + ((-1 / 8 : ℚ)) * hD8_4 + ((-1 / 8 : ℚ)) * hD8_8 + ((1 / 8 : ℚ)) * hD8_12 + ((1 / 2
-    : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hS0_2 + ((-1 / 2 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hS0_3 +
-    ((-5 / 2 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hS0_10 + ((5 / 2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) *
-    hS0_11 + ((-1 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hS1_0 + ((1 / 2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ))
-    * hS1_2 + ((1 : ℚ)) * hS1_4 + ((2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hS1_8 + ((-5 / 2 : ℚ) +
-    (-1 / 8 : ℚ) * (m : ℚ)) * hS1_10 + ((-1 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hS2_1 + ((1 / 2 :
-    ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hS2_2 + ((1 : ℚ)) * hS2_5 + ((2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ))
-    * hS2_9 + ((-5 / 2 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hS2_10 + ((-1 / 2 : ℚ)) * hS3_2 + ((1 :
-    ℚ)) * hS3_6 + ((-1 / 2 : ℚ)) * hS3_10 + ((1 / 2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hS4_2 + ((-1
-    : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hS4_3 + ((1 : ℚ)) * hS4_7 + ((-5 / 2 : ℚ) + (-1 / 8 : ℚ) *
-    (m : ℚ)) * hS4_10 + ((2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hS4_11 + ((-1 / 2 : ℚ) + (-1 / 8 :
-    ℚ) * (m : ℚ)) * hS5_0 + ((1 / 2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hS5_2 + ((5 / 2 : ℚ) + (1 /
-    8 : ℚ) * (m : ℚ)) * hS5_8 + ((-5 / 2 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hS5_10 + ((-1 / 2 : ℚ)
-    + (-1 / 8 : ℚ) * (m : ℚ)) * hS6_1 + ((1 / 2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hS6_2 + ((5 / 2
-    : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hS6_9 + ((-5 / 2 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hS6_10 +
-    ((1 / 2 : ℚ) + (1 / 8 : ℚ) * (m : ℚ)) * hU_2 + ((-1 / 2 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) *
-    hU_3 + ((-5 / 2 : ℚ) + (-1 / 8 : ℚ) * (m : ℚ)) * hU_10 + ((5 / 2 : ℚ) + (1 / 8 : ℚ) * (m :
-    ℚ)) * hU_11
+  grind

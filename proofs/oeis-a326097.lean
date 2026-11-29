@@ -1,28 +1,29 @@
 import OMAStatements.S_oeis_a326097
 import Mathlib
+open Finset Nat Int
 
 namespace OMA.S_oeis_a326097
 
 private noncomputable def egf (f : ℕ → ℤ) : PowerSeries ℚ :=
-  PowerSeries.mk (fun n => (f n : ℚ) / (Nat.factorial n : ℚ))
+  PowerSeries.mk (fun n => (f n : ℚ) / (factorial n : ℚ))
 
 private def hmul (f g : ℕ → ℤ) (n : ℕ) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℤ) * f k * g (n - k)
+  ∑ k ∈ range (n + 1), (choose n k : ℤ) * f k * g (n - k)
 
 private lemma egf_mul (f g : ℕ → ℤ) : egf f * egf g = egf (hmul f g) := by
   ext n
   simp only [egf, PowerSeries.coeff_mul, PowerSeries.coeff_mk,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ (f := fun i j =>
-      ((f i : ℚ) / (Nat.factorial i : ℚ)) * ((g j : ℚ) / (Nat.factorial j : ℚ))) n]
+      ((f i : ℚ) / (factorial i : ℚ)) * ((g j : ℚ) / (factorial j : ℚ))) n]
   simp only [hmul, Int.cast_sum, Int.cast_mul, Int.cast_natCast, Finset.sum_div]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  have hch : (Nat.choose n k : ℚ) * (Nat.factorial k : ℚ) * (Nat.factorial (n - k) : ℚ) =
-      (Nat.factorial n : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkn
-  have hfk : (Nat.factorial k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
-  have hfnk : (Nat.factorial (n - k) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (n - k))
-  have hfn : (Nat.factorial n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+  have hch : (choose n k : ℚ) * (factorial k : ℚ) * (factorial (n - k) : ℚ) =
+      (factorial n : ℚ) := by
+    exact_mod_cast choose_mul_factorial_mul_factorial hkn
+  have hfk : (factorial k : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero k)
+  have hfnk : (factorial (n - k) : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero (n - k))
+  have hfn : (factorial n : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero n)
   field_simp [hfk, hfnk, hfn]
   rw [← hch]; ring
 
@@ -33,23 +34,23 @@ private lemma egf_sub (f g : ℕ → ℤ) : egf f - egf g = egf (fun n => f n - 
 private lemma egf_deriv (f : ℕ → ℤ) :
     PowerSeries.derivative ℚ (egf f) = egf (fun n => f (n + 1)) := by
   ext n
-  simp only [egf, PowerSeries.coeff_derivative, PowerSeries.coeff_mk, Nat.factorial_succ,
+  simp only [egf, PowerSeries.coeff_derivative, PowerSeries.coeff_mk, factorial_succ,
     Nat.cast_mul]
-  have h1 : ((n + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
-  have h2 : (Nat.factorial n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+  have h1 : ((n + 1 : ℕ) : ℚ) ≠ 0 := cast_ne_zero.mpr (succ_ne_zero n)
+  have h2 : (factorial n : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero n)
   field_simp [h1, h2]
   push_cast; ring
 
 private lemma egf_one_add_X_pow (n : ℕ) :
     (1 + PowerSeries.X : PowerSeries ℚ) ^ n =
-    egf (fun k => (Nat.factorial k * Nat.choose n k : ℤ)) := by
+    egf (fun k => (factorial k * choose n k : ℤ)) := by
   ext k
   have hpoly : ((1 + PowerSeries.X : PowerSeries ℚ) ^ n) =
       (((1 + Polynomial.X : Polynomial ℚ) ^ n : Polynomial ℚ) : PowerSeries ℚ) := by
     simp
   rw [hpoly, Polynomial.coeff_coe, Polynomial.coeff_one_add_X_pow]
   simp only [egf, PowerSeries.coeff_mk]
-  have hfk : (Nat.factorial k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+  have hfk : (factorial k : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero k)
   push_cast
   field_simp [hfk]
 
@@ -57,10 +58,10 @@ private def hdivpow (f : ℕ → ℤ) : ℕ → ℕ → ℤ
   | 0, n => if n = 0 then 1 else 0
   | _ + 1, 0 => 0
   | m + 1, n + 1 =>
-      ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
+      ∑ k ∈ range (n + 1), (choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
 
 private lemma egf_hdivpow (f : ℕ → ℤ) (hf0 : f 0 = 0) :
-    ∀ m : ℕ, (1 / (Nat.factorial m : ℚ)) • (egf f) ^ m = egf (hdivpow f m) := by
+    ∀ m : ℕ, (1 / (factorial m : ℚ)) • (egf f) ^ m = egf (hdivpow f m) := by
   intro m
   induction m with
   | zero =>
@@ -76,20 +77,20 @@ private lemma egf_hdivpow (f : ℕ → ℤ) (hf0 : f 0 = 0) :
         map_pow, egf, PowerSeries.constantCoeff_mk, hf0, Int.cast_zero, Nat.factorial_zero,
         Nat.cast_one, div_one, zero_pow (Nat.succ_ne_zero m), mul_zero, hdivpow]
     | succ n =>
-      have hderiv : PowerSeries.derivative ℚ ((1 / (Nat.factorial (m + 1) : ℚ)) • (egf f) ^ (m + 1)) =
+      have hderiv : PowerSeries.derivative ℚ ((1 / (factorial (m + 1) : ℚ)) • (egf f) ^ (m + 1)) =
           egf (hmul (fun k => f (k + 1)) (hdivpow f m)) := by
         have hsmul : ∀ (c : ℚ) (F : PowerSeries ℚ),
             PowerSeries.derivative ℚ (c • F) = c • PowerSeries.derivative ℚ F := by
           intro c F; ext k
           simp only [PowerSeries.coeff_derivative, PowerSeries.coeff_smul, smul_eq_mul]; ring
         rw [hsmul, PowerSeries.derivative_pow, Nat.add_sub_cancel, ← smul_mul_assoc]
-        have hsc : (1 / (Nat.factorial (m + 1) : ℚ)) • (((m + 1 : ℕ) : PowerSeries ℚ) * (egf f) ^ m) =
+        have hsc : (1 / (factorial (m + 1) : ℚ)) • (((m + 1 : ℕ) : PowerSeries ℚ) * (egf f) ^ m) =
             (1 / (Nat.factorial m : ℚ)) • (egf f) ^ m := by
           ext k
           rw [PowerSeries.coeff_smul, PowerSeries.coeff_smul, ← nsmul_eq_mul, map_nsmul]
           simp only [smul_eq_mul, nsmul_eq_mul, Nat.factorial_succ, Nat.cast_mul]
-          have h1 : ((m + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero m)
-          have h2 : (Nat.factorial m : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
+          have h1 : ((m + 1 : ℕ) : ℚ) ≠ 0 := cast_ne_zero.mpr (succ_ne_zero m)
+          have h2 : (factorial m : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero m)
           field_simp [h1, h2]
         rw [hsc, ih, egf_deriv, egf_mul,
           show hmul (hdivpow f m) (fun k => f (k + 1)) = hmul (fun k => f (k + 1)) (hdivpow f m) from by
@@ -97,7 +98,7 @@ private lemma egf_hdivpow (f : ℕ → ℤ) (hf0 : f 0 = 0) :
             have := congr_arg (PowerSeries.coeff r) (mul_comm (egf (hdivpow f m)) (egf (fun k => f (k + 1))))
             rw [egf_mul, egf_mul] at this
             simp only [egf, PowerSeries.coeff_mk] at this
-            have hfr : (Nat.factorial r : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero r)
+            have hfr : (factorial r : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero r)
             have hq : (hmul (hdivpow f m) (fun k => f (k + 1)) r : ℚ) =
                 (hmul (fun k => f (k + 1)) (hdivpow f m) r : ℚ) := by
               exact (div_left_inj' hfr).mp this
@@ -107,14 +108,14 @@ private lemma egf_hdivpow (f : ℕ → ℤ) (hf0 : f 0 = 0) :
       simp only [egf, PowerSeries.coeff_mk, hmul] at hc
       simp only [egf, PowerSeries.coeff_mk, hdivpow]
       rw [Nat.factorial_succ n, Nat.cast_mul]
-      have h1 : ((n + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
-      have h2 : (Nat.factorial n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+      have h1 : ((n + 1 : ℕ) : ℚ) ≠ 0 := cast_ne_zero.mpr (succ_ne_zero n)
+      have h2 : (factorial n : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero n)
       have hcast : ((n : ℚ) + 1) = ((n + 1 : ℕ) : ℚ) := by push_cast; ring
       rw [hcast] at hc
-      have hc' : PowerSeries.coeff (n + 1) ((1 / (Nat.factorial (m + 1) : ℚ)) •
-            (PowerSeries.mk fun n => (f n : ℚ) / (Nat.factorial n : ℚ)) ^ (m + 1)) =
-          ((∑ x ∈ Finset.range (n + 1), (Nat.choose n x : ℤ) * f (x + 1) * hdivpow f m (n - x) : ℤ) : ℚ) /
-            (((n + 1 : ℕ) : ℚ) * (Nat.factorial n : ℚ)) := by
+      have hc' : PowerSeries.coeff (n + 1) ((1 / (factorial (m + 1) : ℚ)) •
+            (PowerSeries.mk fun n => (f n : ℚ) / (factorial n : ℚ)) ^ (m + 1)) =
+          ((∑ x ∈ range (n + 1), (choose n x : ℤ) * f (x + 1) * hdivpow f m (n - x) : ℤ) : ℚ) /
+            (((n + 1 : ℕ) : ℚ) * (factorial n : ℚ)) := by
         rw [eq_div_iff (mul_ne_zero h1 h2), ← mul_assoc, hc, div_mul_cancel₀ _ h2]
       exact hc'
 
@@ -128,7 +129,7 @@ private lemma hdivpow_eq_zero_of_lt (f : ℕ → ℤ) : ∀ m n : ℕ, n < m →
     | zero => rfl
     | succ n =>
       simp only [hdivpow]
-      refine Finset.sum_eq_zero fun k hk => ?_
+      refine sum_eq_zero fun k hk => ?_
       have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       rw [ih (n - k) (by omega), mul_zero]
 
@@ -137,13 +138,13 @@ private lemma hdivpow_one (f : ℕ → ℤ) (n : ℕ) (hn : 1 ≤ n) : hdivpow f
   | zero => omega
   | succ n =>
     simp only [hdivpow]
-    rw [Finset.sum_eq_single n]
+    rw [sum_eq_single n]
     · simp
     · intro k hk hkne
       have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       have : n - k ≠ 0 := by omega
       simp [this]
-    · intro h; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self n)) h
+    · intro h; exact absurd (mem_range.mpr (lt_succ_self n)) h
 
 private lemma hdivpow_congr_mod2 {f1 f2 : ℕ → ℤ} (h : ∀ k, f1 k % 2 = f2 k % 2) :
     ∀ m n : ℕ, hdivpow f1 m n % 2 = hdivpow f2 m n % 2 := by
@@ -156,11 +157,11 @@ private lemma hdivpow_congr_mod2 {f1 f2 : ℕ → ℤ} (h : ∀ k, f1 k % 2 = f2
     | zero => simp [hdivpow]
     | succ n =>
       simp only [hdivpow]
-      rw [Finset.sum_int_mod]; conv_rhs => rw [Finset.sum_int_mod]
+      rw [sum_int_mod]; conv_rhs => rw [sum_int_mod]
       congr 1
-      refine Finset.sum_congr rfl fun k _ => ?_
-      conv_lhs => rw [Int.mul_emod, Int.mul_emod (Nat.choose n k : ℤ), h (k + 1), ih (n - k)]
-      conv_rhs => rw [Int.mul_emod, Int.mul_emod (Nat.choose n k : ℤ)]
+      refine sum_congr rfl fun k _ => ?_
+      conv_lhs => rw [mul_emod, mul_emod (choose n k : ℤ), h (k + 1), ih (n - k)]
+      conv_rhs => rw [mul_emod, mul_emod (choose n k : ℤ)]
 
 private lemma hdivpow_depends_below {f1 f2 : ℕ → ℤ} :
     ∀ m n : ℕ, 2 ≤ m → (∀ j < n, f1 j % 2 = f2 j % 2) →
@@ -174,9 +175,9 @@ private lemma hdivpow_depends_below {f1 f2 : ℕ → ℤ} :
     | zero => simp [hdivpow]
     | succ n =>
       simp only [hdivpow]
-      rw [Finset.sum_int_mod]; conv_rhs => rw [Finset.sum_int_mod]
+      rw [sum_int_mod]; conv_rhs => rw [sum_int_mod]
       congr 1
-      refine Finset.sum_congr rfl fun k hk => ?_
+      refine sum_congr rfl fun k hk => ?_
       have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       by_cases hkn_eq : k = n
       · subst hkn_eq
@@ -190,14 +191,14 @@ private lemma hdivpow_depends_below {f1 f2 : ℕ → ℤ} :
             rw [hdivpow_one f1 (n - k) (by omega), hdivpow_one f2 (n - k) (by omega)]
             exact hbelow (n - k) (by omega)
           · exact ih (n - k) (by omega) (fun j hj => hbelow j (by omega))
-        conv_lhs => rw [Int.mul_emod, Int.mul_emod (Nat.choose n k : ℤ), h1, h2]
-        conv_rhs => rw [Int.mul_emod, Int.mul_emod (Nat.choose n k : ℤ)]
+        conv_lhs => rw [mul_emod, mul_emod (choose n k : ℤ), h1, h2]
+        conv_rhs => rw [mul_emod, mul_emod (choose n k : ℤ)]
 
 private def hcosh (f : ℕ → ℤ) (n : ℕ) : ℤ :=
-  ∑ m ∈ Finset.range (n + 1), if Even m then hdivpow f m n else 0
+  ∑ m ∈ range (n + 1), if Even m then hdivpow f m n else 0
 
 private def hsinh (f : ℕ → ℤ) (n : ℕ) : ℤ :=
-  ∑ m ∈ Finset.range (n + 1), if Odd m then hdivpow f m n else 0
+  ∑ m ∈ range (n + 1), if Odd m then hdivpow f m n else 0
 
 private lemma hcosh_zero (f : ℕ → ℤ) : hcosh f 0 = 1 := by
   simp [hcosh, hdivpow]
@@ -208,36 +209,36 @@ private lemma hsinh_zero (f : ℕ → ℤ) : hsinh f 0 = 0 := by
 private lemma hcosh_succ (f : ℕ → ℤ) (n : ℕ) :
     hcosh f (n + 1) = hmul (fun k => f (k + 1)) (hsinh f) n := by
   simp only [hcosh, hmul, hsinh]
-  rw [Finset.sum_range_succ']
-  simp only [hdivpow, Nat.succ_ne_zero, ↓reduceIte, ite_self, add_zero]
+  rw [sum_range_succ']
+  simp only [hdivpow, succ_ne_zero, ↓reduceIte, ite_self, add_zero]
   have hswap :
-      (∑ m ∈ Finset.range (n + 1),
+      (∑ m ∈ range (n + 1),
         if Even (m + 1) then
-          ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
+          ∑ k ∈ range (n + 1), (choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
         else 0) =
-      ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℤ) * f (k + 1) *
-        ∑ m ∈ Finset.range (n + 1), if Odd m then hdivpow f m (n - k) else 0 := by
+      ∑ k ∈ range (n + 1), (choose n k : ℤ) * f (k + 1) *
+        ∑ m ∈ range (n + 1), if Odd m then hdivpow f m (n - k) else 0 := by
     have h1 : ∀ m, (if Even (m + 1) then
-          ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
+          ∑ k ∈ range (n + 1), (choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
         else 0) =
-        ∑ k ∈ Finset.range (n + 1),
-          (Nat.choose n k : ℤ) * f (k + 1) * (if Odd m then hdivpow f m (n - k) else 0) := by
+        ∑ k ∈ range (n + 1),
+          (choose n k : ℤ) * f (k + 1) * (if Odd m then hdivpow f m (n - k) else 0) := by
       intro m
       have hev : Even (m + 1) ↔ Odd m := Nat.even_add_one.trans (by simp [Nat.not_even_iff_odd])
       by_cases ho : Odd m
       · simp [hev.mpr ho, ho]
       · simp [mt hev.mp ho, ho]
     simp_rw [h1]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.mul_sum]
+    rw [sum_comm]
+    refine sum_congr rfl fun k _ => ?_
+    rw [mul_sum]
   rw [hswap]
-  refine Finset.sum_congr rfl fun k hk => ?_
+  refine sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   congr 1
   symm
-  refine Finset.sum_subset (Finset.range_mono (by omega)) fun m _ hm => ?_
-  simp only [Finset.mem_range, not_lt] at hm
+  refine sum_subset (range_mono (by omega)) fun m _ hm => ?_
+  simp only [mem_range, not_lt] at hm
   split_ifs
   · exact hdivpow_eq_zero_of_lt f m (n - k) (by omega)
   · rfl
@@ -245,20 +246,20 @@ private lemma hcosh_succ (f : ℕ → ℤ) (n : ℕ) :
 private lemma hsinh_succ (f : ℕ → ℤ) (n : ℕ) :
     hsinh f (n + 1) = hmul (fun k => f (k + 1)) (hcosh f) n := by
   simp only [hsinh, hmul, hcosh]
-  rw [Finset.sum_range_succ']
+  rw [sum_range_succ']
   simp only [Nat.not_odd_zero, ↓reduceIte, add_zero, hdivpow]
   have hswap :
-      (∑ m ∈ Finset.range (n + 1),
+      (∑ m ∈ range (n + 1),
         if Odd (m + 1) then
-          ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
+          ∑ k ∈ range (n + 1), (choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
         else 0) =
-      ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℤ) * f (k + 1) *
-        ∑ m ∈ Finset.range (n + 1), if Even m then hdivpow f m (n - k) else 0 := by
+      ∑ k ∈ range (n + 1), (choose n k : ℤ) * f (k + 1) *
+        ∑ m ∈ range (n + 1), if Even m then hdivpow f m (n - k) else 0 := by
     have h1 : ∀ m, (if Odd (m + 1) then
-          ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
+          ∑ k ∈ range (n + 1), (choose n k : ℤ) * f (k + 1) * hdivpow f m (n - k)
         else 0) =
-        ∑ k ∈ Finset.range (n + 1),
-          (Nat.choose n k : ℤ) * f (k + 1) * (if Even m then hdivpow f m (n - k) else 0) := by
+        ∑ k ∈ range (n + 1),
+          (choose n k : ℤ) * f (k + 1) * (if Even m then hdivpow f m (n - k) else 0) := by
       intro m
       have hod : Odd (m + 1) ↔ Even m := by
         rw [Nat.odd_add_one, Nat.not_odd_iff_even]
@@ -266,16 +267,16 @@ private lemma hsinh_succ (f : ℕ → ℤ) (n : ℕ) :
       · simp [hod.mpr he, he]
       · simp [mt hod.mp he, he]
     simp_rw [h1]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.mul_sum]
+    rw [sum_comm]
+    refine sum_congr rfl fun k _ => ?_
+    rw [mul_sum]
   rw [hswap]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   congr 1
   symm
-  refine Finset.sum_subset (Finset.range_mono (by omega)) fun m _ hm => ?_
-  simp only [Finset.mem_range, not_lt] at hm
+  refine sum_subset (range_mono (by omega)) fun m _ hm => ?_
+  simp only [mem_range, not_lt] at hm
   split_ifs
   · exact hdivpow_eq_zero_of_lt f m (n - k) (by omega)
   · rfl
@@ -298,13 +299,13 @@ private lemma sum_choose_mod4_even :
       · decide
       · decide
       · have hemp : (Finset.range 5).filter (fun k => k % 4 = r) = ∅ := by
-          ext k; simp only [Finset.mem_filter, Finset.mem_range, Finset.notMem_empty, iff_false]
+          ext k; simp only [mem_filter, mem_range, notMem_empty, iff_false]
           omega
         simp [hemp]
     · have hge4 : 4 ≤ n := by omega
       by_cases hr4 : 4 ≤ r
       · have hemp : (Finset.range (n + 2)).filter (fun k => k % 4 = r) = ∅ := by
-          ext k; simp only [Finset.mem_filter, Finset.mem_range, Finset.notMem_empty, iff_false]
+          ext k; simp only [mem_filter, mem_range, notMem_empty, iff_false]
           omega
         simp [hemp]
       · have hsplit :
@@ -312,41 +313,41 @@ private lemma sum_choose_mod4_even :
             (∑ k ∈ (Finset.range (n + 1)).filter (fun k => k % 4 = r), (Nat.choose n k : ℤ)) +
             (∑ j ∈ (Finset.range (n + 1)).filter (fun j => j % 4 = (r + 3) % 4), (Nat.choose n j : ℤ)) := by
           clear ih
-          have hL : (∑ k ∈ Finset.range (n + 2),
-                if k % 4 = r then (Nat.choose (n + 1) k : ℤ) else 0) =
+          have hL : (∑ k ∈ range (n + 2),
+                if k % 4 = r then (choose (n + 1) k : ℤ) else 0) =
               (if 0 % 4 = r then (1 : ℤ) else 0) +
-              ∑ j ∈ Finset.range (n + 1),
-                if (j + 1) % 4 = r then ((Nat.choose n j : ℤ) + (Nat.choose n (j + 1) : ℤ)) else 0 := by
-            rw [Finset.sum_range_succ', add_comm]
+              ∑ j ∈ range (n + 1),
+                if (j + 1) % 4 = r then ((choose n j : ℤ) + (choose n (j + 1) : ℤ)) else 0 := by
+            rw [sum_range_succ', add_comm]
             simp only [Nat.choose_zero_right, Nat.cast_one]
             congr 1
-          have hR1 : (∑ k ∈ Finset.range (n + 1), if k % 4 = r then (Nat.choose n k : ℤ) else 0) =
+          have hR1 : (∑ k ∈ range (n + 1), if k % 4 = r then (choose n k : ℤ) else 0) =
               (if 0 % 4 = r then (1 : ℤ) else 0) +
-              ∑ j ∈ Finset.range (n + 1),
-                if (j + 1) % 4 = r then (Nat.choose n (j + 1) : ℤ) else 0 := by
-            rw [Finset.sum_range_succ' (n := n), add_comm]
+              ∑ j ∈ range (n + 1),
+                if (j + 1) % 4 = r then (choose n (j + 1) : ℤ) else 0 := by
+            rw [sum_range_succ' (n := n), add_comm]
             simp only [Nat.choose_zero_right, Nat.cast_one]
             congr 1
-            rw [Finset.sum_range_succ]; simp
-          have hR2 : (∑ j ∈ Finset.range (n + 1),
-                if j % 4 = (r + 3) % 4 then (Nat.choose n j : ℤ) else 0) =
-              ∑ j ∈ Finset.range (n + 1),
-                if (j + 1) % 4 = r then (Nat.choose n j : ℤ) else 0 := by
-            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [sum_range_succ]; simp
+          have hR2 : (∑ j ∈ range (n + 1),
+                if j % 4 = (r + 3) % 4 then (choose n j : ℤ) else 0) =
+              ∑ j ∈ range (n + 1),
+                if (j + 1) % 4 = r then (choose n j : ℤ) else 0 := by
+            refine sum_congr rfl fun j _ => ?_
             have : (j % 4 = (r + 3) % 4) ↔ ((j + 1) % 4 = r) := by omega
             simp [this]
-          simp only [Finset.sum_filter]
+          simp only [sum_filter]
           rw [hL, hR1, hR2]
-          have hadd : (∑ j ∈ Finset.range (n + 1),
-                if (j + 1) % 4 = r then ((Nat.choose n j : ℤ) + (Nat.choose n (j + 1) : ℤ)) else 0) =
-              (∑ j ∈ Finset.range (n + 1),
-                if (j + 1) % 4 = r then (Nat.choose n j : ℤ) else 0) +
-              (∑ j ∈ Finset.range (n + 1),
-                if (j + 1) % 4 = r then (Nat.choose n (j + 1) : ℤ) else 0) := by
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun j _ => by split_ifs <;> ring
+          have hadd : (∑ j ∈ range (n + 1),
+                if (j + 1) % 4 = r then ((choose n j : ℤ) + (choose n (j + 1) : ℤ)) else 0) =
+              (∑ j ∈ range (n + 1),
+                if (j + 1) % 4 = r then (choose n j : ℤ) else 0) +
+              (∑ j ∈ range (n + 1),
+                if (j + 1) % 4 = r then (choose n (j + 1) : ℤ) else 0) := by
+            rw [← sum_add_distrib]
+            refine sum_congr rfl fun j _ => by split_ifs <;> ring
           rw [hadd]; ring
-        rw [hsplit, Int.add_emod, ih hge4 r, ih hge4 ((r + 3) % 4)]
+        rw [hsplit, add_emod, ih hge4 r, ih hge4 ((r + 3) % 4)]
         norm_num
 
 private def ind4 (r : ℕ) (k : ℕ) : ℤ := if k % 4 = r then 1 else 0
@@ -356,11 +357,11 @@ private lemma hmul_ind4_ind4_even (r s : ℕ) (_hr : r < 4) (hs : s < 4) (n : �
     hmul (ind4 r) (ind4 s) n % 2 = 0 := by
   simp only [hmul, ind4]
   by_cases hmod : (r + s) % 4 = n % 4
-  · have heq : (∑ k ∈ Finset.range (n + 1),
-        (Nat.choose n k : ℤ) * (if k % 4 = r then 1 else 0) * (if (n - k) % 4 = s then 1 else 0)) =
+  · have heq : (∑ k ∈ range (n + 1),
+        (choose n k : ℤ) * (if k % 4 = r then 1 else 0) * (if (n - k) % 4 = s then 1 else 0)) =
         ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k % 4 = r), (Nat.choose n k : ℤ) := by
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl fun k hk => ?_
+      rw [sum_filter]
+      refine sum_congr rfl fun k hk => ?_
       have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       by_cases hkr : k % 4 = r
       · have hnk : (n - k) % 4 = s := by omega
@@ -368,9 +369,9 @@ private lemma hmul_ind4_ind4_even (r s : ℕ) (_hr : r < 4) (hs : s < 4) (n : �
       · simp [hkr]
     rw [heq]
     exact sum_choose_mod4_even n hn r
-  · have hzero : (∑ k ∈ Finset.range (n + 1),
-        (Nat.choose n k : ℤ) * (if k % 4 = r then 1 else 0) * (if (n - k) % 4 = s then 1 else 0)) = 0 := by
-      refine Finset.sum_eq_zero fun k hk => ?_
+  · have hzero : (∑ k ∈ range (n + 1),
+        (choose n k : ℤ) * (if k % 4 = r then 1 else 0) * (if (n - k) % 4 = s then 1 else 0)) = 0 := by
+      refine sum_eq_zero fun k hk => ?_
       have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       by_cases hkr : k % 4 = r
       · have hnk : (n - k) % 4 ≠ s := by omega
@@ -379,50 +380,50 @@ private lemma hmul_ind4_ind4_even (r s : ℕ) (_hr : r < 4) (hs : s < 4) (n : �
     rw [hzero]; norm_num
 
 private lemma hmul_delta_left (c : ℕ) (f : ℕ → ℤ) (n : ℕ) (hcn : c ≤ n) :
-    hmul (delta c) f n = (Nat.choose n c : ℤ) * f (n - c) := by
+    hmul (delta c) f n = (choose n c : ℤ) * f (n - c) := by
   simp only [hmul, delta]
-  rw [Finset.sum_eq_single c]
+  rw [sum_eq_single c]
   · simp
   · intro k _ hkc; simp [hkc]
-  · intro h; exact absurd (Finset.mem_range.mpr (by omega)) h
+  · intro h; exact absurd (mem_range.mpr (by omega)) h
 
 private lemma hmul_delta_right (f : ℕ → ℤ) (c : ℕ) (n : ℕ) (hcn : c ≤ n) :
-    hmul f (delta c) n = (Nat.choose n c : ℤ) * f (n - c) := by
+    hmul f (delta c) n = (choose n c : ℤ) * f (n - c) := by
   simp only [hmul, delta]
-  rw [Finset.sum_eq_single (n - c)]
+  rw [sum_eq_single (n - c)]
   · simp only [show n - (n - c) = c by omega, ↓reduceIte, mul_one]
-    rw [Nat.choose_symm hcn]
+    rw [choose_symm hcn]
   · intro k hk hkne
     have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     have : n - k ≠ c := by omega
     simp [this]
-  · intro h; exact absurd (Finset.mem_range.mpr (by omega)) h
+  · intro h; exact absurd (mem_range.mpr (by omega)) h
 
 private lemma hmul_add_left (f1 f2 g : ℕ → ℤ) (n : ℕ) :
     hmul (fun k => f1 k + f2 k) g n = hmul f1 g n + hmul f2 g n := by
-  simp only [hmul, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun k _ => by ring
+  simp only [hmul, ← sum_add_distrib]
+  refine sum_congr rfl fun k _ => by ring
 
 private lemma hmul_add_right (f g1 g2 : ℕ → ℤ) (n : ℕ) :
     hmul f (fun k => g1 k + g2 k) n = hmul f g1 n + hmul f g2 n := by
-  simp only [hmul, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun k _ => by ring
+  simp only [hmul, ← sum_add_distrib]
+  refine sum_congr rfl fun k _ => by ring
 
 private lemma hmul_congr_mod2 {f1 f2 g1 g2 : ℕ → ℤ} (hf : ∀ k, f1 k % 2 = f2 k % 2)
     (hg : ∀ k, g1 k % 2 = g2 k % 2) (n : ℕ) :
     hmul f1 g1 n % 2 = hmul f2 g2 n % 2 := by
   simp only [hmul]
-  rw [Finset.sum_int_mod]; conv_rhs => rw [Finset.sum_int_mod]
+  rw [sum_int_mod]; conv_rhs => rw [sum_int_mod]
   congr 1
-  refine Finset.sum_congr rfl fun k _ => ?_
-  conv_lhs => rw [Int.mul_emod, Int.mul_emod (Nat.choose n k : ℤ), hf k, hg (n - k)]
-  conv_rhs => rw [Int.mul_emod, Int.mul_emod (Nat.choose n k : ℤ)]
+  refine sum_congr rfl fun k _ => ?_
+  conv_lhs => rw [mul_emod, mul_emod (choose n k : ℤ), hf k, hg (n - k)]
+  conv_rhs => rw [mul_emod, mul_emod (choose n k : ℤ)]
 
 private lemma choose_two_mod2 (n : ℕ) :
-    (Nat.choose n 2 : ℤ) % 2 = if n % 4 = 2 ∨ n % 4 = 3 then 1 else 0 := by
-  rw [Nat.choose_two_right]
+    (choose n 2 : ℤ) % 2 = if n % 4 = 2 ∨ n % 4 = 3 then 1 else 0 := by
+  rw [choose_two_right]
   have h : n * (n - 1) / 2 % 2 = if n % 4 = 2 ∨ n % 4 = 3 then 1 else 0 := by
-    have hq : n = 4 * (n / 4) + n % 4 := (Nat.div_add_mod n 4).symm
+    have hq : n = 4 * (n / 4) + n % 4 := (div_add_mod n 4).symm
     set q := n / 4
     set r := n % 4
     have hr : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := by omega
@@ -492,12 +493,12 @@ private lemma hmul_g0_sg0 (n : ℕ) :
     have hc2 := choose_two_mod2 n
     simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.choose_one_right, Nat.sub_zero,
       add_zero, ind4, cg0]
-    have hmod_c2 : ((Nat.choose n 2 : ℤ) * (if (n - 2) % 4 = 2 then 1 else 0)) % 2 =
+    have hmod_c2 : ((choose n 2 : ℤ) * (if (n - 2) % 4 = 2 then 1 else 0)) % 2 =
         if (n % 4 = 2 ∨ n % 4 = 3) ∧ (n - 2) % 4 = 2 then 1 else 0 := by
-      rw [Int.mul_emod, hc2]; split_ifs <;> omega
+      rw [mul_emod, hc2]; split_ifs <;> omega
     have hmod_n : ((n : ℤ) * (if (n - 1) % 4 = 1 then 1 else 0)) % 2 =
         if n % 2 = 1 ∧ (n - 1) % 4 = 1 then 1 else 0 := by
-      rw [Int.mul_emod]; split_ifs <;> omega
+      rw [mul_emod]; split_ifs <;> omega
     have hsum_mod : ∀ a b c d : ℤ, ((a + b + c) + d) % 2 =
         ((a % 2 + b % 2) + (c % 2 + d % 2)) % 2 := fun _ _ _ _ => by omega
     rw [hsum_mod, h12, hmod_c2, hmod_n]
@@ -543,12 +544,12 @@ private lemma hmul_g0_cg0 (n : ℕ) :
     have h22 := hmul_delta2_delta2_even n hge4
     have hc2 := choose_two_mod2 n
     simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero, add_zero, ind4, sg0]
-    have hmod_c2a : ((Nat.choose n 2 : ℤ) * (if (n - 2) % 4 = 3 then 1 else 0)) % 2 =
+    have hmod_c2a : ((choose n 2 : ℤ) * (if (n - 2) % 4 = 3 then 1 else 0)) % 2 =
         if (n % 4 = 2 ∨ n % 4 = 3) ∧ (n - 2) % 4 = 3 then 1 else 0 := by
-      rw [Int.mul_emod, hc2]; split_ifs <;> omega
-    have hmod_c2b : ((Nat.choose n 2 : ℤ) * (if (n - 2) % 4 = 1 then 1 else 0)) % 2 =
+      rw [mul_emod, hc2]; split_ifs <;> omega
+    have hmod_c2b : ((choose n 2 : ℤ) * (if (n - 2) % 4 = 1 then 1 else 0)) % 2 =
         if (n % 4 = 2 ∨ n % 4 = 3) ∧ (n - 2) % 4 = 1 then 1 else 0 := by
-      rw [Int.mul_emod, hc2]; split_ifs <;> omega
+      rw [mul_emod, hc2]; split_ifs <;> omega
     have hsum_mod : ∀ a b c d e f : ℤ, ((a + b + c) + d + (e + f)) % 2 =
         ((a % 2 + b % 2) + (c % 2 + d % 2) + (e % 2 + f % 2)) % 2 := fun _ _ _ _ _ _ => by omega
     rw [hsum_mod, h13, h22, hmod_c2a, hmod_c2b]
@@ -573,12 +574,12 @@ private lemma hmul_g0x_sg0x (n : ℕ) :
     have h22 := hmul_delta2_delta2_even n hge4
     have hc2 := choose_two_mod2 n
     simp only [ind4, cg0x]
-    have hmod_c2a : ((Nat.choose n 2 : ℤ) * (if (n - 2) % 4 = 3 then 1 else 0)) % 2 =
+    have hmod_c2a : ((choose n 2 : ℤ) * (if (n - 2) % 4 = 3 then 1 else 0)) % 2 =
         if (n % 4 = 2 ∨ n % 4 = 3) ∧ (n - 2) % 4 = 3 then 1 else 0 := by
-      rw [Int.mul_emod, hc2]; split_ifs <;> omega
-    have hmod_c2b : ((Nat.choose n 2 : ℤ) * (if (n - 2) % 4 = 1 then 1 else 0)) % 2 =
+      rw [mul_emod, hc2]; split_ifs <;> omega
+    have hmod_c2b : ((choose n 2 : ℤ) * (if (n - 2) % 4 = 1 then 1 else 0)) % 2 =
         if (n % 4 = 2 ∨ n % 4 = 3) ∧ (n - 2) % 4 = 1 then 1 else 0 := by
-      rw [Int.mul_emod, hc2]; split_ifs <;> omega
+      rw [mul_emod, hc2]; split_ifs <;> omega
     have hsum_mod : ∀ a b c d : ℤ, ((a + b) + (c + d)) % 2 =
         ((a % 2 + b % 2) + (c % 2 + d % 2)) % 2 := fun _ _ _ _ => by omega
     rw [hsum_mod, h13, h22, hmod_c2a, hmod_c2b]
@@ -602,22 +603,22 @@ private lemma hmul_g0x_cg0x (n : ℕ) :
     have h10 := hmul_ind4_ind4_even 1 0 (by omega) (by omega) n hge4
     have hc2 := choose_two_mod2 n
     simp only [ind4, sg0x]
-    have hmod_c2 : ((Nat.choose n 2 : ℤ) * (if (n - 2) % 4 = 0 then 1 else 0)) % 2 =
+    have hmod_c2 : ((choose n 2 : ℤ) * (if (n - 2) % 4 = 0 then 1 else 0)) % 2 =
         if (n % 4 = 2 ∨ n % 4 = 3) ∧ (n - 2) % 4 = 0 then 1 else 0 := by
-      rw [Int.mul_emod, hc2]; split_ifs <;> omega
-    rw [Int.add_emod, h10, hmod_c2]
+      rw [mul_emod, hc2]; split_ifs <;> omega
+    rw [add_emod, h10, hmod_c2]
     split_ifs <;> omega
 
 private lemma hmul_congr_mod2_le {f1 f2 g1 g2 : ℕ → ℤ} (n : ℕ)
     (hf : ∀ k ≤ n, f1 k % 2 = f2 k % 2) (hg : ∀ k ≤ n, g1 k % 2 = g2 k % 2) :
     hmul f1 g1 n % 2 = hmul f2 g2 n % 2 := by
   simp only [hmul]
-  rw [Finset.sum_int_mod]; conv_rhs => rw [Finset.sum_int_mod]
+  rw [sum_int_mod]; conv_rhs => rw [sum_int_mod]
   congr 1
-  refine Finset.sum_congr rfl fun k hk => ?_
+  refine sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  conv_lhs => rw [Int.mul_emod, Int.mul_emod (Nat.choose n k : ℤ), hf k hkn, hg (n - k) (by omega)]
-  conv_rhs => rw [Int.mul_emod, Int.mul_emod (Nat.choose n k : ℤ)]
+  conv_lhs => rw [mul_emod, mul_emod (choose n k : ℤ), hf k hkn, hg (n - k) (by omega)]
+  conv_rhs => rw [mul_emod, mul_emod (choose n k : ℤ)]
 
 private lemma hcosh_hsinh_g0 :
     ∀ n : ℕ, hcosh g0 n % 2 = cg0 n % 2 ∧ hsinh g0 n % 2 = sg0 n % 2 := by
@@ -653,7 +654,7 @@ private lemma hcosh_hsinh_g0x :
 
 private lemma g0_eq_mod2 (k : ℕ) :
     (hcosh g0 k + hsinh g0x k) % 2 = (if k = 0 then 1 else 0) := by
-  rw [Int.add_emod, (hcosh_hsinh_g0 k).1, (hcosh_hsinh_g0x k).2]
+  rw [add_emod, (hcosh_hsinh_g0 k).1, (hcosh_hsinh_g0x k).2]
   simp only [cg0, sg0x]
   split_ifs <;> omega
 
@@ -661,9 +662,9 @@ private theorem main_proved :
     ∀ a : ℕ → ℤ,
       a 0 = 1 →
       (∀ k : ℕ,
-        let A : PowerSeries ℚ := PowerSeries.mk (fun n => (a n : ℚ) / (Nat.factorial n : ℚ))
-        ∑ n ∈ Finset.range (k + 1),
-          (1 / (Nat.factorial n : ℚ)) *
+        let A : PowerSeries ℚ := PowerSeries.mk (fun n => (a n : ℚ) / (factorial n : ℚ))
+        ∑ n ∈ range (k + 1),
+          (1 / (factorial n : ℚ)) *
             PowerSeries.coeff k (((1 + PowerSeries.X) ^ n - A) ^ n) =
         if k = 0 then 1 else 0) →
       ∀ k : ℕ, 3 < k → (a k % 2 = 1 ↔ k % 4 = 2) := by
@@ -671,36 +672,36 @@ private theorem main_proved :
   let g : ℕ → ℤ := fun k => if k = 0 then 0 else a k
   let gx : ℕ → ℤ := fun k => if k = 0 then 0 else if k = 1 then a 1 + 1 else a k
   have hsum_int : ∀ k : ℕ,
-      (∑ n ∈ Finset.range (k + 1),
-        hdivpow (fun j => (Nat.factorial j * Nat.choose n j : ℤ) - a j) n k) =
+      (∑ n ∈ range (k + 1),
+        hdivpow (fun j => (factorial j * choose n j : ℤ) - a j) n k) =
       if k = 0 then 1 else 0 := by
     intro k
     have hk := heq k
     have hterm : ∀ n : ℕ,
-        (1 / (Nat.factorial n : ℚ)) *
+        (1 / (factorial n : ℚ)) *
           PowerSeries.coeff k (((1 + PowerSeries.X) ^ n - egf a) ^ n) =
-        (hdivpow (fun j => (Nat.factorial j * Nat.choose n j : ℤ) - a j) n k : ℚ) /
-          (Nat.factorial k : ℚ) := by
+        (hdivpow (fun j => (factorial j * choose n j : ℤ) - a j) n k : ℚ) /
+          (factorial k : ℚ) := by
       intro n
       have hsub : (1 + PowerSeries.X : PowerSeries ℚ) ^ n - egf a =
-          egf (fun j => (Nat.factorial j * Nat.choose n j : ℤ) - a j) := by
+          egf (fun j => (factorial j * choose n j : ℤ) - a j) := by
         rw [egf_one_add_X_pow, egf_sub]
-      have h0 : ((Nat.factorial 0 * Nat.choose n 0 : ℤ) - a 0) = 0 := by
+      have h0 : ((factorial 0 * choose n 0 : ℤ) - a 0) = 0 := by
         simp [ha0]
       have hdp := congr_arg (PowerSeries.coeff k)
-        (egf_hdivpow (fun j => (Nat.factorial j * Nat.choose n j : ℤ) - a j) h0 n)
+        (egf_hdivpow (fun j => (factorial j * choose n j : ℤ) - a j) h0 n)
       simp only [PowerSeries.coeff_smul, smul_eq_mul, egf, PowerSeries.coeff_mk] at hdp
       rw [hsub]
       exact hdp
-    have hk' : (∑ n ∈ Finset.range (k + 1),
-          (hdivpow (fun j => (Nat.factorial j * Nat.choose n j : ℤ) - a j) n k : ℚ)) /
-        (Nat.factorial k : ℚ) = if k = 0 then 1 else 0 := by
-      rw [Finset.sum_div]
+    have hk' : (∑ n ∈ range (k + 1),
+          (hdivpow (fun j => (factorial j * choose n j : ℤ) - a j) n k : ℚ)) /
+        (factorial k : ℚ) = if k = 0 then 1 else 0 := by
+      rw [sum_div]
       dsimp only [egf] at hterm
       simpa only [hterm] using hk
-    have hfk : (Nat.factorial k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
-    have hq : ((∑ n ∈ Finset.range (k + 1),
-          hdivpow (fun j => (Nat.factorial j * Nat.choose n j : ℤ) - a j) n k : ℤ) : ℚ) =
+    have hfk : (factorial k : ℚ) ≠ 0 := cast_ne_zero.mpr (factorial_ne_zero k)
+    have hq : ((∑ n ∈ range (k + 1),
+          hdivpow (fun j => (factorial j * choose n j : ℤ) - a j) n k : ℤ) : ℚ) =
         ((if k = 0 then (1 : ℤ) else 0 : ℤ) : ℚ) := by
       rw [Int.cast_sum]
       split_ifs at hk' ⊢ with hkz
@@ -713,7 +714,7 @@ private theorem main_proved :
     intro k
     have hsum := hsum_int k
     have hmod_term : ∀ n : ℕ,
-        hdivpow (fun j => (Nat.factorial j * Nat.choose n j : ℤ) - a j) n k % 2 =
+        hdivpow (fun j => (factorial j * choose n j : ℤ) - a j) n k % 2 =
         (if Even n then hdivpow g n k else hdivpow gx n k) % 2 := by
       intro n
       by_cases hev : Even n
@@ -722,50 +723,50 @@ private theorem main_proved :
         rcases j with _ | _ | j
         · simp [g, ha0]
         · obtain ⟨m, rfl⟩ := hev
-          change ((Nat.factorial 1 * Nat.choose (m + m) 1 : ℤ) - a 1) % 2 = g 1 % 2
-          simp only [g, Nat.factorial_one, Nat.choose_one_right,
+          change ((factorial 1 * choose (m + m) 1 : ℤ) - a 1) % 2 = g 1 % 2
+          simp only [g, factorial_one, choose_one_right,
             Nat.cast_one, one_mul, Nat.cast_add]
           omega
-        · simp only [g, Nat.succ_ne_zero, ↓reduceIte]
-          have h2dvd : 2 ∣ Nat.factorial (j + 2) :=
-            Nat.dvd_factorial (by omega) (by omega)
+        · simp only [g, succ_ne_zero, ↓reduceIte]
+          have h2dvd : 2 ∣ factorial (j + 2) :=
+            dvd_factorial (by omega) (by omega)
           obtain ⟨q, hq⟩ := h2dvd
-          have h2eq : ((Nat.factorial (j + 2) * Nat.choose n (j + 2) : ℤ)) =
-              2 * ((q * Nat.choose n (j + 2) : ℕ) : ℤ) := by
+          have h2eq : ((factorial (j + 2) * choose n (j + 2) : ℤ)) =
+              2 * ((q * choose n (j + 2) : ℕ) : ℤ) := by
             push_cast [hq]; ring
           rw [h2eq]; omega
       · simp only [hev, ↓reduceIte]
-        have hodd : Odd n := Nat.not_even_iff_odd.mp hev
+        have hodd : Odd n := not_even_iff_odd.mp hev
         refine hdivpow_congr_mod2 (fun j => ?_) n k
         rcases j with _ | _ | j
         · simp [gx, ha0]
         · obtain ⟨m, rfl⟩ := hodd
-          change ((Nat.factorial 1 * Nat.choose (2 * m + 1) 1 : ℤ) - a 1) % 2 = gx 1 % 2
-          simp only [gx, ↓reduceIte, Nat.factorial_one, Nat.choose_one_right,
+          change ((factorial 1 * choose (2 * m + 1) 1 : ℤ) - a 1) % 2 = gx 1 % 2
+          simp only [gx, ↓reduceIte, factorial_one, choose_one_right,
             Nat.cast_one, one_mul, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
           omega
-        · simp only [gx, Nat.succ_ne_zero, show j + 2 ≠ 1 by omega, ↓reduceIte]
-          have h2dvd : 2 ∣ Nat.factorial (j + 2) :=
-            Nat.dvd_factorial (by omega) (by omega)
+        · simp only [gx, succ_ne_zero, show j + 2 ≠ 1 by omega, ↓reduceIte]
+          have h2dvd : 2 ∣ factorial (j + 2) :=
+            dvd_factorial (by omega) (by omega)
           obtain ⟨q, hq⟩ := h2dvd
-          have h2eq : ((Nat.factorial (j + 2) * Nat.choose n (j + 2) : ℤ)) =
-              2 * ((q * Nat.choose n (j + 2) : ℕ) : ℤ) := by
+          have h2eq : ((factorial (j + 2) * choose n (j + 2) : ℤ)) =
+              2 * ((q * choose n (j + 2) : ℕ) : ℤ) := by
             push_cast [hq]; ring
           rw [h2eq]; omega
     have hcs : hcosh g k + hsinh gx k =
-        ∑ n ∈ Finset.range (k + 1), if Even n then hdivpow g n k else hdivpow gx n k := by
-      simp only [hcosh, hsinh, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun n _ => ?_
+        ∑ n ∈ range (k + 1), if Even n then hdivpow g n k else hdivpow gx n k := by
+      simp only [hcosh, hsinh, ← sum_add_distrib]
+      refine sum_congr rfl fun n _ => ?_
       by_cases hev : Even n
-      · simp [hev, Nat.not_odd_iff_even.mpr hev]
-      · simp [hev, Nat.not_even_iff_odd.mp hev]
-    rw [hcs, Finset.sum_int_mod]
-    have hcongr : (∑ n ∈ Finset.range (k + 1),
+      · simp [hev, not_odd_iff_even.mpr hev]
+      · simp [hev, not_even_iff_odd.mp hev]
+    rw [hcs, sum_int_mod]
+    have hcongr : (∑ n ∈ range (k + 1),
           (if Even n then hdivpow g n k else hdivpow gx n k) % 2) =
-        ∑ n ∈ Finset.range (k + 1),
-          hdivpow (fun j => (Nat.factorial j * Nat.choose n j : ℤ) - a j) n k % 2 := by
-      refine Finset.sum_congr rfl fun n _ => (hmod_term n).symm
-    rw [hcongr, ← Finset.sum_int_mod, hsum]
+        ∑ n ∈ range (k + 1),
+          hdivpow (fun j => (factorial j * choose n j : ℤ) - a j) n k % 2 := by
+      refine sum_congr rfl fun n _ => (hmod_term n).symm
+    rw [hcongr, ← sum_int_mod, hsum]
     split_ifs <;> norm_num
   have hg_eq : ∀ k : ℕ, g k % 2 = g0 k % 2 := by
     intro k
@@ -776,7 +777,7 @@ private theorem main_proved :
       | succ k =>
         have h1 := hmod2_eq (k + 1)
         have h2 := g0_eq_mod2 (k + 1)
-        simp only [Nat.succ_ne_zero, ↓reduceIte] at h1 h2
+        simp only [succ_ne_zero, ↓reduceIte] at h1 h2
         have hgx_below : ∀ j < k + 1, gx j % 2 = g0x j % 2 := by
           intro j hj
           have hgj := ih j hj
@@ -789,9 +790,9 @@ private theorem main_proved :
               simpa [this] using hgj
         have hcosh_eq : hcosh g (k + 1) % 2 = hcosh g0 (k + 1) % 2 := by
           simp only [hcosh]
-          rw [Finset.sum_int_mod]; conv_rhs => rw [Finset.sum_int_mod]
+          rw [sum_int_mod]; conv_rhs => rw [sum_int_mod]
           congr 1
-          refine Finset.sum_congr rfl fun m _ => ?_
+          refine sum_congr rfl fun m _ => ?_
           by_cases hev : Even m
           · simp only [hev, ↓reduceIte]
             by_cases hm0 : m = 0
@@ -805,21 +806,21 @@ private theorem main_proved :
           intro f
           simp only [hsinh]
           have h1_mem : 1 ∈ Finset.range (k + 2) := Finset.mem_range.mpr (by omega)
-          rw [← Finset.add_sum_erase _ _ h1_mem]
+          rw [← add_sum_erase _ _ h1_mem]
           simp only [odd_one, ↓reduceIte, hdivpow_one f (k + 1) (by omega)]
           congr 1
-          rw [Finset.sum_filter]
-          refine Finset.sum_bij_ne_zero (fun m _ _ => m) ?_ ?_ ?_ ?_
-          · intro m hm _; exact Finset.mem_of_mem_erase hm
+          rw [sum_filter]
+          refine sum_bij_ne_zero (fun m _ _ => m) ?_ ?_ ?_ ?_
+          · intro m hm _; exact mem_of_mem_erase hm
           · intro _ _ _ _ _ _ h; exact h
           · intro m hm hne
             have hm1 : m ≠ 1 := by
               intro h; subst h; simp at hne
-            exact ⟨m, Finset.mem_erase.mpr ⟨hm1, hm⟩, by
+            exact ⟨m, mem_erase.mpr ⟨hm1, hm⟩, by
               simp only [ite_ne_right_iff] at hne
               simp [hne.1.1, hne.2], rfl⟩
           · intro m hm hne
-            have hm1 : m ≠ 1 := (Finset.mem_erase.mp hm).1
+            have hm1 : m ≠ 1 := (mem_erase.mp hm).1
             by_cases ho : Odd m
             · have hm3 : 3 ≤ m := by obtain ⟨r, rfl⟩ := ho; omega
               simp [ho, hm3]
@@ -827,9 +828,9 @@ private theorem main_proved :
         have htail_eq :
             (∑ m ∈ (Finset.range (k + 2)).filter (fun m => Odd m ∧ 3 ≤ m), hdivpow gx m (k + 1)) % 2 =
             (∑ m ∈ (Finset.range (k + 2)).filter (fun m => Odd m ∧ 3 ≤ m), hdivpow g0x m (k + 1)) % 2 := by
-          rw [Finset.sum_int_mod]; conv_rhs => rw [Finset.sum_int_mod]
+          rw [sum_int_mod]; conv_rhs => rw [sum_int_mod]
           congr 1
-          refine Finset.sum_congr rfl fun m hm => ?_
+          refine sum_congr rfl fun m hm => ?_
           have hm3 : 3 ≤ m := (Finset.mem_filter.mp hm).2.2
           exact hdivpow_depends_below m (k + 1) (by omega) hgx_below
         rw [hsinh_split gx] at h1
@@ -844,7 +845,7 @@ private theorem main_proved :
         · subst hk0
           simp [g, gx, g0, g0x] at hgx_eq ⊢
           omega
-        · simp only [g, gx, g0, g0x, Nat.succ_ne_zero, ↓reduceIte] at hgx_eq ⊢
+        · simp only [g, gx, g0, g0x, succ_ne_zero, ↓reduceIte] at hgx_eq ⊢
           have hk1 : k + 1 ≠ 1 := by omega
           simp only [hk1, ↓reduceIte, false_or] at hgx_eq ⊢
           exact hgx_eq
