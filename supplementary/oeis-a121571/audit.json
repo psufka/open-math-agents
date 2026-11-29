@@ -1,0 +1,35 @@
+{
+  "greatest_exception": 340250525752,
+  "positive_exceptions": 31332338304,
+  "upstream_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "theorems": [
+    {
+      "theorem": "NoeCertificate.greatest",
+      "source_sha256": "d28ce6ee151404c7946d8a471b1bfec27f336c4d10903aa28dd837b79a6cfd4a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "FourthVerifiedCount.exact",
+      "source_sha256": "dbdda6bc4801230852e91b5baeeb6bea695a53973f957837a0338fba4c098720",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "theorem": "NoeCertificate.complete",
+      "source_sha256": "ec84459e740d5b09256c72d4ca124237c360efb068aeb1236346326dae8501af",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "lean_modules": 9052
+}

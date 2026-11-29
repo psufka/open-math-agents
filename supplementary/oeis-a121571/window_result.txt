@@ -1,0 +1,38 @@
+Verified 118 exact bitset leaves through prefix 83
+k=5 high_misses 0
+k=5 low_misses -1 union_first_zero 110775655 expected_width 110775655
+k=6 high_misses 29
+k6_exception 1417716233
+k6_exception 1417730870
+k6_exception 1417876485
+k6_exception 1417952935
+k6_exception 1417973420
+k6_exception 1418000592
+k6_exception 1418166954
+k6_exception 1418269328
+k6_exception 1418350371
+k6_exception 1418621466
+k6_exception 1418799575
+k6_exception 1418851221
+k6_exception 1419141632
+k6_exception 1419672100
+k6_exception 1419857723
+k6_exception 1420047596
+k6_exception 1420156906
+k6_exception 1420220956
+k6_exception 1420518667
+k6_exception 1420681520
+k6_exception 1421126705
+k6_exception 1421529367
+k6_exception 1421693009
+k6_exception 1421719149
+k6_exception 1422349107
+k6_exception 1422743263
+k6_exception 1426401544
+k6_exception 1427887554
+k6_exception 1429393023
+k=6 low_misses 20066903 union_first_zero 241668872 expected_width 241668872
+k=7 high_misses 16575757
+k=7 low_misses 0 union_first_zero 385448661 expected_width 385448661
+k=8 high_misses 111518998
+k=8 low_misses 0 union_first_zero 531915849 expected_width 531915849

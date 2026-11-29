@@ -1,0 +1,11 @@
+{
+  "project": "lefttosolve2/open-math-agents",
+  "file": "reductions/oeis-a121571.R1.H3.R1.lean",
+  "conclusion": "accepted",
+  "completed_at": "2026-11-29T22:45:53Z",
+  "head_commit": "504d3137d93edc0a7a2a6a0878b1e649fa21a298",
+  "source_sha256": "54ad601baa8288c2d555e2085f053f7cad43b56c49864308d07f35b7d519bd4d",
+  "theorem": "OMA.R_oeis_a121571_R1_H3_R1.main",
+  "kernel_audit": "'OMA.R_oeis_a121571_R1_H3_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "run": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46319032957/job/141522600554"
+}
