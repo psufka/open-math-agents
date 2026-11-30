@@ -1,11 +1,11 @@
 {
-  "base": "95bf2e355bd928dfa965b825b19c93da5b480dbf",
+  "base": "0b309916712037d41fe032ff30774ee57d9ccdd3",
   "cases": {
-    "88-compact-coverage-errors": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H2.R1.H1.lean",
-      "sha256": "6d3a5bfab258de9c9d5ef41c12b05265b4bb5021074c8b1e6b14cadc2c4223a6",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H2.R1.lean",
-      "parent_blob": "ebd22903c4d19e92a14a65bbf89c916c1e510858",
+    "seven-arithmetic-first-errors": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.lean",
+      "sha256": "536ddd0c6dadd2497f98876d6df049a3ebd2dd73c018bec6457c9e4578303890",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H1.R1.lean",
+      "parent_blob": "abae3576a60ddc0380550aa4d74b20cf4267bd1d",
       "last": "OMA.solution",
       "first_errors_only": true
     }
