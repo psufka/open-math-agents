@@ -9,12 +9,12 @@ jobs:
     if: github.repository == 'psufka/open-math-agents'
     name: Point profile / ${{ matrix.case }}
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
-        case: ["six-row-arithmetic", "six-row-classification"]
+        case: ["r152-q2-first-33m"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -49,6 +49,7 @@ jobs:
           cd "$OMA_FC"
           lake exe cache get || lake exe cache get
       - name: Measure immutable declaration boundaries
+        timeout-minutes: 15
         env:
           PROFILE_CASE: ${{ matrix.case }}
         run: |

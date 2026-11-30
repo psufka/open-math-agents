@@ -1,18 +1,11 @@
 {
-  "base": "0b309916712037d41fe032ff30774ee57d9ccdd3",
+  "base": "9cf0516c90c759a518ccb1de6cb3724de52055f8",
   "cases": {
-    "six-row-arithmetic": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H1.R1.H2.lean",
-      "sha256": "5dcfc9f4280968d1cb83786f87a72350182d8019e6fcb3a8782e55ec63ce4ace",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H1.R1.lean",
-      "parent_blob": "58bbbdbf5c0e78fb5d2b990a3507ae2c75e0dc7e",
-      "last": "OMA.solution"
-    },
-    "six-row-classification": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H1.R1.H1.lean",
-      "sha256": "ef418eebebce361f8cdc83d144727ecd75bf1a61ae81328c1973f87ea303b98a",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H1.R1.lean",
-      "parent_blob": "58bbbdbf5c0e78fb5d2b990a3507ae2c75e0dc7e",
+    "r152-q2-first-33m": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H2.R1.H2.R1.H1.lean",
+      "sha256": "6f8cc1f7151b7bfb13fc9e638e3628e7a7aa5f6ddc86d286b119196dbb5cb32f",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H2.R1.H2.R1.lean",
+      "parent_blob": "de141e5b5bddf06a7c5895f569c4709d48d7f6e4",
       "last": "OMA.solution"
     }
   }

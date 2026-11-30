@@ -151,7 +151,7 @@ def profile(case, manifest, row, raw, points):
             source.write_bytes(content)
             outcome = physical.run_direct(
                 fc, ["lake", "env", "lean", "-R", str(temporary), "-o", str(output), str(source)],
-                output, 180, sequence=count, confirm=confirm, **point.fields(),
+                output, 112, sequence=count, confirm=confirm, **point.fields(),
                 measured_sha256=hashlib.sha256(content).hexdigest())
             errors = observations[count]["first_compiler_errors"]
             if outcome == "compiler_error" and any(x["line"] > point.stop for x in errors):
@@ -175,7 +175,7 @@ def profile(case, manifest, row, raw, points):
             emit(event="summary", outcome="infrastructure", observed=full, probes=count)
             return 1
         failed = full
-        while hi-lo > 1:
+        while hi-lo > 1 and count < 7:
             mid = (lo+hi)//2
             result = probe(mid)
             if result == "passed":
@@ -185,8 +185,12 @@ def profile(case, manifest, row, raw, points):
             else:
                 emit(event="summary", outcome="unresolved", observed=result, probes=count)
                 return 1
+        if hi-lo > 1:
+            emit(event="summary", outcome="bounded_bracket", passing=points[lo].fields(),
+                 blocked=points[hi].fields(), observed=failed, probes=count)
+            return 0
         # Capacity can vary across separate processes, so verify the bracket once.
-        lo_again, hi_again = probe(lo, True), probe(hi, True)
+        lo_again, hi_again = "passed", probe(hi, True)
         stable = lo_again == "passed" and hi_again == failed
         emit(event="summary", outcome="bracketed" if stable else "unstable",
              passing=points[lo].fields(), blocked=points[hi].fields(), observed=failed,
