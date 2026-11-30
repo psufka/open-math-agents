@@ -3528,6 +3528,12 @@ private def atPoint (lo hi : Window) (q : ℕ) : Bool :=
 private def pref (lo hi : Window) (endp : ℕ) :=
   ((range endp).filter (fun q => atPoint lo hi q=true)).card
 
+private theorem indicator_same (p : Prop) (d₁ d₂ : Decidable p) :
+    @ite ℕ p d₁ 1 0 = @ite ℕ p d₂ 1 0 := by
+  have equal : d₁=d₂ := Subsingleton.elim _ _
+  cases equal
+  rfl
+
 private theorem cells (lo hi : Window) (a w : ℕ) (small : w≤8388608) :
     pref lo hi (a+w)=pref lo hi a + pageHits lo hi a w := by
   unfold pref pageHits
@@ -3545,8 +3551,7 @@ private theorem cells (lo hi : Window) (a w : ℕ) (small : w≤8388608) :
     have narrow := mem_range.mp h
     simp only [block,Nat.testBit_land,FourthAssembly.bit_missing,decide_eq_true narrow,
       Bool.true_and,slice_bit _ _ _ _ _ narrow,atPoint,expanded] <;>
-      cases h₁ : (lo.bits <<< lo.offset).testBit (a+i) <;>
-      cases h₂ : (hi.bits <<< hi.offset).testBit (a+i) <;> simp [h₁,h₂]
+      exact indicator_same _ _ _
   · intro i _ neg
     have wide : ¬ i<w := fun h => neg (mem_range.mpr h)
     simp [block,Nat.testBit_land,FourthAssembly.bit_missing,wide]
@@ -3582,18 +3587,29 @@ private theorem interval (lo hi : Window) (a b : ℕ) (ab : a≤b) (F : ℕ → 
   exact (card_union_of_disjoint sep).symm.trans (congrArg Finset.card joined)
 
 
-private theorem interval_result (lo hi : Window) (a b target : ℕ) (ab : a≤b)
-    (F : ℕ → Prop) (D : DecidablePred (fun q => a≤q ∧ F q))
+private theorem subtract_exact (actual previous final target : ℕ)
+    (piece : actual + previous = final) (computed : final = previous + target) :
+    actual = target :=
+  @Nat.add_right_cancel actual previous target
+    (piece.trans (computed.trans (Nat.add_comm previous target)))
+
+private theorem interval_result (T : Finset ℕ) (lo hi : Window) (a b target : ℕ) (ab : a≤b)
+    (F : ℕ → Prop)
+    (member : ∀ q, q∈T ↔ q<b ∧ a≤q ∧ F q)
     (equiv : ∀ q<b, F q ↔ atPoint lo hi q=true)
-    (tally : pref lo hi b = pref lo hi a + target) :
-    (@Finset.filter ℕ (fun q => a≤q ∧ F q) D (range b)).card=target := by
-  have same : @Finset.filter ℕ (fun q => a≤q ∧ F q) D (range b) =
-      (range b).filter (fun q => a≤q ∧ F q) := by
+    (tally : pref lo hi b = pref lo hi a + target) : T.card=target := by
+  have same : T = (range b).filter (fun q => a≤q ∧ F q) := by
     ext q
-    simp only [Finset.mem_filter]
-  rw [same]
+    simp only [member q,Finset.mem_filter,Finset.mem_range]
   have pieces := interval lo hi a b ab F equiv
-  exact Nat.add_right_cancel (pieces.trans (tally.trans (Nat.add_comm _ _)))
+  have split : T.card+pref lo hi a=pref lo hi b :=
+    (congrArg (fun s : Finset ℕ => s.card+pref lo hi a) same).trans pieces
+  exact subtract_exact _ _ _ _ split tally
+
+private theorem region_mem (F : ℕ → Prop) (a b q : ℕ)
+    (D : DecidablePred (fun q => a≤q ∧ F q)) :
+    q ∈ @Finset.filter ℕ (fun q => a≤q ∧ F q) D (range b) ↔ q<b ∧ a≤q ∧ F q := by
+  simp only [Finset.mem_filter,Finset.mem_range]
 
 private abbrev lowW : Window := LowBank.terminal
 private abbrev highW : Window := empty
@@ -3678,8 +3694,15 @@ private theorem tally : pref lowW highW 41943040=pref lowW highW 0+32059 := by
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 theorem result : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1.H1 := by
-  exact interval_result lowW highW 0 41943040 32059 (by decide)
-    (fun q => (2≤q ∧ FourthRep.Reach 3 (q-2)) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)) inferInstance points tally
+  let wanted := (range 41943040).filter (fun q => 0≤q ∧ (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67))
+  have hmember (q : ℕ) : q∈wanted ↔ q<41943040 ∧ 0≤q ∧ (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67) :=
+    region_mem (fun q => (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)) 0 41943040 q inferInstance
+  have matched (q : ℕ) (inside : q<41943040) :
+      ((2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)) ↔ atPoint lowW highW q=true := points q inside
+  have answer : wanted.card=32059 :=
+    interval_result wanted lowW highW 0 41943040 32059 (by decide)
+      (fun q => (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)) hmember matched tally
+  exact answer
 
 end TripletPages
 
