@@ -375,9 +375,180 @@ private theorem class65 (q : ℕ) (inside : q<212128782) :
 private def singletonPositions : Finset ℕ :=
   ((primes 764).image (fun p => weight p+2)).filter (·<212128782)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
-private theorem singleton_table : singletonPositions = ([12,63,121,350,545,1168,2949,3850,7811,11776,14247,20334,32879,50491,57693,83965,105884,118328,162294,197745,261428,368874,433587,468964,546167,588161,679366,1083938,1227085,1467816,1555423,2053687,2166192,2531557,2941301,3240820,3732273,4277609,4472015,5545266,5781202,6275579,6534332,8258833,10304058,11063493,11458579,12280400,13595038,14055846,16538027,18176962,19934796,21817145,22473254,24530583,25978500,26726035,30708547,37011977,38978968,39991356,42075165,50015055,53741326,60409699,61814517,64697514,69209636,75588030,80653663,85969739,89656930,95408523,103502489,107737342,116595556,128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233,191475286,198178385] : List ℕ).toFinset := by decide +kernel
+private def singletonBlock (i : ℕ) : List ℕ :=
+  (((List.range 32).map (fun j => 32*i+j)).filter
+    (fun p => decide (p<764 ∧ 7≤p ∧ weight p+2<212128782 ∧ p.Prime))).map
+      (fun p => weight p+2)
+
+private def singletonBlockData : List (List ℕ) := [
+  [12,63,121,350,545,1168,2949,3850],
+  [7811,11776,14247,20334,32879,50491,57693],
+  [83965,105884,118328,162294,197745,261428],
+  [368874,433587,468964,546167,588161,679366,1083938],
+  [1227085,1467816,1555423,2053687,2166192,2531557],
+  [2941301,3240820,3732273,4277609,4472015,5545266],
+  [5781202,6275579,6534332,8258833,10304058],
+  [11063493,11458579,12280400,13595038,14055846,16538027],
+  [18176962,19934796,21817145,22473254,24530583,25978500,26726035],
+  [30708547,37011977,38978968,39991356,42075165],
+  [50015055,53741326,60409699,61814517],
+  [64697514,69209636,75588030,80653663,85969739,89656930],
+  [95408523,103502489,107737342,116595556],
+  [128423605,130893219,143779790,146467190,154755768,160473627],
+  [169345682,181741272,188188233,191475286,198178385],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+]
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock0 : singletonBlock 0 = [12,63,121,350,545,1168,2949,3850] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock1 : singletonBlock 1 = [7811,11776,14247,20334,32879,50491,57693] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock2 : singletonBlock 2 = [83965,105884,118328,162294,197745,261428] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock3 : singletonBlock 3 = [368874,433587,468964,546167,588161,679366,1083938] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock4 : singletonBlock 4 = [1227085,1467816,1555423,2053687,2166192,2531557] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock5 : singletonBlock 5 = [2941301,3240820,3732273,4277609,4472015,5545266] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock6 : singletonBlock 6 = [5781202,6275579,6534332,8258833,10304058] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock7 : singletonBlock 7 = [11063493,11458579,12280400,13595038,14055846,16538027] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock8 : singletonBlock 8 = [18176962,19934796,21817145,22473254,24530583,25978500,26726035] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock9 : singletonBlock 9 = [30708547,37011977,38978968,39991356,42075165] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock10 : singletonBlock 10 = [50015055,53741326,60409699,61814517] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock11 : singletonBlock 11 = [64697514,69209636,75588030,80653663,85969739,89656930] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock12 : singletonBlock 12 = [95408523,103502489,107737342,116595556] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock13 : singletonBlock 13 = [128423605,130893219,143779790,146467190,154755768,160473627] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock14 : singletonBlock 14 = [169345682,181741272,188188233,191475286,198178385] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock15 : singletonBlock 15 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock16 : singletonBlock 16 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock17 : singletonBlock 17 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock18 : singletonBlock 18 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock19 : singletonBlock 19 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock20 : singletonBlock 20 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock21 : singletonBlock 21 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock22 : singletonBlock 22 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlock23 : singletonBlock 23 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem singletonBlocksChecked (i : Fin 24) :
+    singletonBlock i.val = singletonBlockData[i.val]?.getD [] := by
+  fin_cases i
+  · exact singletonBlock0
+  · exact singletonBlock1
+  · exact singletonBlock2
+  · exact singletonBlock3
+  · exact singletonBlock4
+  · exact singletonBlock5
+  · exact singletonBlock6
+  · exact singletonBlock7
+  · exact singletonBlock8
+  · exact singletonBlock9
+  · exact singletonBlock10
+  · exact singletonBlock11
+  · exact singletonBlock12
+  · exact singletonBlock13
+  · exact singletonBlock14
+  · exact singletonBlock15
+  · exact singletonBlock16
+  · exact singletonBlock17
+  · exact singletonBlock18
+  · exact singletonBlock19
+  · exact singletonBlock20
+  · exact singletonBlock21
+  · exact singletonBlock22
+  · exact singletonBlock23
+
+private theorem singletonBlocksList :
+    (List.range 24).flatMap (fun i => singletonBlockData[i]?.getD []) = [12,63,121,350,545,1168,2949,3850,7811,11776,14247,20334,32879,50491,57693,83965,105884,118328,162294,197745,261428,368874,433587,468964,546167,588161,679366,1083938,1227085,1467816,1555423,2053687,2166192,2531557,2941301,3240820,3732273,4277609,4472015,5545266,5781202,6275579,6534332,8258833,10304058,11063493,11458579,12280400,13595038,14055846,16538027,18176962,19934796,21817145,22473254,24530583,25978500,26726035,30708547,37011977,38978968,39991356,42075165,50015055,53741326,60409699,61814517,64697514,69209636,75588030,80653663,85969739,89656930,95408523,103502489,107737342,116595556,128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233,191475286,198178385] := by
+  decide +kernel
+
+private theorem singletonBlocksAll :
+    (List.range 24).flatMap singletonBlock = [12,63,121,350,545,1168,2949,3850,7811,11776,14247,20334,32879,50491,57693,83965,105884,118328,162294,197745,261428,368874,433587,468964,546167,588161,679366,1083938,1227085,1467816,1555423,2053687,2166192,2531557,2941301,3240820,3732273,4277609,4472015,5545266,5781202,6275579,6534332,8258833,10304058,11063493,11458579,12280400,13595038,14055846,16538027,18176962,19934796,21817145,22473254,24530583,25978500,26726035,30708547,37011977,38978968,39991356,42075165,50015055,53741326,60409699,61814517,64697514,69209636,75588030,80653663,85969739,89656930,95408523,103502489,107737342,116595556,128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233,191475286,198178385] := by
+  refine Eq.trans ?_ singletonBlocksList
+  have checked : ∀ (rows : List ℕ), (∀ i ∈ rows, i<24) →
+      rows.flatMap singletonBlock = rows.flatMap (fun i => singletonBlockData[i]?.getD []) := by
+    intro rows
+    induction rows with
+    | nil => intro _; rfl
+    | cons i rest ih =>
+      intro valid
+      have step := singletonBlocksChecked ⟨i,valid i (by simp)⟩
+      change singletonBlock i = singletonBlockData[i]?.getD [] at step
+      simp only [List.flatMap_cons,step,ih (fun j h => valid j (by simp [h]))]
+  exact checked (List.range 24) (fun i hi => List.mem_range.mp hi)
+
+private theorem singletonBlockMem (q i : ℕ) :
+    q ∈ singletonBlock i ↔
+      ∃ p, (32*i≤p ∧ p<32*i+32) ∧ p<764 ∧ 7≤p ∧ weight p+2<212128782 ∧ p.Prime ∧ weight p+2=q := by
+  simp only [singletonBlock,List.mem_map,List.mem_filter,List.mem_range,decide_eq_true_eq]
+  constructor
+  · rintro ⟨p,⟨⟨j,jr,e⟩,capP,low,weightP,prime⟩,rfl⟩
+    exact ⟨p,⟨by omega,by omega⟩,capP,low,weightP,prime,rfl⟩
+  · rintro ⟨p,⟨lo,hi⟩,capP,low,weightP,prime,rfl⟩
+    exact ⟨p,⟨⟨p-32*i,by omega,by omega⟩,capP,low,weightP,prime⟩,rfl⟩
+
+set_option maxRecDepth 12000 in
+private theorem singleton_table :
+    singletonPositions = ([12,63,121,350,545,1168,2949,3850,7811,11776,14247,20334,32879,50491,57693,83965,105884,118328,162294,197745,261428,368874,433587,468964,546167,588161,679366,1083938,1227085,1467816,1555423,2053687,2166192,2531557,2941301,3240820,3732273,4277609,4472015,5545266,5781202,6275579,6534332,8258833,10304058,11063493,11458579,12280400,13595038,14055846,16538027,18176962,19934796,21817145,22473254,24530583,25978500,26726035,30708547,37011977,38978968,39991356,42075165,50015055,53741326,60409699,61814517,64697514,69209636,75588030,80653663,85969739,89656930,95408523,103502489,107737342,116595556,128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233,191475286,198178385] : List ℕ).toFinset := by
+  rw [← singletonBlocksAll]
+  ext q
+  simp only [singletonPositions,Finset.mem_filter,Finset.mem_image,primes,Finset.mem_range,
+    List.mem_toFinset,List.mem_flatMap,List.mem_range,singletonBlockMem]
+  constructor
+  · rintro ⟨⟨p,⟨pbound,plow,pp⟩,rfl⟩,qbound⟩
+    exact ⟨p/32,by omega,p,⟨by omega,by omega⟩,pbound,plow,qbound,pp,rfl⟩
+  · rintro ⟨_,_,p,_,pbound,plow,qbound,pp,rfl⟩
+    exact ⟨⟨p,⟨pbound,plow,pp⟩,rfl⟩,qbound⟩
 
 private theorem singleton_iff (q : ℕ) (inside : q<212128782) :
     q∈singletonPositions ↔ 2≤q ∧ Reach 1 (q-2) := by
