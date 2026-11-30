@@ -2230,43 +2230,43 @@ private def next (s : Saved) (t : Step) : ℕ → Window
       (clip (shift (row (unpack s) i) t.weight) (limit t.lo (i+1)) (limit t.hi (i+1)))
 
 private def runOne (s : Saved) (t : Step) : Saved :=
-  forceWindows ((List.range 10).map (next s t)) [] pack
+  forceWindows ((List.range 9).map (next s t)) [] pack
 
 def run : Saved → List Step → Saved
   | s, [] => s
   | s, t::ts => run (runOne s t) ts
 
-private theorem at_row (s : Saved) (t : Step) (k : ℕ) (hk : k≤9) :
+private theorem at_row (s : Saved) (t : Step) (k : ℕ) (hk : k≤8) :
     row (unpack (runOne s t)) k = next s t k := by
   unfold runOne
   rw [forceWindows_eq]
   simp only [List.reverse_nil,List.nil_append,unpack_pack,row,List.getElem?_map,
-    List.getElem?_range (show k<10 by omega),Option.map_some,Option.getD_some]
+    List.getElem?_range (show k<9 by omega),Option.map_some,Option.getD_some]
 
-abbrev cap : ℕ := 367999711
+abbrev cap : ℕ := 297795583
 
 def Corr (s : Saved) (dense lo hi : List ℕ) : Prop :=
-  ∀ k q, k ≤ 9 → q ≤ cap → limit lo k ≤ q → q < limit hi k →
+  ∀ k q, k ≤ 8 → q ≤ cap → limit lo k ≤ q → q < limit hi k →
     (expanded (row (unpack s) k)).testBit q = (lookup dense k).testBit q
 
 def fitsOne (lo hi : List ℕ) (t : Step) : Bool :=
-  (List.range 10).all fun k => decide (
+  (List.range 9).all fun k => decide (
     (limit t.lo k < limit t.hi k →
         limit lo k ≤ limit t.lo k ∧ limit t.hi k ≤ limit hi k) ∧
-    (k < 9 → limit t.lo (k+1) < limit t.hi (k+1) →
+    (k < 8 → limit t.lo (k+1) < limit t.hi (k+1) →
         t.weight < limit t.hi (k+1) →
         limit lo k ≤ limit t.lo (k+1) - t.weight ∧
         limit t.hi (k+1) - t.weight ≤ limit hi k))
 
 theorem one (s : Saved) (dense lo hi : List ℕ) (t : Step)
     (legal : fitsOne lo hi t = true) (prior : Corr s dense lo hi) :
-    Corr (runOne s t) (FourthQuotientCount.advance 9 cap t.weight dense) t.lo t.hi := by
+    Corr (runOne s t) (FourthQuotientCount.advance 8 cap t.weight dense) t.lo t.hi := by
   intro k q hk hq lower upper
-  have demand (i : ℕ) (bound : i ≤ 9) :=
+  have demand (i : ℕ) (bound : i ≤ 8) :=
     of_decide_eq_true (List.all_eq_true.mp legal i (List.mem_range.mpr (by omega)))
   have bounds := (demand k hk).1 (lt_of_le_of_lt lower upper)
   have old := prior k q hk hq (bounds.1.trans lower) (lt_of_lt_of_le upper bounds.2)
-  have ix : k < 10 := by omega
+  have ix : k < 9 := by omega
   rw [at_row _ _ _ hk]
   simp only [FourthQuotientCount.advance,lookup,List.getElem?_map,List.getElem?_range ix,
     Option.map_some,Option.getD_some]
@@ -2277,7 +2277,7 @@ theorem one (s : Saved) (dense lo hi : List ℕ) (t : Step)
     by_cases fits : t.weight ≤ cap
     · simp only [newCell,if_pos fits,Nat.testBit_lor,Nat.testBit_shiftLeft,old]
       by_cases reaches : t.weight ≤ q
-      · have jr : j ≤ 9 := by omega
+      · have jr : j ≤ 8 := by omega
         have prev := (demand j jr).2 (by omega) (lt_of_le_of_lt lower upper) (by omega)
         have prevLo : limit lo j ≤ q-t.weight := prev.1.trans (Nat.sub_le_sub_right lower _)
         have prevHi : q-t.weight < limit hi j := lt_of_lt_of_le (by omega) prev.2
@@ -2299,8 +2299,8 @@ def lastHi (hi : List ℕ) : List Step → List ℕ
   | t::ts => lastHi t.hi ts
 
 theorem append_dense (cost : ℕ → ℕ) (old newer : List ℕ) (dense : List ℕ) :
-    Balanced.runRows cost 9 cap dense (newer ++ old) =
-      Balanced.runRows cost 9 cap (Balanced.runRows cost 9 cap dense old) newer := by
+    Balanced.runRows cost 8 cap dense (newer ++ old) =
+      Balanced.runRows cost 8 cap (Balanced.runRows cost 8 cap dense old) newer := by
   induction newer with
   | nil => rfl
   | cons i more ih => simp only [List.cons_append, Balanced.runRows, ih]
@@ -2309,7 +2309,7 @@ theorem check_run (cost : ℕ → ℕ) (ids : List ℕ) (steps : List Step)
     (s : Saved) (dense lo hi : List ℕ)
     (weights : ids.map cost = steps.map Step.weight)
     (valid : legal lo hi steps=true) (prior : Corr s dense lo hi) :
-    Corr (run s steps) (Balanced.runRows cost 9 cap dense ids.reverse)
+    Corr (run s steps) (Balanced.runRows cost 8 cap dense ids.reverse)
       (lastLo lo steps) (lastHi hi steps) := by
   induction steps generalizing ids s dense lo hi with
   | nil =>
@@ -2341,21 +2341,21 @@ private theorem pack_unpack_local (s : Saved) : pack (unpack s) = s := by
     rw [ih]
 
 theorem flip (s : Saved) (dense lo hi : List ℕ) (prior : Corr s dense
-    (BalancedWindows.reverseLimits 9 lo) (BalancedWindows.reverseLimits 9 hi)) :
-    Corr (FourthExchange.Numeric.reverseSaved 9 s) (Balanced.reverseRows 9 dense) lo hi := by
+    (BalancedWindows.reverseLimits 8 lo) (BalancedWindows.reverseLimits 8 hi)) :
+    Corr (FourthExchange.Numeric.reverseSaved 8 s) (Balanced.reverseRows 8 dense) lo hi := by
   intro k q hk hq lower upper
-  have ix : k<10 := by omega
-  have rk : 9-k<10 := by omega
-  have again : 9-(9-k)=k := by omega
-  have reverse_limit (xs : List ℕ) : limit (BalancedWindows.reverseLimits 9 xs) (9-k)=limit xs k := by
+  have ix : k<9 := by omega
+  have rk : 8-k<9 := by omega
+  have again : 8-(8-k)=k := by omega
+  have reverse_limit (xs : List ℕ) : limit (BalancedWindows.reverseLimits 8 xs) (8-k)=limit xs k := by
     simp [limit,BalancedWindows.reverseLimits,List.getElem?_range rk,again]
-  have hit := prior (9-k) q (by omega) hq
+  have hit := prior (8-k) q (by omega) hq
     (by rw [reverse_limit]; exact lower) (by rw [reverse_limit]; exact upper)
-  have table : unpack (FourthExchange.Numeric.reverseSaved 9 s) =
-      BalancedWindows.reverseTable 9 (unpack s) := by
+  have table : unpack (FourthExchange.Numeric.reverseSaved 8 s) =
+      BalancedWindows.reverseTable 8 (unpack s) := by
     calc
-      _ = unpack (FourthExchange.Numeric.reverseSaved 9 (pack (unpack s))) :=
-        congrArg (fun t => unpack (FourthExchange.Numeric.reverseSaved 9 t)) (pack_unpack_local s).symm
+      _ = unpack (FourthExchange.Numeric.reverseSaved 8 (pack (unpack s))) :=
+        congrArg (fun t => unpack (FourthExchange.Numeric.reverseSaved 8 t)) (pack_unpack_local s).symm
       _ = _ := by rw [FourthExchange.Numeric.reverse_pack, unpack_pack]
   rw [table]
   simpa [BalancedWindows.reverseTable,Balanced.reverseRows,row,lookup,List.getElem?_range ix] using hit
@@ -2370,7 +2370,7 @@ private def rankAfter (s : Saved) : List Step → ℕ → Window
   | [], k => row (unpack s) k
   | t::ts, k => around (fun i => rankAfter s ts i) t k
 
-private theorem rank_append (s : Saved) (ts : List Step) (t : Step) (k : ℕ) (hk : k≤9) :
+private theorem rank_append (s : Saved) (ts : List Step) (t : Step) (k : ℕ) (hk : k≤8) :
     rankAfter s (ts++[t]) k = rankAfter (runOne s t) ts k := by
   induction ts generalizing k with
   | nil =>
@@ -2379,10 +2379,10 @@ private theorem rank_append (s : Saved) (ts : List Step) (t : Step) (k : ℕ) (h
     cases k with
     | zero => simp only [List.cons_append, rankAfter, around, ih 0 hk]
     | succ k =>
-      have prev : k≤9 := by omega
+      have prev : k≤8 := by omega
       simp only [List.cons_append, rankAfter, around, ih (k+1) hk, ih k prev]
 
-private theorem rank_match (s : Saved) (ts : List Step) (k : ℕ) (hk : k≤9) :
+private theorem rank_match (s : Saved) (ts : List Step) (k : ℕ) (hk : k≤8) :
     rankAfter s ts.reverse k = row (unpack (run s ts)) k := by
   induction ts generalizing s with
   | nil => rfl
@@ -2397,7 +2397,7 @@ private theorem unpack_pair (w : Window) : (⟨(rankPair w).1,(rankPair w).2⟩ 
   rfl
 
 private theorem transfer_rows {s t : Saved} {dense lo hi : List ℕ}
-    (same : ∀ k≤9, row (unpack s) k = row (unpack t) k)
+    (same : ∀ k≤8, row (unpack s) k = row (unpack t) k)
     (corr : Corr t dense lo hi) : Corr s dense lo hi := by
   intro k q hk hq lower upper
   rw [same k hk]
@@ -2406,241 +2406,149 @@ private theorem transfer_rows {s t : Saved} {dense lo hi : List ℕ}
 end R81Clip
 
 namespace R81Clip
-open FourthQuotientCount FourthWindow FourthWindowCheckpoint FourthWindowWitness FourthExchange
+open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint FourthWindowWitness FourthExchange
 open FourthExchange.PureReverse
 
-private def initLo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def initHi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def initLo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def initHi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 private theorem initOK : Corr seed [1] initLo initHi := start _ _
 
-private def low01Steps : List Step := [⟨53741314,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53741263,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53741205,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53740976,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53740781,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53740158,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53738377,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53737476,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53733515,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low01Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low01Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low01Steps : List Step := [⟨53741314,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53741263,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low01Lo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def low01Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low01State : Saved := eval% run seed low01Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low01Edge : run seed low01Steps=low01State := by decide +kernel
-private def low01Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap [1] ([0,1,2,3,4,5,6,7,8] : List ℕ).reverse
+private def low01Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap [1] ([0,1] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low01Good : Corr low01State low01Dense low01Lo low01Hi := by
-  have weights : ([0,1,2,3,4,5,6,7,8] : List ℕ).map (Limits.down 65) = low01Steps.map Step.weight := by decide +kernel
+  have weights : ([0,1] : List ℕ).map (Limits.down 65) = low01Steps.map Step.weight := by decide +kernel
   have demand : legal initLo initHi low01Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [0,1,2,3,4,5,6,7,8] low01Steps seed [1] initLo initHi weights demand initOK
+  have model := check_run (Limits.down 65) [0,1] low01Steps seed [1] initLo initHi weights demand initOK
   rw [low01Edge] at model
   exact model
 
-private def low02Steps : List Step := [⟨53729550,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53727079,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53720992,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53708447,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53690835,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53683633,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53657361,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53635442,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53622998,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low02Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low02Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low02Steps : List Step := [⟨53741205,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53740976,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53740781,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53740158,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53738377,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53737476,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53733515,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53729550,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53727079,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low02Lo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def low02Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low02State : Saved := eval% run low01State low02Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low02Edge : run low01State low02Steps=low02State := by decide +kernel
-private def low02Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low01Dense ([9,10,11,12,13,14,15,16,17] : List ℕ).reverse
+private def low02Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low01Dense ([2,3,4,5,6,7,8,9,10] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low02Good : Corr low02State low02Dense low02Lo low02Hi := by
-  have weights : ([9,10,11,12,13,14,15,16,17] : List ℕ).map (Limits.down 65) = low02Steps.map Step.weight := by decide +kernel
+  have weights : ([2,3,4,5,6,7,8,9,10] : List ℕ).map (Limits.down 65) = low02Steps.map Step.weight := by decide +kernel
   have demand : legal low01Lo low01Hi low02Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [9,10,11,12,13,14,15,16,17] low02Steps low01State low01Dense low01Lo low01Hi weights demand low01Good
+  have model := check_run (Limits.down 65) [2,3,4,5,6,7,8,9,10] low02Steps low01State low01Dense low01Lo low01Hi weights demand low01Good
   rw [low02Edge] at model
   exact model
 
-private def low03Steps : List Step := [⟨53579032,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53543581,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53479898,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53372452,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53307739,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53272362,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53195159,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53153165,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨53061960,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low03Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low03Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low03Steps : List Step := [⟨53720992,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53708447,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53690835,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53683633,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53657361,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53635442,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53622998,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53579032,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53543581,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low03Lo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def low03Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low03State : Saved := eval% run low02State low03Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low03Edge : run low02State low03Steps=low03State := by decide +kernel
-private def low03Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low02Dense ([18,19,20,21,22,23,24,25,26] : List ℕ).reverse
+private def low03Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low02Dense ([11,12,13,14,15,16,17,18,19] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low03Good : Corr low03State low03Dense low03Lo low03Hi := by
-  have weights : ([18,19,20,21,22,23,24,25,26] : List ℕ).map (Limits.down 65) = low03Steps.map Step.weight := by decide +kernel
+  have weights : ([11,12,13,14,15,16,17,18,19] : List ℕ).map (Limits.down 65) = low03Steps.map Step.weight := by decide +kernel
   have demand : legal low02Lo low02Hi low03Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [18,19,20,21,22,23,24,25,26] low03Steps low02State low02Dense low02Lo low02Hi weights demand low02Good
+  have model := check_run (Limits.down 65) [11,12,13,14,15,16,17,18,19] low03Steps low02State low02Dense low02Lo low02Hi weights demand low02Good
   rw [low03Edge] at model
   exact model
 
-private def low04Steps : List Step := [⟨52657388,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨52514241,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨52273510,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨52185903,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨51687639,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨51575134,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨51209769,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨50800025,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨50500506,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low04Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low04Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low04Steps : List Step := [⟨53479898,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53372452,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53307739,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53272362,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53195159,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53153165,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨53061960,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨52657388,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨52514241,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low04Lo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def low04Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low04State : Saved := eval% run low03State low04Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low04Edge : run low03State low04Steps=low04State := by decide +kernel
-private def low04Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low03Dense ([27,28,29,30,31,32,33,34,35] : List ℕ).reverse
+private def low04Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low03Dense ([20,21,22,23,24,25,26,27,28] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low04Good : Corr low04State low04Dense low04Lo low04Hi := by
-  have weights : ([27,28,29,30,31,32,33,34,35] : List ℕ).map (Limits.down 65) = low04Steps.map Step.weight := by decide +kernel
+  have weights : ([20,21,22,23,24,25,26,27,28] : List ℕ).map (Limits.down 65) = low04Steps.map Step.weight := by decide +kernel
   have demand : legal low03Lo low03Hi low04Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [27,28,29,30,31,32,33,34,35] low04Steps low03State low03Dense low03Lo low03Hi weights demand low03Good
+  have model := check_run (Limits.down 65) [20,21,22,23,24,25,26,27,28] low04Steps low03State low03Dense low03Lo low03Hi weights demand low03Good
   rw [low04Edge] at model
   exact model
 
-private def low05Steps : List Step := [⟨50009053,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨49463717,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨49269311,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨48196060,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨47960124,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨47465747,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨47206994,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨45482493,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨43437268,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low05Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low05Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low05Steps : List Step := [⟨52273510,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨52185903,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨51687639,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨51575134,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨51209769,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨50800025,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨50500506,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨50009053,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨49463717,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low05Lo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def low05Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low05State : Saved := eval% run low04State low05Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low05Edge : run low04State low05Steps=low05State := by decide +kernel
-private def low05Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low04Dense ([36,37,38,39,40,41,42,43,44] : List ℕ).reverse
+private def low05Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low04Dense ([29,30,31,32,33,34,35,36,37] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low05Good : Corr low05State low05Dense low05Lo low05Hi := by
-  have weights : ([36,37,38,39,40,41,42,43,44] : List ℕ).map (Limits.down 65) = low05Steps.map Step.weight := by decide +kernel
+  have weights : ([29,30,31,32,33,34,35,36,37] : List ℕ).map (Limits.down 65) = low05Steps.map Step.weight := by decide +kernel
   have demand : legal low04Lo low04Hi low05Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [36,37,38,39,40,41,42,43,44] low05Steps low04State low04Dense low04Lo low04Hi weights demand low04Good
+  have model := check_run (Limits.down 65) [29,30,31,32,33,34,35,36,37] low05Steps low04State low04Dense low04Lo low04Hi weights demand low04Good
   rw [low05Edge] at model
   exact model
 
-private def low06Steps : List Step := [⟨42677833,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨42282747,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨41460926,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨40146288,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨39685480,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨37203299,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨35564364,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨33806530,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨31924181,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low06Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low06Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low06Steps : List Step := [⟨49269311,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨48196060,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨47960124,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨47465747,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨47206994,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨45482493,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨43437268,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨42677833,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨42282747,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low06Lo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def low06Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low06State : Saved := eval% run low05State low06Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low06Edge : run low05State low06Steps=low06State := by decide +kernel
-private def low06Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low05Dense ([45,46,47,48,49,50,51,52,53] : List ℕ).reverse
+private def low06Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low05Dense ([38,39,40,41,42,43,44,45,46] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low06Good : Corr low06State low06Dense low06Lo low06Hi := by
-  have weights : ([45,46,47,48,49,50,51,52,53] : List ℕ).map (Limits.down 65) = low06Steps.map Step.weight := by decide +kernel
+  have weights : ([38,39,40,41,42,43,44,45,46] : List ℕ).map (Limits.down 65) = low06Steps.map Step.weight := by decide +kernel
   have demand : legal low05Lo low05Hi low06Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [45,46,47,48,49,50,51,52,53] low06Steps low05State low05Dense low05Lo low05Hi weights demand low05Good
+  have model := check_run (Limits.down 65) [38,39,40,41,42,43,44,45,46] low06Steps low05State low05Dense low05Lo low05Hi weights demand low05Good
   rw [low06Edge] at model
   exact model
 
-private def low07Steps : List Step := [⟨31268072,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨29210743,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨27762826,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low07Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low07Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low07Steps : List Step := [⟨41460926,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨40146288,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨39685480,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨37203299,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨35564364,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨33806530,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨31924181,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨31268072,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨29210743,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low07Lo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def low07Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def low07Rank0 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 0)
+private def low07State : Saved := eval% run low06State low07Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private theorem low07Rank0Eq : rankPair (rankAfter low06State low07Steps.reverse 0)=low07Rank0 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank1 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 1)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank1Eq : rankPair (rankAfter low06State low07Steps.reverse 1)=low07Rank1 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank2 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 2)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank2Eq : rankPair (rankAfter low06State low07Steps.reverse 2)=low07Rank2 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank3 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 3)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank3Eq : rankPair (rankAfter low06State low07Steps.reverse 3)=low07Rank3 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank4 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 4)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank4Eq : rankPair (rankAfter low06State low07Steps.reverse 4)=low07Rank4 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank5 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 5)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank5Eq : rankPair (rankAfter low06State low07Steps.reverse 5)=low07Rank5 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank6 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 6)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank6Eq : rankPair (rankAfter low06State low07Steps.reverse 6)=low07Rank6 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank7 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 7)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank7Eq : rankPair (rankAfter low06State low07Steps.reverse 7)=low07Rank7 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank8 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 8)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank8Eq : rankPair (rankAfter low06State low07Steps.reverse 8)=low07Rank8 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def low07Rank9 : ℕ × ℕ := eval% rankPair (rankAfter low06State low07Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rank9Eq : rankPair (rankAfter low06State low07Steps.reverse 9)=low07Rank9 := by decide +kernel
-private def low07State : Saved := [low07Rank0,low07Rank1,low07Rank2,low07Rank3,low07Rank4,low07Rank5,low07Rank6,low07Rank7,low07Rank8,low07Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low07Rows (k : ℕ) (hk : k≤9) :
-    row (unpack low07State) k = row (unpack (run low06State low07Steps)) k := by
-  have point : row (unpack low07State) k = rankAfter low06State low07Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · change (⟨low07Rank0.1,low07Rank0.2⟩ : Window) = rankAfter low06State low07Steps.reverse 0
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank0Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank1.1,low07Rank1.2⟩ : Window) = rankAfter low06State low07Steps.reverse 1
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank1Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank2.1,low07Rank2.2⟩ : Window) = rankAfter low06State low07Steps.reverse 2
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank2Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank3.1,low07Rank3.2⟩ : Window) = rankAfter low06State low07Steps.reverse 3
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank3Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank4.1,low07Rank4.2⟩ : Window) = rankAfter low06State low07Steps.reverse 4
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank4Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank5.1,low07Rank5.2⟩ : Window) = rankAfter low06State low07Steps.reverse 5
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank5Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank6.1,low07Rank6.2⟩ : Window) = rankAfter low06State low07Steps.reverse 6
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank6Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank7.1,low07Rank7.2⟩ : Window) = rankAfter low06State low07Steps.reverse 7
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank7Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank8.1,low07Rank8.2⟩ : Window) = rankAfter low06State low07Steps.reverse 8
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank8Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨low07Rank9.1,low07Rank9.2⟩ : Window) = rankAfter low06State low07Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank9Eq.symm).trans
-        (unpack_pair _)
-  exact point.trans (rank_match low06State low07Steps k hk)
-private def low07Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low06Dense ([54,55,56] : List ℕ).reverse
+private def low07Edge : run low06State low07Steps=low07State := by decide +kernel
+private def low07Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low06Dense ([47,48,49,50,51,52,53,54,55] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low07Good : Corr low07State low07Dense low07Lo low07Hi := by
-  have weights : ([54,55,56] : List ℕ).map (Limits.down 65) = low07Steps.map Step.weight := by decide +kernel
+  have weights : ([47,48,49,50,51,52,53,54,55] : List ℕ).map (Limits.down 65) = low07Steps.map Step.weight := by decide +kernel
   have demand : legal low06Lo low06Hi low07Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [54,55,56] low07Steps low06State low06Dense low06Lo low06Hi weights demand low06Good
-  exact transfer_rows low07Rows model
+  have model := check_run (Limits.down 65) [47,48,49,50,51,52,53,54,55] low07Steps low06State low06Dense low06Lo low06Hi weights demand low06Good
+  rw [low07Edge] at model
+  exact model
 
-private def low08Steps : List Step := [⟨27015291,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨23032779,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨16729349,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low08Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low08Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low08Steps : List Step := [⟨27762826,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨27015291,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨23032779,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low08Lo : List ℕ := [0,0,0,0,0,0,0,0,0]
+private def low08Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low08Rank0 : ℕ × ℕ := eval% rankPair (rankAfter low07State low08Steps.reverse 0)
@@ -2695,20 +2603,14 @@ private def low08Rank8 : ℕ × ℕ := eval% rankPair (rankAfter low07State low0
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low08Rank8Eq : rankPair (rankAfter low07State low08Steps.reverse 8)=low08Rank8 := by decide +kernel
+private def low08State : Saved := [low08Rank0,low08Rank1,low08Rank2,low08Rank3,low08Rank4,low08Rank5,low08Rank6,low08Rank7,low08Rank8]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def low08Rank9 : ℕ × ℕ := eval% rankPair (rankAfter low07State low08Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low08Rank9Eq : rankPair (rankAfter low07State low08Steps.reverse 9)=low08Rank9 := by decide +kernel
-private def low08State : Saved := [low08Rank0,low08Rank1,low08Rank2,low08Rank3,low08Rank4,low08Rank5,low08Rank6,low08Rank7,low08Rank8,low08Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low08Rows (k : ℕ) (hk : k≤9) :
+private theorem low08Rows (k : ℕ) (hk : k≤8) :
     row (unpack low08State) k = row (unpack (run low07State low08Steps)) k := by
   have point : row (unpack low08State) k = rankAfter low07State low08Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · change (⟨low08Rank0.1,low08Rank0.2⟩ : Window) = rankAfter low07State low08Steps.reverse 0
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low08Rank0Eq.symm).trans
         (unpack_pair _)
@@ -2736,22 +2638,19 @@ private theorem low08Rows (k : ℕ) (hk : k≤9) :
     · change (⟨low08Rank8.1,low08Rank8.2⟩ : Window) = rankAfter low07State low08Steps.reverse 8
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low08Rank8Eq.symm).trans
         (unpack_pair _)
-    · change (⟨low08Rank9.1,low08Rank9.2⟩ : Window) = rankAfter low07State low08Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low08Rank9Eq.symm).trans
-        (unpack_pair _)
   exact point.trans (rank_match low07State low08Steps k hk)
-private def low08Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low07Dense ([57,58,59] : List ℕ).reverse
+private def low08Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low07Dense ([56,57,58] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low08Good : Corr low08State low08Dense low08Lo low08Hi := by
-  have weights : ([57,58,59] : List ℕ).map (Limits.down 65) = low08Steps.map Step.weight := by decide +kernel
+  have weights : ([56,57,58] : List ℕ).map (Limits.down 65) = low08Steps.map Step.weight := by decide +kernel
   have demand : legal low07Lo low07Hi low08Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [57,58,59] low08Steps low07State low07Dense low07Lo low07Hi weights demand low07Good
+  have model := check_run (Limits.down 65) [56,57,58] low08Steps low07State low07Dense low07Lo low07Hi weights demand low07Good
   exact transfer_rows low08Rows model
 
-private def low09Steps : List Step := [⟨14762358,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨13749970,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨11666161,[0,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low09Lo : List ℕ := [0,0,0,0,0,0,0,0,0,0]
-private def low09Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low09Steps : List Step := [⟨16729349,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨14762358,[0,0,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨13749970,[63520446,9524430,0,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low09Lo : List ℕ := [63520446,9524430,0,0,0,0,0,0,0]
+private def low09Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low09Rank0 : ℕ × ℕ := eval% rankPair (rankAfter low08State low09Steps.reverse 0)
@@ -2806,20 +2705,14 @@ private def low09Rank8 : ℕ × ℕ := eval% rankPair (rankAfter low08State low0
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low09Rank8Eq : rankPair (rankAfter low08State low09Steps.reverse 8)=low09Rank8 := by decide +kernel
+private def low09State : Saved := [low09Rank0,low09Rank1,low09Rank2,low09Rank3,low09Rank4,low09Rank5,low09Rank6,low09Rank7,low09Rank8]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def low09Rank9 : ℕ × ℕ := eval% rankPair (rankAfter low08State low09Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low09Rank9Eq : rankPair (rankAfter low08State low09Steps.reverse 9)=low09Rank9 := by decide +kernel
-private def low09State : Saved := [low09Rank0,low09Rank1,low09Rank2,low09Rank3,low09Rank4,low09Rank5,low09Rank6,low09Rank7,low09Rank8,low09Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low09Rows (k : ℕ) (hk : k≤9) :
+private theorem low09Rows (k : ℕ) (hk : k≤8) :
     row (unpack low09State) k = row (unpack (run low08State low09Steps)) k := by
   have point : row (unpack low09State) k = rankAfter low08State low09Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · change (⟨low09Rank0.1,low09Rank0.2⟩ : Window) = rankAfter low08State low09Steps.reverse 0
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low09Rank0Eq.symm).trans
         (unpack_pair _)
@@ -2847,22 +2740,19 @@ private theorem low09Rows (k : ℕ) (hk : k≤9) :
     · change (⟨low09Rank8.1,low09Rank8.2⟩ : Window) = rankAfter low08State low09Steps.reverse 8
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low09Rank8Eq.symm).trans
         (unpack_pair _)
-    · change (⟨low09Rank9.1,low09Rank9.2⟩ : Window) = rankAfter low08State low09Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low09Rank9Eq.symm).trans
-        (unpack_pair _)
   exact point.trans (rank_match low08State low09Steps k hk)
-private def low09Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low08Dense ([60,61,62] : List ℕ).reverse
+private def low09Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low08Dense ([59,60,61] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low09Good : Corr low09State low09Dense low09Lo low09Hi := by
-  have weights : ([60,61,62] : List ℕ).map (Limits.down 65) = low09Steps.map Step.weight := by decide +kernel
+  have weights : ([59,60,61] : List ℕ).map (Limits.down 65) = low09Steps.map Step.weight := by decide +kernel
   have demand : legal low08Lo low08Hi low09Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [60,61,62] low09Steps low08State low08Dense low08Lo low08Hi weights demand low08Good
+  have model := check_run (Limits.down 65) [59,60,61] low09Steps low08State low08Dense low08Lo low08Hi weights demand low08Good
   exact transfer_rows low09Rows model
 
-private def low10Steps : List Step := [⟨3726271,[35600463,0,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩,⟨0,[293601280,35600463,0,0,0,0,0,0,0,0],[301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]⟩]
-private def low10Lo : List ℕ := [293601280,35600463,0,0,0,0,0,0,0,0]
-private def low10Hi : List ℕ := [301989888,295321515,287248324,276292136,260823826,238977122,212064785,179836372,143920768,102253571]
+private def low10Steps : List Step := [⟨11666161,[138040837,75186607,21190591,0,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨3726271,[216449387,141767108,78912878,24916862,0,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩,⟨0,[293601280,216449387,141767108,78912878,24916862,0,0,0,0],[297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]⟩]
+private def low10Lo : List ℕ := [293601280,216449387,141767108,78912878,24916862,0,0,0,0]
+private def low10Hi : List ℕ := [297795584,291127211,283054020,272097832,256629522,234782818,207870481,175642068,139726464]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low10Rank0 : ℕ × ℕ := eval% rankPair (rankAfter low09State low10Steps.reverse 0)
@@ -2917,20 +2807,14 @@ private def low10Rank8 : ℕ × ℕ := eval% rankPair (rankAfter low09State low1
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low10Rank8Eq : rankPair (rankAfter low09State low10Steps.reverse 8)=low10Rank8 := by decide +kernel
+private def low10State : Saved := [low10Rank0,low10Rank1,low10Rank2,low10Rank3,low10Rank4,low10Rank5,low10Rank6,low10Rank7,low10Rank8]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def low10Rank9 : ℕ × ℕ := eval% rankPair (rankAfter low09State low10Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low10Rank9Eq : rankPair (rankAfter low09State low10Steps.reverse 9)=low10Rank9 := by decide +kernel
-private def low10State : Saved := [low10Rank0,low10Rank1,low10Rank2,low10Rank3,low10Rank4,low10Rank5,low10Rank6,low10Rank7,low10Rank8,low10Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem low10Rows (k : ℕ) (hk : k≤9) :
+private theorem low10Rows (k : ℕ) (hk : k≤8) :
     row (unpack low10State) k = row (unpack (run low09State low10Steps)) k := by
   have point : row (unpack low10State) k = rankAfter low09State low10Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · change (⟨low10Rank0.1,low10Rank0.2⟩ : Window) = rankAfter low09State low10Steps.reverse 0
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low10Rank0Eq.symm).trans
         (unpack_pair _)
@@ -2958,28 +2842,25 @@ private theorem low10Rows (k : ℕ) (hk : k≤9) :
     · change (⟨low10Rank8.1,low10Rank8.2⟩ : Window) = rankAfter low09State low10Steps.reverse 8
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low10Rank8Eq.symm).trans
         (unpack_pair _)
-    · change (⟨low10Rank9.1,low10Rank9.2⟩ : Window) = rankAfter low09State low10Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low10Rank9Eq.symm).trans
-        (unpack_pair _)
   exact point.trans (rank_match low09State low10Steps k hk)
-private def low10Dense : List ℕ := Balanced.runRows (Limits.down 65) 9 cap low09Dense ([63,64] : List ℕ).reverse
+private def low10Dense : List ℕ := Balanced.runRows (Limits.down 65) 8 cap low09Dense ([62,63,64] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low10Good : Corr low10State low10Dense low10Lo low10Hi := by
-  have weights : ([63,64] : List ℕ).map (Limits.down 65) = low10Steps.map Step.weight := by decide +kernel
+  have weights : ([62,63,64] : List ℕ).map (Limits.down 65) = low10Steps.map Step.weight := by decide +kernel
   have demand : legal low09Lo low09Hi low10Steps=true := by decide +kernel
-  have model := check_run (Limits.down 65) [63,64] low10Steps low09State low09Dense low09Lo low09Hi weights demand low09Good
+  have model := check_run (Limits.down 65) [62,63,64] low10Steps low09State low09Dense low09Lo low09Hi weights demand low09Good
   exact transfer_rows low10Rows model
 
-private def pivotLo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def pivotHi : List ℕ := [102253571,143920768,179836372,212064785,238977122,260823826,276292136,287248324,295321515,301989888]
-private def pivotState : Saved := FourthExchange.Numeric.reverseSaved 9 low10State
-private def pivotDense : List ℕ := Balanced.reverseRows 9 low10Dense
+private def pivotLo : List ℕ := [0,0,0,0,24916862,78912878,141767108,216449387,293601280]
+private def pivotHi : List ℕ := [139726464,175642068,207870481,234782818,256629522,272097832,283054020,291127211,297795584]
+private def pivotState : Saved := FourthExchange.Numeric.reverseSaved 8 low10State
+private def pivotDense : List ℕ := Balanced.reverseRows 8 low10Dense
 private theorem pivotGood : Corr pivotState pivotDense pivotLo pivotHi := flip _ _ _ _ low10Good
 
-private def high01Steps : List Step := [⟨6668373,[0,0,0,0,0,0,0,0,35600463,293601280],[59160781,108921944,150589141,186504745,218733158,245645495,267492199,282960509,293916697,301989888]⟩,⟨8073191,[0,0,0,0,0,0,0,0,35600463,293601280],[13237956,67233972,116995135,158662332,194577936,226806349,253718686,275565390,291033700,301989888]⟩]
-private def high01Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high01Hi : List ℕ := [13237956,67233972,116995135,158662332,194577936,226806349,253718686,275565390,291033700,301989888]
+private def high01Steps : List Step := [⟨6668373,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[104727640,146394837,182310441,214538854,241451191,263297895,278766205,289722393,297795584]⟩,⟨8073191,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[63039668,112800831,154468028,190383632,222612045,249524382,271371086,286839396,297795584]⟩,⟨10956188,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[19999840,73995856,123757019,165424216,201339820,233568233,260480570,282327274,297795584]⟩]
+private def high01Lo : List ℕ := [0,0,0,0,24916862,78912878,141767108,216449387,293601280]
+private def high01Hi : List ℕ := [19999840,73995856,123757019,165424216,201339820,233568233,260480570,282327274,297795584]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def high01Rank0 : ℕ × ℕ := eval% rankPair (rankAfter pivotState high01Steps.reverse 0)
@@ -3034,20 +2915,14 @@ private def high01Rank8 : ℕ × ℕ := eval% rankPair (rankAfter pivotState hig
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high01Rank8Eq : rankPair (rankAfter pivotState high01Steps.reverse 8)=high01Rank8 := by decide +kernel
+private def high01State : Saved := [high01Rank0,high01Rank1,high01Rank2,high01Rank3,high01Rank4,high01Rank5,high01Rank6,high01Rank7,high01Rank8]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def high01Rank9 : ℕ × ℕ := eval% rankPair (rankAfter pivotState high01Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high01Rank9Eq : rankPair (rankAfter pivotState high01Steps.reverse 9)=high01Rank9 := by decide +kernel
-private def high01State : Saved := [high01Rank0,high01Rank1,high01Rank2,high01Rank3,high01Rank4,high01Rank5,high01Rank6,high01Rank7,high01Rank8,high01Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high01Rows (k : ℕ) (hk : k≤9) :
+private theorem high01Rows (k : ℕ) (hk : k≤8) :
     row (unpack high01State) k = row (unpack (run pivotState high01Steps)) k := by
   have point : row (unpack high01State) k = rankAfter pivotState high01Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · change (⟨high01Rank0.1,high01Rank0.2⟩ : Window) = rankAfter pivotState high01Steps.reverse 0
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high01Rank0Eq.symm).trans
         (unpack_pair _)
@@ -3075,22 +2950,19 @@ private theorem high01Rows (k : ℕ) (hk : k≤9) :
     · change (⟨high01Rank8.1,high01Rank8.2⟩ : Window) = rankAfter pivotState high01Steps.reverse 8
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high01Rank8Eq.symm).trans
         (unpack_pair _)
-    · change (⟨high01Rank9.1,high01Rank9.2⟩ : Window) = rankAfter pivotState high01Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high01Rank9Eq.symm).trans
-        (unpack_pair _)
   exact point.trans (rank_match pivotState high01Steps k hk)
-private def high01Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap pivotDense ([65,66] : List ℕ).reverse
+private def high01Dense : List ℕ := Balanced.runRows (Limits.up 65) 8 cap pivotDense ([65,66,67] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high01Good : Corr high01State high01Dense high01Lo high01Hi := by
-  have weights : ([65,66] : List ℕ).map (Limits.up 65) = high01Steps.map Step.weight := by decide +kernel
+  have weights : ([65,66,67] : List ℕ).map (Limits.up 65) = high01Steps.map Step.weight := by decide +kernel
   have demand : legal pivotLo pivotHi high01Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [65,66] high01Steps pivotState pivotDense pivotLo pivotHi weights demand pivotGood
+  have model := check_run (Limits.up 65) [65,66,67] high01Steps pivotState pivotDense pivotLo pivotHi weights demand pivotGood
   exact transfer_rows high01Rows model
 
-private def high02Steps : List Step := [⟨10956188,[0,0,0,0,0,0,0,0,35600463,293601280],[0,24194144,78190160,127951323,169618520,205534124,237762537,264674874,286521578,301989888]⟩,⟨15468310,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,39662454,93658470,143419633,185086830,221002434,253230847,280143184,301989888]⟩]
-private def high02Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high02Hi : List ℕ := [0,0,39662454,93658470,143419633,185086830,221002434,253230847,280143184,301989888]
+private def high02Steps : List Step := [⟨15468310,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[0,35468150,89464166,139225329,180892526,216808130,249036543,275948880,297795584]⟩,⟨21846704,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[0,0,57314854,111310870,161072033,202739230,238654834,270883247,297795584]⟩,⟨26912337,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[0,0,21372961,84227191,138223207,187984370,229651567,265567171,297795584]⟩]
+private def high02Lo : List ℕ := [0,0,0,0,24916862,78912878,141767108,216449387,293601280]
+private def high02Hi : List ℕ := [0,0,21372961,84227191,138223207,187984370,229651567,265567171,297795584]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def high02Rank0 : ℕ × ℕ := eval% rankPair (rankAfter high01State high02Steps.reverse 0)
@@ -3145,20 +3017,14 @@ private def high02Rank8 : ℕ × ℕ := eval% rankPair (rankAfter high01State hi
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high02Rank8Eq : rankPair (rankAfter high01State high02Steps.reverse 8)=high02Rank8 := by decide +kernel
+private def high02State : Saved := [high02Rank0,high02Rank1,high02Rank2,high02Rank3,high02Rank4,high02Rank5,high02Rank6,high02Rank7,high02Rank8]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def high02Rank9 : ℕ × ℕ := eval% rankPair (rankAfter high01State high02Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high02Rank9Eq : rankPair (rankAfter high01State high02Steps.reverse 9)=high02Rank9 := by decide +kernel
-private def high02State : Saved := [high02Rank0,high02Rank1,high02Rank2,high02Rank3,high02Rank4,high02Rank5,high02Rank6,high02Rank7,high02Rank8,high02Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high02Rows (k : ℕ) (hk : k≤9) :
+private theorem high02Rows (k : ℕ) (hk : k≤8) :
     row (unpack high02State) k = row (unpack (run high01State high02Steps)) k := by
   have point : row (unpack high02State) k = rankAfter high01State high02Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · change (⟨high02Rank0.1,high02Rank0.2⟩ : Window) = rankAfter high01State high02Steps.reverse 0
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high02Rank0Eq.symm).trans
         (unpack_pair _)
@@ -3186,22 +3052,19 @@ private theorem high02Rows (k : ℕ) (hk : k≤9) :
     · change (⟨high02Rank8.1,high02Rank8.2⟩ : Window) = rankAfter high01State high02Steps.reverse 8
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high02Rank8Eq.symm).trans
         (unpack_pair _)
-    · change (⟨high02Rank9.1,high02Rank9.2⟩ : Window) = rankAfter high01State high02Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high02Rank9Eq.symm).trans
-        (unpack_pair _)
   exact point.trans (rank_match high01State high02Steps k hk)
-private def high02Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high01Dense ([67,68] : List ℕ).reverse
+private def high02Dense : List ℕ := Balanced.runRows (Limits.up 65) 8 cap high01Dense ([68,69,70] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high02Good : Corr high02State high02Dense high02Lo high02Hi := by
-  have weights : ([67,68] : List ℕ).map (Limits.up 65) = high02Steps.map Step.weight := by decide +kernel
+  have weights : ([68,69,70] : List ℕ).map (Limits.up 65) = high02Steps.map Step.weight := by decide +kernel
   have demand : legal high01Lo high01Hi high02Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [67,68] high02Steps high01State high01Dense high01Lo high01Hi weights demand high01Good
+  have model := check_run (Limits.up 65) [68,69,70] high02Steps high01State high01Dense high01Lo high01Hi weights demand high01Good
   exact transfer_rows high02Rows model
 
-private def high03Steps : List Step := [⟨21846704,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,61509158,115505174,165266337,206933534,242849138,275077551,301989888]⟩,⟨26912337,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,25567265,88421495,142417511,192178674,233845871,269761475,301989888]⟩]
-private def high03Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high03Hi : List ℕ := [0,0,0,25567265,88421495,142417511,192178674,233845871,269761475,301989888]
+private def high03Steps : List Step := [⟨32228413,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[0,0,0,53601374,116455604,170451620,220212783,261879980,297795584]⟩,⟨35915604,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[0,0,0,14834699,89516978,152371208,206367224,256128387,297795584]⟩,⟨41667197,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[0,0,0,0,56501896,131184175,194038405,248034421,297795584]⟩]
+private def high03Lo : List ℕ := [0,0,0,0,24916862,78912878,141767108,216449387,293601280]
+private def high03Hi : List ℕ := [0,0,0,0,56501896,131184175,194038405,248034421,297795584]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def high03Rank0 : ℕ × ℕ := eval% rankPair (rankAfter high02State high03Steps.reverse 0)
@@ -3256,20 +3119,14 @@ private def high03Rank8 : ℕ × ℕ := eval% rankPair (rankAfter high02State hi
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high03Rank8Eq : rankPair (rankAfter high02State high03Steps.reverse 8)=high03Rank8 := by decide +kernel
+private def high03State : Saved := [high03Rank0,high03Rank1,high03Rank2,high03Rank3,high03Rank4,high03Rank5,high03Rank6,high03Rank7,high03Rank8]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def high03Rank9 : ℕ × ℕ := eval% rankPair (rankAfter high02State high03Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high03Rank9Eq : rankPair (rankAfter high02State high03Steps.reverse 9)=high03Rank9 := by decide +kernel
-private def high03State : Saved := [high03Rank0,high03Rank1,high03Rank2,high03Rank3,high03Rank4,high03Rank5,high03Rank6,high03Rank7,high03Rank8,high03Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high03Rows (k : ℕ) (hk : k≤9) :
+private theorem high03Rows (k : ℕ) (hk : k≤8) :
     row (unpack high03State) k = row (unpack (run high02State high03Steps)) k := by
   have point : row (unpack high03State) k = rankAfter high02State high03Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · change (⟨high03Rank0.1,high03Rank0.2⟩ : Window) = rankAfter high02State high03Steps.reverse 0
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high03Rank0Eq.symm).trans
         (unpack_pair _)
@@ -3297,517 +3154,89 @@ private theorem high03Rows (k : ℕ) (hk : k≤9) :
     · change (⟨high03Rank8.1,high03Rank8.2⟩ : Window) = rankAfter high02State high03Steps.reverse 8
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high03Rank8Eq.symm).trans
         (unpack_pair _)
-    · change (⟨high03Rank9.1,high03Rank9.2⟩ : Window) = rankAfter high02State high03Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high03Rank9Eq.symm).trans
-        (unpack_pair _)
   exact point.trans (rank_match high02State high03Steps k hk)
-private def high03Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high02Dense ([69,70] : List ℕ).reverse
+private def high03Dense : List ℕ := Balanced.runRows (Limits.up 65) 8 cap high02Dense ([71,72,73] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high03Good : Corr high03State high03Dense high03Lo high03Hi := by
-  have weights : ([69,70] : List ℕ).map (Limits.up 65) = high03Steps.map Step.weight := by decide +kernel
+  have weights : ([71,72,73] : List ℕ).map (Limits.up 65) = high03Steps.map Step.weight := by decide +kernel
   have demand : legal high02Lo high02Hi high03Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [69,70] high03Steps high02State high02Dense high02Lo high02Hi weights demand high02Good
+  have model := check_run (Limits.up 65) [71,72,73] high03Steps high02State high02Dense high02Lo high02Hi weights demand high02Good
   exact transfer_rows high03Rows model
 
-private def high04Steps : List Step := [⟨32228413,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,57795678,120649908,174645924,224407087,266074284,301989888]⟩,⟨35915604,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,19029003,93711282,156565512,210561528,260322691,301989888]⟩,⟨41667197,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,60696200,135378479,198232709,252228725,301989888]⟩]
-private def high04Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high04Hi : List ℕ := [0,0,0,0,0,60696200,135378479,198232709,252228725,301989888]
+private def high04Steps : List Step := [⟨49761163,[0,0,0,0,24916862,78912878,141767108,216449387,293601280],[0,0,0,0,29111166,106263059,180945338,243799568,297795584]⟩,⟨53996016,[0,0,0,0,0,78912878,141767108,216449387,293601280],[0,0,0,0,0,83107182,160259075,234941354,297795584]⟩,⟨62854230,[0,0,0,0,0,0,141767108,216449387,293601280],[0,0,0,0,0,0,145961412,223113305,297795584]⟩,⟨74682279,[0,0,0,0,0,0,0,216449387,293601280],[0,0,0,0,0,0,0,220643691,297795584]⟩,⟨77151893,[0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,297795584]⟩]
+private def high04Lo : List ℕ := [0,0,0,0,0,0,0,0,293601280]
+private def high04Hi : List ℕ := [0,0,0,0,0,0,0,0,297795584]
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def high04Rank0 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 0)
+private def high04State : Saved := eval% run high03State high04Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private theorem high04Rank0Eq : rankPair (rankAfter high03State high04Steps.reverse 0)=high04Rank0 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank1 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 1)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank1Eq : rankPair (rankAfter high03State high04Steps.reverse 1)=high04Rank1 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank2 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 2)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank2Eq : rankPair (rankAfter high03State high04Steps.reverse 2)=high04Rank2 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank3 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 3)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank3Eq : rankPair (rankAfter high03State high04Steps.reverse 3)=high04Rank3 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank4 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 4)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank4Eq : rankPair (rankAfter high03State high04Steps.reverse 4)=high04Rank4 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank5 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 5)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank5Eq : rankPair (rankAfter high03State high04Steps.reverse 5)=high04Rank5 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank6 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 6)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank6Eq : rankPair (rankAfter high03State high04Steps.reverse 6)=high04Rank6 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank7 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 7)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank7Eq : rankPair (rankAfter high03State high04Steps.reverse 7)=high04Rank7 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank8 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 8)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank8Eq : rankPair (rankAfter high03State high04Steps.reverse 8)=high04Rank8 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high04Rank9 : ℕ × ℕ := eval% rankPair (rankAfter high03State high04Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rank9Eq : rankPair (rankAfter high03State high04Steps.reverse 9)=high04Rank9 := by decide +kernel
-private def high04State : Saved := [high04Rank0,high04Rank1,high04Rank2,high04Rank3,high04Rank4,high04Rank5,high04Rank6,high04Rank7,high04Rank8,high04Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high04Rows (k : ℕ) (hk : k≤9) :
-    row (unpack high04State) k = row (unpack (run high03State high04Steps)) k := by
-  have point : row (unpack high04State) k = rankAfter high03State high04Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · change (⟨high04Rank0.1,high04Rank0.2⟩ : Window) = rankAfter high03State high04Steps.reverse 0
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank0Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank1.1,high04Rank1.2⟩ : Window) = rankAfter high03State high04Steps.reverse 1
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank1Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank2.1,high04Rank2.2⟩ : Window) = rankAfter high03State high04Steps.reverse 2
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank2Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank3.1,high04Rank3.2⟩ : Window) = rankAfter high03State high04Steps.reverse 3
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank3Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank4.1,high04Rank4.2⟩ : Window) = rankAfter high03State high04Steps.reverse 4
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank4Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank5.1,high04Rank5.2⟩ : Window) = rankAfter high03State high04Steps.reverse 5
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank5Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank6.1,high04Rank6.2⟩ : Window) = rankAfter high03State high04Steps.reverse 6
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank6Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank7.1,high04Rank7.2⟩ : Window) = rankAfter high03State high04Steps.reverse 7
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank7Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank8.1,high04Rank8.2⟩ : Window) = rankAfter high03State high04Steps.reverse 8
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank8Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high04Rank9.1,high04Rank9.2⟩ : Window) = rankAfter high03State high04Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high04Rank9Eq.symm).trans
-        (unpack_pair _)
-  exact point.trans (rank_match high03State high04Steps k hk)
-private def high04Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high03Dense ([71,72,73] : List ℕ).reverse
+private def high04Edge : run high03State high04Steps=high04State := by decide +kernel
+private def high04Dense : List ℕ := Balanced.runRows (Limits.up 65) 8 cap high03Dense ([74,75,76,77,78] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high04Good : Corr high04State high04Dense high04Lo high04Hi := by
-  have weights : ([71,72,73] : List ℕ).map (Limits.up 65) = high04Steps.map Step.weight := by decide +kernel
+  have weights : ([74,75,76,77,78] : List ℕ).map (Limits.up 65) = high04Steps.map Step.weight := by decide +kernel
   have demand : legal high03Lo high03Hi high04Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [71,72,73] high04Steps high03State high03Dense high03Lo high03Hi weights demand high03Good
-  exact transfer_rows high04Rows model
-
-private def high05Steps : List Step := [⟨49761163,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,33305470,110457363,185139642,247993872,301989888]⟩,⟨53996016,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,87301486,164453379,239135658,301989888]⟩,⟨62854230,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,60117252,150155716,227307609,301989888]⟩]
-private def high05Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high05Hi : List ℕ := [0,0,0,0,0,0,60117252,150155716,227307609,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank0 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 0)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank0Eq : rankPair (rankAfter high04State high05Steps.reverse 0)=high05Rank0 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank1 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 1)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank1Eq : rankPair (rankAfter high04State high05Steps.reverse 1)=high05Rank1 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank2 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 2)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank2Eq : rankPair (rankAfter high04State high05Steps.reverse 2)=high05Rank2 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank3 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 3)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank3Eq : rankPair (rankAfter high04State high05Steps.reverse 3)=high05Rank3 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank4 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 4)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank4Eq : rankPair (rankAfter high04State high05Steps.reverse 4)=high05Rank4 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank5 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 5)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank5Eq : rankPair (rankAfter high04State high05Steps.reverse 5)=high05Rank5 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank6 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 6)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank6Eq : rankPair (rankAfter high04State high05Steps.reverse 6)=high05Rank6 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank7 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 7)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank7Eq : rankPair (rankAfter high04State high05Steps.reverse 7)=high05Rank7 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank8 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 8)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank8Eq : rankPair (rankAfter high04State high05Steps.reverse 8)=high05Rank8 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high05Rank9 : ℕ × ℕ := eval% rankPair (rankAfter high04State high05Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rank9Eq : rankPair (rankAfter high04State high05Steps.reverse 9)=high05Rank9 := by decide +kernel
-private def high05State : Saved := [high05Rank0,high05Rank1,high05Rank2,high05Rank3,high05Rank4,high05Rank5,high05Rank6,high05Rank7,high05Rank8,high05Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Rows (k : ℕ) (hk : k≤9) :
-    row (unpack high05State) k = row (unpack (run high04State high05Steps)) k := by
-  have point : row (unpack high05State) k = rankAfter high04State high05Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · change (⟨high05Rank0.1,high05Rank0.2⟩ : Window) = rankAfter high04State high05Steps.reverse 0
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank0Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank1.1,high05Rank1.2⟩ : Window) = rankAfter high04State high05Steps.reverse 1
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank1Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank2.1,high05Rank2.2⟩ : Window) = rankAfter high04State high05Steps.reverse 2
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank2Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank3.1,high05Rank3.2⟩ : Window) = rankAfter high04State high05Steps.reverse 3
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank3Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank4.1,high05Rank4.2⟩ : Window) = rankAfter high04State high05Steps.reverse 4
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank4Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank5.1,high05Rank5.2⟩ : Window) = rankAfter high04State high05Steps.reverse 5
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank5Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank6.1,high05Rank6.2⟩ : Window) = rankAfter high04State high05Steps.reverse 6
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank6Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank7.1,high05Rank7.2⟩ : Window) = rankAfter high04State high05Steps.reverse 7
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank7Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank8.1,high05Rank8.2⟩ : Window) = rankAfter high04State high05Steps.reverse 8
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank8Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high05Rank9.1,high05Rank9.2⟩ : Window) = rankAfter high04State high05Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high05Rank9Eq.symm).trans
-        (unpack_pair _)
-  exact point.trans (rank_match high04State high05Steps k hk)
-private def high05Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high04Dense ([74,75,76] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high05Good : Corr high05State high05Dense high05Lo high05Hi := by
-  have weights : ([74,75,76] : List ℕ).map (Limits.up 65) = high05Steps.map Step.weight := by decide +kernel
-  have demand : legal high04Lo high04Hi high05Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [74,75,76] high05Steps high04State high04Dense high04Lo high04Hi weights demand high04Good
-  exact transfer_rows high05Rows model
-
-private def high06Steps : List Step := [⟨74682279,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,42073667,134799531,224837995,301989888]⟩,⟨77151893,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,18211118,119225560,211951424,301989888]⟩,⟨90038464,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,1517281,108249582,209264024,301989888]⟩]
-private def high06Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high06Hi : List ℕ := [0,0,0,0,0,0,1517281,108249582,209264024,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank0 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 0)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank0Eq : rankPair (rankAfter high05State high06Steps.reverse 0)=high06Rank0 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank1 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 1)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank1Eq : rankPair (rankAfter high05State high06Steps.reverse 1)=high06Rank1 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank2 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 2)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank2Eq : rankPair (rankAfter high05State high06Steps.reverse 2)=high06Rank2 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank3 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 3)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank3Eq : rankPair (rankAfter high05State high06Steps.reverse 3)=high06Rank3 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank4 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 4)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank4Eq : rankPair (rankAfter high05State high06Steps.reverse 4)=high06Rank4 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank5 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 5)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank5Eq : rankPair (rankAfter high05State high06Steps.reverse 5)=high06Rank5 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank6 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 6)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank6Eq : rankPair (rankAfter high05State high06Steps.reverse 6)=high06Rank6 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank7 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 7)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank7Eq : rankPair (rankAfter high05State high06Steps.reverse 7)=high06Rank7 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank8 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 8)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank8Eq : rankPair (rankAfter high05State high06Steps.reverse 8)=high06Rank8 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high06Rank9 : ℕ × ℕ := eval% rankPair (rankAfter high05State high06Steps.reverse 9)
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rank9Eq : rankPair (rankAfter high05State high06Steps.reverse 9)=high06Rank9 := by decide +kernel
-private def high06State : Saved := [high06Rank0,high06Rank1,high06Rank2,high06Rank3,high06Rank4,high06Rank5,high06Rank6,high06Rank7,high06Rank8,high06Rank9]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Rows (k : ℕ) (hk : k≤9) :
-    row (unpack high06State) k = row (unpack (run high05State high06Steps)) k := by
-  have point : row (unpack high06State) k = rankAfter high05State high06Steps.reverse k := by
-    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 ∨ k=9 := by omega
-    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · change (⟨high06Rank0.1,high06Rank0.2⟩ : Window) = rankAfter high05State high06Steps.reverse 0
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank0Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank1.1,high06Rank1.2⟩ : Window) = rankAfter high05State high06Steps.reverse 1
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank1Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank2.1,high06Rank2.2⟩ : Window) = rankAfter high05State high06Steps.reverse 2
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank2Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank3.1,high06Rank3.2⟩ : Window) = rankAfter high05State high06Steps.reverse 3
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank3Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank4.1,high06Rank4.2⟩ : Window) = rankAfter high05State high06Steps.reverse 4
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank4Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank5.1,high06Rank5.2⟩ : Window) = rankAfter high05State high06Steps.reverse 5
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank5Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank6.1,high06Rank6.2⟩ : Window) = rankAfter high05State high06Steps.reverse 6
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank6Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank7.1,high06Rank7.2⟩ : Window) = rankAfter high05State high06Steps.reverse 7
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank7Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank8.1,high06Rank8.2⟩ : Window) = rankAfter high05State high06Steps.reverse 8
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank8Eq.symm).trans
-        (unpack_pair _)
-    · change (⟨high06Rank9.1,high06Rank9.2⟩ : Window) = rankAfter high05State high06Steps.reverse 9
-      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high06Rank9Eq.symm).trans
-        (unpack_pair _)
-  exact point.trans (rank_match high05State high06Steps k hk)
-private def high06Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high05Dense ([77,78,79] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high06Good : Corr high06State high06Dense high06Lo high06Hi := by
-  have weights : ([77,78,79] : List ℕ).map (Limits.up 65) = high06Steps.map Step.weight := by decide +kernel
-  have demand : legal high05Lo high05Hi high06Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [77,78,79] high06Steps high05State high05Dense high05Lo high05Hi weights demand high05Good
-  exact transfer_rows high06Rows model
-
-private def high07Steps : List Step := [⟨92725864,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,94243145,200975446,301989888]⟩,⟨101014442,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,79653231,195257587,301989888]⟩,⟨106732301,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,58385586,186385532,301989888]⟩]
-private def high07Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high07Hi : List ℕ := [0,0,0,0,0,0,0,58385586,186385532,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high07State : Saved := eval% run high06State high07Steps
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high07Edge : run high06State high07Steps=high07State := by decide +kernel
-private def high07Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high06Dense ([80,81,82] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high07Good : Corr high07State high07Dense high07Lo high07Hi := by
-  have weights : ([80,81,82] : List ℕ).map (Limits.up 65) = high07Steps.map Step.weight := by decide +kernel
-  have demand : legal high06Lo high06Hi high07Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [80,81,82] high07Steps high06State high06Dense high06Lo high06Hi weights demand high06Good
-  rw [high07Edge] at model
+  have model := check_run (Limits.up 65) [74,75,76,77,78] high04Steps high03State high03Dense high03Lo high03Hi weights demand high03Good
+  rw [high04Edge] at model
   exact model
 
-private def high08Steps : List Step := [⟨115604356,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,39543035,173989942,301989888]⟩,⟨127999946,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,29809021,167542981,301989888]⟩,⟨134446907,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,19818869,164255928,301989888]⟩]
-private def high08Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high08Hi : List ℕ := [0,0,0,0,0,0,0,19818869,164255928,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high08State : Saved := eval% run high07State high08Steps
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high08Edge : run high07State high08Steps=high08State := by decide +kernel
-private def high08Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high07Dense ([83,84,85] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high08Good : Corr high08State high08Dense high08Lo high08Hi := by
-  have weights : ([83,84,85] : List ℕ).map (Limits.up 65) = high08Steps.map Step.weight := by decide +kernel
-  have demand : legal high07Lo high07Hi high08Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [83,84,85] high08Steps high07State high07Dense high07Lo high07Hi weights demand high07Good
-  rw [high08Edge] at model
-  exact model
+private def highPool : List ℕ :=
+  (List.range 79).filter (fun j => decide (65 ≤ j))
 
-private def high09Steps : List Step := [⟨137733960,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,157552829,301989888]⟩,⟨144437059,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,136384660,301989888]⟩,⟨165605228,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,121359818,301989888]⟩,⟨180630070,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,113564343,301989888]⟩]
-private def high09Lo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
-private def high09Hi : List ℕ := [0,0,0,0,0,0,0,0,113564343,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high09State : Saved := eval% run high08State high09Steps
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high09Edge : run high08State high09Steps=high09State := by decide +kernel
-private def high09Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high08Dense ([86,87,88,89] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high09Good : Corr high09State high09Dense high09Lo high09Hi := by
-  have weights : ([86,87,88,89] : List ℕ).map (Limits.up 65) = high09Steps.map Step.weight := by decide +kernel
-  have demand : legal high08Lo high08Hi high09Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [86,87,88,89] high09Steps high08State high08Dense high08Lo high08Hi weights demand high08Good
-  rw [high09Edge] at model
-  exact model
+private def positiveDense (c d : ℕ) :=
+  let lows := Balanced.runRows (Limits.down 65) c d [1] (PureReverse.lowIds 65)
+  Balanced.runRows (Limits.up 65) c d (Balanced.reverseRows c lows) highPool.reverse
 
-private def high10Steps : List Step := [⟨188425545,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,97391637,301989888]⟩,⟨204598251,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,89008070,301989888]⟩,⟨212981818,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,76052193,301989888]⟩,⟨225937695,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,48730310,301989888]⟩,⟨253259578,[0,0,0,0,0,0,0,0,35600463,293601280],[0,0,0,0,0,0,0,0,43989071,301989888]⟩,⟨258000817,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩]
-private def high10Lo : List ℕ := [0,0,0,0,0,0,0,0,0,293601280]
-private def high10Hi : List ℕ := [0,0,0,0,0,0,0,0,0,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high10State : Saved := eval% run high09State high10Steps
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high10Edge : run high09State high10Steps=high10State := by decide +kernel
-private def high10Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high09Dense ([90,91,92,93,94,95] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high10Good : Corr high10State high10Dense high10Lo high10Hi := by
-  have weights : ([90,91,92,93,94,95] : List ℕ).map (Limits.up 65) = high10Steps.map Step.weight := by decide +kernel
-  have demand : legal high09Lo high09Hi high10Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [90,91,92,93,94,95] high10Steps high09State high09Dense high09Lo high09Hi weights demand high09Good
-  rw [high10Edge] at model
-  exact model
-
-private def high11Steps : List Step := [⟨303184375,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨319283783,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨347318851,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨364880955,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨383013614,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨389186733,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨408099172,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨440957825,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨461496256,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩]
-private def high11Lo : List ℕ := [0,0,0,0,0,0,0,0,0,293601280]
-private def high11Hi : List ℕ := [0,0,0,0,0,0,0,0,0,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high11State : Saved := eval% run high10State high11Steps
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high11Edge : run high10State high11Steps=high11State := by decide +kernel
-private def high11Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high10Dense ([96,97,98,99,100,101,102,103,104] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high11Good : Corr high11State high11Dense high11Lo high11Hi := by
-  have weights : ([96,97,98,99,100,101,102,103,104] : List ℕ).map (Limits.up 65) = high11Steps.map Step.weight := by decide +kernel
-  have demand : legal high10Lo high10Hi high11Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [96,97,98,99,100,101,102,103,104] high11Steps high10State high10Dense high10Lo high10Hi weights demand high10Good
-  rw [high11Edge] at model
-  exact model
-
-private def high12Steps : List Step := [⟨482667666,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨489867686,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨511903116,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨534601765,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨550109154,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨557976809,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨606809434,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨649688660,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨658508991,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩]
-private def high12Lo : List ℕ := [0,0,0,0,0,0,0,0,0,293601280]
-private def high12Hi : List ℕ := [0,0,0,0,0,0,0,0,0,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high12State : Saved := eval% run high11State high12Steps
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high12Edge : run high11State high12Steps=high12State := by decide +kernel
-private def high12Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high11Dense ([105,106,107,108,109,110,111,112,113] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high12Good : Corr high12State high12Dense high12Lo high12Hi := by
-  have weights : ([105,106,107,108,109,110,111,112,113] : List ℕ).map (Limits.up 65) = high12Steps.map Step.weight := by decide +kernel
-  have demand : legal high11Lo high11Hi high12Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [105,106,107,108,109,110,111,112,113] high12Steps high11State high11Dense high11Lo high11Hi weights demand high11Good
-  rw [high12Edge] at model
-  exact model
-
-private def high13Steps : List Step := [⟨676398238,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨703861323,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨732091955,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨741675177,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨801028172,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨821531477,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨852975289,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨896209115,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨952404271,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩]
-private def high13Lo : List ℕ := [0,0,0,0,0,0,0,0,0,293601280]
-private def high13Hi : List ℕ := [0,0,0,0,0,0,0,0,0,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high13State : Saved := eval% run high12State high13Steps
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high13Edge : run high12State high13Steps=high13State := by decide +kernel
-private def high13Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high12Dense ([114,115,116,117,118,119,120,121,122] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high13Good : Corr high13State high13Dense high13Lo high13Hi := by
-  have weights : ([114,115,116,117,118,119,120,121,122] : List ℕ).map (Limits.up 65) = high13Steps.map Step.weight := by decide +kernel
-  have demand : legal high12Lo high12Hi high13Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [114,115,116,117,118,119,120,121,122] high13Steps high12State high12Dense high12Lo high12Hi weights demand high12Good
-  rw [high13Edge] at model
-  exact model
-
-private def high14Steps : List Step := [⟨999126125,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨1059794824,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨1110187442,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨1149089799,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨1188959287,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨1216084086,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨1271663376,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨1314530161,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩,⟨1343680062,[0,0,0,0,0,0,0,0,0,293601280],[0,0,0,0,0,0,0,0,0,301989888]⟩]
-private def high14Lo : List ℕ := [0,0,0,0,0,0,0,0,0,293601280]
-private def high14Hi : List ℕ := [0,0,0,0,0,0,0,0,0,301989888]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high14State : Saved := eval% run high13State high14Steps
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private def high14Edge : run high13State high14Steps=high14State := by decide +kernel
-private def high14Dense : List ℕ := Balanced.runRows (Limits.up 65) 9 cap high13Dense ([123,124,125,126,127,128,129,130,131] : List ℕ).reverse
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem high14Good : Corr high14State high14Dense high14Lo high14Hi := by
-  have weights : ([123,124,125,126,127,128,129,130,131] : List ℕ).map (Limits.up 65) = high14Steps.map Step.weight := by decide +kernel
-  have demand : legal high13Lo high13Hi high14Steps=true := by decide +kernel
-  have model := check_run (Limits.up 65) [123,124,125,126,127,128,129,130,131] high14Steps high13State high13Dense high13Lo high13Hi weights demand high13Good
-  rw [high14Edge] at model
-  exact model
+private theorem positive (q : ℕ) (lo : 608818960 ≤ q) (hi : q-608818960 ≤ 297795583)
+    (hit : (lookup (positiveDense 8 297795583) 8).testBit (q-608818960)=true) :
+    FourthRep.Reach 65 q := by
+  let lows := Balanced.runRows (Limits.down 65) 8 297795583 [1] (PureReverse.lowIds 65)
+  have exactLow : ExactRows (Limits.down 65) (Limits.low 65) 8 297795583 lows := by
+    have facts := Balanced.high_exact (Limits.down 65) 8 297795583 (PureReverse.lowIds 65)
+      (List.nodup_reverse.mpr List.nodup_range)
+    simpa only [PureReverse.lowIds,List.toFinset_reverse,List.toFinset_range,Limits.low,lows] using facts
+  have nodup : highPool.reverse.Nodup := List.nodup_reverse.mpr (List.nodup_range.filter _)
+  have facts := Balanced.low_exact (Limits.up 65) (Limits.down 65) (Limits.low 65) 8 297795583 lows
+    highPool.reverse nodup exactLow
+  obtain ⟨a,ha,b,hb,rankOK,equal,total⟩ := (facts 8 (q-608818960) (le_refl _) hi).mp hit
+  have bh : a ⊆ Limits.high 65 := by
+    intro j hj
+    have m := ha hj
+    rw [List.toFinset_reverse] at m
+    have values := List.mem_filter.mp (List.mem_toFinset.mp m)
+    have top : j < 79 := List.mem_range.mp values.1
+    have bottom : 65 ≤ j := of_decide_eq_true values.2
+    exact mem_sdiff.mpr ⟨mem_range.mpr (by omega),fun bad => by
+      change j∈range 65 at bad
+      have := mem_range.mp bad
+      omega⟩
+  have weights := Index81.index_iff 65 q
+  have valid : Limits.checkBounds 65 8 906614543 = true := by decide +kernel
+  have within : q ≤ 906614543 := by omega
+  apply weights.mpr
+  apply (Limits.bounded 65 8 906614543 q valid within).mpr
+  have baseline : Limits.initial 65 = 608818960 := by decide +kernel
+  refine ⟨b,hb,a,bh,by omega,?_,?_⟩
+  · omega
+  · rw [baseline]
+    omega
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private theorem dense_shape : high14Dense = PureReverse.denseRows 65 9 976818671 := by
-  unfold PureReverse.denseRows pivotDense
-  unfold high14Dense high13Dense high12Dense high11Dense high10Dense high09Dense high08Dense high07Dense high06Dense high05Dense high04Dense high03Dense high02Dense high01Dense
-  rw [← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense]
+private theorem dense_shape : high04Dense = positiveDense 8 297795583 := by
+  unfold high04Dense high03Dense high02Dense high01Dense
+  unfold positiveDense pivotDense
+  rw [← append_dense, ← append_dense, ← append_dense]
   congr 1
   · unfold low10Dense low09Dense low08Dense low07Dense low06Dense low05Dense low04Dense low03Dense low02Dense low01Dense
     rw [← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense]
     rfl
   · rfl
 
-private abbrev terminal := row (unpack high14State) 9
+private abbrev terminal := row (unpack high04State) 8
 
 private def slice (v offset start width : ℕ) : ℕ :=
   if offset ≤ start then FourthWindow.trim (v >>> (start-offset)) width
@@ -3850,30 +3279,25 @@ private theorem fromFull (v offset a n q : ℕ)
   simpa only [mask,Nat.one_shiftLeft] using
     (Nat.testBit_two_pow_sub_one n (q-a)).trans (decide_eq_true off)
 
-private theorem absBase : Limits.initial 65 = 608818960 := by decide +kernel
-private theorem checkRange : Limits.checkBounds 65 9 976818671 = true := by decide +kernel
-
-private theorem reach (q : ℕ) (lo : 902420240 ≤ q) (hi : q < 910808848)
+private theorem reach (q : ℕ) (lo : 902420240 ≤ q) (hi : q < 906614544)
     (bit : (expanded terminal).testBit (q-608818960)=true) :
     FourthRep.Reach 65 q := by
-  have corr := high14Good 9 (q-608818960) (by decide) (by change q-608818960 ≤ 367999711; omega)
-    (by change 293601280 ≤ q-608818960; omega) (by change q-608818960 < 301989888; omega)
-  change (expanded terminal).testBit (q-608818960) = (lookup high14Dense 9).testBit (q-608818960) at corr
+  have corr := high04Good 8 (q-608818960) (by decide) (by change q-608818960 ≤ 297795583; omega)
+    (by change 293601280 ≤ q-608818960; omega) (by change q-608818960 < 297795584; omega)
+  change (expanded terminal).testBit (q-608818960) = (lookup high04Dense 8).testBit (q-608818960) at corr
   rw [dense_shape] at corr
-  have fit := (PureReverse.dense_bit 65 9 976818671 q checkRange (by omega)).mpr
-  rw [absBase] at fit
-  exact fit ⟨by omega,corr.symm.trans bit⟩
+  exact positive q (by omega) (by omega) (corr.symm.trans bit)
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem tile1 :
-    slice terminal.bits terminal.offset 293601280 8388608=mask 8388608 := by decide +kernel
+    slice terminal.bits terminal.offset 293601280 4194304=mask 4194304 := by decide +kernel
 
 theorem hit : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1.H1 := by
   intro q lo hi
   have bit : (expanded terminal).testBit (q-608818960)=true := by
     change (terminal.bits <<< terminal.offset).testBit (q-608818960)=true
-    exact fromFull _ _ 293601280 8388608 _ tile1 (by omega) (by omega)
+    exact fromFull _ _ 293601280 4194304 _ tile1 (by omega) (by omega)
   have found := reach q lo hi bit
   change FourthRep.BRep (240*q+81)
   have within : 240*q+81 ≤ FourthRep.B := by change 240*q+81 ≤ 340250525752; omega
