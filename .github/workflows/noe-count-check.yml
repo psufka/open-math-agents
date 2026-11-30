@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-family-88-final-join
+  group: noe-count-family-81-second-band-split
   cancel-in-progress: false
 jobs:
   parent_1:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["88-final-join"]
+        group: ["81-second-band-split"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["88-last-segment-1", "88-last-segment-2", "88-last-segment-3", "88-last-segment-4"]
+        group: ["81-second-band-pilot"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
