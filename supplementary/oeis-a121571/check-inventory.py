@@ -192,14 +192,13 @@ def main():
     except (ValueError, OSError) as exc:
         failure = str(exc)
     isolated = group in manifest["repair"]["isolated"]
-    require(not isolated or len(items) == 1, "Hard source assigned to a shared shard")
-    elevated = set(manifest["repair"]["elevated_memory"])
+    require(not isolated or len(items) <= 8, "Grouped isolated shard exceeds its row limit")
+    memory = ISOLATED_MEMORY if isolated else NORMAL_MEMORY
     deadline = time.monotonic() + SHARD_SECONDS
     failures = 0
     with (Path(os.environ["RUNNER_TEMP"]) / "receipt.jsonl").open("w") as output:
         for item in items:
             start = time.monotonic()
-            memory = ISOLATED_MEMORY if isolated or item["file"] in elevated else NORMAL_MEMORY
             result = dict(item, **base, verdict="fault", reason=failure, returncode=None,
                           axioms=None, checker_report=None)
             budget = min(SUBMISSION_SECONDS, deadline - start)
