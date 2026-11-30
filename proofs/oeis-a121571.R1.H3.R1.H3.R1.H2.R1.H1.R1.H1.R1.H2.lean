@@ -2215,7 +2215,7 @@ private def heavy : List ℕ := [1343680062,1314530161,1271663376,1216084086,118
 
 private def lowStart : List ℕ := [293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160]
 
-private def lowStep01 : Segment := ([53737476,53738377,53740158,53740781,53740976,53741205,53741263,53741314],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+private def lowStep01 : Segment := ([53727079,53729550,53733515,53737476,53738377,53740158,53740781,53740976,53741205,53741263,53741314],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2223,10 +2223,10 @@ private def lowState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps se
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem lowEdge01 : FourthWindowCheckpoint.advance swaps seed lowStep01.1 lowStep01.2 = lowState01 := by
+private def lowEdge01 : FourthWindowCheckpoint.advance swaps seed lowStep01.1 lowStep01.2 = lowState01 := by
   decide +kernel
 
-private def lowStep02 : Segment := ([53657361,53683633,53690835,53708447,53720992,53727079,53729550,53733515],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+private def lowStep02 : Segment := ([53307739,53372452,53479898,53543581,53579032,53622998,53635442,53657361,53683633,53690835,53708447,53720992],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2234,10 +2234,10 @@ private def lowState02 : Saved := eval% (FourthWindowCheckpoint.advance swaps lo
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem lowEdge02 : FourthWindowCheckpoint.advance swaps lowState01 lowStep02.1 lowStep02.2 = lowState02 := by
+private def lowEdge02 : FourthWindowCheckpoint.advance swaps lowState01 lowStep02.1 lowStep02.2 = lowState02 := by
   decide +kernel
 
-private def lowStep03 : Segment := ([53272362,53307739,53372452,53479898,53543581,53579032,53622998,53635442],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+private def lowStep03 : Segment := ([50800025,51209769,51575134,51687639,52185903,52273510,52514241,52657388,53061960,53153165,53195159,53272362],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2245,10 +2245,10 @@ private def lowState03 : Saved := eval% (FourthWindowCheckpoint.advance swaps lo
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem lowEdge03 : FourthWindowCheckpoint.advance swaps lowState02 lowStep03.1 lowStep03.2 = lowState03 := by
+private def lowEdge03 : FourthWindowCheckpoint.advance swaps lowState02 lowStep03.1 lowStep03.2 = lowState03 := by
   decide +kernel
 
-private def lowStep04 : Segment := ([51687639,52185903,52273510,52514241,52657388,53061960,53153165,53195159],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+private def lowStep04 : Segment := ([42282747,42677833,43437268,45482493,47206994,47465747,47960124,48196060,49269311,49463717,50009053,50500506],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2256,10 +2256,10 @@ private def lowState04 : Saved := eval% (FourthWindowCheckpoint.advance swaps lo
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem lowEdge04 : FourthWindowCheckpoint.advance swaps lowState03 lowStep04.1 lowStep04.2 = lowState04 := by
+private def lowEdge04 : FourthWindowCheckpoint.advance swaps lowState03 lowStep04.1 lowStep04.2 = lowState04 := by
   decide +kernel
 
-private def lowStep05 : Segment := ([48196060,49269311,49463717,50009053,50500506,50800025,51209769,51575134],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+private def lowStep05 : Segment := ([23032779,27015291,27762826,29210743,31268072,31924181,33806530,35564364,37203299,39685480,40146288,41460926],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2267,10 +2267,10 @@ private def lowState05 : Saved := eval% (FourthWindowCheckpoint.advance swaps lo
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem lowEdge05 : FourthWindowCheckpoint.advance swaps lowState04 lowStep05.1 lowStep05.2 = lowState05 := by
+private def lowEdge05 : FourthWindowCheckpoint.advance swaps lowState04 lowStep05.1 lowStep05.2 = lowState05 := by
   decide +kernel
 
-private def lowStep06 : Segment := ([41460926,42282747,42677833,43437268,45482493,47206994,47465747,47960124],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+private def lowStep06 : Segment := ([0,3726271,11666161,13749970,14762358,16729349],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2278,60 +2278,27 @@ private def lowState06 : Saved := eval% (FourthWindowCheckpoint.advance swaps lo
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem lowEdge06 : FourthWindowCheckpoint.advance swaps lowState05 lowStep06.1 lowStep06.2 = lowState06 := by
+private def lowEdge06 : FourthWindowCheckpoint.advance swaps lowState05 lowStep06.1 lowStep06.2 = lowState06 := by
   decide +kernel
 
-private def lowStep07 : Segment := ([29210743,31268072,31924181,33806530,35564364,37203299,39685480,40146288],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-private def lowState07 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState06 lowStep07.1 lowStep07.2)
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-private theorem lowEdge07 : FourthWindowCheckpoint.advance swaps lowState06 lowStep07.1 lowStep07.2 = lowState07 := by
-  decide +kernel
-
-private def lowStep08 : Segment := ([3726271,11666161,13749970,14762358,16729349,23032779,27015291,27762826],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-private def lowState08 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState07 lowStep08.1 lowStep08.2)
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-private theorem lowEdge08 : FourthWindowCheckpoint.advance swaps lowState07 lowStep08.1 lowStep08.2 = lowState08 := by
-  decide +kernel
-
-private def lowStep09 : Segment := ([0],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-private def lowState09 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState08 lowStep09.1 lowStep09.2)
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-private theorem lowEdge09 : FourthWindowCheckpoint.advance swaps lowState08 lowStep09.1 lowStep09.2 = lowState09 := by
-  decide +kernel
-
-private def lowSteps : List Segment := [lowStep01,lowStep02,lowStep03,lowStep04,lowStep05,lowStep06,lowStep07,lowStep08,lowStep09]
+private def lowSteps : List Segment := [lowStep01,lowStep02,lowStep03,lowStep04,lowStep05,lowStep06]
 
 set_option maxHeartbeats 2000000 in
-private theorem lowPath : Chain swaps seed lowSteps lowState09 := by
-  exact Chain.step lowEdge01 (Chain.step lowEdge02 (Chain.step lowEdge03 (Chain.step lowEdge04 (Chain.step lowEdge05 (Chain.step lowEdge06 (Chain.step lowEdge07 (Chain.step lowEdge08 (Chain.step lowEdge09 (Chain.nil _)))))))))
+private theorem lowPath : Chain swaps seed lowSteps lowState06 := by
+  exact Chain.step lowEdge01 (Chain.step lowEdge02 (Chain.step lowEdge03 (Chain.step lowEdge04 (Chain.step lowEdge05 (Chain.step lowEdge06 (Chain.nil _))))))
 
-private def highStep01 : Segment := ([35915604,32228413,26912337,21846704,15468310,10956188,8073191,6668373],[0,0,0,10640395,85322674,148176904,202172920,251934083,293601280])
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-private def highState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState09) highStep01.1 highStep01.2)
+private def highStep01 : Segment := ([15468310,10956188,8073191,6668373],[0,31273846,85269862,135031025,176698222,212613826,244842239,271754576,293601280])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem highEdge01 : FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState09) highStep01.1 highStep01.2 = highState01 := by
+private def highState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState06) highStep01.1 highStep01.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highEdge01 : FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState06) highStep01.1 highStep01.2 = highState01 := by
   decide +kernel
 
-private def highStep02 : Segment := ([92725864,90038464,77151893,74682279,62854230,53996016,49761163,41667197],[0,0,0,0,0,0,85854537,192586838,293601280])
+private def highStep02 : Segment := ([35915604,32228413,26912337,21846704],[0,0,0,10640395,85322674,148176904,202172920,251934083,293601280])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2339,10 +2306,10 @@ private def highState02 : Saved := eval% (FourthWindowCheckpoint.advance swaps h
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem highEdge02 : FourthWindowCheckpoint.advance swaps highState01 highStep02.1 highStep02.2 = highState02 := by
+private def highEdge02 : FourthWindowCheckpoint.advance swaps highState01 highStep02.1 highStep02.2 = highState02 := by
   decide +kernel
 
-private def highStep03 : Segment := ([165605228,144437059,137733960,134446907,127999946,115604356,106732301,101014442],[0,0,0,0,0,0,0,112971210,293601280])
+private def highStep03 : Segment := ([62854230,53996016,49761163,41667197],[0,0,0,0,0,51728644,141767108,218919001,293601280])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2350,10 +2317,10 @@ private def highState03 : Saved := eval% (FourthWindowCheckpoint.advance swaps h
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem highEdge03 : FourthWindowCheckpoint.advance swaps highState02 highStep03.1 highStep03.2 = highState03 := by
+private def highEdge03 : FourthWindowCheckpoint.advance swaps highState02 highStep03.1 highStep03.2 = highState03 := by
   decide +kernel
 
-private def highStep04 : Segment := ([258000817,253259578,225937695,212981818,204598251,188425545,180630070],[0,0,0,0,0,0,0,0,293601280])
+private def highStep04 : Segment := ([92725864,90038464,77151893,74682279],[0,0,0,0,0,0,85854537,192586838,293601280])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -2361,14 +2328,69 @@ private def highState04 : Saved := eval% (FourthWindowCheckpoint.advance swaps h
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem highEdge04 : FourthWindowCheckpoint.advance swaps highState03 highStep04.1 highStep04.2 = highState04 := by
+private def highEdge04 : FourthWindowCheckpoint.advance swaps highState03 highStep04.1 highStep04.2 = highState04 := by
   decide +kernel
 
-private def highSteps : List Segment := [highStep01,highStep02,highStep03,highStep04]
+private def highStep05 : Segment := ([127999946,115604356,106732301,101014442],[0,0,0,0,0,0,21420413,159154373,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState05 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState04 highStep05.1 highStep05.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highEdge05 : FourthWindowCheckpoint.advance swaps highState04 highStep05.1 highStep05.2 = highState05 := by
+  decide +kernel
+
+private def highStep06 : Segment := ([165605228,144437059,137733960,134446907],[0,0,0,0,0,0,0,112971210,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState06 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState05 highStep06.1 highStep06.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highEdge06 : FourthWindowCheckpoint.advance swaps highState05 highStep06.1 highStep06.2 = highState06 := by
+  decide +kernel
+
+private def highStep07 : Segment := ([204598251,188425545,180630070],[0,0,0,0,0,0,0,80619462,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState07 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState06 highStep07.1 highStep07.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highEdge07 : FourthWindowCheckpoint.advance swaps highState06 highStep07.1 highStep07.2 = highState07 := by
+  decide +kernel
+
+private def highStep08 : Segment := ([225937695,212981818],[0,0,0,0,0,0,0,40341702,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState08 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState07 highStep08.1 highStep08.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highEdge08 : FourthWindowCheckpoint.advance swaps highState07 highStep08.1 highStep08.2 = highState08 := by
+  decide +kernel
+
+private def highStep09 : Segment := ([258000817,253259578],[0,0,0,0,0,0,0,0,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState09 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState08 highStep09.1 highStep09.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highEdge09 : FourthWindowCheckpoint.advance swaps highState08 highStep09.1 highStep09.2 = highState09 := by
+  decide +kernel
+
+private def highSteps : List Segment := [highStep01,highStep02,highStep03,highStep04,highStep05,highStep06,highStep07,highStep08,highStep09]
 
 set_option maxHeartbeats 2000000 in
-private theorem highPath : Chain swaps (reverseSaved swaps lowState09) highSteps highState04 := by
-  exact Chain.step highEdge01 (Chain.step highEdge02 (Chain.step highEdge03 (Chain.step highEdge04 (Chain.nil _))))
+private theorem highPath : Chain swaps (reverseSaved swaps lowState06) highSteps highState09 := by
+  exact Chain.step highEdge01 (Chain.step highEdge02 (Chain.step highEdge03 (Chain.step highEdge04 (Chain.step highEdge05 (Chain.step highEdge06 (Chain.step highEdge07 (Chain.step highEdge08 (Chain.step highEdge09 (Chain.nil _)))))))))
 
 private def retained : List Window :=
   runFrom swaps (BalancedWindows.reverseTable swaps (PureReverse.firstTable 65 swaps cap))
@@ -2395,7 +2417,7 @@ private theorem high_compatible :
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
-private theorem certified : highState04 = pack retained := by
+private theorem certified : highState09 = pack retained := by
   have lo := checked_from lowPath [⟨0,1⟩] [] lowStart _ (by rfl) low_compatible
   rw [List.append_nil, low_shape] at lo
   have hi := checked_from highPath (BalancedWindows.reverseTable swaps (PureReverse.firstTable 65 swaps cap))
@@ -2403,10 +2425,10 @@ private theorem certified : highState04 = pack retained := by
   rw [List.append_nil] at hi
   exact hi
 
-private theorem unpack_retained : unpack highState04 = retained := by
+private theorem unpack_retained : unpack highState09 = retained := by
   rw [certified, unpack_pack]
 
-private def bitmap : ℕ := expanded (row (unpack highState04) swaps)
+private def bitmap : ℕ := expanded (row (unpack highState09) swaps)
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -2476,92 +2498,92 @@ private theorem representable (q : ℕ) (in_range : q < cut) :
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n17 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 0 8388608) = 8221965 := by
+private def n17 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 0 8388608) = 8221965 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n18 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 8388608 8388608) = 8123072 := by
+private def n18 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 8388608 8388608) = 8123072 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n19 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 16777216 8388608) = 7967158 := by
+private def n19 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 16777216 8388608) = 7967158 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n20 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 25165824 8388608) = 7737988 := by
+private def n20 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 25165824 8388608) = 7737988 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n21 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 33554432 8388608) = 7399347 := by
+private def n21 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 33554432 8388608) = 7399347 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n22 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 41943040 8388608) = 6906714 := by
+private def n22 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 41943040 8388608) = 6906714 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n23 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 50331648 8388608) = 6252534 := by
+private def n23 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 50331648 8388608) = 6252534 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n24 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 58720256 8388608) = 5395850 := by
+private def n24 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 58720256 8388608) = 5395850 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n25 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 67108864 8388608) = 4354036 := by
+private def n25 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 67108864 8388608) = 4354036 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n26 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 75497472 8388608) = 3221650 := by
+private def n26 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 75497472 8388608) = 3221650 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n27 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 83886080 8388608) = 2096424 := by
+private def n27 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 83886080 8388608) = 2096424 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n28 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 92274688 8388608) = 1157442 := by
+private def n28 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 92274688 8388608) = 1157442 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n29 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 100663296 8388608) = 512436 := by
+private def n29 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 100663296 8388608) = 512436 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n30 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 109051904 8388608) = 170662 := by
+private def n30 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 109051904 8388608) = 170662 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n31 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 117440512 8388608) = 39624 := by
+private def n31 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 117440512 8388608) = 39624 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n32 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 125829120 8388608) = 5702 := by
+private def n32 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 125829120 8388608) = 5702 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n33 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 134217728 8388608) = 394 := by
+private def n33 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 134217728 8388608) = 394 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem n34 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 142606336 8388608) = 14 := by
+private def n34 : FourthWinFast.pop 8388608 (slice (slice bitmap 142606336 150994944) 142606336 8388608) = 14 := by
   decide +kernel
 
 private theorem tally : missingSum (slice bitmap 142606336 150994944) 150994944 = 69563012 := by
