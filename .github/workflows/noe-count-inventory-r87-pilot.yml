@@ -1,11 +1,11 @@
-name: Pilot bounded Noe R87 remainder alternatives
+name: Check exact R87 numerical representatives
 on:
   push:
     branches: [codex/noe-count-inventory-r87-pilot]
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-band3-page2
+  group: noe-count-inventory-r87-postthreshold-pilot
   cancel-in-progress: false
 jobs:
   plan:
@@ -71,7 +71,9 @@ jobs:
           export PATH="$ELAN_HOME/bin:$PATH"
           echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
           test -r /sys/fs/cgroup/cgroup.controllers
-          for cap in 6 8; do
+          awk '$1 == "MemAvailable:" { ok=($2 >= 13631488) } END { exit !ok }' /proc/meminfo
+          awk '$1 == "MemTotal:" || $1 == "MemAvailable:" { print }' /proc/meminfo
+          for cap in 10; do
             sudo -n systemd-run --quiet --wait --collect --pipe \
               --uid="$(id -u)" --gid="$(id -g)" \
               "--property=MemoryMax=${cap}G" --property=MemorySwapMax=0 --property=OOMPolicy=kill \
