@@ -908,16 +908,13 @@ private theorem tally : missingBand terminal 0 16777216 = 16759843 := by
   have right := page terminal 8388608 8388608 (by decide)
   rw [count1] at left
   rw [count2] at right
-  have both := add terminal 0 8388608
-  rw [left, right] at both
-  exact both
+  exact (add terminal 0 8388608).trans (congrArg₂ Nat.add left right)
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1.H1 := by
   unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1.H1
   refine (congrArg Finset.card ?_).trans tally
-  unfold missingBand
   apply Finset.ext
   intro q
   simp only [mem_filter, mem_range]
@@ -925,8 +922,10 @@ theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1
   · simp only [within, true_and]
     change ¬ FourthQuotientCount.Reach cost (range 132) 3 (0+q) ↔
       (expanded terminal).testBit (0+q)=false
-    rw [← exact_bit (0+q) (by omega) (by omega)]
-    cases (expanded terminal).testBit (0+q) <;> simp
+    have boolCheck (b : Bool) : (¬ b = true) ↔ b = false := by
+      cases b <;> simp
+    exact (not_congr (exact_bit (0+q) (by omega) (by omega)).symm).trans
+      (boolCheck ((expanded terminal).testBit (0+q)))
   · simp only [within, false_and]
 
 end Block
