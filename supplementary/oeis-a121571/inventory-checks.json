@@ -14,15 +14,15 @@
   "groups": {
     "shard-01": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H3.R1.H1.lean",
-        "sha256": "602f2e4bb766eb8e2e4978af996b50725020da8acbad2dd60abbfab9d7584f92",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H3.R1.lean",
-        "parent_blob": "c293dc0de5096dd433b3afbec82953b432d8d214",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R1_H2_R1_H3_R1.H1",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.H3.R1.H1.lean",
+        "sha256": "0f7ab217c5f39b5b4c104d0f334f568cb9a9be82aa004213ca829d0da6832c0b",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "83ec2d49a95c673b33372875b294cbe2675857bd",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R1_H1_R1_H3_R1.H1",
         "theorem": "OMA.solution",
         "ancestors": {
-          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H3.R1.lean": "c293dc0de5096dd433b3afbec82953b432d8d214",
-          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.lean": "ca5fe1eee3a6dd5be7714c20ba88115b4bc2ad2f",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean": "83ec2d49a95c673b33372875b294cbe2675857bd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.lean": "c7a640667843d3d57b290f8ce69a5c9cf4b51c5a",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
@@ -35,7 +35,84 @@
           "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
         },
-        "original_sha256": "e47f6113959766fe2305feb81e815675f798f20dd09bee3c42da8d8ed2d9baa8"
+        "original_sha256": "ae9531abfec995ffd84c614bf0009a941e728ee49eb543104e98ef8d9bc1749a"
+      }
+    ],
+    "shard-02": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.H3.R1.H1.lean",
+        "sha256": "db4bbe58b33b805385d7353683ce923c69d6bee4507195a3a83d8ad3306d2b1b",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.H3.R1.lean",
+        "parent_blob": "570fcb6b7022b1098e5804fd03caebed8ae5db2e",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R1_H3_R1_H3_R1.H1",
+        "theorem": "OMA.solution",
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.H3.R1.lean": "570fcb6b7022b1098e5804fd03caebed8ae5db2e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.lean": "f3b551c1a510ac9f81eb458c5721a2e307678019",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "original_sha256": "bf1910cee1bd4b9cf68a0e26542ba8f18965ee64ccf4d4e3c8aa81fb4453eb24"
+      }
+    ],
+    "shard-03": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R1.H1.lean",
+        "sha256": "15dbac10cad03eb227a686b60708c8a6894ceb1190d23fa1338f9da3121aad26",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R1.lean",
+        "parent_blob": "2d313b1510c8022c92ef17b9fd3585bf96392bb7",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R1_H4_R1_H3_R1.H1",
+        "theorem": "OMA.solution",
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R1.lean": "2d313b1510c8022c92ef17b9fd3585bf96392bb7",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.lean": "02519a615df0253aab4a7c943ce8e896047871db",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "original_sha256": "e67f93b718d812c347d1759821d9767798981ceb2558228eee28cafdcd965839"
+      }
+    ],
+    "shard-04": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.H3.R1.H1.lean",
+        "sha256": "4052c95b877508cdfa2ead3b54c40d0b15b12892301e63ecb289e0fa3f427c7c",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.H3.R1.lean",
+        "parent_blob": "cda1aada02d83b3baf80eff513da82a14bffff45",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H2_R1_H3_R1_H3_R1.H1",
+        "theorem": "OMA.solution",
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.H3.R1.lean": "cda1aada02d83b3baf80eff513da82a14bffff45",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.lean": "7127cc5f3b4577d56a4e86dc7e67adea1648903d",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.lean": "51252938e4e36fb3e948204b125f7224e665cc29",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "original_sha256": "59e1d0364e14c57821aa32e621a04976772df4c5b602289f2bbf9fa196062e55"
       }
     ]
   },
@@ -45,15 +122,17 @@
     "original_head": "75bf1aa8de681fcbd20bad092578542cbc780223",
     "original_manifest_sha256": "db6d755fd1e3e6e8e1f0e98e89c102d432a5a250833da7a9245e4f77d88e7ddf",
     "original_shards": [
-      "shard-43"
+      "shard-42",
+      "shard-44",
+      "shard-45"
     ],
     "overlays": {
-      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H3.R1.H1.lean": {
-        "original_sha256": "e47f6113959766fe2305feb81e815675f798f20dd09bee3c42da8d8ed2d9baa8",
-        "sha256": "602f2e4bb766eb8e2e4978af996b50725020da8acbad2dd60abbfab9d7584f92",
+      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.H3.R1.H1.lean": {
+        "original_sha256": "ae9531abfec995ffd84c614bf0009a941e728ee49eb543104e98ef8d9bc1749a",
+        "sha256": "0f7ab217c5f39b5b4c104d0f334f568cb9a9be82aa004213ca829d0da6832c0b",
         "original_ancestors": {
-          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H3.R1.lean": "680d3968090c879cbb0a212eb299b99827087556",
-          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.lean": "3d631e08d8f532546edffa2b312924c5308c73f2",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean": "f8326b90cbe9361c5459e00c95eeac18e991f8e0",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.lean": "558b0c0feaf7111ac510f3c055728784379af8d8",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
@@ -67,8 +146,8 @@
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
         },
         "ancestors": {
-          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H3.R1.lean": "c293dc0de5096dd433b3afbec82953b432d8d214",
-          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.lean": "ca5fe1eee3a6dd5be7714c20ba88115b4bc2ad2f",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean": "83ec2d49a95c673b33372875b294cbe2675857bd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.lean": "c7a640667843d3d57b290f8ce69a5c9cf4b51c5a",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
@@ -83,11 +162,12 @@
         },
         "reason": "Restore missing set difference and use the checked rank-routing construction."
       },
-      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H3.R1.lean": {
-        "original_sha256": "88b65e97f0e2420bc75b120e0ecd2a6b1b864635817c11d7aadcf7ea5a656f58",
-        "sha256": "dc3436fecb75ee43d1850fe1b0fe39dbcc6dcc04df6da9cc4df843df477c694b",
+      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.H3.R1.H1.lean": {
+        "original_sha256": "bf1910cee1bd4b9cf68a0e26542ba8f18965ee64ccf4d4e3c8aa81fb4453eb24",
+        "sha256": "db4bbe58b33b805385d7353683ce923c69d6bee4507195a3a83d8ad3306d2b1b",
         "original_ancestors": {
-          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.lean": "3d631e08d8f532546edffa2b312924c5308c73f2",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.H3.R1.lean": "40421d3c046cfe593153d17802077172843f3dbb",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.lean": "d3703771105c7e485eafff07693732a812f2d398",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
@@ -101,7 +181,8 @@
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
         },
         "ancestors": {
-          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.lean": "ca5fe1eee3a6dd5be7714c20ba88115b4bc2ad2f",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.H3.R1.lean": "570fcb6b7022b1098e5804fd03caebed8ae5db2e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.lean": "f3b551c1a510ac9f81eb458c5721a2e307678019",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
@@ -116,9 +197,110 @@
         },
         "reason": "Restore missing set difference and use the checked rank-routing construction."
       },
-      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.lean": {
-        "original_sha256": "e7cf77e4564bd35544f4b1825a096e4e5df940cfce7c33cc9029c564c56518d3",
-        "sha256": "e48ff7ed71ccfc0d92329df26aed592cbb68e62b180c3cf2997cb2bcecd8f561",
+      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R1.H1.lean": {
+        "original_sha256": "e67f93b718d812c347d1759821d9767798981ceb2558228eee28cafdcd965839",
+        "sha256": "15dbac10cad03eb227a686b60708c8a6894ceb1190d23fa1338f9da3121aad26",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R1.lean": "f96a434be8e2ab1e8a9eb06ca683131f8f354822",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.lean": "a49a382f7a2fe91518155c0101196483cdd2d89b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R1.lean": "2d313b1510c8022c92ef17b9fd3585bf96392bb7",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.lean": "02519a615df0253aab4a7c943ce8e896047871db",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.H3.R1.H1.lean": {
+        "original_sha256": "59e1d0364e14c57821aa32e621a04976772df4c5b602289f2bbf9fa196062e55",
+        "sha256": "4052c95b877508cdfa2ead3b54c40d0b15b12892301e63ecb289e0fa3f427c7c",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.H3.R1.lean": "59d2b6528d1eb63112faabd15b6757fa7f7899dd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.lean": "bc4fca3fbcaff79baad6ddeb1d4933bc0bf76dac",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.lean": "51252938e4e36fb3e948204b125f7224e665cc29",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.H3.R1.lean": "cda1aada02d83b3baf80eff513da82a14bffff45",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.lean": "7127cc5f3b4577d56a4e86dc7e67adea1648903d",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.lean": "51252938e4e36fb3e948204b125f7224e665cc29",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean": {
+        "original_sha256": "f8daae6d79f429bc7f366b7a43363df1f98a13615bef7bc09c6c6b0a7e3c976d",
+        "sha256": "528e8eaad5b0b7d2fde54cc2b77ea2fdb909e079e0e779c0e085aea8a68ab43f",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.lean": "558b0c0feaf7111ac510f3c055728784379af8d8",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.lean": "c7a640667843d3d57b290f8ce69a5c9cf4b51c5a",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.lean": {
+        "original_sha256": "073e46264a5916b2e4eeee0508848c6638275d04806456ae144a699e2ac4e173",
+        "sha256": "a775d4d7434f5f7efc3f27722c808ac5df39c7e192d2304565d31cc7bc47a65e",
         "original_ancestors": {
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
@@ -135,6 +317,194 @@
         "ancestors": {
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.H3.R1.lean": {
+        "original_sha256": "3d465a438cedc5269c2b028a9f834c9b80be4942bc446bf2b9b38160448dba85",
+        "sha256": "f90f39fb0bac7b53f46b0c95f20269f18964402c8c2a754991a000172eaa78cb",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.lean": "d3703771105c7e485eafff07693732a812f2d398",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.lean": "f3b551c1a510ac9f81eb458c5721a2e307678019",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.lean": {
+        "original_sha256": "42f27514b1c140cbca0aecf5dd363ba04703e55191c14ebd83cd5f2da47f402f",
+        "sha256": "a2ed918d7c989fe71f5fa0b8f2049c7b585571912740317ed792127b1b7666b2",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R1.lean": {
+        "original_sha256": "51a4e9f748d337838d67c2dec19107c56be353f0e03206e628a433b1e03cb573",
+        "sha256": "bf4ee890bb958460559bdf10afdffbca97bcf995e3212e7c476c0e57bfc9bc03",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.lean": "a49a382f7a2fe91518155c0101196483cdd2d89b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.lean": "02519a615df0253aab4a7c943ce8e896047871db",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.lean": {
+        "original_sha256": "627aba51985b62224388effdc5bfabe8731042948e1ab23b08a033e9609809bd",
+        "sha256": "7d45b3aa141a81c59c47713e5e079c24386919a3c000bd4cb5c01be33b9ba6c4",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean": "68f631a157f265964dee79eda899e82a79a7837b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean": "8e1d4cbb3a6967f93877505fdf227e333e050e0b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.H3.R1.lean": {
+        "original_sha256": "ac9d5b15ff4903fdcdb880765883961aafd77e93cdbde2c533636e0ed172105e",
+        "sha256": "60b31732655ea09d9e32fd4ffcbffa43cb6f4062c20b80994f4ba5f4656f2541",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.lean": "bc4fca3fbcaff79baad6ddeb1d4933bc0bf76dac",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.lean": "51252938e4e36fb3e948204b125f7224e665cc29",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.lean": "7127cc5f3b4577d56a4e86dc7e67adea1648903d",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.lean": "51252938e4e36fb3e948204b125f7224e665cc29",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "reason": "Restore missing set difference and use the checked rank-routing construction."
+      },
+      "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.lean": {
+        "original_sha256": "2cb8e346dabbc170da4ae6bc0d2f4598f22391d92179272f4b0b62fb84371f7d",
+        "sha256": "26ae14d408f1dbcbcfffb7f349c8f2f18c4eaeb6c5e7e60ec147f69727077c82",
+        "original_ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.lean": "51252938e4e36fb3e948204b125f7224e665cc29",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.lean": "5a1f78284d4c04560e7e17075420957559087359",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.lean": "f42c7b907c9a4a78c632e2fe05ae01ccb30f6aa9",
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.lean": "07e0d2c8cb589720f955d49a88222bbe7e36a75e",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.lean": "51252938e4e36fb3e948204b125f7224e665cc29",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
           "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
@@ -149,10 +519,16 @@
       }
     },
     "isolated": [
-      "shard-01"
+      "shard-01",
+      "shard-02",
+      "shard-03",
+      "shard-04"
     ],
     "elevated_memory": [
-      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H3.R1.H1.lean"
+      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.R1.H3.R1.H1.lean",
+      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H3.R1.H3.R1.H1.lean",
+      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H1.R1.H3.R1.H4.R1.H3.R1.H1.lean",
+      "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.R1.H3.R1.H3.R1.H1.lean"
     ]
   }
 }
