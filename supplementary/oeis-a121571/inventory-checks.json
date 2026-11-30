@@ -17,12 +17,12 @@
         "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.lean",
         "sha256": "f386149461e45cfa4f42c530e24e8bc09b5f91f9b43731d8759f5fcae3272faf",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "ee2bed80411d3ad3f5cf6b19f79b1cb0d417cf5f",
+        "parent_blob": "f54dc9d4277757487aa28748eea653238a8a1ab6",
         "theorem": "OMA.solution",
         "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H2_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1.H1",
         "ancestors": {
-          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.lean": "ee2bed80411d3ad3f5cf6b19f79b1cb0d417cf5f",
-          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean": "96aeba3ddc132ba3750258b74128e577ba3af30b",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.lean": "f54dc9d4277757487aa28748eea653238a8a1ab6",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.lean": "352956121f1dcbc3c53ce4a7ac4d67f03d269b7e",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.lean": "47eb3aeae05c008503213e0b33296482fbce53f6",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean": "f3d8a1af2c53fdf162cb438d8f691ea5d22e9891",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1.R1.lean": "81c9ff5589f7a00c83ff5134c5d9c3361253dde0",
@@ -46,7 +46,7 @@
     ]
   },
   "alternate": {
-    "approval_sha256": "cd70d15caaa7ebd7d79564f5305d0ef4f10b6ac41087103e824ad30cf7c595de",
+    "approval_sha256": "39da13f6a5b4b2c4c2314561fa8386757d05494fd6cd6cd5107868113f2c21de",
     "base_overlay": "4b0f68c22fd73e2351f8de1e956e3157dc731c23"
   }
 }

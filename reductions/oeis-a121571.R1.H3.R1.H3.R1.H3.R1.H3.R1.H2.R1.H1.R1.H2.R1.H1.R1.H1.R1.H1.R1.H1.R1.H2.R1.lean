@@ -2327,7 +2327,7 @@ theorem main : H1 → H2 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H2_R1
   intro i bound
   change parentMask.testBit i = (R87RankSplit.branch 1023934463 3 lowWeights highWeights (1023410176+i) || R87RankSplit.branch 1023934463 4 lowWeights highWeights (1023410176+i) || R87RankSplit.branch 1023934463 5 lowWeights highWeights (1023410176+i) || R87RankSplit.branch 1023934463 6 lowWeights highWeights (1023410176+i))
   rw [merged,Nat.testBit_lor,h1 i bound,h2 i bound]
-  simp only [Bool.or_assoc]
+  all_goals simp only [Bool.or_assoc]
 
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H2_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
