@@ -2221,6 +2221,15 @@ private def accumulate (o len : ℕ) : List Record → ℕ → ℕ
   | r::rs, acc => FourthPaged.forceNat
       (acc ||| align ⟨0,core r.1 r.2.1⟩ (addWeight r) o len) (accumulate o len rs)
 
+private theorem accumulate_append (o len : ℕ) (xs ys : List Record) (acc : ℕ) :
+    accumulate o len (xs ++ ys) acc =
+      accumulate o len ys (accumulate o len xs acc) := by
+  induction xs generalizing acc with
+  | nil => rfl
+  | cons r rs ih =>
+    simp only [List.cons_append, accumulate, FourthPaged.forceNat_eq]
+    exact ih _
+
 private theorem accumulated (o len : ℕ) (rs : List Record) (acc : ℕ) :
     accumulate o len rs acc = acc ||| bits o len rs := by
   induction rs generalizing acc with
@@ -2251,14 +2260,240 @@ private theorem public_of_index (q : ℕ) (hi : q < 1417710524)
     ⟨81,by decide,7,by decide,q,quotient_bound,by omega,(Index88.index_iff 7 q).mpr h⟩
 private def input131 : ℕ := 0x248adc08144b9a88b32c9a09532c1a0a24699a0814abd988d44bd989534c5909b44ad90974ca990894cbd88824eb988993eb9888152b5888654ad889750a980a144a980994cb1789f44b570914908892682478fc02409de9224af488ad7846163a222cdc12358dc8108786082bc30611e18024ecc0917660083b3063dd9801eecc38d766146bb31231d98718ecc30c76608bba30859d1832ce8c0947461c9ba31249d18624e8c58f7463473a31839d18b1ce8c09972614c3931655c98d28e4c8137263c9b931c4dc98d26e4c8127263c93931c49c9853ae0c19d70620e3830c71c18936e0c49a70644bb832459c1922ae0c89570640ab832251c1863edcc29f6e60cfb73027db9873cdcc19e6e62ceb731275b9873adcc61c6e628e3731c6db98c36dcc8196e644c3732c5db98040d8c41f6c614fb631679b18a3cd8c49e6c638eb631875b18e38d8c69c6c63cdb632269b19034d8cb186c64cc363008da98444d4c0a26a61d0b531881a98940d4c89f6a640fb532479a9953ad4ca1d6a650e3532e6da99536d4c0236861913430a89a18344d0c1226860513430089a18a42d0c4a1686210b430e85a18c40d0c5a0686290343267da1923ed0c89f6863cfb432679a1923cd0cb1d68654eb432e71a19538d0cc1b68664d3433069a1834accc0a56661123330491998148ccc4236661d1b330c8d998546ccc2236662d13331489998944ccc4226661d13330c89998c42ccc7206665cfb332c7d99953eccca1f6664cfb332e7999963cccca9e66650f3333075999a38cccc9c66664db330a9991844cc8c1a6646053323009991884ac8c325646152b231291918748c8c324646152323188d918b46c8c7226463513231889919240c8c8a064660fb232e7d919a3ac8cc9d6466ce323347191824ec4c0a7626013b130e9989864cc4c2a6626113313149589894ac4c6246262d23131491898848c4c723626351b13168d899044c4c7a26263913131a89899442c4c9a1626490b132e81899540c4c9a062668fb13307d89993cc4cd9d6260d3b03049d81804ec0c4a66061d33030c9981854cc0c6256062d2b031295818c48c0c5a4606292303208d818f46c0c723606351b032489819144c0c8226063d13032c85819542c0ca216064d0b032e81819640c0caa0606510303347d81993ec0ce1d6066ceb0306a9798254bcc0aa5e60152f308a5798352bcc1295e6054af300a5798850bcc3a85e61942f30aa1798450bcc1a85e62d3af3149d79894ebcc4275e61d3af31e99798c4cbcc9255e6452af32095798f4abcc9a45e64522f32091798f48bccaa35e6511af3268d799246bccaa25e65112f33085799940bcce9f5e674f2f306b1718258b8c0ac5c60162e310ad718756b8c32b5c6155ae308ad718356b8c5aa5c62952e312a9718854b8c3aa5c6314ae316a5718a52b8c4a95c63942e31aa1718c50b8c9275c6453ae3209d718f4eb8cb265c65532e3289971934cb8cba55c6592ae32a95719848b8cba45c65922e3328d719846b8cd225c66512e33a85719c42b8cda15c67502e30ab1698458b4c1ac5a60962d302b1698058b4c4ab5a6215ad30ead698656b4c2ab5a6115ad318a9698b54b4c52a5a62552d31aa5698c52b4c5a95a6294ad320a1698f50b4c7285a63542d3249d69914eb4c8275a63d3ad32e9969964cb4caa65a65132d3309569974ab4cc245a65d22d3348d699946b4cc235a66d12d33489699944b4ce215a67902d33a81698b56b0c52b586255ac310ad618756b0c72a5863552c318a9618b54b0c7a9586394ac31aa5618c52b0c9285864542c31ea161944eb0c9a7586493ac3309961974cb0cb26586652ac33095619a48b0cca45866122c3368d619a46b0cca35867512c33889619b44b0cf21586750ac33e81619e40b0c8aa5664152b31ea9598e54acc929566454ab320a5599550acca285664d42b324a159974eaccb27566553ab3289d59994caccc265666d2ab3349559994aacce245666d22b33491599d46acce235666d1ab33a89599f42accf21566554aa328a5519352a8c9295465d42a32ca1519550a8ca28546613aa33699519a4ca8cca6546752aa33895519b4aa8cea45467122a33691519e46a8cea35467d12a33c89519750a4cb28526554293329d49984ea4ce265266d32933499499d4aa4ce255267522933891499f46a4cf235267d12933c8949a042a4cda7506693a83329d419d4ca0ce26506792a833e91419e48a0cfa3506791a834085419f4c9ccf264e67d2a733c95399f489cd0a24e6811273409531a04898d0a34c6852253448d29a24690c63c416f1053c412f1043c40ef1033c40af1023c406f109bb424ed08bb420ed07bb41ced06bb430e90bba42ce90aba428e90eb9438e50db9434e50cb943ee10f3843ae1103743edd0f37442d91036448d511b5444d512b4448d111b4444d1133344acd1233446cd13b244cc9143144ec5143044ec115af454bd14af45ab9162e456b9162d408dd81b7604dd80b7600dd85b6614d984b6610d983b660cd988b5620d587b561cd58ab4628d189b4632cd8c3362ecd8d32636c58d31638c1902f63ebd8f2f640b98fae642b591ac644b1922b646ad92aa648a991aa64ea59329674ee5dc3b77
 
+private def chunk0_b131 : List Record := records 48 0x5ab9162e456b9162d408dd81b7604dd80b7600dd85b6614d984b6610d983b660cd988b5620d587b561cd58ab4628d189b4632cd8c3362ecd8d32636c58d31638c1902f63ebd8f2f640b98fae642b591ac644b1922b646ad92aa648a991aa64ea59329674ee5dc3b77
+
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def witnessValid131 : (records 627 input131).all (valid 7)=true := by decide +kernel
+private def valid0_b131 : chunk0_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state0_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk0_b131 0
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge0_b131 : accumulate 1265760118 4194304 chunk0_b131 0 = state0_b131 := by
+  decide +kernel
+
+private def chunk1_b131 : List Record := records 48 0xaf1023c406f109bb424ed08bb420ed07bb41ced06bb430e90bba42ce90aba428e90eb9438e50db9434e50cb943ee10f3843ae1103743edd0f37442d91036448d511b5444d512b4448d111b4444d1133344acd1233446cd13b244cc9143144ec5143044ec115af454bd14af4
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid1_b131 : chunk1_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state1_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk1_b131 state0_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge1_b131 : accumulate 1265760118 4194304 chunk1_b131 state0_b131 = state1_b131 := by
+  decide +kernel
+
+private def chunk2_b131 : List Record := records 48 0x1750a4cb28526554293329d49984ea4ce265266d32933499499d4aa4ce255267522933891499f46a4cf235267d12933c8949a042a4cda7506693a83329d419d4ca0ce26506792a833e91419e48a0cfa3506791a834085419f4c9ccf264e67d2a733c95399f489cd0a24e6811273409531a04898d0a34c6852253448d29a24690c63c416f1053c412f1043c40ef1033c4
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid2_b131 : chunk2_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state2_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk2_b131 state1_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge2_b131 : accumulate 1265760118 4194304 chunk2_b131 state1_b131 = state2_b131 := by
+  decide +kernel
+
+private def chunk3_b131 : List Record := records 48 0x1ca9599252acc8a9566414ab32aa1599450acc9a85664942b32e9d59964eaccaa7566513ab3329959984caccda5566692ab33295599c48accda45666922b33a8d599c46accda35667512b33e85599e42accaa9546514aa326a5519252a8cba85465942a32aa1519450a8cc275466d32a3349951994ca8cea5546712aa33695519d48a8ce245466d22a33c8d519d46a8cfa25467912a3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid3_b131 : chunk3_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state3_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk3_b131 state2_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge3_b131 : accumulate 1265760118 4194304 chunk3_b131 state2_b131 = state3_b131 := by
+  decide +kernel
+
+private def chunk4_b131 : List Record := records 48 0x328d699846b4cda25a66912d33289699c42b4cf205a67502d316ad618a56b0c4ab586215ac30ead618e54b0c6aa5863152c316a9618f52b0c729586354ac318a5619250b0c8a85863d42c3289d61934eb0c9275866132c32e9961964cb0cca5586612ac33491619948b0cc245866d1ac3348d619946b0cea25867112c33689619e42b0cea15867d02c33c81619154acc82a5663d52b3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid4_b131 : chunk4_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state4_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk4_b131 state3_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge4_b131 : accumulate 1265760118 4194304 chunk4_b131 state3_b131 = state4_b131 := by
+  decide +kernel
+
+private def chunk5_b131 : List Record := records 48 0x3091719748b8cb245c6651ae3308d719a44b8cca25c6750ae33885719b42b8cea05c61562d308b1698358b4c12c5a60562d300b1698956b4c42b5a61d5ad30cad698556b4c22b5a63152d316a9698a54b4c4aa5a6354ad318a5698b52b4c5295a64142d31ea1698e50b4c6a85a6493ad3229d69904eb4c7a75a65d32d32c9969954cb4ca265a6612ad32e95699848b4cba45a6691ad3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid5_b131 : chunk5_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state5_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk5_b131 state4_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge5_b131 : accumulate 1265760118 4194304 chunk5_b131 state4_b131 = state5_b131 := by
+  decide +kernel
+
+private def chunk6_b131 : List Record := records 48 0x1e95799348bcc8a45e64122f31e91799546bcca235e64d1af3248d799544bcca225e6610af33281799d3ebcce9e5e60d62e304b1718158b8c02c5c6215ae30ead718656b8c2ab5c6115ae306ad718b54b8c52a5c62552e310a9718754b8c6295c62d4ae314a5718952b8c7285c63542e318a171924eb8c8a75c6413ae31e9d71964cb8caa65c65132e3269971974ab8cb255c6552ae3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid6_b131 : chunk6_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state6_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk6_b131 state5_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge6_b131 : accumulate 1265760118 4194304 chunk6_b131 state5_b131 = state6_b131 := by
+  decide +kernel
+
+private def chunk7_b131 : List Record := records 48 0x1891818b48c0c524606411b031e8d818e46c0c6a36064913032289819044c0c7a2606590b032a85819442c0c9a16065d03032c81819540c0ca2060668fb03327d819c3ac0cd9d6060d52f304a9798154bcc02a5e6114af306a5798252bcc0a95e6014af310a1798750bcc3285e61542f308a1798350bcc5a75e6293af3129d79884ebcc3a75e63d32f3189979924abcc8a55e6412af3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid7_b131 : chunk7_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state7_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk7_b131 state6_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge7_b131 : accumulate 1265760118 4194304 chunk7_b131 state6_b131 = state7_b131 := by
+  decide +kernel
+
+private def chunk8_b131 : List Record := records 48 0x2481919140c8cc1f6465cfb23347591993ac8cd9c64668e323049d89814ec4c0276261d33130c9989854cc4c226626292b131295898c48c4c5a46262923131091898e46c4c6a36262d1b132089898f44c4c7226263513132885899342c4c9216265d03132a81899340c4cd1f62660fb133279899b3ac4c1a7606093b03009d81894cc0c3a66061933030a99818c4ac0c5a5606252b03
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid8_b131 : chunk8_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state8_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk8_b131 state7_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge8_b131 : accumulate 1265760118 4194304 chunk8_b131 state7_b131 = state8_b131 := by
+  decide +kernel
+
+private def chunk9_b131 : List Record := records 48 0x69599814accc2246660923330291998846ccc3a3666191b330a8d998446ccc5a26662913331289998844ccc3a26661913331885998e40cccb9f66658fb332a7d99943eccc99f6665cf3332c7999953cccca1e66660eb333471999938cccc9b666153323089991834cc8c0a6646013323109591864ac8c2a56462523230e91918648c8c2a4646311b23168d918e44c8c6a2646311323
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid9_b131 : chunk9_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state9_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk9_b131 state8_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge9_b131 : accumulate 1265760118 4194304 chunk9_b131 state8_b131 = state9_b131 := by
+  decide +kernel
+
+private def chunk10_b131 : List Record := records 48 0x1c71b18d38d8c79b6c644d3632069b19630d8c9986c6011b530889a98144d4c3a16a63103531281a9913ed4c81f6a648f3532a75a9943ad4ca1c6a65cdb532a6da98046d0c3226861513430689a18244d0c0a26860113431485a18942d0c4216861d0b431881a18b40d0c5206864cfb43247da1913ed0c79f6864cf3432479a1963ad0ca9d6865ce3432a71a19836d0cc9a68660d343
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid10_b131 : chunk10_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state10_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk10_b131 state9_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge10_b131 : accumulate 1265760118 4194304 chunk10_b131 state9_b131 = state10_b131 := by
+  decide +kernel
+
+private def chunk11_b131 : List Record := records 48 0x1639d18132e4c2987262cab931a51c99026e4c793726389b931a4dc99024e4c7927263893930a75c1833ae0c41c70618e383126dc18934e0c89770648b3832455c1912ae0c81570644a3830c7db9853edcc19f6e604fb730e79b9833cdcc59d6e624eb730e75b98c38dcc51c6e638db73186db99032dcc8986e658bb730081b1883ed8c29f6c62cf3631479b1893cd8c71d6c630eb63
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid11_b131 : chunk11_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state11_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk11_b131 state10_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge11_b131 : accumulate 1265760118 4194304 chunk11_b131 state10_b131 = state11_b131 := by
+  decide +kernel
+
+private def chunk12_b131 : List Record := records 48 0x2a658341448d334102957b311a897b312a698b2136895b212e99532112997b11049d7311327d731102a56b110ca95b112ea1530142895301329962f13e896ae1229211124d048f1f804813bd24495e9115af08c2c744459b8246b1b90210f0c1057860c23c30049d98122ecc0107660c7bb3003dd9871aecc28d7662463b30e31d98618ecc11774610b3a30659d18128e8c3937462493a30c49d18b1ee8c68e7463073a3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid12_b131 : chunk12_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state12_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk12_b131 state11_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge12_b131 : accumulate 1265760118 4194304 chunk12_b131 state11_b131 = state12_b131 := by
+  decide +kernel
+
+private def chunk13_b131 : List Record := records 3 0x4915b810289735116659341
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid13_b131 : chunk13_b131.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state13_b131 : ℕ := eval% accumulate 1265760118 4194304 chunk13_b131 state12_b131
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge13_b131 : accumulate 1265760118 4194304 chunk13_b131 state12_b131 = state13_b131 := by
+  decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def partition_b131 :
+    records 627 input131 = chunk0_b131 ++ (chunk1_b131 ++ (chunk2_b131 ++ (chunk3_b131 ++ (chunk4_b131 ++ (chunk5_b131 ++ (chunk6_b131 ++ (chunk7_b131 ++ (chunk8_b131 ++ (chunk9_b131 ++ (chunk10_b131 ++ (chunk11_b131 ++ (chunk12_b131 ++ (chunk13_b131))))))))))))) := by
+  decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def witnessValid131 : (records 627 input131).all (valid 7) = true := by
+  rw [partition_b131]
+  simp only [List.all_append, valid0_b131, valid1_b131, valid2_b131, valid3_b131, valid4_b131, valid5_b131, valid6_b131, valid7_b131, valid8_b131, valid9_b131, valid10_b131, valid11_b131, valid12_b131, valid13_b131, Bool.and_self]
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def lastMask_b131 : state13_b131 = mask 4194304 := by decide +kernel
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def witnessCovered131 :
-    accumulate 1265760118 4194304 (records 627 input131) 0=mask 4194304 := by decide +kernel
+    accumulate 1265760118 4194304 (records 627 input131) 0 = mask 4194304 := by
+  calc
+    accumulate 1265760118 4194304 (records 627 input131) 0 = state13_b131 := by
+      rw [partition_b131, accumulate_append, edge0_b131, accumulate_append, edge1_b131, accumulate_append, edge2_b131, accumulate_append, edge3_b131, accumulate_append, edge4_b131, accumulate_append, edge5_b131, accumulate_append, edge6_b131, accumulate_append, edge7_b131, accumulate_append, edge8_b131, accumulate_append, edge9_b131, accumulate_append, edge10_b131, accumulate_append, edge11_b131, accumulate_append, edge12_b131, edge13_b131]
+    _ = mask 4194304 := lastMask_b131
 
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 0 in
@@ -2268,14 +2503,225 @@ private theorem coverage131 (q : ℕ) (lo : 1265760118 ≤ q) (hi : q < 12699544
 
 private def input132 : ℕ := 0x267d6b411c917b21049d7321327d6b1140915b01266221152f108c9a864812be23ebdc11f5edc80097860043c3041de1840cf0c0857860093b30c39d9831cecc18d7661463b30e2dd98626e8c3127463083a31241d18c1ee8c58f7463073a31639d18534e4c11a72614cb931a55c98d28e4c693726449393146dc18936e0c41b70638c3832659c1932ae0c9157064ca3830c7db9833edcc41e6e61cf3730c79b9823cdcc61d6e620eb731c71b98d36dcc61b6e644d3731e69b99232dcc8996e640cb732a5db9942edcc51f6c620fb631679b1893cd8c69d6c640e3631c71b18d38d8c71b6c64ccb632465b19530d8ca186c6011b530289a98044d4c3a16a62d0353247da98f3ed4c99e6a648f3532279a9903cd4cb9d6a658eb532a75a9933ad4cb9c6a650e3532e6da98644d0c2a26860913430289a18a42d0c4a1686210b430e85a18d40d0c620686290343267da1923cd0cb1d68654eb432875a19838d0cb9c68660d343089599834accc125666052b330095998548ccc224666052333128d998846ccc323666151b331689998a44ccc4a2666350b332281998e40ccca1f6665cf333287999993acccc1d66668e333326d99864cc8c2a66460d3323049991814cc8c026646252b23109591854ac8c524646212323188d918a46c8c6a26463113232485919142c8c821646510323248191983ec8cc9e6466ceb233275919b38c8c1a7626093b13029d89804ec4c4a66261d33130c9989894ac4c6246262d23131491898e46c4c6a3626311b132289898f44c4ca216264d0b132485899740c4cb20626510313347d89983ec4cd9d6260143030a9d81844ec0c1a7606093b03029d818a4cc0c4a66061933031895818b4ac0c5256063923031a91818c48c0c5a46063d1b031c8d818d46c0c9226064513032089818f44c0cb21606550b032885819342c0cba06065903032a81819a3ec0cc9f6066cf3033279819c3ac0c12a5e60552f30aa5798452bcc1a95e6094af300a5798950bcc4285e61942f30aa1798450bcc5a75e6293af3129d79884ebcc8265e63d32f31a9979934abcc8a55e6412af32691799248bcc8a45e64122f32c8d799546bcca235e64d1af32e89799544bcca225e6650af33085799a40bcce9f5e6016ae308b1718358b8c12c5c60562e300b1718856b8c3ab5c6195ae308ad718c54b8c5aa5c62952e312a9718854b8c6295c62d4ae314a5719050b8c7a85c63942e31aa1718c50b8c9275c6413ae31e9d71974cb8cb265c65532e3289971934cb8cc255c65d2ae32c95719848b8cba45c6691ae3328d719b44b8cd225c66512e33a85719c42b8cda15c67502e30cb1698558b4c22c5a60d62d304b1698158b4c02c5a6255ad310ad698756b4c32b5a6155ad318a9698b54b4c52a5a6394ad31aa5698c52b4c5a95a6294ad322a1699050b4c7285a63542d3269d69924eb4c8a75a6413ad32e9969964cb4caa65a65132d32e95699848b4cd235a6651ad33889699b44b4cd225a6750ad33885699e40b4c62b5862d5ac314ad618956b0c72a5863552c318a9619052b0c7a9586394ac31aa5619350b0c9285864542c320a1618f50b0caa7586513ac3269d61924eb0cc265865d32c3329561984ab0cd245866522c33091619c46b0cda3586691ac33a89619c44b0cda25867d0ac33c85619f40b0cf205864952b322a9599054acc7aa5664d4ab324a5599152acc8295663d4ab32ca1599550acca285664d42b32e9d59964eaccaa75666932b33099599b4aaccd25566652ab33891599b48accd24566751ab3388d599d44accfa1566790ab32ca5519552a8ca295464d4aa32ea1519650a8caa8546653aa3309d519c4ca8cda65466932a33a95519c4aa8cda55467522a33891519f46a8cf235467d12a33c8951a042a8cc285265d4293349d49994ea4cc275267132933699499d4aa4ce255267522933e8d499e46a4cfa25267912934085499b4ea0cd27506653a833a99419c4ca0cfa5506792a833e91419e48a0cfa35068112834085419f4c9ccf264e67d2a733c95399f489cd0234e6851273408939a04a98d0a44c6812263428d31a14894d1234a6891a4318f105bc414f104bc410f103bc40cf102bc408f10a3b426ed093b422ed083b41eed073b41aed0c3a42ee90b3a42ae90a3a43ae50e39436e50d39432e50fb843ce10eb8440dd0fb743cdd10b6440d91235446d5113544ad11234446d1113444ccd12b3448cd13b244cc9143144ec5143044ec115af454bd14af45ab9162e458b502b7608dd81b7604dd80b7600dd8636616d98536612d9843660ed98935622d5883561ed5873562cd18ab4628d189b4632cd8c33634c98db163ac18e30640bd8faf640b9912d642b5922c646b1912c648ad91ab64aa9922a646a9942964ea59329674ee5dc3b77
 
+private def chunk0_b132 : List Record := records 48 0x58b502b7608dd81b7604dd80b7600dd8636616d98536612d9843660ed98935622d5883561ed5873562cd18ab4628d189b4632cd8c33634c98db163ac18e30640bd8faf640b9912d642b5922c646b1912c648ad91ab64aa9922a646a9942964ea59329674ee5dc3b77
+
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def witnessValid132 : (records 581 input132).all (valid 7)=true := by decide +kernel
+private def valid0_b132 : chunk0_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state0_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk0_b132 0
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge0_b132 : accumulate 1269954422 4194304 chunk0_b132 0 = state0_b132 := by
+  decide +kernel
+
+private def chunk1_b132 : List Record := records 48 0x8f10a3b426ed093b422ed083b41eed073b41aed0c3a42ee90b3a42ae90a3a43ae50e39436e50d39432e50fb843ce10eb8440dd0fb743cdd10b6440d91235446d5113544ad11234446d1113444ccd12b3448cd13b244cc9143144ec5143044ec115af454bd14af45ab9162e4
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid1_b132 : chunk1_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state1_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk1_b132 state0_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge1_b132 : accumulate 1269954422 4194304 chunk1_b132 state0_b132 = state1_b132 := by
+  decide +kernel
+
+private def chunk2_b132 : List Record := records 48 0x349d49994ea4cc275267132933699499d4aa4ce255267522933e8d499e46a4cfa25267912934085499b4ea0cd27506653a833a99419c4ca0cfa5506792a833e91419e48a0cfa35068112834085419f4c9ccf264e67d2a733c95399f489cd0234e6851273408939a04a98d0a44c6812263428d31a14894d1234a6891a4318f105bc414f104bc410f103bc40cf102bc4
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid2_b132 : chunk2_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state2_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk2_b132 state1_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge2_b132 : accumulate 1269954422 4194304 chunk2_b132 state1_b132 = state2_b132 := by
+  decide +kernel
+
+private def chunk3_b132 : List Record := records 48 0x24a5599152acc8295663d4ab32ca1599550acca285664d42b32e9d59964eaccaa75666932b33099599b4aaccd25566652ab33891599b48accd24566751ab3388d599d44accfa1566790ab32ca5519552a8ca295464d4aa32ea1519650a8caa8546653aa3309d519c4ca8cda65466932a33a95519c4aa8cda55467522a33891519f46a8cf235467d12a33c8951a042a8cc285265d4293
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid3_b132 : chunk3_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state3_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk3_b132 state2_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge3_b132 : accumulate 1269954422 4194304 chunk3_b132 state2_b132 = state3_b132 := by
+  decide +kernel
+
+private def chunk4_b132 : List Record := records 48 0x3889699b44b4cd225a6750ad33885699e40b4c62b5862d5ac314ad618956b0c72a5863552c318a9619052b0c7a9586394ac31aa5619350b0c9285864542c320a1618f50b0caa7586513ac3269d61924eb0cc265865d32c3329561984ab0cd245866522c33091619c46b0cda3586691ac33a89619c44b0cda25867d0ac33c85619f40b0cf205864952b322a9599054acc7aa5664d4ab3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid4_b132 : chunk4_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state4_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk4_b132 state3_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge4_b132 : accumulate 1269954422 4194304 chunk4_b132 state3_b132 = state4_b132 := by
+  decide +kernel
+
+private def chunk5_b132 : List Record := records 48 0x2c95719848b8cba45c6691ae3328d719b44b8cd225c66512e33a85719c42b8cda15c67502e30cb1698558b4c22c5a60d62d304b1698158b4c02c5a6255ad310ad698756b4c32b5a6155ad318a9698b54b4c52a5a6394ad31aa5698c52b4c5a95a6294ad322a1699050b4c7285a63542d3269d69924eb4c8a75a6413ad32e9969964cb4caa65a65132d32e95699848b4cd235a6651ad3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid5_b132 : chunk5_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state5_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk5_b132 state4_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge5_b132 : accumulate 1269954422 4194304 chunk5_b132 state4_b132 = state5_b132 := by
+  decide +kernel
+
+private def chunk6_b132 : List Record := records 48 0x2691799248bcc8a45e64122f32c8d799546bcca235e64d1af32e89799544bcca225e6650af33085799a40bcce9f5e6016ae308b1718358b8c12c5c60562e300b1718856b8c3ab5c6195ae308ad718c54b8c5aa5c62952e312a9718854b8c6295c62d4ae314a5719050b8c7a85c63942e31aa1718c50b8c9275c6413ae31e9d71974cb8cb265c65532e3289971934cb8cc255c65d2ae3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid6_b132 : chunk6_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state6_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk6_b132 state5_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge6_b132 : accumulate 1269954422 4194304 chunk6_b132 state5_b132 = state6_b132 := by
+  decide +kernel
+
+private def chunk7_b132 : List Record := records 48 0x1895818b4ac0c5256063923031a91818c48c0c5a46063d1b031c8d818d46c0c9226064513032089818f44c0cb21606550b032885819342c0cba06065903032a81819a3ec0cc9f6066cf3033279819c3ac0c12a5e60552f30aa5798452bcc1a95e6094af300a5798950bcc4285e61942f30aa1798450bcc5a75e6293af3129d79884ebcc8265e63d32f31a9979934abcc8a55e6412af3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid7_b132 : chunk7_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state7_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk7_b132 state6_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge7_b132 : accumulate 1269954422 4194304 chunk7_b132 state6_b132 = state7_b132 := by
+  decide +kernel
+
+private def chunk8_b132 : List Record := records 48 0x188d918a46c8c6a26463113232485919142c8c821646510323248191983ec8cc9e6466ceb233275919b38c8c1a7626093b13029d89804ec4c4a66261d33130c9989894ac4c6246262d23131491898e46c4c6a3626311b132289898f44c4ca216264d0b132485899740c4cb20626510313347d89983ec4cd9d6260143030a9d81844ec0c1a7606093b03029d818a4cc0c4a6606193303
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid8_b132 : chunk8_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state8_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk8_b132 state7_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge8_b132 : accumulate 1269954422 4194304 chunk8_b132 state7_b132 = state8_b132 := by
+  decide +kernel
+
+private def chunk9_b132 : List Record := records 48 0xe85a18d40d0c620686290343267da1923cd0cb1d68654eb432875a19838d0cb9c68660d343089599834accc125666052b330095998548ccc224666052333128d998846ccc323666151b331689998a44ccc4a2666350b332281998e40ccca1f6665cf333287999993acccc1d66668e333326d99864cc8c2a66460d3323049991814cc8c026646252b23109591854ac8c524646212323
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid9_b132 : chunk9_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state9_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk9_b132 state8_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge9_b132 : accumulate 1269954422 4194304 chunk9_b132 state8_b132 = state9_b132 := by
+  decide +kernel
+
+private def chunk10_b132 : List Record := records 48 0x1c71b98d36dcc61b6e644d3731e69b99232dcc8996e640cb732a5db9942edcc51f6c620fb631679b1893cd8c69d6c640e3631c71b18d38d8c71b6c64ccb632465b19530d8ca186c6011b530289a98044d4c3a16a62d0353247da98f3ed4c99e6a648f3532279a9903cd4cb9d6a658eb532a75a9933ad4cb9c6a650e3532e6da98644d0c2a26860913430289a18a42d0c4a1686210b43
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid10_b132 : chunk10_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state10_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk10_b132 state9_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge10_b132 : accumulate 1269954422 4194304 chunk10_b132 state9_b132 = state10_b132 := by
+  decide +kernel
+
+private def chunk11_b132 : List Record := records 48 0x266221152f108c9a864812be23ebdc11f5edc80097860043c3041de1840cf0c0857860093b30c39d9831cecc18d7661463b30e2dd98626e8c3127463083a31241d18c1ee8c58f7463073a31639d18534e4c11a72614cb931a55c98d28e4c693726449393146dc18936e0c41b70638c3832659c1932ae0c9157064ca3830c7db9833edcc41e6e61cf3730c79b9823cdcc61d6e620eb73
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid11_b132 : chunk11_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state11_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk11_b132 state10_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge11_b132 : accumulate 1269954422 4194304 chunk11_b132 state10_b132 = state11_b132 := by
+  decide +kernel
+
+private def chunk12_b132 : List Record := records 5 0x267d6b411c917b21049d7321327d6b1140915b01
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid12_b132 : chunk12_b132.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state12_b132 : ℕ := eval% accumulate 1269954422 4194304 chunk12_b132 state11_b132
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge12_b132 : accumulate 1269954422 4194304 chunk12_b132 state11_b132 = state12_b132 := by
+  decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def partition_b132 :
+    records 581 input132 = chunk0_b132 ++ (chunk1_b132 ++ (chunk2_b132 ++ (chunk3_b132 ++ (chunk4_b132 ++ (chunk5_b132 ++ (chunk6_b132 ++ (chunk7_b132 ++ (chunk8_b132 ++ (chunk9_b132 ++ (chunk10_b132 ++ (chunk11_b132 ++ (chunk12_b132)))))))))))) := by
+  decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def witnessValid132 : (records 581 input132).all (valid 7) = true := by
+  rw [partition_b132]
+  simp only [List.all_append, valid0_b132, valid1_b132, valid2_b132, valid3_b132, valid4_b132, valid5_b132, valid6_b132, valid7_b132, valid8_b132, valid9_b132, valid10_b132, valid11_b132, valid12_b132, Bool.and_self]
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def lastMask_b132 : state12_b132 = mask 4194304 := by decide +kernel
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def witnessCovered132 :
-    accumulate 1269954422 4194304 (records 581 input132) 0=mask 4194304 := by decide +kernel
+    accumulate 1269954422 4194304 (records 581 input132) 0 = mask 4194304 := by
+  calc
+    accumulate 1269954422 4194304 (records 581 input132) 0 = state12_b132 := by
+      rw [partition_b132, accumulate_append, edge0_b132, accumulate_append, edge1_b132, accumulate_append, edge2_b132, accumulate_append, edge3_b132, accumulate_append, edge4_b132, accumulate_append, edge5_b132, accumulate_append, edge6_b132, accumulate_append, edge7_b132, accumulate_append, edge8_b132, accumulate_append, edge9_b132, accumulate_append, edge10_b132, accumulate_append, edge11_b132, edge12_b132]
+    _ = mask 4194304 := lastMask_b132
 
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 0 in
@@ -2285,14 +2731,210 @@ private theorem coverage132 (q : ℕ) (lo : 1269954422 ≤ q) (hi : q < 12741487
 
 private def input133 : ℕ := 0x72656d4402360d050a24cd045a65ac84d215cc451a64ec444285ec04c2954c04fa556bc4f235ab84d208447d23f23ac1c11a62d8942f6240053c30021e1850cf0c013766088bb30c31d9802ee8c1967461c93a31839d18236e4c09b72618cb930a65c98d2ae4c6157263c9b932249c9833ae0c39c7062cdb83146dc18a34e0c81870648bb832655c1912ae0c21f6e60cfb730879b98b3adcc71c6e630db732861b99330dccb176e654bb73285db98a3ed8c49f6c62cf3631279b18d3ad8c61d6c640e3631c71b19236d8c89a6c64ccb632465b18146d4c2226a60113531485a98942d4c91f6a640fb531e7da9933cd4c91e6a640f3532a75a9943ad4ca9c6a65cdb533269a99834d4cc196a60d1b43008da18644d0c2a26860d13430489a18144d0c521686250b431c81a18c40d0c89f6864cf3432479a1963ad0ca9d68660e3433269a1854accc2256660d2b33049599814accc3246661523330491998946ccc423666151b331889998b44ccc522666410b331e85998d42ccc9206663d03332c7d99953ecccb9e66658f3333275999a38cccc9c66668db33326d99814cc8c525646252b230e9591864ac8c2a56462d23231491918848c8c3a46461923231a8d918c46c8c5a3646291b231c89918c44c8c9a1646490b232285919042c8c9a064664fb23307d91993cc8cd9d64668eb23367191824ec4c0a7626013b13149989884cc4c326626312b131295898d48c4c524626411b131a8d899244c4c8a26264113131e89899642c4caa16264d0b132e81899540c4cd1f62664fb133279899c3ac4c028606153b03089d81834ec0c127606053b03009d818a4cc0c4a66062133030e99818d4ac0c625606292b031891818b48c0c8a3606411b031e8d818e46c0c6a36064d13032489819144c0c7a26065d0b032c85819542c0ca216065d03032c81819a3ec0cc9f60670f3033679819a3cc0ce1d6061152f306a9798254bcc0aa5e60152f30aa5798452bcc1a95e6054af300a5798950bcc4285e61d42f30ca1798550bcc6275e62d3af3149d79894ebcc7265e63532f3269579924abcc8255e64d22f32291799746bccb235e6551af3288d799346bccb225e65512f33485799942bccc215e66d02f33481799940bcce9f5e674f2f302b571805ab8c2ac5c61162e306b1718258b8c0ac5c60162e312ad718856b8c32b5c6155ae318a9718b54b8c52a5c62552e31aa5718c52b8c5a95c6294ae320a1718f50b8c7285c63542e3249d71914eb8c8275c63d3ae32e9971964cb8caa65c65132e3309571974ab8cc245c6691ae3328d719846b8cda25c66912e33a85719c42b8cf205c61d62d30cb1698558b4c1ac5a60962d302b1698b56b4c52b5a6255ad310ad698756b4c32b5a63552d318a9698b54b4c52a5a6394ad31aa5698c52b4c5a95a64542d320a1698f50b4c7285a64d3ad3249d69914eb4cba65a65932d32a9969944cb4cc255a66522d33091699a46b4cca35a67112d33a85699f40b4cf205a6315ac316ad618a56b0c4ab5863d52c31ca9618d54b0c62a586414ac31ea5618e52b0c6a95864d42c324a1619150b0c828586593ac32a9d61944eb0c9a75866132c32e99619a4ab0cca5586612ac33491619948b0ce235866d1ac3348d619d44b0ce225866d12c33e85619e42b0cfa05867902c324a9599154acc82a5663d52b326a5599252acc8a9566414ab32ca1599550acca285664d42b32e9d59964eaccaa75666932b33299599c4aaccda5566692ab33891599b48accea3566711ab33c89599d44accb29546554aa328a5519352a8cc285465d42a32ca151994ea8cc275467132a33699519a4ca8cea5546712aa33a91519c48a8cfa3546791aa33e89519e44a8d0215466142932ea1499a4ea4cca7526613a933a99499c4ca4cda6526752a933a91499f46a4cf235267d12934085499c4ea0cda7506693a833a99419f4aa0cf255067d22833c9141a044a0cfa64e67932733e9539a0469cd0a24e6811273429531a04a98d0a44c6812263428d31a14894d1234a6891a4318f105bc414f104bc410f103bc40cf102bc42aed0a3b426ed093b422ed083b41eed0cba430e90bba42ce90aba428e90eb9438e50db9434e50fb843ce10eb8440dd0fb7442d9103644ad51235446d5113544ad11234446d1113444ccd12b3448cd13b244cc9143144ec514b0450c113b0456bd152f452bd16ae458b9162d40add8237606dd8137602dd8037618d985b6614d984b6610d983b6624d588b5620d587b562cd18ab4628d189b4632cd8c33634c98e31636c58eb0638c1902f63ebd902e644b590ad648b191ac644b192ab648ad91ab64aa9922a646a9942964ea59329674ee5dc3b77
 
+private def chunk0_b133 : List Record := records 48 0xadd8237606dd8137602dd8037618d985b6614d984b6610d983b6624d588b5620d587b562cd18ab4628d189b4632cd8c33634c98e31636c58eb0638c1902f63ebd902e644b590ad648b191ac644b192ab648ad91ab64aa9922a646a9942964ea59329674ee5dc3b77
+
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def witnessValid133 : (records 568 input133).all (valid 7)=true := by decide +kernel
+private def valid0_b133 : chunk0_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state0_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk0_b133 0
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge0_b133 : accumulate 1274148726 4194304 chunk0_b133 0 = state0_b133 := by
+  decide +kernel
+
+private def chunk1_b133 : List Record := records 48 0x2aed0a3b426ed093b422ed083b41eed0cba430e90bba42ce90aba428e90eb9438e50db9434e50fb843ce10eb8440dd0fb7442d9103644ad51235446d5113544ad11234446d1113444ccd12b3448cd13b244cc9143144ec514b0450c113b0456bd152f452bd16ae458b9162d4
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid1_b133 : chunk1_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state1_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk1_b133 state0_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge1_b133 : accumulate 1274148726 4194304 chunk1_b133 state0_b133 = state1_b133 := by
+  decide +kernel
+
+private def chunk2_b133 : List Record := records 48 0x3e89519e44a8d0215466142932ea1499a4ea4cca7526613a933a99499c4ca4cda6526752a933a91499f46a4cf235267d12934085499c4ea0cda7506693a833a99419f4aa0cf255067d22833c9141a044a0cfa64e67932733e9539a0469cd0a24e6811273429531a04a98d0a44c6812263428d31a14894d1234a6891a4318f105bc414f104bc410f103bc40cf102bc4
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid2_b133 : chunk2_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state2_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk2_b133 state1_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge2_b133 : accumulate 1274148726 4194304 chunk2_b133 state1_b133 = state2_b133 := by
+  decide +kernel
+
+private def chunk3_b133 : List Record := records 48 0x3e85619e42b0cfa05867902c324a9599154acc82a5663d52b326a5599252acc8a9566414ab32ca1599550acca285664d42b32e9d59964eaccaa75666932b33299599c4aaccda5566692ab33891599b48accea3566711ab33c89599d44accb29546554aa328a5519352a8cc285465d42a32ca151994ea8cc275467132a33699519a4ca8cea5546712aa33a91519c48a8cfa3546791aa3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid3_b133 : chunk3_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state3_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk3_b133 state2_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge3_b133 : accumulate 1274148726 4194304 chunk3_b133 state2_b133 = state3_b133 := by
+  decide +kernel
+
+private def chunk4_b133 : List Record := records 48 0x249d69914eb4cba65a65932d32a9969944cb4cc255a66522d33091699a46b4cca35a67112d33a85699f40b4cf205a6315ac316ad618a56b0c4ab5863d52c31ca9618d54b0c62a586414ac31ea5618e52b0c6a95864d42c324a1619150b0c828586593ac32a9d61944eb0c9a75866132c32e99619a4ab0cca5586612ac33491619948b0ce235866d1ac3348d619d44b0ce225866d12c3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid4_b133 : chunk4_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state4_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk4_b133 state3_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge4_b133 : accumulate 1274148726 4194304 chunk4_b133 state3_b133 = state4_b133 := by
+  decide +kernel
+
+private def chunk5_b133 : List Record := records 48 0x20a1718f50b8c7285c63542e3249d71914eb8c8275c63d3ae32e9971964cb8caa65c65132e3309571974ab8cc245c6691ae3328d719846b8cda25c66912e33a85719c42b8cf205c61d62d30cb1698558b4c1ac5a60962d302b1698b56b4c52b5a6255ad310ad698756b4c32b5a63552d318a9698b54b4c52a5a6394ad31aa5698c52b4c5a95a64542d320a1698f50b4c7285a64d3ad3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid5_b133 : chunk5_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state5_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk5_b133 state4_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge5_b133 : accumulate 1274148726 4194304 chunk5_b133 state4_b133 = state5_b133 := by
+  decide +kernel
+
+private def chunk6_b133 : List Record := records 48 0xca1798550bcc6275e62d3af3149d79894ebcc7265e63532f3269579924abcc8255e64d22f32291799746bccb235e6551af3288d799346bccb225e65512f33485799942bccc215e66d02f33481799940bcce9f5e674f2f302b571805ab8c2ac5c61162e306b1718258b8c0ac5c60162e312ad718856b8c32b5c6155ae318a9718b54b8c52a5c62552e31aa5718c52b8c5a95c6294ae3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid6_b133 : chunk6_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state6_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk6_b133 state5_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge6_b133 : accumulate 1274148726 4194304 chunk6_b133 state5_b133 = state6_b133 := by
+  decide +kernel
+
+private def chunk7_b133 : List Record := records 48 0x89d81834ec0c127606053b03009d818a4cc0c4a66062133030e99818d4ac0c625606292b031891818b48c0c8a3606411b031e8d818e46c0c6a36064d13032489819144c0c7a26065d0b032c85819542c0ca216065d03032c81819a3ec0cc9f60670f3033679819a3cc0ce1d6061152f306a9798254bcc0aa5e60152f30aa5798452bcc1a95e6054af300a5798950bcc4285e61d42f3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid7_b133 : chunk7_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state7_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk7_b133 state6_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge7_b133 : accumulate 1274148726 4194304 chunk7_b133 state6_b133 = state7_b133 := by
+  decide +kernel
+
+private def chunk8_b133 : List Record := records 48 0x1491918848c8c3a46461923231a8d918c46c8c5a3646291b231c89918c44c8c9a1646490b232285919042c8c9a064664fb23307d91993cc8cd9d64668eb23367191824ec4c0a7626013b13149989884cc4c326626312b131295898d48c4c524626411b131a8d899244c4c8a26264113131e89899642c4caa16264d0b132e81899540c4cd1f62664fb133279899c3ac4c028606153b03
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid8_b133 : chunk8_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state8_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk8_b133 state7_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge8_b133 : accumulate 1274148726 4194304 chunk8_b133 state7_b133 = state8_b133 := by
+  decide +kernel
+
+private def chunk9_b133 : List Record := records 48 0x489a18144d0c521686250b431c81a18c40d0c89f6864cf3432479a1963ad0ca9d68660e3433269a1854accc2256660d2b33049599814accc3246661523330491998946ccc423666151b331889998b44ccc522666410b331e85998d42ccc9206663d03332c7d99953ecccb9e66658f3333275999a38cccc9c66668db33326d99814cc8c525646252b230e9591864ac8c2a56462d2323
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid9_b133 : chunk9_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state9_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk9_b133 state8_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge9_b133 : accumulate 1274148726 4194304 chunk9_b133 state8_b133 = state9_b133 := by
+  decide +kernel
+
+private def chunk10_b133 : List Record := records 48 0x2655c1912ae0c21f6e60cfb730879b98b3adcc71c6e630db732861b99330dccb176e654bb73285db98a3ed8c49f6c62cf3631279b18d3ad8c61d6c640e3631c71b19236d8c89a6c64ccb632465b18146d4c2226a60113531485a98942d4c91f6a640fb531e7da9933cd4c91e6a640f3532a75a9943ad4ca9c6a65cdb533269a99834d4cc196a60d1b43008da18644d0c2a26860d1343
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid10_b133 : chunk10_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state10_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk10_b133 state9_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge10_b133 : accumulate 1274148726 4194304 chunk10_b133 state9_b133 = state10_b133 := by
+  decide +kernel
+
+private def chunk11_b133 : List Record := records 40 0x72656d4402360d050a24cd045a65ac84d215cc451a64ec444285ec04c2954c04fa556bc4f235ab84d208447d23f23ac1c11a62d8942f6240053c30021e1850cf0c013766088bb30c31d9802ee8c1967461c93a31839d18236e4c09b72618cb930a65c98d2ae4c6157263c9b932249c9833ae0c39c7062cdb83146dc18a34e0c81870648bb83
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid11_b133 : chunk11_b133.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state11_b133 : ℕ := eval% accumulate 1274148726 4194304 chunk11_b133 state10_b133
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge11_b133 : accumulate 1274148726 4194304 chunk11_b133 state10_b133 = state11_b133 := by
+  decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def partition_b133 :
+    records 568 input133 = chunk0_b133 ++ (chunk1_b133 ++ (chunk2_b133 ++ (chunk3_b133 ++ (chunk4_b133 ++ (chunk5_b133 ++ (chunk6_b133 ++ (chunk7_b133 ++ (chunk8_b133 ++ (chunk9_b133 ++ (chunk10_b133 ++ (chunk11_b133))))))))))) := by
+  decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def witnessValid133 : (records 568 input133).all (valid 7) = true := by
+  rw [partition_b133]
+  simp only [List.all_append, valid0_b133, valid1_b133, valid2_b133, valid3_b133, valid4_b133, valid5_b133, valid6_b133, valid7_b133, valid8_b133, valid9_b133, valid10_b133, valid11_b133, Bool.and_self]
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def lastMask_b133 : state11_b133 = mask 4194304 := by decide +kernel
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def witnessCovered133 :
-    accumulate 1274148726 4194304 (records 568 input133) 0=mask 4194304 := by decide +kernel
+    accumulate 1274148726 4194304 (records 568 input133) 0 = mask 4194304 := by
+  calc
+    accumulate 1274148726 4194304 (records 568 input133) 0 = state11_b133 := by
+      rw [partition_b133, accumulate_append, edge0_b133, accumulate_append, edge1_b133, accumulate_append, edge2_b133, accumulate_append, edge3_b133, accumulate_append, edge4_b133, accumulate_append, edge5_b133, accumulate_append, edge6_b133, accumulate_append, edge7_b133, accumulate_append, edge8_b133, accumulate_append, edge9_b133, accumulate_append, edge10_b133, edge11_b133]
+    _ = mask 4194304 := lastMask_b133
 
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 0 in
@@ -2302,14 +2944,210 @@ private theorem coverage133 (q : ℕ) (lo : 1274148726 ≤ q) (hi : q < 12783430
 
 private def input134 : ℕ := 0xc1e498b400a599b5138954341226593311c95732106a16b210ca96b0140995af1489d42f13e8d6ae142995ae11ab1f11668d89230684918b22041de1850cf0c186786048bb30c41d9821eecc31674608b3a30259d1862ae8c195746209ba30e49d18a20e8c31a72608d3930269c98832e4c59772638b3931a55c98e28e4c79272604fb83007dc1813ce0c39d70634d3831669c19130e0c8187064cb3830c7db9893cdcc59d6e644d3731e69b99430dcc9186e658bb73285db9952cdcc1a06c6090363107db1893cd8c89c6c648db63226db19434d8ca996c64ccb632e61b19630d8ca186c6091b53028da98046d4c2226a6210b530e85a98b40d4c99f6a644fb532679a9923cd4cb1d6a660e3532c71a99834d4c1236861d13430c89a18544d0c5a1686290b431c81a18c40d0c99f68648fb432679a1923cd0cb1d68654eb433071a19936d0cc1b6860533330a9599834accc0256661d23330891998348ccc124666052333108d998546ccc6226662d13331489998f42ccc7216664503332081998f40cccb9f66654fb332e7999963ccccd1d66664eb333075999a38cccc9c66668db33009d91874cc8c3266460d3323169591894ac8c3a5646192b231691918948c8c424646351b23188d919044c8c7a26463913232485919142c8cb20646550323327d919a3cc8cc1e64670eb233675919b38c8c227626093b13029d89894cc4c4266261933131895898e48c4c6a46263123131691898a48c4c823626391b131a8d899244c4c8a26264113131e89899542c4ca216264d0b132e81899640c4caa0626510313347d89993ec4cd9e62668f31302a1818050c0c327606153b03089d81824ec0c0a7606293303129981884cc0c725606352b031895818e48c0c6a4606451b03208d818e46c0c9a26064913032289819742c0caa16066103032e81819a3ec0ce1e6066cf30300ad798554bcc22a5e60d52f304a9798154bcc3295e6114af302a5798a50bcc4a85e62142f30ca1798c4ebcc5a75e6293af3129d79914cbcc8265e63d32f32695799448bcc9a45e64922f32e8d799546bcca235e66112f32e89799942bccc215e66d02f33281799e3ebcc1ad5c6096ae302b571805ab8c32c5c61562e308b1718358b8c12c5c60562e300b1718a56b8c4ab5c6215ae30ead718656b8c2ab5c63152e316a9718a54b8c7295c6354ae318a5718b52b8c5295c64542e320a1718f50b8c7285c63542e3269d71924eb8c8a75c6413ae32e9971964cb8caa65c65132e3309571974ab8cc245c6691ae3328d719c44b8cda25c66912e33a85719f40b8cf205c62162d30eb1698658b4c2ac5a61162d306b1698258b4c0ac5a62d5ad314ad698956b4c42b5a61d5ad31ca9698d54b4c62a5a62d52d31ca5698d52b4c6295a64942d322a1699050b4c7a85a6513ad3269d69924eb4c8a75a65d32d32c9969954cb4cca55a6612ad33291699848b4cda35a6691ad3328d699c44b4cda25a6750ad33e81699e40b4c6ab586315ac316ad618a56b0c82a5863d52c31ca9618d54b0c8a9586414ac31ea5618e52b0c6a95864d42c324a1619150b0cb27586553ac3289d61934eb0cc26586692ac33295619a48b0cca4586711ac3368d619d44b0ce225867d0ac33c85619f40b0cf205864d52b324a9599154acc82a5663d52b326a5599252acc8a95665d42b32ca1599550acca28566613ab32e9d59964eaccd265666532b33895599b4aaccea45667122b33a8d599c46accfa25667912b32ea5519652a8caa95466142a32ea1519a4ea8cca7546613aa33899519b4ca8cea5546712aa33a91519f46a8cf235467d12a33c8951a042a8cc28526693a93329d499d4ca4ce265266d32933a95499e48a4cea45267d1a933c8d49a042a4ce275066d3a83349d419d4ca0cfa5506792a833e91419e48a0d0225067d32733c9939a0469cd0a24e6811273429531a04a98d0a44c6812263448d31a14698d1244a6852253448d29a24690c33d41cf106bc418f105bc414f104bc410f103bc40cf10b3b42aed0a3b426ed093b422ed083b41eed0cba430e90bba42ce90aba43ae50e39436e50d3943ee10f38440dd10b6440d912b5448d511b5444d512b4448d111b444ccd12b3448cd143244ec91332450c513b1452c1143044ec115af454bd14af45ab9162e458b5033760add8237606dd8137602dd8037618d985b6614d984b6610d983b6624d588b5620d58b3462ad18a34632cd8c33636c98d32638c58db163ac18e30640bd90ae640b9912d642b5922c646b1912c64aad922b646ad92aa648a9942964ea59329674ee5dc3b77
 
+private def chunk0_b134 : List Record := records 48 0x58b5033760add8237606dd8137602dd8037618d985b6614d984b6610d983b6624d588b5620d58b3462ad18a34632cd8c33636c98d32638c58db163ac18e30640bd90ae640b9912d642b5922c646b1912c64aad922b646ad92aa648a9942964ea59329674ee5dc3b77
+
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def witnessValid134 : (records 556 input134).all (valid 7)=true := by decide +kernel
+private def valid0_b134 : chunk0_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state0_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk0_b134 0
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge0_b134 : accumulate 1278343030 4194304 chunk0_b134 0 = state0_b134 := by
+  decide +kernel
+
+private def chunk1_b134 : List Record := records 48 0x10f103bc40cf10b3b42aed0a3b426ed093b422ed083b41eed0cba430e90bba42ce90aba43ae50e39436e50d3943ee10f38440dd10b6440d912b5448d511b5444d512b4448d111b444ccd12b3448cd143244ec91332450c513b1452c1143044ec115af454bd14af45ab9162e4
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid1_b134 : chunk1_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state1_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk1_b134 state0_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge1_b134 : accumulate 1278343030 4194304 chunk1_b134 state0_b134 = state1_b134 := by
+  decide +kernel
+
+private def chunk2_b134 : List Record := records 48 0x1f46a8cf235467d12a33c8951a042a8cc28526693a93329d499d4ca4ce265266d32933a95499e48a4cea45267d1a933c8d49a042a4ce275066d3a83349d419d4ca0cfa5506792a833e91419e48a0d0225067d32733c9939a0469cd0a24e6811273429531a04a98d0a44c6812263448d31a14698d1244a6852253448d29a24690c33d41cf106bc418f105bc414f104bc4
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid2_b134 : chunk2_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state2_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk2_b134 state1_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge2_b134 : accumulate 1278343030 4194304 chunk2_b134 state1_b134 = state2_b134 := by
+  decide +kernel
+
+private def chunk3_b134 : List Record := records 48 0x3491619948b0ce235866d1ac33a89619c44b0cfa1586790ac33e81619e40b0c9aa5664952b322a9599054acc7aa5664d4ab324a5599152accba85665942b32aa1599450accc275665d3ab32c9d599a4caccca6566712ab33695599d48acce24566751ab3388d599f44accf225665d4aa32ca5519552a8cc285465d42a3349d51994ea8cc275467132a33699519d4aa8ce255467522a3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid3_b134 : chunk3_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state3_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk3_b134 state2_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge3_b134 : accumulate 1278343030 4194304 chunk3_b134 state2_b134 = state3_b134 := by
+  decide +kernel
+
+private def chunk4_b134 : List Record := records 48 0x1aa5698c52b4c9285a64542d320a1698f50b4ca275a64d3ad3249d69914eb4cba65a65932d32a9969994ab4cc255a66522d33091699b46b4cd235a6651ad33889699b44b4cea15a67d02d33c81698d56b0c62b5862d5ac314ad619054b0c7aa5863952c31aa9619152b0c8295863d4ac31ca5618d52b0c9a85864942c322a161964eb0caa7586513ac3269d61984cb0cd25586652ac3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid4_b134 : chunk4_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state4_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk4_b134 state3_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge4_b134 : accumulate 1278343030 4194304 chunk4_b134 state3_b134 = state4_b134 := by
+  decide +kernel
+
+private def chunk5_b134 : List Record := records 48 0x14a9718e52b8c6a95c6314ae316a5718a52b8c8a85c64142e31ea1718e50b8c6a85c64d3ae3249d71914eb8c8275c65d32e32c9971954cb8ca265c6612ae32e95719848b8cd235c6651ae33889719b44b8cd225c6750ae33e81719e40b8c42c5a61d62d30cb1698558b4c22c5a60d62d304b1698158b4c5ab5a6295ad312ad698856b4c3ab5a63952d31aa9698c54b4c5aa5a6394ad3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid5_b134 : chunk5_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state5_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk5_b134 state4_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge5_b134 : accumulate 1278343030 4194304 chunk5_b134 state4_b134 = state5_b134 := by
+  decide +kernel
+
+private def chunk6_b134 : List Record := records 48 0x2a9798652bcc2295e6054af314a1798950bcc4285e61942f3189d798b4ebcc5275e6253af3229979904cbcc7a65e64d2af32891799348bcc9245e65d1af32a8d799446bccc225e65d12f33285799842bccda05e66502f33c7d79835ab8c12d5c6056ae300b5718658b8c2ac5c61162e306b1718258b8c0ac5c60162e314ad718956b8c42b5c61d5ae30cad718556b8c62a5c62d52e3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid6_b134 : chunk6_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state6_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk6_b134 state5_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge6_b134 : accumulate 1278343030 4194304 chunk6_b134 state5_b134 = state6_b134 := by
+  decide +kernel
+
+private def chunk7_b134 : List Record := records 48 0x2489899144c4c8226263d13132a85899442c4c9a16265d03132c81899540c4ca2062668fb13327d899b3cc4cd1e62605430300a181864ec0c2a7606113b03049d81814ec0c5266062533031099818e4ac0c6a5606312b031c91818d48c0c8a3606411b031c8d819344c0c9226064513032e85819542c0cc206065d0303347d819c3cc0cd9e606015af30aa9798454bcc1aa5e60952f3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid7_b134 : chunk7_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state7_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk7_b134 state6_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge7_b134 : accumulate 1278343030 4194304 chunk7_b134 state6_b134 = state7_b134 := by
+  decide +kernel
+
+private def chunk8_b134 : List Record := records 48 0x2c79999a3acccc9d66660eb333471999938cccd1b666013b230e9991864cc8c1a66462d2b23129591874ac8c3256462d23231291918848c8c6a3646311b232089918f44c8c722646490b232285919640c8caa064664fb23347991983cc8ce1d6466ceb23367191844ec4c127626053b13129989884cc4c326626312b131c91898d48c4c6246262d23131491899046c4c723626351b13
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid8_b134 : chunk8_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state8_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk8_b134 state7_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge8_b134 : accumulate 1278343030 4194304 chunk8_b134 state7_b134 = state8_b134 := by
+  decide +kernel
+
+private def chunk9_b134 : List Record := records 48 0x1681a9933ed4c89f6a64cf3532479a9963ad4cc1c6a658e3533069a98246d0c3a26861913430a89a18b42d0c5216863903431881a1933ed0c91f6864cf3432479a1963ad0ca9d68660e343326da19836d0c0a6666152b33069599804accc3a46661123330691998248ccc0a4666211b330a8d998c44ccc5a26662913331e85998e42ccc8a06664103331e8199973eccca9f6665cf333
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid9_b134 : chunk9_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state9_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk9_b134 state8_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge9_b134 : accumulate 1278343030 4194304 chunk9_b134 state8_b134 = state9_b134 := by
+  decide +kernel
+
+private def chunk10_b134 : List Record := records 48 0x1441d18634e4c11a72604d3931065c98b2ee4c71672634ab931c51c98f24e4c09f70600fb830279c1873ae0c69a7062cd3832261c19030e0c99670618fb731279b98b3adcc89a6e63cd3732861b99230dccb176e650bb732a59b98340d8c1206c620fb631279b19138d8c91b6c644db632869b19532d8c9996c65cc3632c61b19430d8c1236a6051b53008da98444d4c4216a61d0b53
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid10_b134 : chunk10_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state10_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk10_b134 state9_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge10_b134 : accumulate 1278343030 4194304 chunk10_b134 state9_b134 = state10_b134 := by
+  decide +kernel
+
+private def chunk11_b134 : List Record := records 28 0x183c93168014b336a2712a868244cb2662392ae6420d42d6421952d6028132b5e2913a85e27d1ad5c28532b5c23563e22cd1b12460d09231644083bc30a19e1830cf0c0917661883b3043dd9862ce8c11674604b3a30c55d1832ae8c4137461c93a3
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def valid11_b134 : chunk11_b134.all (valid 7) = true := by decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state11_b134 : ℕ := eval% accumulate 1278343030 4194304 chunk11_b134 state10_b134
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def edge11_b134 : accumulate 1278343030 4194304 chunk11_b134 state10_b134 = state11_b134 := by
+  decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def partition_b134 :
+    records 556 input134 = chunk0_b134 ++ (chunk1_b134 ++ (chunk2_b134 ++ (chunk3_b134 ++ (chunk4_b134 ++ (chunk5_b134 ++ (chunk6_b134 ++ (chunk7_b134 ++ (chunk8_b134 ++ (chunk9_b134 ++ (chunk10_b134 ++ (chunk11_b134))))))))))) := by
+  decide +kernel
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def witnessValid134 : (records 556 input134).all (valid 7) = true := by
+  rw [partition_b134]
+  simp only [List.all_append, valid0_b134, valid1_b134, valid2_b134, valid3_b134, valid4_b134, valid5_b134, valid6_b134, valid7_b134, valid8_b134, valid9_b134, valid10_b134, valid11_b134, Bool.and_self]
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def lastMask_b134 : state11_b134 = mask 4194304 := by decide +kernel
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def witnessCovered134 :
-    accumulate 1278343030 4194304 (records 556 input134) 0=mask 4194304 := by decide +kernel
+    accumulate 1278343030 4194304 (records 556 input134) 0 = mask 4194304 := by
+  calc
+    accumulate 1278343030 4194304 (records 556 input134) 0 = state11_b134 := by
+      rw [partition_b134, accumulate_append, edge0_b134, accumulate_append, edge1_b134, accumulate_append, edge2_b134, accumulate_append, edge3_b134, accumulate_append, edge4_b134, accumulate_append, edge5_b134, accumulate_append, edge6_b134, accumulate_append, edge7_b134, accumulate_append, edge8_b134, accumulate_append, edge9_b134, accumulate_append, edge10_b134, edge11_b134]
+    _ = mask 4194304 := lastMask_b134
 
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 0 in
