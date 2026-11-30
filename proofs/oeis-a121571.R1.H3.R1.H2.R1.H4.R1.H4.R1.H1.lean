@@ -3668,7 +3668,7 @@ theorem bounded (k c cap q : ℕ) (checked : checkBounds k c cap=true) (bound : 
   · intro hit
     obtain ⟨a,al,b,bh,same,tot⟩ := eq.mp hit
     refine ⟨a,al,b,bh,same,?_,tot⟩
-    by_contra! over
+    by_contra! tooMany
     have alen : (cheapLow k c).card ≤ a.card := by omega
     have blen : (cheapHigh k c).card ≤ b.card := by omega
     have costA := FourthRep.minimum_sum (cheapLow k c) a (down k) _ ll
@@ -4028,27 +4028,7 @@ end
 section
 namespace FourthExchange.MixedCount
 open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
-open FourthWindow FourthWindowCheckpoint FourthAssembly FourthAssembly.Transfer
-
-def items : List ℕ := (List.range 132).reverse
-def ordinaryBounds (k cap : ℕ) := needs (cap+1) k [(k,0)]
-def ordinary (k cap : ℕ) := row (runFrom k [⟨0,1⟩] (items.map weight) (ordinaryBounds k cap)) k
-
-theorem ordinary_bit (k cap q : ℕ) (bound : q ≤ cap) :
-    (expanded (ordinary k cap)).testBit q=true ↔ FourthRep.Reach k q := by
-  have nd : items.Nodup := List.nodup_reverse.mpr List.nodup_range
-  have sup : items.toFinset=range 132 := by ext;simp [items]
-  have ex := Balanced.high_exact weight k cap items nd k q (le_refl _) bound
-  rw [sup] at ex
-  have initial : BalancedWindows.Corr k cap [⟨0,1⟩] [1]
-      (fronts k (items.map weight) (ordinaryBounds k cap)) := by
-    intro j q _ _ _;cases j <;> simp [row,lookup,expanded,empty]
-  have need : q < limit (ordinaryBounds k cap) k := by
-    rw [ordinaryBounds,need_get _ _ _ _ (le_refl _)]
-    simp [FourthWindow.need];omega
-  have bit := BalancedWindows.propagate weight k cap [⟨0,1⟩] [1] items (ordinaryBounds k cap) initial k q (le_refl _) bound need
-  change (expanded (ordinary k cap)).testBit q=_ at bit
-  rw [bit,ex,← count_iff_index]
+open FourthWindow FourthWindowCheckpoint FourthAssembly
 
 def upper (k c cap : ℕ) := shift (row (BalancedWindows.table k c cap) c) (Limits.initial k)
 
@@ -4056,43 +4036,6 @@ theorem upper_bit (k c cap q : ℕ) (check : Limits.checkBounds k c cap=true) (b
     (expanded (upper k c cap)).testBit q=true ↔ FourthRep.Reach k q := by
   rw [high_count_bit k c cap q check bound,upper,expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,
       decide_eq_true_eq,BalancedWindows.captures k c cap _ (Nat.sub_le_sub_right bound _)]
-
-def mergedWindow (small big c cap : ℕ) := union (ordinary small cap) (upper big c cap)
-
-theorem mixed_bit (r small big c cap q : ℕ) (small_ok : small ≤ 75) (big_ok : big ≤ 75)
-    (shape : options r=[(small,0),(big,0)]) (check : Limits.checkBounds big c cap=true)
-    (bound : q ≤ cap) (cap_ok : cap ≤ 1417710523) :
-    (residueRow r).testBit q=(expanded (mergedWindow small big c cap)).testBit q := by
-  apply Bool.eq_iff_iff.mpr
-  rw [mergedWindow,expand_union,Nat.testBit_lor,Bool.or_eq_true,ordinary_bit small cap q bound,
-      upper_bit big c cap q check bound,row_iff]
-  rw [shape]
-  constructor
-  · rintro ⟨j,z,opt,_,hit⟩
-    simp only [List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at opt
-    rcases opt with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-    · exact Or.inl ((cell small_ok (by change q ≤ 1417710523;omega)).mp (by simpa using hit))
-    · exact Or.inr ((cell big_ok (by change q ≤ 1417710523;omega)).mp (by simpa using hit))
-  · rintro (left | right)
-    · exact ⟨small,0,by simp,by omega,(cell small_ok (by change q ≤ 1417710523;omega)).mpr left⟩
-    · exact ⟨big,0,by simp,by omega,(cell big_ok (by change q ≤ 1417710523;omega)).mpr right⟩
-
-theorem missing (r small big c cap : ℕ) (small_ok : small ≤ 75) (big_ok : big ≤ 75)
-    (shape : options r=[(small,0),(big,0)]) (check : Limits.checkBounds big c cap=true)
-    (cap_ok : cap ≤ 1417710523) :
-    missingSum (residueRow r) (cap+1)=missingCount (mergedWindow small big c cap) (cap+1) := by
-  rw [missing_eq _ _ (by omega),missingSum]
-  apply sum_congr rfl
-  intro q hq
-  have inside := mem_range.mp hq
-  rw [mixed_bit r small big c cap q small_ok big_ok shape check (by omega) cap_ok]
-
-theorem r85 : missingSum (residueRow 85) 1400062574=missingCount (mergedWindow 4 69 10 1400062573) 1400062574 :=
-  missing 85 4 69 10 1400062573 (by decide) (by decide) (by decide +kernel) Limits.row69 (by decide)
-theorem r86 : missingSum (residueRow 86) 1417710524=missingCount (mergedWindow 5 70 9 1417710523) 1417710524 :=
-  missing 86 5 70 9 1417710523 (by decide) (by decide) (by decide +kernel) Limits.row70 (by decide)
-theorem r87 : missingSum (residueRow 87) 1417710524=missingCount (mergedWindow 6 71 8 1417710523) 1417710524 :=
-  missing 87 6 71 8 1417710523 (by decide) (by decide) (by decide +kernel) Limits.row71 (by decide)
 
 end FourthExchange.MixedCount
 end
@@ -4174,30 +4117,6 @@ theorem reverse_pack (c : ℕ) (xs : List Window) : reverseSaved c (pack xs)=pac
   | none => rfl
   | some w => cases w; rfl
 
-theorem finish_eq (small c b n : ℕ) (lo hi : List Window) :
-    finishMixed small c b n (pack lo) (pack hi)=missingCount (union (row lo small) (shift (row hi c) b)) n := by
-  simp only [finishMixed,unpack_pack,FourthWinFast.pop_eq,missingCount]
-
-theorem sound (small big c cap ans : ℕ) (hs ds ls : List Segment) (hstart dstart lstart : List ℕ)
-    (highShape : FourthWindowWitness.weights hs=BalancedWindows.highWeights big)
-    (downShape : FourthWindowWitness.weights ds=BalancedWindows.lowWeights big)
-    (lowShape : FourthWindowWitness.weights ls=MixedCount.items.map FourthQuotientCount.DAG.Audit.Data.weight)
-    (highGood : compatible c hstart hs (BalancedWindows.highDemand big c cap)=true)
-    (downGood : compatible c dstart ds (BalancedWindows.demand big c cap)=true)
-    (lowGood : compatible small lstart ls (MixedCount.ordinaryBounds small cap)=true)
-    (found : Accepted small c (Limits.initial big) (cap+1) ans hs ds ls) :
-    missingCount (MixedCount.mergedWindow small big c cap) (cap+1)=ans := by
-  obtain ⟨hi,down,lo,htrace,dtrace,ltrace,finished⟩ := found
-  have h := checked_from htrace [⟨0,1⟩] [] hstart _ (by rfl) highGood
-  have l := checked_from ltrace [⟨0,1⟩] [] lstart _ (by rfl) lowGood
-  rw [List.append_nil,highShape] at h
-  rw [List.append_nil,lowShape] at l
-  have d := checked_from dtrace (BalancedWindows.reverseTable c (BalancedWindows.highTable big c cap))
-    [] dstart _ (by rw [h,reverse_pack];rfl) downGood
-  rw [List.append_nil,downShape] at d
-  rw [l,d,finish_eq] at finished
-  exact finished
-
 end FourthExchange.Numeric
 end
 
@@ -4206,6 +4125,7 @@ namespace FourthExchange.PureCount
 open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint FourthWindowWitness
 open FourthExchange.Numeric
 
+set_option maxHeartbeats 4000000 in
 theorem strict_eq (k c cap : ℕ) (size : k≤75) (lim : cap≤1417710523)
     (bound : Limits.checkBounds k c cap=true) :
     strictCount (cap+1) k (FourthWindowInputs.weights.filter (fun w => decide (w<cap+1))) [(k,0)] =
@@ -4233,6 +4153,7 @@ theorem finish_eq (n c b : ℕ) (xs : List Window) :
     finish n c b (pack xs)=missingCount (shift (row xs c) b) n := by
   simp only [finish,unpack_pack,FourthWinFast.pop_eq,missingCount]
 
+set_option maxHeartbeats 4000000 in
 theorem of_chains (k c cap ans : ℕ) (hs ds : List Segment) (hstart dstart : List ℕ)
     (size : k≤75) (lim : cap≤1417710523) (bound : Limits.checkBounds k c cap=true)
     (highShape : FourthWindowWitness.weights hs=BalancedWindows.highWeights k)
@@ -4325,6 +4246,7 @@ theorem upper_bit (k c cap q : ℕ) (check : Limits.checkBounds k c cap=true) (b
   have same := corresponds k c cap c (q-Limits.initial k) (le_refl _) (Nat.sub_le_sub_right bound _) need
   rw [upper,expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq,same,dense_bit k c cap q check bound]
 
+set_option maxHeartbeats 4000000 in
 theorem strict_eq (k c cap : ℕ) (size : k≤75) (lim : cap≤1417710523)
     (bound : Limits.checkBounds k c cap=true) :
     strictCount (cap+1) k (FourthWindowInputs.weights.filter (fun w => decide (w<cap+1))) [(k,0)] =
@@ -4335,6 +4257,7 @@ theorem strict_eq (k c cap : ℕ) (size : k≤75) (lim : cap≤1417710523)
   have h := mem_range.mp hq
   rw [Bool.eq_iff_iff.mpr ((MixedCount.upper_bit k c cap q bound (by omega)).trans (upper_bit k c cap q bound (by omega)).symm)]
 
+set_option maxHeartbeats 4000000 in
 theorem of_chains (k c cap ans : ℕ) (ls hs : List Segment) (lstart hstart : List ℕ)
     (size : k≤75) (lim : cap≤1417710523) (bound : Limits.checkBounds k c cap=true)
     (lowShape : FourthWindowWitness.weights ls=lowWs k)
@@ -7754,26 +7677,6 @@ theorem rows_of_chains (k c cap : ℕ) (ls hs : List Segment) (lstart hstart : L
   rw [List.append_nil,highShape] at h
   exact h
 
-theorem replace_mixed (small k c cap : ℕ) (lim : cap≤1417710523) (check : Limits.checkBounds k c cap=true) :
-    missingCount (MixedCount.mergedWindow small k c cap) (cap+1) =
-      missingCount (union (MixedCount.ordinary small cap) (upper k c cap)) (cap+1) := by
-  rw [missing_eq _ _ (by omega),missing_eq _ _ (by omega)]
-  apply sum_congr rfl
-  intro q hq
-  have h := mem_range.mp hq
-  have both := Bool.eq_iff_iff.mpr
-    ((MixedCount.upper_bit k c cap q check (by omega)).trans (upper_bit k c cap q check (by omega)).symm)
-  simp only [MixedCount.mergedWindow,expand_union,Nat.testBit_lor,both]
-
-theorem finish_mixed_of_rows (small k c cap : ℕ) (lim : cap≤1417710523) (check : Limits.checkBounds k c cap=true)
-    (low hi : Saved) (low_eq : low=pack (runFrom small [⟨0,1⟩]
-      (MixedCount.items.map FourthQuotientCount.DAG.Audit.Data.weight) (MixedCount.ordinaryBounds small cap)))
-    (hi_eq : hi=pack (finalTable k c cap)) :
-    missingCount (MixedCount.mergedWindow small k c cap) (cap+1)=
-      Numeric.finishMixed small c (Limits.initial k) (cap+1) low hi := by
-  rw [replace_mixed small k c cap lim check,low_eq,hi_eq,Numeric.finish_eq]
-  rfl
-
 end FourthExchange.PureReverse
 end
 
@@ -7885,7 +7788,18 @@ open Finset
 open scoped Classical
 
 set_option maxRecDepth 10000 in
-theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H2_R1_H4_R1_H4_R1.H1 := by
-  change ((range 813366323).filter (fun q => ¬ FourthRep.Reach 63 q)).card = 693809638
-  rw [PrimeFourthCount.exact_count _ _ (by decide) (by decide)]
-  exact FourthExchange.PureCase63.tally
+set_option maxHeartbeats 4000000 in
+private theorem public_count (n k count : ℕ)
+    (size : k ≤ 75) (bound : n ≤ 1417710524)
+    (tally : FourthWindow.strictCount n k
+      (FourthWindowInputs.weights.filter (fun w => decide (w < n))) [(k,0)] = count) :
+    ((Finset.range n).filter (fun q => ¬ (∃ s ⊆ (Finset.range 764).filter
+      (fun p => 7 ≤ p ∧ p.Prime), s.card = k ∧ (∑ p ∈ s, p^4/240) = q))).card = count := by
+  classical
+  simpa only [FourthRep.Reach, FourthRep.primes, FourthRep.weight] using
+    (PrimeFourthCount.exact_count n k size bound).trans tally
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H2_R1_H4_R1_H4_R1.H1 :=
+  public_count 813366323 63 693809638 (by decide) (by decide) FourthExchange.PureCase63.tally
