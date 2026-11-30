@@ -1,0 +1,509 @@
+import OMAReductions.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H2_R1
+import Mathlib
+import Mathlib.Tactic.Eval
+
+namespace Sparse148Arithmetic
+open Finset
+open scoped Classical
+
+def sums : List ℕ → ℕ → List ℕ
+  | [], 0 => [0]
+  | [], _+1 => []
+  | _::_, 0 => [0]
+  | w::ws,k+1 => sums ws (k+1) ++ (sums ws k).map (·+w)
+
+def clipped : List ℕ → ℕ → ℕ → ℕ → List ℕ
+  | _, 0, lo, hi => if lo=0 ∧ 0<hi then [0] else []
+  | [], _+1, _, _ => []
+  | w::ws, k+1, lo, hi =>
+    clipped ws (k+1) lo hi ++
+      (if w<hi then (clipped ws k (lo-w) (hi-w)).map (·+w) else [])
+
+theorem clipped_iff (ws : List ℕ) (k lo hi q : ℕ) :
+    q∈clipped ws k lo hi ↔ lo≤q ∧ q<hi ∧ q∈sums ws k := by
+  induction ws generalizing k lo hi q with
+  | nil =>
+    cases k with
+    | zero => by_cases h : lo=0 ∧ 0<hi <;> simp [clipped,sums,h] <;> omega
+    | succ k => simp [clipped,sums]
+  | cons w ws ih =>
+    cases k with
+    | zero => by_cases h : lo=0 ∧ 0<hi <;> simp [clipped,sums,h] <;> omega
+    | succ k =>
+      simp only [clipped,sums,List.mem_append,List.mem_map,ih]
+      by_cases valid : w<hi
+      · simp only [if_pos valid,List.mem_map,ih]
+        constructor
+        · rintro (⟨low,up,old⟩ | ⟨v,⟨low,up,found⟩,eq⟩)
+          · exact ⟨low,up,Or.inl old⟩
+          · exact ⟨by omega,by omega,Or.inr ⟨v,found,eq⟩⟩
+        · rintro ⟨low,up,old|⟨v,hit,eq⟩⟩
+          · exact Or.inl ⟨low,up,old⟩
+          · exact Or.inr ⟨v,⟨by omega,by omega,hit⟩,eq⟩
+      · simp only [if_neg valid,List.not_mem_nil,or_false]
+        constructor
+        · rintro ⟨low,up,old⟩
+          exact ⟨low,up,Or.inl old⟩
+        · rintro ⟨low,up,old|⟨v,hit,eq⟩⟩
+          · exact ⟨low,up,old⟩
+          · omega
+
+
+def v (i : ℕ) := (#[7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823][i]?.getD 0)^4/240
+
+theorem sums_eq (indices : List ℕ) (w : ℕ → ℕ) (k : ℕ) :
+    sums (indices.map w) k = (indices.sublistsLen k).map (fun s => (s.map w).sum) := by
+  induction indices generalizing k with
+  | nil =>
+    cases k <;> simp [sums,List.sublistsLen_zero,List.sublistsLen_succ_nil]
+  | cons i is ih =>
+    cases k with
+    | zero => simp [sums,List.sublistsLen_zero]
+    | succ k =>
+      simp [sums,List.sublistsLen_succ_cons,ih,List.map_append,List.map_map,
+        Function.comp_def,Nat.add_comm]
+
+end Sparse148Arithmetic
+namespace QueryBounds
+open Sparse148Arithmetic
+
+abbrev Plan := List (ℕ × List ℕ)
+
+def floor : Plan → ℕ → ℕ
+  | [], 0 => 0
+  | [], _+1 => 1000000000
+  | (_,bs)::_, k => bs[k]?.getD 0
+
+def valid : Plan → Bool
+  | [] => true
+  | (w,bs)::rest =>
+    let p := (w,bs)::rest
+    decide (floor p 0=0) && ((List.range 7).all fun i =>
+      decide (floor p (i+1) ≤ floor rest (i+1) ∧ floor p (i+1) ≤ floor rest i + w)) &&
+      valid rest
+
+def bound (p : Plan) (check : valid p = true) (k : ℕ) (hk : k ≤ 7)
+    (x : ℕ) (hx : x ∈ sums (p.map Prod.fst) k) : floor p k ≤ x := by
+  induction p generalizing k x with
+  | nil =>
+    cases k with
+    | zero => simp [floor]
+    | succ k => simp [sums] at hx
+  | cons row rest ih =>
+    obtain ⟨w,bs⟩ := row
+    simp only [valid,Bool.and_eq_true_iff,decide_eq_true_eq] at check
+    cases k with
+    | zero => rw [check.1.1]; omega
+    | succ k =>
+      have limits := of_decide_eq_true (List.all_eq_true.mp check.1.2 k (List.mem_range.mpr (by omega)))
+      simp only [List.map_cons,sums,List.mem_append,List.mem_map] at hx
+      rcases hx with present|⟨v,previous,rfl⟩
+      · exact Nat.le_trans limits.1 (ih check.2 _ hk _ present)
+      · exact Nat.le_trans limits.2 (Nat.add_le_add_right (ih check.2 _ (by omega) _ previous) _)
+
+def values : Plan → ℕ → ℕ → List ℕ
+  | _, 0, _ => [0]
+  | [], _+1, _ => []
+  | (w,bs)::rest,k+1,cap =>
+    if cap < floor ((w,bs)::rest) (k+1) then [] else
+      values rest (k+1) cap ++
+        (if w ≤ cap then (values rest k (cap-w)).map (· + w) else [])
+
+theorem covers (p : Plan) (check : valid p=true) (k : ℕ) (hk : k≤7)
+    (cap x : ℕ) (inside : x≤cap) (hx : x∈sums (p.map Prod.fst) k) :
+    x ∈ values p k cap := by
+  induction p generalizing k cap x with
+  | nil => cases k <;> simpa [sums,values] using hx
+  | cons row rest ih =>
+    obtain ⟨w,bs⟩ := row
+    have tail := (Bool.and_eq_true_iff.mp check).2
+    cases k with
+    | zero => simpa [sums,values] using hx
+    | succ k =>
+      have low := bound _ check _ hk _ hx
+      rw [values,if_neg (by omega)]
+      simp only [List.map_cons,sums,List.mem_append,List.mem_map] at hx
+      apply List.mem_append.mpr
+      rcases hx with present|⟨v,previous,rfl⟩
+      · exact Or.inl (ih tail _ hk _ _ inside present)
+      · right
+        rw [if_pos (by omega)]
+        exact List.mem_map.mpr ⟨v,ih tail _ (by omega) _ _ (by omega) previous,rfl⟩
+end QueryBounds
+
+namespace WeightOrder
+open Sparse148Arithmetic
+
+private theorem zero_mem (ws : List ℕ) (q : ℕ) : q ∈ sums ws 0 ↔ q=0 := by
+  cases ws <;> simp [sums]
+
+private theorem swap_mem (a b : ℕ) (ws : List ℕ) (k q : ℕ) :
+    q ∈ sums (a::b::ws) k ↔ q ∈ sums (b::a::ws) k := by
+  cases k with
+  | zero => simp [zero_mem]
+  | succ k =>
+    cases k with
+    | zero => simp [sums,List.mem_append,List.mem_map,zero_mem,eq_comm,or_comm,or_assoc]
+    | succ k =>
+      simp only [sums,List.mem_append,List.mem_map]
+      constructor <;> rintro ((old|⟨v,hv,rfl⟩)|⟨x,(hx|⟨t,ht,rfl⟩),rfl⟩)
+      · exact Or.inl (Or.inl old)
+      · exact Or.inr ⟨v,Or.inl hv,rfl⟩
+      · exact Or.inl (Or.inr ⟨x,hx,rfl⟩)
+      · exact Or.inr ⟨t+a,Or.inr ⟨t,ht,rfl⟩,by omega⟩
+      · exact Or.inl (Or.inl old)
+      · exact Or.inr ⟨v,Or.inl hv,rfl⟩
+      · exact Or.inl (Or.inr ⟨x,hx,rfl⟩)
+      · exact Or.inr ⟨t+b,Or.inr ⟨t,ht,rfl⟩,by omega⟩
+
+theorem perm_mem {xs ys : List ℕ} (p : xs.Perm ys) (k q : ℕ) :
+    q ∈ sums xs k ↔ q ∈ sums ys k := by
+  induction p generalizing k q with
+  | nil => rfl
+  | cons x _ ih =>
+    cases k with
+    | zero => simp only [zero_mem]
+    | succ k => simp only [sums,List.mem_append,List.mem_map,ih]
+  | swap a b l => exact swap_mem _ _ _ _ _
+  | trans _ _ h₁ h₂ => exact (h₁ _ _).trans (h₂ _ _)
+end WeightOrder
+
+namespace WindowCheck
+open Sparse148Arithmetic QueryBounds
+
+def ceiling : Plan → ℕ → ℕ
+  | [], _ => 0
+  | (_,bs)::_, k => bs[k+8]?.getD 0
+
+def upperValid : Plan → Bool
+  | [] => true
+  | (w,bs)::tail =>
+    let p := (w,bs)::tail
+    ((List.range 7).all fun k => decide (ceiling tail (k+1) ≤ ceiling p (k+1) ∧
+      ceiling tail k + w ≤ ceiling p (k+1))) && upperValid tail
+
+theorem upperBound (p : Plan) (ok : upperValid p=true) (k : ℕ) (hk : k≤7)
+    (x : ℕ) (hx : x ∈ sums (p.map Prod.fst) k) : x ≤ ceiling p k := by
+  induction p generalizing k x with
+  | nil =>
+    cases k with
+    | zero => simpa [sums,ceiling] using hx
+    | succ k => simp [sums] at hx
+  | cons row tail ih =>
+    obtain ⟨w,bs⟩ := row
+    obtain ⟨bounds,rest⟩ := Bool.and_eq_true_iff.mp ok
+    cases k with
+    | zero =>
+      have x0 : x=0 := by simpa [sums] using hx
+      omega
+    | succ k =>
+      have pair := of_decide_eq_true (List.all_eq_true.mp bounds k (List.mem_range.mpr (by omega)))
+      simp only [List.map_cons,sums,List.mem_append,List.mem_map] at hx
+      rcases hx with hold|⟨y,hy,rfl⟩
+      · exact Nat.le_trans (ih rest _ hk _ hold) pair.1
+      · exact Nat.le_trans (Nat.add_le_add_right (ih rest _ (by omega) _ hy) _) pair.2
+
+def clear (marked : ℕ → Bool) (low high : ℕ) : Plan → ℕ → ℕ → Bool
+  | _, 0, off => decide (off<low ∨ high≤off) || !(marked off)
+  | [], _+1, _ => true
+  | (w,bs)::rest,k+1,off =>
+    if off + ceiling ((w,bs)::rest) (k+1) < low ∨ high ≤ off + QueryBounds.floor ((w,bs)::rest) (k+1)
+    then true else clear marked low high rest (k+1) off && clear marked low high rest k (off+w)
+
+theorem sound (marked : ℕ → Bool) (low high : ℕ) (p : Plan) (bot : valid p=true)
+    (top : upperValid p=true) (k : ℕ) (hk : k≤7) (off x : ℕ)
+    (hm : x∈sums (p.map Prod.fst) k) (lb : low≤off+x) (ub : off+x<high)
+    (checked : clear marked low high p k off=true) : marked (off+x)=false := by
+  induction p generalizing k off x with
+  | nil =>
+    cases k with
+    | zero =>
+      have hx : x=0 := by simpa [sums] using hm
+      subst x
+      simpa [clear,show ¬ (off<low ∨ high≤off) by omega] using checked
+    | succ k => simp [sums] at hm
+  | cons row tail ih =>
+    obtain ⟨w,bs⟩ := row
+    have bot' := (Bool.and_eq_true_iff.mp bot).2
+    have top' := (Bool.and_eq_true_iff.mp top).2
+    cases k with
+    | zero =>
+      have hx : x=0 := by simpa [sums] using hm
+      subst x
+      simpa [clear,show ¬ (off<low ∨ high≤off) by omega] using checked
+    | succ k =>
+      have mx := upperBound _ top _ hk _ hm
+      have mn := QueryBounds.bound _ bot _ hk _ hm
+      rw [clear,if_neg (by omega)] at checked
+      obtain ⟨skip,take⟩ := Bool.and_eq_true_iff.mp checked
+      simp only [List.map_cons,sums,List.mem_append,List.mem_map] at hm
+      rcases hm with old|⟨v,hv,rfl⟩
+      · exact ih bot' top' _ hk _ _ old lb ub skip
+      · have h := ih bot' top' _ (by omega) _ _ hv (by omega) (by omega) take
+        simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using h
+end WindowCheck
+
+namespace AbsenceRows
+
+def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
+
+def trim (v cap : ℕ) := if v.log2 ≤ cap then v else v % (1 <<< (cap+1))
+
+theorem trim_bit (v cap q : ℕ) (inside : q≤cap) : (trim v cap).testBit q=v.testBit q := by
+  unfold trim
+  split
+  · rfl
+  · simp [Nat.one_shiftLeft,Nat.testBit_mod_two_pow,show q<cap+1 by omega]
+
+def cell (cap w : ℕ) (state : List ℕ) : ℕ → ℕ
+  | 0 => lookup state 0
+  | k+1 => if w≤cap then lookup state (k+1) ||| (trim (lookup state k) (cap-w) <<< w)
+          else lookup state (k+1)
+
+def advance (rank cap w : ℕ) (state : List ℕ) : List ℕ :=
+  (List.range (rank+1)).map (cell cap w state)
+
+def run (rank cap : ℕ) (state : List ℕ) (ws : List ℕ) : List ℕ :=
+  ws.foldl (fun table w => advance rank cap w table) state
+
+def Exact (rank cap : ℕ) (state ws : List ℕ) : Prop :=
+  ∀ k≤rank, ∀ q≤cap, (lookup state k).testBit q=true ↔ q∈Sparse148Arithmetic.sums ws k
+
+theorem base (rank cap : ℕ) : Exact rank cap [1] [] := by
+  intro k _ q _
+  cases k <;> simp [lookup,Sparse148Arithmetic.sums,Nat.testBit_one_eq_true_iff_self_eq_zero]
+
+private theorem sums_zero (ws : List ℕ) : Sparse148Arithmetic.sums ws 0 = [0] := by
+  cases ws <;> rfl
+
+theorem step (rank cap w : ℕ) (state ws : List ℕ) (h : Exact rank cap state ws) :
+    Exact rank cap (advance rank cap w state) (w::ws) := by
+  intro k hk q hq
+  have here : lookup (advance rank cap w state) k = cell cap w state k := by
+    simp [lookup,advance,List.getElem?_range (show k<rank+1 by omega)]
+  rw [here]
+  cases k with
+  | zero =>
+    simpa only [cell,sums_zero] using h 0 hk q hq
+  | succ k =>
+    have smaller : k≤rank := by omega
+    by_cases reach : w≤q
+    · have good : w≤cap := reach.trans hq
+      have index : q-w≤cap-w := Nat.sub_le_sub_right hq _
+      rw [cell,if_pos good,Nat.testBit_lor,Nat.testBit_shiftLeft,trim_bit _ _ _ index]
+      simp only [decide_eq_true reach,Bool.true_and,Bool.or_eq_true,
+        h (k+1) hk q hq,h k smaller (q-w) (by omega : q-w≤cap),
+        Sparse148Arithmetic.sums,List.mem_append,List.mem_map]
+      refine or_congr Iff.rfl ?_
+      constructor
+      · intro yes
+        exact ⟨q-w,yes,by omega⟩
+      · rintro ⟨t,mem,eq⟩
+        rwa [show q-w=t by omega]
+    · have right_empty : ¬ ∃ t∈Sparse148Arithmetic.sums ws k, t+w=q := by
+        rintro ⟨t,_,eq⟩
+        omega
+      by_cases okay : w≤cap
+      · simp only [cell,if_pos okay,Nat.testBit_lor,Nat.testBit_shiftLeft,decide_eq_false reach,
+          Bool.false_and,Bool.or_false,h (k+1) hk q hq,Sparse148Arithmetic.sums,List.mem_append,
+          List.mem_map,right_empty,or_false]
+      · simp only [cell,if_neg okay,h (k+1) hk q hq,Sparse148Arithmetic.sums,List.mem_append,
+          List.mem_map,right_empty,or_false]
+
+theorem run_exact (rank cap : ℕ) (state ws more : List ℕ) (h : Exact rank cap state ws) :
+    Exact rank cap (run rank cap state more) (more.reverse ++ ws) := by
+  induction more generalizing state ws with
+  | nil => exact h
+  | cons w more ih =>
+    simpa only [run,List.foldl_cons,List.reverse_cons,List.append_assoc,List.singleton_append] using
+      ih (advance rank cap w state) (w::ws) (step rank cap w state ws h)
+
+end AbsenceRows
+
+namespace RankMinimum
+open Finset Sparse148Arithmetic
+
+theorem minimum_sum (A T : Finset ℕ) (w : ℕ → ℕ) (cap : ℕ)
+    (left : ∀ a ∈ A, w a ≤ cap) (right : ∀ t ∈ T \ A, cap ≤ w t)
+    (card : A.card ≤ T.card) : (∑ a ∈ A, w a) ≤ ∑ t ∈ T, w t := by
+  have ac := card_sdiff_add_card_inter A T
+  have tc := card_sdiff_add_card_inter T A
+  rw [inter_comm T A] at tc
+  have diff : (A\T).card ≤ (T\A).card := by omega
+  have l : (∑ a ∈ A\T, w a) ≤ (A\T).card * cap := by
+    calc
+      _ ≤ ∑ _a ∈ A\T, cap := sum_le_sum (fun a ha => left a (mem_sdiff.mp ha).1)
+      _ = _ := by simp
+  have r : (T\A).card * cap ≤ ∑ t ∈ T\A, w t := by
+    calc
+      _ = ∑ _t ∈ T\A, cap := by simp
+      _ ≤ _ := sum_le_sum right
+  have a := sum_sdiff (f:=w) (inter_subset_left (s₁:=A) (s₂:=T))
+  have t := sum_sdiff (f:=w) (inter_subset_left (s₁:=T) (s₂:=A))
+  rw [sdiff_inter_self_left] at a t
+  rw [inter_comm T A] at t
+  have dc := Nat.mul_le_mul_right cap diff
+  omega
+
+
+
+private theorem minimumList (xs : List ℕ) (nodup : xs.Nodup) (f : ℕ → ℕ)
+    (c k val : ℕ) (A : Finset ℕ)
+    (asc : ∀ i ∈ A, f i ≤ c) (high : ∀ i ∈ (xs.toFinset \ A), c≤f i)
+    (ac : A.card=k) (total : ∑ i ∈ A, f i = val)
+    (s : List ℕ) (h : s∈xs.sublistsLen k) :
+    val ≤ (s.map f).sum := by
+  obtain ⟨sub,len⟩ := List.mem_sublistsLen.mp h
+  have sd := List.Sublist.nodup sub nodup
+  have sc : s.toFinset.card=k := (List.toFinset_card_of_nodup sd).trans len
+  have bound := minimum_sum A s.toFinset f c asc
+    (fun i hi => high i (Finset.mem_sdiff.mpr
+      ⟨List.mem_toFinset.mpr (sub.subset (List.mem_toFinset.mp (Finset.mem_sdiff.mp hi).1)),
+        (Finset.mem_sdiff.mp hi).2⟩)) (by rw [ac,sc])
+  rw [total,List.sum_toFinset f sd] at bound
+  exact bound
+
+def costDown (i : ℕ) : ℕ := v 50-v i
+def costUp (i : ℕ) : ℕ := v i-v 50
+
+private def cheapD : Finset ℕ := (List.range' 45 6).toFinset
+private def cheapU : Finset ℕ := (List.range' 51 6).toFinset
+
+def floorD (t : List ℕ) (h : t∈(List.range 51).sublistsLen 6) :
+    20236779 ≤ (t.map costDown).sum :=
+  minimumList (List.range 51) List.nodup_range costDown 5474534 6 20236779 cheapD
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) t h
+
+def floorU (t : List ℕ) (h : t∈(List.range' 51 26).sublistsLen 6) :
+    33683078 ≤ (t.map costUp).sum :=
+  minimumList (List.range' 51 26) List.nodup_range' costUp 9440473 6 33683078 cheapU
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) t h
+
+end RankMinimum
+namespace RankAbsence
+open Sparse148Arithmetic
+private abbrev cap : ℕ := 92763080
+private abbrev rank : ℕ := 6
+private def upper : List ℕ := (List.range' 51 26).map (fun i => v i-v 50)
+private def P : List ℕ := ([249070791,249422399] : List ℕ)
+
+private theorem cardinality_cost (q : ℕ) (inside : q∈P) : 156659319≤q ∧ q≤156659319+cap := by
+  have alternatives : q=249070791 ∨ q=249422399 := by
+    simpa only [P,List.mem_cons,List.not_mem_nil,or_false] using inside
+  rcases alternatives with rfl | rfl <;> decide
+
+private abbrev rowCap : ℕ := 59080002
+
+private def p0 : Array ℕ := #[0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0]
+
+private def inBucket (needle : ℕ) : ℕ → ℕ → Bool
+  | 0,_ => false
+  | k+1,v => if v=0 then false else if v%32768=needle then true else inBucket needle k (v/32768)
+
+private def packed (n : ℕ) := p0[n%64]?.getD 0
+
+private def marked (d : ℕ) : Bool :=
+  let x := d-53150135
+  inBucket (x/64+1) 0 (packed (x%64))
+
+private def upperSums : List ℕ := [71180113, 70167725, 68200734, 70524004, 69511616, 67544625, 70550484, 68466675, 67454287, 65487296, 72309800, 69102567, 67018758, 66006370, 64039379, 71562265, 68355032, 66271223, 65258835, 63291844, 72312410, 64372520, 62288711, 61276323, 59309332, 53005902, 70725464, 68641655, 67629267, 65662276, 71875368, 68668135, 66584326, 65571938, 63604947, 71439839, 70427451, 67220218, 65136409, 64124021, 62157030, 70692304, 69679916, 66472683, 64388874, 63376486, 61409495, 70430061, 62490171, 60406362, 59393974, 57426983, 51123553, 72231647, 71219259, 68012026, 65928217, 64915829, 62948838, 70783730, 69771342, 66564109, 64480300, 63467912, 61500921, 72003186, 72120004, 70036195, 69023807, 65816574, 63732765, 62720377, 60753386, 69773952, 61834062, 59750253, 58737865, 56770874, 50467444, 71696525, 70693392, 70810210, 68726401, 67714013, 72446670, 64506780, 62422971, 61410583, 59443592, 72029666, 69945857, 70062675, 67978866, 66966478, 71699135, 63759245, 61675436, 60663048, 58696057, 71442894, 67716623, 59776733, 57692924, 56680536, 54713545, 48410115, 71594137, 70581749, 68497940, 68614758, 66530949, 65518561, 70251218, 62311328, 60227519, 59215131, 57248140, 69994977, 66268706, 58328816, 56245007, 55232619, 53265628, 46962198, 69247442, 65521171, 57581281, 55497472, 54485084, 52518093, 46214663, 42232151, 72174863, 68967630, 66883821, 65871433, 63904442, 71129922, 70117534, 66910301, 64826492, 63814104, 61847113, 71648996, 71765814, 69682005, 68669617, 65462384, 63378575, 62366187, 60399196, 70901461, 71018279, 68934470, 67922082, 64714849, 62631040, 61618652, 59651661, 72398498, 68672227, 60732337, 58648528, 57636140, 55669149, 49365719, 72440804, 70473813, 69461425, 66254192, 64170383, 63157995, 61191004, 71996020, 70992887, 71109705, 69025896, 68013508, 64806275, 62722466, 61710078, 59743087, 72329161, 70245352, 70362170, 68278361, 67265973, 71998630, 64058740, 61974931, 60962543, 58995552, 71742389, 68016118, 60076228, 57992419, 56980031, 55013040, 48709610, 70951079, 69938691, 72031755, 71019367, 68935558, 69052376, 66968567, 65956179, 70688836, 62748946, 60665137, 59652749, 57685758, 71284220, 70271832, 68188023, 68304841, 66221032, 65208644, 69941301, 62001411, 59917602, 58905214, 56938223, 69685060, 65958789, 58018899, 55935090, 54922702, 52955711, 46652281, 69836303, 68823915, 66740106, 66856924, 64773115, 63760727, 72219655, 68493384, 60553494, 58469685, 57457297, 55490306, 68237143, 64510872, 56570982, 54487173, 53474785, 51507794, 45204364, 67489608, 63763337, 55823447, 53739638, 52727250, 50760259, 44456829, 40474317, 72309123, 71561588, 70558455, 70675273, 68591464, 67579076, 72311733, 64371843, 62288034, 61275646, 59308655, 71126059, 70113671, 72206735, 71194347, 69110538, 69227356, 67143547, 66131159, 70863816, 62923926, 60840117, 59827729, 57860738, 71459200, 70446812, 68363003, 68479821, 66396012, 65383624, 70116281, 62176391, 60092582, 59080194, 57113203, 69860040, 66133769, 58193879, 56110070, 55097682, 53130691, 46827261, 71035721, 71152539, 69068730, 68056342, 70149406, 69137018, 67053209, 67170027, 65086218, 64073830, 68806487, 60866597, 58782788, 57770400, 55803409, 69401871, 68389483, 66305674, 66422492, 64338683, 63326295, 71785223, 68058952, 60119062, 58035253, 57022865, 55055874, 67802711, 64076440, 56136550, 54052741, 53040353, 51073362, 44769932, 67953954, 66941566, 64857757, 64974575, 62890766, 61878378, 70337306, 66611035, 58671145, 56587336, 55574948, 53607957, 66354794, 62628523, 54688633, 52604824, 51592436, 49625445, 43322015, 72275632, 65607259, 61880988, 53941098, 51857289, 50844901, 48877910, 42574480, 38591968, 72463421, 70379612, 70496430, 68412621, 67400233, 69493297, 68480909, 66397100, 66513918, 64430109, 63417721, 71876649, 68150378, 60210488, 58126679, 57114291, 55147300, 68745762, 67733374, 65649565, 65766383, 63682574, 62670186, 71129114, 67402843, 59462953, 57379144, 56366756, 54399765, 67146602, 63420331, 55480441, 53396632, 52384244, 50417253, 44113823, 67297845, 66285457, 64201648, 72258356, 64318466, 62234657, 61222269, 69681197, 65954926, 58015036, 55931227, 54918839, 52951848, 72367058, 65698685, 61972414, 54032524, 51948715, 50936327, 48969336, 42665906, 71619523, 64951150, 61224879, 53284989, 51201180, 50188792, 48221801, 41918371, 37935859, 65240516, 72168018, 64228128, 62144319, 70201027, 62261137, 60177328, 59164940, 67623868, 63897597, 55957707, 53873898, 52861510, 50894519, 71714547, 70309729, 63641356, 59915085, 51975195, 49891386, 48878998, 46912007, 40608577, 70967012, 69562194, 62893821, 59167550, 51227660, 49143851, 48131463, 46164472, 39861042, 35878530, 72402092, 69519095, 68114277, 61445904, 57719633, 49779743, 47695934, 46683546, 44716555, 38413125, 34430613, 33683078]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem upper_correct : upperSums = clipped upper rank 0 72526302 := by decide +kernel
+private def clearQ (q : ℕ) := upperSums.all (fun u => decide (q<156659319+u ∨ q-156659319-u<53150135 ∨ 53504510≤q-156659319-u) || marked (q-156659319-u))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem none : P.all clearQ=true := by decide +kernel
+private def downWeights : (List.range 51).map (fun i => v 50-v i)=[16538015,16537964,16537906,16537677,16537482,16536859,16535078,16534177,16530216,16526251,16523780,16517693,16505148,16487536,16480334,16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] := by decide +kernel
+
+private def windowPlan : QueryBounds.Plan := [(0,[0,0,2482181,5425170,9682797,14762245,20236779,26470748,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(2482181,[0,2482181,5425170,9682797,14762245,20236779,26470748,34749942,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(2942989,[0,2942989,7200616,12280064,17754598,23988567,32267761,42271456,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(4257627,[0,4257627,9337075,14811609,21045578,29324772,39328467,49590915,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(5079448,[0,5079448,10553982,16787951,25067145,35070840,45333288,56090113,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(5474534,[0,5474534,11708503,19987697,29991392,40253840,51010665,62003426,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(6233969,[0,6233969,14513163,24516858,34779306,45536131,56528892,68594904,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(8279194,[0,8279194,18282889,28545337,39302162,50294923,62360935,74621353,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(10003695,[0,10003695,20266143,31022968,42015729,54081741,66342159,79147913,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(10262448,[0,10262448,21019273,32012034,44078046,56338464,69144218,82441425,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(10756825,[0,10756825,21749586,33815598,46076016,58881770,72178977,85775703,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(10992761,[0,10992761,23058773,35319191,48124945,61422152,75018878,89025348,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(12066012,[0,12066012,24326430,37132184,50429391,64026117,78032587,92404422,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(12260418,[0,12260418,25066172,38363379,51960105,65966575,80338410,94822750,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(12805754,[0,12805754,26102961,39699687,53706157,68077992,82562332,97544936,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(13297207,[0,13297207,26893933,40900403,55272238,69756578,84739182,99809393,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(13596726,[0,13596726,27603196,41975031,56459371,71441975,86512186,101823128,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(14006470,[0,14006470,28378305,42862645,57845249,72915460,88226402,103680491,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(14371835,[0,14371835,28856175,43838779,58908990,74219932,89674021,105532682,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(14484340,[0,14484340,29466944,44537155,59848097,75302186,91160847,107110713,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(14982604,[0,14982604,30052815,45363757,60817846,76676507,92626373,108618233,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(15070211,[0,15070211,30381153,45835242,61693903,77643769,93635629,109704692,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(15310942,[0,15310942,30765031,46623692,62573558,78565418,94634481,110738921,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(15454089,[0,15454089,31312750,47262616,63254476,79323539,95427979,111597132,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(15858661,[0,15858661,31808527,47800387,63869450,79973890,96143043,112419642,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(15949866,[0,15949866,31941726,48010789,64115229,80284382,96560981,112901263,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(15991860,[0,15991860,32060923,48165363,64334516,80611115,96951397,113327130,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16069063,[0,16069063,32173503,48342656,64619255,80959537,97335270,113754969,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16104440,[0,16104440,32273593,48550192,64890474,81266207,97685906,114118049,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16169153,[0,16169153,32445752,48786034,65161767,81581466,98013609,114467671,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16276599,[0,16276599,32616881,48992614,65412313,81844456,98298518,114778852,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16340282,[0,16340282,32716015,49135714,65567857,82021919,98502253,114989789,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16375733,[0,16375733,32795432,49227575,65681637,82161971,98649507,115154655,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16419699,[0,16419699,32851842,49305904,65786238,82273774,98778922,115296615,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16432143,[0,16432143,32886205,49366539,65854075,82359223,98876916,115400696,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16454062,[0,16454062,32934396,49421932,65927080,82444773,98968553,115494804,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16480334,[0,16480334,32967870,49473018,65990711,82514491,99040742,115570958,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16487536,[0,16487536,32992684,49510377,66034157,82560408,99090624,115624801,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16505148,[0,16505148,33022841,49546621,66072872,82603088,99137265,115672343,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16517693,[0,16517693,33041473,49567724,66097940,82632117,99167195,115704054,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16523780,[0,16523780,33050031,49580247,66114424,82649502,99186361,115723843,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16526251,[0,16526251,33056467,49590644,66125722,82662581,99200063,115737740,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16530216,[0,16530216,33064393,49599471,66136330,82673812,99211489,115749395,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16534177,[0,16534177,33069255,49606114,66143596,82681273,99219179,115757143,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16535078,[0,16535078,33071937,49609419,66147096,82685002,99222966,115760981,0,16538015,33075979,49613885,66151562,82689044,99225903,115760981]),(16536859,[0,16536859,33074341,49612018,66149924,82687888,99225903,1000000000,0,16538015,33075979,49613885,66151562,82689044,99225903,99225903]),(16537482,[0,16537482,33075159,49613065,66151029,82689044,1000000000,1000000000,0,16538015,33075979,49613885,66151562,82689044,82689044,82689044]),(16537677,[0,16537677,33075583,49613547,66151562,1000000000,1000000000,1000000000,0,16538015,33075979,49613885,66151562,66151562,66151562,66151562]),(16537906,[0,16537906,33075870,49613885,1000000000,1000000000,1000000000,1000000000,0,16538015,33075979,49613885,49613885,49613885,49613885,49613885]),(16537964,[0,16537964,33075979,1000000000,1000000000,1000000000,1000000000,1000000000,0,16538015,33075979,33075979,33075979,33075979,33075979,33075979]),(16538015,[0,16538015,1000000000,1000000000,1000000000,1000000000,1000000000,1000000000,0,16538015,16538015,16538015,16538015,16538015,16538015,16538015])]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem lowPlanOk : QueryBounds.valid windowPlan=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem highPlanOk : WindowCheck.upperValid windowPlan=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem micro0 : WindowCheck.clear marked 53150135 53197178 windowPlan rank 0=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem micro1 : WindowCheck.clear marked 53197178 53246998 windowPlan rank 0=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem micro2 : WindowCheck.clear marked 53246998 53293889 windowPlan rank 0=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem micro3 : WindowCheck.clear marked 53293889 53337021 windowPlan rank 0=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem micro4 : WindowCheck.clear marked 53337021 53377823 windowPlan rank 0=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem micro5 : WindowCheck.clear marked 53377823 53420252 windowPlan rank 0=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem micro6 : WindowCheck.clear marked 53420252 53463725 windowPlan rank 0=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem micro7 : WindowCheck.clear marked 53463725 53504510 windowPlan rank 0=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem negativeWindow (d : ℕ) (dm : d ∈ sums (windowPlan.map Prod.fst) rank) (lb : 53150135≤d) (ub : d<53504510) : marked d=false := by
+  by_cases cut0 : d<53197178
+  · simpa only [Nat.zero_add] using WindowCheck.sound marked 53150135 53197178 windowPlan lowPlanOk highPlanOk rank (by decide) 0 d dm (by simpa only [Nat.zero_add] using (lb : 53150135≤d)) (by simpa only [Nat.zero_add] using (cut0 : d<53197178)) micro0
+  by_cases cut1 : d<53246998
+  · simpa only [Nat.zero_add] using WindowCheck.sound marked 53197178 53246998 windowPlan lowPlanOk highPlanOk rank (by decide) 0 d dm (by simpa only [Nat.zero_add] using (Nat.le_of_not_gt cut0 : 53197178≤d)) (by simpa only [Nat.zero_add] using (cut1 : d<53246998)) micro1
+  by_cases cut2 : d<53293889
+  · simpa only [Nat.zero_add] using WindowCheck.sound marked 53246998 53293889 windowPlan lowPlanOk highPlanOk rank (by decide) 0 d dm (by simpa only [Nat.zero_add] using (Nat.le_of_not_gt cut1 : 53246998≤d)) (by simpa only [Nat.zero_add] using (cut2 : d<53293889)) micro2
+  by_cases cut3 : d<53337021
+  · simpa only [Nat.zero_add] using WindowCheck.sound marked 53293889 53337021 windowPlan lowPlanOk highPlanOk rank (by decide) 0 d dm (by simpa only [Nat.zero_add] using (Nat.le_of_not_gt cut2 : 53293889≤d)) (by simpa only [Nat.zero_add] using (cut3 : d<53337021)) micro3
+  by_cases cut4 : d<53377823
+  · simpa only [Nat.zero_add] using WindowCheck.sound marked 53337021 53377823 windowPlan lowPlanOk highPlanOk rank (by decide) 0 d dm (by simpa only [Nat.zero_add] using (Nat.le_of_not_gt cut3 : 53337021≤d)) (by simpa only [Nat.zero_add] using (cut4 : d<53377823)) micro4
+  by_cases cut5 : d<53420252
+  · simpa only [Nat.zero_add] using WindowCheck.sound marked 53377823 53420252 windowPlan lowPlanOk highPlanOk rank (by decide) 0 d dm (by simpa only [Nat.zero_add] using (Nat.le_of_not_gt cut4 : 53377823≤d)) (by simpa only [Nat.zero_add] using (cut5 : d<53420252)) micro5
+  by_cases cut6 : d<53463725
+  · simpa only [Nat.zero_add] using WindowCheck.sound marked 53420252 53463725 windowPlan lowPlanOk highPlanOk rank (by decide) 0 d dm (by simpa only [Nat.zero_add] using (Nat.le_of_not_gt cut5 : 53420252≤d)) (by simpa only [Nat.zero_add] using (cut6 : d<53463725)) micro6
+  simpa only [Nat.zero_add] using WindowCheck.sound marked 53463725 53504510 windowPlan lowPlanOk highPlanOk rank (by decide) 0 d dm (by simpa only [Nat.zero_add] using (Nat.le_of_not_gt cut6 : 53463725≤d)) (by simpa only [Nat.zero_add] using (ub : d<53504510)) micro7
+private theorem no_rank (q : ℕ) (hq : q∈P) :
+    ¬ ∃ l ∈ (List.range 51).sublistsLen rank, ∃ h ∈ (List.range' 51 26).sublistsLen rank,
+      let d := (l.map (fun i => v 50-v i)).sum; (53150135 ≤ d ∧ d < 53504510) ∧ q=156659319+d+(h.map (fun i => v i-v 50)).sum := by
+  rintro ⟨l,hl,h,hh,range,eq⟩
+  let d := (l.map (fun i => v 50-v i)).sum
+  let u := (h.map (fun i => v i-v 50)).sum
+  have total : q=156659319+d+u := eq
+  have ⟨_,limit⟩ := cardinality_cost q hq
+  have minD : 20236779≤d := RankMinimum.floorD l hl
+  have minU : 33683078≤u := RankMinimum.floorU h hh
+  have scope : d≤rowCap := by
+    change d≤59080002
+    change q≤156659319+92763080 at limit
+    omega
+  have dm : d∈sums [16538015,16537964,16537906,16537677,16537482,16536859,16535078,16534177,16530216,16526251,16523780,16517693,16505148,16487536,16480334,16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] rank := by
+    rw [← downWeights,sums_eq]
+    exact List.mem_map.mpr ⟨l,hl,rfl⟩
+  have um : u∈sums upper rank := by
+    rw [upper,sums_eq]
+    exact List.mem_map.mpr ⟨h,hh,rfl⟩
+  have candidate : u∈upperSums := by
+    rw [upper_correct]
+    exact (clipped_iff _ _ _ _ _).mpr ⟨Nat.zero_le _,by change u<72526302; change q≤156659319+92763080 at limit; omega,um⟩
+  have absent := List.all_eq_true.mp (List.all_eq_true.mp none q hq) u candidate
+  change (decide (q<156659319+u ∨ q-156659319-u<53150135 ∨ 53504510≤q-156659319-u) || marked (q-156659319-u))=true at absent
+  have nsmall : ¬ q<156659319+u := by omega
+  have equality : q-156659319-u=d := by omega
+  have ascending : d ∈ sums (windowPlan.map Prod.fst) rank := (WeightOrder.perm_mem (List.reverse_perm ([16538015,16537964,16537906,16537677,16537482,16536859,16535078,16534177,16530216,16526251,16523780,16517693,16505148,16487536,16480334,16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] : List ℕ)) rank d).mpr dm
+  have present : marked d=false := negativeWindow d ascending range.1 (range.2)
+  have low : 53150135≤d := range.1
+  have high : d<53504510 := range.2
+  have insideQ : ¬(q<156659319+u ∨ q-156659319-u<53150135 ∨ 53504510≤q-156659319-u) := by omega
+  rw [decide_eq_false insideQ,equality,present] at absent
+  simp only [Bool.false_or,Bool.not_true] at absent
+  exact Bool.noConfusion absent
+
+
+theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H2_R1.H2 := by
+  exact no_rank
+end RankAbsence
+
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H2_R1.H2 := RankAbsence.answer
