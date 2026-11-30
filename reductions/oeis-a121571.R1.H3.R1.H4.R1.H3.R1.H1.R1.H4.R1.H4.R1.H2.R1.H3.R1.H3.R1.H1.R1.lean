@@ -19,6 +19,7 @@ def H3 : Prop :=
 theorem main : H1 → H2 → H3 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H3_R1_H3_R1.H1 := by
   intro h1 h2 h3
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H3_R1_H3_R1.H1
+  dsimp only
   intro q mem k lower upper
   have ranks : k=1 ∨ k=2 ∨ k=3 := by omega
   rcases ranks with rfl | rfl | rfl
