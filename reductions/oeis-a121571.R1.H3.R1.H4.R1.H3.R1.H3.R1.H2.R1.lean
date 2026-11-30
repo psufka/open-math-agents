@@ -30,6 +30,24 @@ private theorem translation (P : ℕ → Prop) (a len : ℕ) (L R : Finset ℕ)
     obtain ⟨lt,hit⟩ := (right i).mp mem
     refine ⟨a+i,(left (a+i)).mpr ⟨⟨by omega,by omega⟩,hit⟩,by omega⟩
 
+private theorem transfer_interval (Rep P : ℕ → Prop) (a len b residue bound total : ℕ)
+    (end_eq : a + len = b)
+    (bounds : ∀ q, q < b → 240*q+residue ≤ bound ∧ 0 < 240*q+residue)
+    (classify : ∀ q, q < b → (Rep (240*q+residue) ↔ P q))
+    (count : ((range len).filter (fun i => ¬P (a+i))).card = total) :
+    ((range b).filter (fun q => a≤q ∧ 240*q+residue ≤ bound ∧ 0 < 240*q+residue ∧ ¬Rep (240*q+residue))).card = total := by
+  refine (translation (fun q => ¬ P q) a len _ _ ?_ ?_).trans count
+  · intro q
+    simp only [mem_filter, mem_range, end_eq]
+    by_cases available : q < b
+    · obtain ⟨below, positive⟩ := bounds q available
+      simp only [available, below, positive, true_and, and_true]
+      exact and_congr Iff.rfl (not_congr (classify q available))
+    · simp only [available, false_and, and_false]
+  · intro i
+    simp only [mem_filter, mem_range]
+
+
 private theorem tally_join (P : ℕ → Prop) (begin doneLength len endIndex width a b answer : ℕ)
     (atBlock : begin+doneLength = endIndex) (sizes : doneLength+len = width) (total : a+b=answer)
     (first : ((range doneLength).filter (fun i => ¬ P (begin+i))).card = a)
@@ -68,18 +86,8 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_
     intro q
     simp only [Finset.mem_filter] <;> rfl)
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H3_R1.H2
-  refine (translation (fun q => ¬ P q) 58720256 67108864 _ _ ?_ ?_).trans t2
-  · intro q
-    simp only [mem_filter, mem_range]
-    by_cases h : q < 125829120
-    · have bound : 240*q+150 ≤ 340250525752 := by omega
-      have positive : 0 < 240*q+150 := by omega
-      have equivalent := not_congr (classified q h)
-      simp only [h,bound,positive,true_and]
-      exact and_congr Iff.rfl equivalent
-    · simp only [h,false_and]
-  · intro i
-    simp only [mem_filter,mem_range]
+  exact transfer_interval OMA.S_oeis_a121571.Rep P 58720256 67108864 125829120 150 340250525752 60360878
+    (by decide) (fun q inside => ⟨by omega, by omega⟩) classified t2
 
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H3_R1_H2_R1

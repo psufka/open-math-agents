@@ -139,8 +139,8 @@ private theorem front224 : (∑ i ∈ range 224, countVal i)=45 ∧ (∑ i ∈ r
 
 private theorem chunk224 : (∑ i ∈ range 16, countVal (224+i))=4 ∧ (∑ i ∈ range 16, powVal (224+i))=11615400484 := by decide +kernel
 
-private theorem front240 : (∑ i ∈ range 240, countVal i)=54 ∧ (∑ i ∈ range 240, powVal i)=30255708049 := by
-  change (∑ i ∈ range (224+16), countVal i)=54 ∧ (∑ i ∈ range (224+16), powVal i)=30255708049
+private theorem front240 : (∑ i ∈ range 240, countVal i)=49 ∧ (∑ i ∈ range 240, powVal i)=30255708049 := by
+  change (∑ i ∈ range (224+16), countVal i)=49 ∧ (∑ i ∈ range (224+16), powVal i)=30255708049
   rw [sum_range_add,sum_range_add,front224.1,front224.2,chunk224.1,chunk224.2]
   decide
 

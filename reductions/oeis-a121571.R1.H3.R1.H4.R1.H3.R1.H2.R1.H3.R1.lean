@@ -14,28 +14,38 @@ def H3 : Prop := ((range 16777216).filter (fun q => ¬ (fun q : ℕ => 2≤q ∧
 def H4 : Prop := ((range 25165824).filter (fun q => ¬ (fun q : ℕ => 2≤q ∧ ∃ s : Finset ℕ, s ⊆ (range 448).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=4 ∧ (∑ p ∈ s, p^4 / 240)=q-2) (142606336+q))).card=24979280
 
 section Proof
-private theorem forward_range (P : ℕ → Prop) (a n b : ℕ) (ends : a+n=b) :
-    ((range n).filter (fun i => P (a+i))).card =
-      ((range b).filter (fun q => a≤q ∧ P q)).card := by
-  let e : ℕ ↪ ℕ := ⟨fun i => a+i, by intro x y h; exact Nat.add_left_cancel h⟩
-  have sets : (((range n).filter (fun i => P (a+i))).map e) =
-      (range b).filter (fun q => a≤q ∧ P q) := by
-    ext q
-    constructor
-    · intro member
-      obtain ⟨i,hi,hq⟩ := Finset.mem_map.mp member
-      have bound := Finset.mem_range.mp (Finset.mem_filter.mp hi).1
-      change a+i=q at hq
-      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),by omega,hq ▸ (Finset.mem_filter.mp hi).2⟩
-    · intro member
-      have hi := Finset.mem_range.mp (Finset.mem_filter.mp member).1
-      have lo := (Finset.mem_filter.mp member).2.1
-      have fit : a+(q-a)=q := by omega
-      apply Finset.mem_map.mpr
-      refine ⟨q-a,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),?_⟩,fit⟩
-      rw [fit]
-      exact (Finset.mem_filter.mp member).2.2
-  exact Finset.card_map.symm.trans (congrArg Finset.card sets)
+private theorem translation (P : ℕ → Prop) (a len : ℕ) (L R : Finset ℕ)
+    (left : ∀ q, q∈L ↔ (a≤q ∧ q<a+len) ∧ P q)
+    (right : ∀ i, i∈R ↔ i<len ∧ P (a+i)) :
+    L.card = R.card := by
+  refine Finset.card_bij (fun q _ => q-a) ?_ ?_ ?_
+  · intro q mem
+    obtain ⟨⟨lo,hi⟩,hit⟩ := (left q).mp mem
+    exact (right (q-a)).mpr ⟨by omega, (show a+(q-a)=q by omega).symm ▸ hit⟩
+  · intro q hq r hr eq
+    have low₁ := ((left q).mp hq).1.1
+    have low₂ := ((left r).mp hr).1.1
+    omega
+  · intro i mem
+    obtain ⟨lt,hit⟩ := (right i).mp mem
+    refine ⟨a+i,(left (a+i)).mpr ⟨⟨by omega,by omega⟩,hit⟩,by omega⟩
+
+private theorem transfer_interval (Rep P : ℕ → Prop) (a len b residue bound total : ℕ)
+    (end_eq : a + len = b)
+    (bounds : ∀ q, q < b → 240*q+residue ≤ bound ∧ 0 < 240*q+residue)
+    (classify : ∀ q, q < b → (Rep (240*q+residue) ↔ P q))
+    (count : ((range len).filter (fun i => ¬P (a+i))).card = total) :
+    ((range b).filter (fun q => a≤q ∧ 240*q+residue ≤ bound ∧ 0 < 240*q+residue ∧ ¬Rep (240*q+residue))).card = total := by
+  refine (translation (fun q => ¬ P q) a len _ _ ?_ ?_).trans count
+  · intro q
+    simp only [mem_filter, mem_range, end_eq]
+    by_cases available : q < b
+    · obtain ⟨below, positive⟩ := bounds q available
+      simp only [available, below, positive, true_and, and_true]
+      exact and_congr Iff.rfl (not_congr (classify q available))
+    · simp only [available, false_and, and_false]
+  · intro i
+    simp only [mem_filter, mem_range]
 
 
 private theorem tally_join (P : ℕ → Prop) (begin doneLength len endIndex width a b answer : ℕ)
@@ -75,23 +85,9 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_
       apply Finset.ext
       intro q
       simp only [Finset.mem_filter] <;> rfl)
-  have absolute := (forward_range (fun q => ¬ P q) 109051904 58720256 167772160 (by decide)).symm.trans tally2
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H2_R1.H3
-  refine (congrArg Finset.card ?_).trans absolute
-  apply Finset.ext
-  intro q
-  simp only [Finset.mem_filter,Finset.mem_range]
-  by_cases inside : 109051904≤q ∧ q<167772160
-  · have valid : 240*q+149≤340250525752 := by omega
-    have positive : 0<240*q+149 := by omega
-    have small := inside.2
-    have large := inside.1
-    simp only [small,large,valid,positive,true_and]
-    exact not_congr (classify q small)
-  · by_cases upper : q<167772160
-    · have lower : ¬109051904≤q := fun h => inside ⟨h,upper⟩
-      simp only [upper,lower,true_and,false_and]
-    · simp only [upper,false_and]
+  exact transfer_interval OMA.S_oeis_a121571.Rep P 109051904 58720256 167772160 149 340250525752 58302976
+    (by decide) (fun q inside => ⟨by omega, by omega⟩) classify tally2
 
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H2_R1_H3_R1
