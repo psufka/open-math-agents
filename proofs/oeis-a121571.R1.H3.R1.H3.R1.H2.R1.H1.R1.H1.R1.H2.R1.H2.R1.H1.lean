@@ -451,7 +451,9 @@ theorem check_run (cost : ℕ → ℕ) (ids : List ℕ) (steps : List Step)
       have pair := List.cons.inj (show cost i :: is.map cost=t.weight :: ts.map Step.weight from weights)
       have ok := Bool.and_eq_true_iff.mp valid
       have start := one s dense lo hi t ok.1 prior
-      rw [List.reverse_cons,append_dense,Balanced.runRows_cons,Balanced.runRows_cons,pair.1]
+      have single : Balanced.runRows cost 8 cap dense [i] =
+          FourthQuotientCount.advance 8 cap (cost i) dense := rfl
+      rw [List.reverse_cons,append_dense,single,pair.1]
       exact ih is (runOne s t) _ t.lo t.hi pair.2 ok.2 start
 
 theorem start (lo hi : List ℕ) : Corr seed [1] lo hi := by
@@ -833,9 +835,11 @@ private theorem dense_shape : high8Dense =
   unfold high8Dense high7Dense high6Dense high5Dense high4Dense high3Dense high2Dense high1Dense pivotDense
   rw [← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense]
   congr 1
-  unfold low8Dense low7Dense low6Dense low5Dense low4Dense low3Dense low2Dense low1Dense
-  rw [← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense]
-  rfl
+  all_goals
+    first
+    | rfl
+    | unfold low8Dense low7Dense low6Dense low5Dense low4Dense low3Dense low2Dense low1Dense
+      rw [← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense] <;> rfl
 
 set_option maxRecDepth 10000 in
 private theorem bit_agrees (q : ℕ) (above : 142606336≤q) (below : q<176160768) :
@@ -851,28 +855,30 @@ private theorem bit_agrees (q : ℕ) (above : 142606336≤q) (below : q<17616076
   rw [point] <;> rfl
 
 private def slice (v offset start width : ℕ) : ℕ :=
-  if offset ≤ start then trim (v >>> (start-offset)) width
+  if offset ≤ start then FourthWindow.trim (v >>> (start-offset)) width
   else if width < offset-start then 0
-  else trim ((trim v width) <<< (offset-start)) width
+  else FourthWindow.trim ((FourthWindow.trim v width) <<< (offset-start)) width
 
 private theorem sevenWindowSlice_bit (v offset start width q : ℕ) (hq : q < width) :
     (slice v offset start width).testBit q = (v <<< offset).testBit (start+q) := by
   unfold slice
   by_cases before : offset ≤ start
-  · simp only [if_pos before,trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
+  · simp only [if_pos before,FourthWindow.trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
     have reaches : offset ≤ start+q := by omega
     simp [reaches, show (start-offset)+q=start+q-offset by omega]
   · simp only [if_neg before]
     by_cases reach : offset-start ≤ q
     · have within : ¬ width < offset-start := by omega
       have later : offset ≤ start+q := by omega
-      simp only [if_neg within,trim_bit _ _ _ hq,Nat.testBit_shiftLeft]
-      have beforeEnd : start+q-offset<width := by omega
-      simp [reach,later, show q-(offset-start)=start+q-offset by omega,trim_bit _ _ _ beforeEnd]
+      have inner : q-(offset-start)<width := by omega
+      simp only [if_neg within, FourthWindow.trim_bit _ _ _ hq, Nat.testBit_shiftLeft,
+        decide_eq_true reach, decide_eq_true later, Bool.true_and]
+      rw [FourthWindow.trim_bit _ _ _ inner]
+      rw [show q-(offset-start)=start+q-offset by omega]
     · have earlier : ¬ offset ≤ start+q := by omega
       by_cases far : width < offset-start
       · simp [far, Nat.testBit_shiftLeft, earlier]
-      · simp [far,trim_bit _ _ _ hq,Nat.testBit_shiftLeft,reach,earlier]
+      · simp [far,FourthWindow.trim_bit _ _ _ hq,Nat.testBit_shiftLeft,reach,earlier]
 
 
 theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
@@ -963,7 +969,11 @@ private theorem count : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R
     159383552 25165824 16345037 7967158 24312195 rfl rfl rfl p1 page2
   have p3 := tally_join exchange 142606336 25165824 8388608
     167772160 33554432 24312195 7737988 32050183 rfl rfl rfl p2 page3
-  exact p3
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.H1
+  refine (congrArg Finset.card ?_).trans p3
+  apply Finset.ext
+  intro q
+  simp only [Finset.mem_filter, Finset.mem_range] <;> rfl
 
 end R81Clip
 

@@ -162,12 +162,22 @@ private theorem direct_count (L H : List ℕ) (union h answer : ℕ)
   have disj : Disjoint (L.toFinset \ H.toFinset) H.toFinset :=
     disjoint_left.mpr fun _ l r => (mem_sdiff.mp l).2 r
   have parts : (L.toFinset \ H.toFinset) ∪ H.toFinset = L.toFinset ∪ H.toFinset := by
-    ext q
-    simp only [mem_union,mem_sdiff]
-    tauto
+    apply Finset.ext
+    intro q
+    constructor
+    · intro member
+      rcases Finset.mem_union.mp member with left | right
+      · exact Finset.mem_union.mpr (Or.inl (Finset.mem_sdiff.mp left).1)
+      · exact Finset.mem_union.mpr (Or.inr right)
+    · intro member
+      rcases Finset.mem_union.mp member with left | right
+      · by_cases hit : q ∈ H.toFinset
+        · exact Finset.mem_union.mpr (Or.inr hit)
+        · exact Finset.mem_union.mpr (Or.inl (Finset.mem_sdiff.mpr ⟨left,hit⟩))
+      · exact Finset.mem_union.mpr (Or.inr right)
   have card := Finset.card_union_of_disjoint disj
   rw [parts,cardU,cardH] at card
-  omega
+  exact Nat.add_right_cancel (card.symm.trans total.symm)
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
@@ -193,10 +203,27 @@ private def checkedHigh : tally 12 H=9 := by decide +kernel
 private theorem transfer (lo hi : ℕ) (L H : List ℕ) (a2 : 2≤lo)
     (l : lowValues lo hi=L) (h : highValues lo hi=H) :
     (range hi).filter (fun q => lo≤q ∧ low q ∧ ¬high q) = L.toFinset \ H.toFinset := by
-  rw [← l,← h]
-  ext q
-  simp only [mem_filter,mem_range,mem_sdiff,List.mem_toFinset,low_mem lo hi q a2,high_mem]
-  tauto
+  apply Finset.ext
+  intro q
+  have low_inside := low_mem lo hi q a2
+  have high_inside := high_mem lo hi q
+  constructor
+  · intro hit
+    obtain ⟨within, above, hasLow, noHigh⟩ := Finset.mem_filter.mp hit
+    have value := low_inside.mpr ⟨⟨above,Finset.mem_range.mp within⟩,hasLow⟩
+    refine Finset.mem_sdiff.mpr ⟨?_,?_⟩
+    · exact List.mem_toFinset.mpr (l ▸ value)
+    · intro yes
+      have highValue : q ∈ highValues lo hi := h.symm ▸ List.mem_toFinset.mp yes
+      exact noHigh (high_inside.mp highValue).2
+  · intro hit
+    obtain ⟨hasLow,noHigh⟩ := Finset.mem_sdiff.mp hit
+    have lowValue : q ∈ lowValues lo hi := l.symm ▸ List.mem_toFinset.mp hasLow
+    obtain ⟨⟨above,within⟩,found⟩ := low_inside.mp lowValue
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr within,above,found,?_⟩
+    intro yes
+    have highValue := high_inside.mpr ⟨⟨above,within⟩,yes⟩
+    exact noHigh (List.mem_toFinset.mpr (h ▸ highValue))
 
 set_option maxRecDepth 8000 in
 theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H1_R1_H2_R1.H1 := by

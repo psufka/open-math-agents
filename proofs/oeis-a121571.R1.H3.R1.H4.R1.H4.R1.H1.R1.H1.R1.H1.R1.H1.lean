@@ -363,7 +363,15 @@ private theorem small_prime {p : ℕ} (prime : p.Prime) (big : 252≤p) :
     257≤p := by
   by_contra! small
   have numerals : p=252 ∨ p=253 ∨ p=254 ∨ p=255 ∨ p=256 := by omega
-  rcases numerals with rfl | rfl | rfl | rfl | rfl <;> exact (by decide : ¬ Nat.Prime _) prime
+  have impossible (n d : ℕ) (hd : d ∣ n) (one : 1 < d) (strict : d < n)
+      (hn : n.Prime) : False := by
+    rcases hn.eq_one_or_self_of_dvd d hd with eq | eq <;> omega
+  rcases numerals with rfl | rfl | rfl | rfl | rfl
+  · exact impossible 252 2 ⟨126,rfl⟩ (by decide) (by decide) prime
+  · exact impossible 253 11 ⟨23,rfl⟩ (by decide) (by decide) prime
+  · exact impossible 254 2 ⟨127,rfl⟩ (by decide) (by decide) prime
+  · exact impossible 255 3 ⟨85,rfl⟩ (by decide) (by decide) prime
+  · exact impossible 256 2 ⟨128,rfl⟩ (by decide) (by decide) prime
 
 private theorem clipped (t : ℕ) (below : t<16777216) :
     FourthRep.Reach 6 t ↔
