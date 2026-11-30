@@ -1,0 +1,22 @@
+{
+  "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H1.lean",
+  "sha256": "6c365ff87d86740f90a66ab158e47e039c40f29c0ff11ddf09594010366d57f0",
+  "prerequisite": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.lean",
+  "parent_blob": "cb9e0d36adcb4cff7a2c6df3fa984fb15076f466",
+  "theorem": "OMA.solution",
+  "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1.H1",
+  "blobs": {
+    "tools/check.sh": "0863c4994bab16c572c45e96c10ce850144e9a47",
+    "tools/lint.py": "914bb07844255fbc60d56444be5cb9542ddf0823",
+    "tools/oma_audit.lean": "88d66374165cc645261df6e5549d4f2570cbef80",
+    "tools/large_proofs.txt": "709695ceb1ef95b24292e070808ff7fe9ea7ca8f",
+    "data/catalog.json": "dfdf3b5d704e110e83e6559721093cfcd7b338d3",
+    "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a",
+    "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+    "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+    "reductions/oeis-a121571.R1.H3.R1.H3.R1.lean": "ae7824ca26cfe20f31feb7cf3074b4e75c1cfef7",
+    "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H1.lean": "bdfe16699a2fe779dbd87fea8422d8c6f8bc711a",
+    "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.lean": "cb9e0d36adcb4cff7a2c6df3fa984fb15076f466",
+    "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.lean": "9e2b93ca0205632a403ca2177848a4dddbf2fe7c"
+  }
+}
