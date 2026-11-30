@@ -3,14 +3,34 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r85-window3-remaining15360-shared-omission-rank-and-window": [
+    "r85-window3-zero-group-prefix-and-last-1m": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.H2.lean",
-        "sha256": "041aeda09b29245cf029dea8a4211e388de762a788d0c6f5125b190ee7169f73",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "4bb0d4902ae6d2189a5bda55a5208c2f101cc1a8",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H3.R1.lean",
+        "sha256": "9235a799ac5e82fb043b863c825fbbde97c55965653fa1e634f087549817122b",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "66f7f86776f2049afab897a3becbc30afe57b7f7",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H3_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1.H3"
+      }
+    ],
+    "r85-window3-zero-last-1m-bank-and-exceptions": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H3.R1.H2.R1.lean",
+        "sha256": "a7cd58f4a3ca1dc8c89abaf69299e3aea8f95db39bb0a2bb60d634def75ef2dc",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H3.R1.lean",
+        "parent_blob": "d02258d5d73d48cd3ae88b324b1e4b8cc7f5cc08",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H3_R1_H2_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H3_R1.H2"
+      }
+    ],
+    "r85-window3-zero-last-1m-50-explicit-exceptions": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H3.R1.H2.R1.H2.lean",
+        "sha256": "39e17e4d34cddda36ba43c20ffbc0be16700fa91e18f90ef2a95b9b0a98b6a60",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H3.R1.H2.R1.lean",
+        "parent_blob": "80587222c005e3b6f6f2ee9c27143fb5fca31a5f",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1_H2_R1_H1_R1.H2"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H3_R1_H2_R1.H2"
       }
     ]
   },
@@ -38,5 +58,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "finish-16384-positions-with-reused-five-prime-sums"
+  "verification_series": "verify-fifty-exceptions-in-the-last-million-prime-sums"
 }

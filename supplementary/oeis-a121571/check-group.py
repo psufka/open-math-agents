@@ -19,7 +19,8 @@ import time
 MANIFEST = Path("supplementary/oeis-a121571/count-checks.json")
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 LOG_LIMIT = 6000
-MEMORY_LIMIT = 7_000_000_000
+# Same per-proof systemd limit as the upstream batch-check workflow (CHECK_MEM=6G).
+MEMORY_LIMIT = 6 * 1024**3
 PROGRESS_SECONDS = 20
 _PHASE_PATH = Path(__file__).resolve().with_name("fork-check-phase.py")
 if not _PHASE_PATH.is_file():
