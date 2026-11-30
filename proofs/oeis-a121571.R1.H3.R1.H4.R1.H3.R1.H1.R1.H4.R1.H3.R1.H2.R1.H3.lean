@@ -158,7 +158,7 @@ namespace AbsenceRows
 
 def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
 
-def trim (v cap : ℕ) := if v.log2 ≤ cap then v else v % (1 <<< (cap+1))
+def trim (v cap : ℕ) := if v >>> (cap + 1) = 0 then v else v % (1 <<< (cap + 1))
 
 theorem trim_bit (v cap q : ℕ) (inside : q≤cap) : (trim v cap).testBit q=v.testBit q := by
   unfold trim
@@ -184,6 +184,40 @@ private def advance (rank : ℕ) (caps : List ℕ) (w : ℕ) (state : List ℕ) 
 
 def run (rank : ℕ) (caps : List ℕ) (state : List ℕ) (ws : List ℕ) : List ℕ :=
   ws.foldl (fun table w => advance rank caps w table) state
+
+private def forceNat {α : Type} (x : ℕ) (cont : ℕ → α) : α :=
+  match x with
+  | 0 => cont 0
+  | n + 1 => cont (n + 1)
+
+@[simp] private theorem forceNat_eq {α : Type} (x : ℕ) (cont : ℕ → α) :
+    forceNat x cont = cont x := by
+  cases x <;> rfl
+
+private def forceRows : List ℕ → List ℕ → (List ℕ → List ℕ) → List ℕ
+  | [], acc, cont => cont acc.reverse
+  | row :: rows, acc, cont => forceNat row (fun value => forceRows rows (value :: acc) cont)
+
+private theorem forceRows_eq (rows acc : List ℕ) (cont : List ℕ → List ℕ) :
+    forceRows rows acc cont = cont (acc.reverse ++ rows) := by
+  induction rows generalizing acc with
+  | nil => simp [forceRows]
+  | cons row rows ih => simp [forceRows, ih, List.append_assoc]
+
+def runStrict (rank : ℕ) (caps : List ℕ) (state : List ℕ) (work : List ℕ) : List ℕ :=
+  match work with
+  | [] => state
+  | w :: rest =>
+    forceRows (advance rank caps w state) [] (fun next => runStrict rank caps next rest)
+termination_by structural work
+
+theorem runStrict_eq (rank : ℕ) (caps state work : List ℕ) :
+    runStrict rank caps state work = run rank caps state work := by
+  induction work generalizing state with
+  | nil => rfl
+  | cons w rest ih =>
+    rw [runStrict, forceRows_eq, List.reverse_nil, List.nil_append, ih]
+    rfl
 
 def Exact (rank : ℕ) (caps state ws : List ℕ) : Prop :=
   ∀ k≤rank, ∀ q≤capAt caps k, (AbsenceRows.lookup state k).testBit q=true ↔ q∈Sparse148Arithmetic.sums ws k
@@ -272,7 +306,7 @@ theorem minimum_sum (A T : Finset ℕ) (w : ℕ → ℕ) (cap : ℕ)
 
 theorem minimumList (xs : List ℕ) (nodup : xs.Nodup) (f : ℕ → ℕ)
     (c k val : ℕ) (A : Finset ℕ)
-    (asc : ∀ i ∈ A, f i ≤ c) (high : ∀ i ∈ xs.toFinset  A, c≤f i)
+    (asc : ∀ i ∈ A, f i ≤ c) (high : ∀ i ∈ xs.toFinset \ A, c≤f i)
     (ac : A.card=k) (total : ∑ i ∈ A, f i = val)
     (s : List ℕ) (h : s∈xs.sublistsLen k) :
     val ≤ (s.map f).sum := by
@@ -429,14 +463,95 @@ def floorU (t : List ℕ) (h : t∈(List.range' 51 22).sublistsLen 7) :
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) t h
 
 end RankMinimum7
+namespace PageBitmap
+
+inductive Tree
+  | leaf : ℕ → Tree
+  | branch : Tree → Tree → Tree
+  deriving DecidableEq
+
+private def treeExpr : Tree → Lean.Expr
+  | .leaf bits => Lean.mkApp (Lean.mkConst ``Tree.leaf) (Lean.toExpr bits)
+  | .branch left right =>
+    Lean.mkApp2 (Lean.mkConst ``Tree.branch) (treeExpr left) (treeExpr right)
+
+instance : Lean.ToExpr Tree where
+  toExpr := treeExpr
+  toTypeExpr := Lean.mkConst ``Tree
+
+private def width : ℕ → ℕ
+  | 0 => 65536
+  | n + 1 => 2 * width n
+
+private def slow : ℕ → ℕ → Tree
+  | 0, bits => .leaf bits
+  | n+1, bits =>
+    .branch (slow n (bits % (1 <<< width n))) (slow n (bits >>> width n))
+
+private def forceNat {α : Type} (bits : ℕ) (cont : ℕ → α) : α :=
+  match bits with
+  | 0 => cont 0
+  | n+1 => cont (n+1)
+
+@[simp] private theorem forceNat_eq {α : Type} (bits : ℕ) (cont : ℕ → α) :
+    forceNat bits cont = cont bits := by
+  cases bits <;> rfl
+
+private def build {α : Type} : ℕ → ℕ → (Tree → α) → α
+  | 0, bits, cont => cont (.leaf bits)
+  | n+1, bits, cont =>
+    forceNat (bits % (1 <<< width n)) (fun low =>
+      build n low (fun left =>
+        forceNat (bits >>> width n) (fun high =>
+          build n high (fun right => cont (.branch left right)))))
+
+private theorem build_eq {α : Type} (d bits : ℕ) (cont : Tree → α) :
+    build d bits cont = cont (slow d bits) := by
+  induction d generalizing bits cont with
+  | zero => rfl
+  | succ d ih => simp [build, slow, forceNat_eq, ih]
+
+private def query : ℕ → Tree → ℕ → Bool
+  | 0, .leaf bits, q => bits.testBit q
+  | n+1, .branch left right, q =>
+    if q < width n then query n left q else query n right (q - width n)
+  | _, _, _ => false
+
+private theorem query_slow (d bits q : ℕ) (bound : q < width d) :
+    query d (slow d bits) q = bits.testBit q := by
+  induction d generalizing bits q with
+  | zero => rfl
+  | succ d ih =>
+    rw [slow, query]
+    by_cases inside : q < width d
+    · rw [if_pos inside, ih _ _ inside, Nat.one_shiftLeft, Nat.testBit_mod_two_pow]
+      simp only [decide_eq_true inside, Bool.true_and]
+    · have full := bound
+      rw [width] at full
+      have remaining : q - width d < width d := by omega
+      rw [if_neg inside, ih _ _ remaining, Nat.testBit_shiftRight]
+      exact congrArg (bits.testBit) (by omega)
+
+def pages (bits : ℕ) : Tree := build 11 bits id
+def contains (tree : Tree) (q : ℕ) : Bool := query 11 tree q
+
+theorem contains_pages (bits q : ℕ) (bound : q < 134217728) :
+    contains (pages bits) q = bits.testBit q := by
+  unfold contains pages
+  rw [build_eq, id_eq]
+  exact query_slow 11 bits q bound
+
+end PageBitmap
+
 namespace PointHits
 open Finset Sparse148Arithmetic
+open scoped Classical
 
-def hits (L ups : List ℕ) (bits : ℕ) : List ℕ :=
+def hits (L ups : List ℕ) (findBit : ℕ → Bool) : List ℕ :=
   L.filter (fun q => ups.any (fun u =>
-    decide (156659319+u≤q) && bits.testBit (q-156659319-u)))
+    decide (156659319+u≤q) && findBit (q-156659319-u)))
 
-theorem covers_rank (L : List ℕ) (k q uLimit rowLimit bits : ℕ)
+theorem covers_rank (L : List ℕ) (k q uLimit rowLimit : ℕ) (findBit : ℕ → Bool)
     (inside : q∈L)
     (lowUpper : ∀ l∈(List.range 51).sublistsLen k,
       ∀ h∈(List.range' 51 22).sublistsLen k,
@@ -444,9 +559,9 @@ theorem covers_rank (L : List ℕ) (k q uLimit rowLimit bits : ℕ)
       (l.map (fun i => v 50-v i)).sum≤rowLimit ∧ (h.map (fun i => v i-v 50)).sum<uLimit)
     (before : ∀ h∈(List.range' 51 22).sublistsLen k, 156659319+(h.map (fun i => v i-v 50)).sum≤q →
       q-156659319-(h.map (fun i => v i-v 50)).sum≤rowLimit)
-    (bit : ∀ d≤rowLimit, bits.testBit d=true ↔
+    (bit : ∀ d≤rowLimit, findBit d=true ↔
       ∃ l∈(List.range 51).sublistsLen k, (l.map (fun i => v 50-v i)).sum=d) :
-    q∈hits L (clipped ((List.range' 51 22).map (fun i => v i-v 50)) k 0 uLimit) bits ↔
+    q∈hits L (clipped ((List.range' 51 22).map (fun i => v i-v 50)) k 0 uLimit) findBit ↔
     ∃ l∈(List.range 51).sublistsLen k, ∃ h∈(List.range' 51 22).sublistsLen k,
       q=156659319+(l.map (fun i => v 50-v i)).sum+(h.map (fun i => v i-v 50)).sum := by
   constructor
@@ -456,7 +571,7 @@ theorem covers_rank (L : List ℕ) (k q uLimit rowLimit bits : ℕ)
     rw [sums_eq,List.mem_map] at c
     obtain ⟨h,hh,rfl⟩ := c.2.2
     let u := (h.map (fun i => v i-v 50)).sum
-    have good : 156659319+u≤q ∧ bits.testBit (q-156659319-u)=true := by simpa only [Bool.and_eq_true,decide_eq_true_eq] using found
+    have good : 156659319+u≤q ∧ findBit (q-156659319-u)=true := by simpa only [Bool.and_eq_true,decide_eq_true_eq] using found
     obtain ⟨l,hl,eq⟩ := (bit (q-156659319-u) (before h hh good.1)).mp good.2
     exact ⟨l,hl,h,hh,by omega⟩
   · rintro ⟨l,hl,h,hh,eq⟩
@@ -509,72 +624,74 @@ namespace BandThree
 open Finset Sparse148Arithmetic PointHits
 
 private def caps : List ℕ := [75497471,73858536,70461767,65182649,59247422,51254866,41814393,31626385]
-private def order : CappedRows.Decreasing 7 caps := by decide +kernel
+private def order : CappedRows.Decreasing 7 caps := by
+  unfold CappedRows.Decreasing
+  decide +kernel
 private def down_check : (List.range 51).map (fun i => v 50-v i)=[16538015,16537964,16537906,16537677,16537482,16536859,16535078,16534177,16530216,16526251,16523780,16517693,16505148,16487536,16480334,16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] := by decide +kernel
 
 private def delta1 : List ℕ := [0,2482181,2942989,4257627,5079448,5474534,6233969,8279194,10003695,10262448,10756825,10992761]
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def state1 : List ℕ := eval% CappedRows.run 7 caps [1] delta1
+private def state1 : List ℕ := eval% CappedRows.runStrict 7 caps [1] delta1
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def save1 : CappedRows.run 7 caps [1] delta1=state1 := by decide +kernel
+private def save1 : CappedRows.runStrict 7 caps [1] delta1=state1 := by decide +kernel
 set_option maxRecDepth 10000 in
 private theorem exact1 : CappedRows.Exact 7 caps state1 [10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] := by
   have h := CappedRows.run_exact 7 caps [1] [] delta1 order (CappedRows.base 7 caps)
-  rw [save1] at h
+  rw [← CappedRows.runStrict_eq, save1] at h
   exact h
 
 private def delta2 : List ℕ := [12066012,12260418,12805754,13297207,13596726,14006470,14371835,14484340,14982604,15070211,15310942,15454089]
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def state2 : List ℕ := eval% CappedRows.run 7 caps state1 delta2
+private def state2 : List ℕ := eval% CappedRows.runStrict 7 caps state1 delta2
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def save2 : CappedRows.run 7 caps state1 delta2=state2 := by decide +kernel
+private def save2 : CappedRows.runStrict 7 caps state1 delta2=state2 := by decide +kernel
 set_option maxRecDepth 10000 in
 private theorem exact2 : CappedRows.Exact 7 caps state2 [15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] := by
   have h := CappedRows.run_exact 7 caps state1 [10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] delta2 order (exact1)
-  rw [save2] at h
+  rw [← CappedRows.runStrict_eq, save2] at h
   exact h
 
 private def delta3 : List ℕ := [15858661,15949866,15991860,16069063,16104440,16169153,16276599,16340282,16375733,16419699,16432143,16454062]
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def state3 : List ℕ := eval% CappedRows.run 7 caps state2 delta3
+private def state3 : List ℕ := eval% CappedRows.runStrict 7 caps state2 delta3
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def save3 : CappedRows.run 7 caps state2 delta3=state3 := by decide +kernel
+private def save3 : CappedRows.runStrict 7 caps state2 delta3=state3 := by decide +kernel
 set_option maxRecDepth 10000 in
 private theorem exact3 : CappedRows.Exact 7 caps state3 [16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] := by
   have h := CappedRows.run_exact 7 caps state2 [15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] delta3 order (exact2)
-  rw [save3] at h
+  rw [← CappedRows.runStrict_eq, save3] at h
   exact h
 
 private def delta4 : List ℕ := [16480334,16487536,16505148,16517693,16523780,16526251,16530216,16534177,16535078,16536859,16537482,16537677]
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def state4 : List ℕ := eval% CappedRows.run 7 caps state3 delta4
+private def state4 : List ℕ := eval% CappedRows.runStrict 7 caps state3 delta4
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def save4 : CappedRows.run 7 caps state3 delta4=state4 := by decide +kernel
+private def save4 : CappedRows.runStrict 7 caps state3 delta4=state4 := by decide +kernel
 set_option maxRecDepth 10000 in
 private theorem exact4 : CappedRows.Exact 7 caps state4 [16537677,16537482,16536859,16535078,16534177,16530216,16526251,16523780,16517693,16505148,16487536,16480334,16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] := by
   have h := CappedRows.run_exact 7 caps state3 [16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] delta4 order (exact3)
-  rw [save4] at h
+  rw [← CappedRows.runStrict_eq, save4] at h
   exact h
 
 private def delta5 : List ℕ := [16537906,16537964,16538015]
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def state5 : List ℕ := eval% CappedRows.run 7 caps state4 delta5
+private def state5 : List ℕ := eval% CappedRows.runStrict 7 caps state4 delta5
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def save5 : CappedRows.run 7 caps state4 delta5=state5 := by decide +kernel
+private def save5 : CappedRows.runStrict 7 caps state4 delta5=state5 := by decide +kernel
 set_option maxRecDepth 10000 in
 private theorem exact5 : CappedRows.Exact 7 caps state5 [16538015,16537964,16537906,16537677,16537482,16536859,16535078,16534177,16530216,16526251,16523780,16517693,16505148,16487536,16480334,16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] := by
   have h := CappedRows.run_exact 7 caps state4 [16537677,16537482,16536859,16535078,16534177,16530216,16526251,16523780,16517693,16505148,16487536,16480334,16454062,16432143,16419699,16375733,16340282,16276599,16169153,16104440,16069063,15991860,15949866,15858661,15454089,15310942,15070211,14982604,14484340,14371835,14006470,13596726,13297207,12805754,12260418,12066012,10992761,10756825,10262448,10003695,8279194,6233969,5474534,5079448,4257627,2942989,2482181,0] delta5 order (exact4)
-  rw [save5] at h
+  rw [← CappedRows.runStrict_eq, save5] at h
   exact h
 
 set_option maxRecDepth 150000 in
@@ -588,20 +705,195 @@ private theorem inside (q : ℕ) (mem : q∈L) : 223768183≤q ∧ q<232156791 :
   have raw : q∈lowValues 223768183 232156791 := verifiedL.symm ▸ mem
   exact ((low_mem 223768183 232156791 q (by decide)).mp raw).1
 
-private def ups1 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 1 0 75497472
+private def querySlice0 : List ℕ := (L.drop 0).take 128
+
+private def querySlice1 : List ℕ := (L.drop 128).take 128
+
+private def querySlice2 : List ℕ := (L.drop 256).take 128
+
+private def querySlice3 : List ℕ := (L.drop 384).take 128
+
+private def querySlice4 : List ℕ := (L.drop 512).take 128
+
+private def querySlice5 : List ℕ := (L.drop 640).take 128
+
+private def querySlice6 : List ℕ := (L.drop 768).take 128
+
+private def querySlice7 : List ℕ := (L.drop 896).take 128
+
+private def querySlice8 : List ℕ := (L.drop 1024).take 128
+
+private def querySlice9 : List ℕ := (L.drop 1152).take 128
+
+private def querySlice10 : List ℕ := (L.drop 1280).take 128
+
+private def querySlice11 : List ℕ := (L.drop 1408).take 128
+
+private def querySlice12 : List ℕ := (L.drop 1536).take 128
+
+private def querySlice13 : List ℕ := (L.drop 1664).take 128
+
+private def querySlice14 : List ℕ := (L.drop 1792).take 128
+
+private def querySlice15 : List ℕ := (L.drop 1920).take 128
+
+private def querySlice16 : List ℕ := (L.drop 2048)
+
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def H1 : List ℕ := eval% hits L ups1 (AbsenceRows.lookup state5 1)
+private def querySlicesComplete : querySlice0 ++ querySlice1 ++ querySlice2 ++ querySlice3 ++ querySlice4 ++ querySlice5 ++ querySlice6 ++ querySlice7 ++ querySlice8 ++ querySlice9 ++ querySlice10 ++ querySlice11 ++ querySlice12 ++ querySlice13 ++ querySlice14 ++ querySlice15 ++ querySlice16 = L := by decide +kernel
+
+private theorem hitsAppend (first rest ups : List ℕ) (findBit : ℕ → Bool) :
+    hits (first ++ rest) ups findBit = hits first ups findBit ++ hits rest ups findBit := by
+  simp only [hits, List.filter_append]
+
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def saved1 : hits L ups1 (AbsenceRows.lookup state5 1)=H1 := by decide +kernel
+private def rowPages1 : PageBitmap.Tree := eval% PageBitmap.pages (AbsenceRows.lookup state5 1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rowPages1Correct : PageBitmap.pages (AbsenceRows.lookup state5 1) = rowPages1 := by decide +kernel
+
+private def upperInput1 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 1 0 75497472
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def ups1 : List ℕ := eval% upperInput1
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def verifiedUpper1 : upperInput1 = ups1 := by decide +kernel
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits0 : List ℕ := eval% hits querySlice0 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits0Correct : hits querySlice0 ups1 (PageBitmap.contains rowPages1) = rank1Hits0 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits1 : List ℕ := eval% hits querySlice1 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits1Correct : hits querySlice1 ups1 (PageBitmap.contains rowPages1) = rank1Hits1 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits2 : List ℕ := eval% hits querySlice2 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits2Correct : hits querySlice2 ups1 (PageBitmap.contains rowPages1) = rank1Hits2 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits3 : List ℕ := eval% hits querySlice3 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits3Correct : hits querySlice3 ups1 (PageBitmap.contains rowPages1) = rank1Hits3 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits4 : List ℕ := eval% hits querySlice4 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits4Correct : hits querySlice4 ups1 (PageBitmap.contains rowPages1) = rank1Hits4 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits5 : List ℕ := eval% hits querySlice5 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits5Correct : hits querySlice5 ups1 (PageBitmap.contains rowPages1) = rank1Hits5 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits6 : List ℕ := eval% hits querySlice6 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits6Correct : hits querySlice6 ups1 (PageBitmap.contains rowPages1) = rank1Hits6 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits7 : List ℕ := eval% hits querySlice7 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits7Correct : hits querySlice7 ups1 (PageBitmap.contains rowPages1) = rank1Hits7 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits8 : List ℕ := eval% hits querySlice8 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits8Correct : hits querySlice8 ups1 (PageBitmap.contains rowPages1) = rank1Hits8 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits9 : List ℕ := eval% hits querySlice9 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits9Correct : hits querySlice9 ups1 (PageBitmap.contains rowPages1) = rank1Hits9 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits10 : List ℕ := eval% hits querySlice10 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits10Correct : hits querySlice10 ups1 (PageBitmap.contains rowPages1) = rank1Hits10 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits11 : List ℕ := eval% hits querySlice11 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits11Correct : hits querySlice11 ups1 (PageBitmap.contains rowPages1) = rank1Hits11 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits12 : List ℕ := eval% hits querySlice12 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits12Correct : hits querySlice12 ups1 (PageBitmap.contains rowPages1) = rank1Hits12 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits13 : List ℕ := eval% hits querySlice13 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits13Correct : hits querySlice13 ups1 (PageBitmap.contains rowPages1) = rank1Hits13 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits14 : List ℕ := eval% hits querySlice14 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits14Correct : hits querySlice14 ups1 (PageBitmap.contains rowPages1) = rank1Hits14 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits15 : List ℕ := eval% hits querySlice15 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits15Correct : hits querySlice15 ups1 (PageBitmap.contains rowPages1) = rank1Hits15 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits16 : List ℕ := eval% hits querySlice16 ups1 (PageBitmap.contains rowPages1)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank1Hits16Correct : hits querySlice16 ups1 (PageBitmap.contains rowPages1) = rank1Hits16 := by decide +kernel
+
+private def H1 : List ℕ := rank1Hits0 ++ rank1Hits1 ++ rank1Hits2 ++ rank1Hits3 ++ rank1Hits4 ++ rank1Hits5 ++ rank1Hits6 ++ rank1Hits7 ++ rank1Hits8 ++ rank1Hits9 ++ rank1Hits10 ++ rank1Hits11 ++ rank1Hits12 ++ rank1Hits13 ++ rank1Hits14 ++ rank1Hits15 ++ rank1Hits16
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def saved1 : hits L ups1 (PageBitmap.contains rowPages1) = H1 := by
+  rw [← querySlicesComplete]
+  simp only [hitsAppend, rank1Hits0Correct, rank1Hits1Correct, rank1Hits2Correct, rank1Hits3Correct, rank1Hits4Correct, rank1Hits5Correct, rank1Hits6Correct, rank1Hits7Correct, rank1Hits8Correct, rank1Hits9Correct, rank1Hits10Correct, rank1Hits11Correct, rank1Hits12Correct, rank1Hits13Correct, rank1Hits14Correct, rank1Hits15Correct, rank1Hits16Correct, H1]
 
 set_option maxRecDepth 10000 in
 private theorem spec1 (q : ℕ) (mem : q∈L) :
     q∈H1 ↔ ∃ l ∈ (List.range 51).sublistsLen 1, ∃ h ∈ (List.range' 51 22).sublistsLen 1,
       q=156659319+(l.map (fun i => v 50-v i)).sum+(h.map (fun i => v i-v 50)).sum := by
   have under := (inside q mem).2
-  rw [← saved1]
+  rw [← saved1, ← verifiedUpper1]
   apply covers_rank L 1 q 75497472 73858536 _ mem
   · intro l hl h hh eq
     let d := (l.map RankMinimum1.costDown).sum
@@ -617,24 +909,158 @@ private theorem spec1 (q : ℕ) (mem : q∈L) :
     change q-156659319-u≤73858536
     omega
   · intro x hx
+    rw [← rowPages1Correct, PageBitmap.contains_pages _ _ (by omega)]
     have result :=  exact5 1 (by decide) x hx
     rw [← down_check,sums_eq,List.mem_map] at result
     exact result
 
-private def ups2 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 2 0 73015291
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def H2 : List ℕ := eval% hits L ups2 (AbsenceRows.lookup state5 2)
+private def rowPages2 : PageBitmap.Tree := eval% PageBitmap.pages (AbsenceRows.lookup state5 2)
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def saved2 : hits L ups2 (AbsenceRows.lookup state5 2)=H2 := by decide +kernel
+private def rowPages2Correct : PageBitmap.pages (AbsenceRows.lookup state5 2) = rowPages2 := by decide +kernel
+
+private def upperInput2 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 2 0 73015291
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def ups2 : List ℕ := eval% upperInput2
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def verifiedUpper2 : upperInput2 = ups2 := by decide +kernel
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits0 : List ℕ := eval% hits querySlice0 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits0Correct : hits querySlice0 ups2 (PageBitmap.contains rowPages2) = rank2Hits0 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits1 : List ℕ := eval% hits querySlice1 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits1Correct : hits querySlice1 ups2 (PageBitmap.contains rowPages2) = rank2Hits1 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits2 : List ℕ := eval% hits querySlice2 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits2Correct : hits querySlice2 ups2 (PageBitmap.contains rowPages2) = rank2Hits2 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits3 : List ℕ := eval% hits querySlice3 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits3Correct : hits querySlice3 ups2 (PageBitmap.contains rowPages2) = rank2Hits3 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits4 : List ℕ := eval% hits querySlice4 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits4Correct : hits querySlice4 ups2 (PageBitmap.contains rowPages2) = rank2Hits4 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits5 : List ℕ := eval% hits querySlice5 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits5Correct : hits querySlice5 ups2 (PageBitmap.contains rowPages2) = rank2Hits5 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits6 : List ℕ := eval% hits querySlice6 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits6Correct : hits querySlice6 ups2 (PageBitmap.contains rowPages2) = rank2Hits6 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits7 : List ℕ := eval% hits querySlice7 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits7Correct : hits querySlice7 ups2 (PageBitmap.contains rowPages2) = rank2Hits7 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits8 : List ℕ := eval% hits querySlice8 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits8Correct : hits querySlice8 ups2 (PageBitmap.contains rowPages2) = rank2Hits8 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits9 : List ℕ := eval% hits querySlice9 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits9Correct : hits querySlice9 ups2 (PageBitmap.contains rowPages2) = rank2Hits9 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits10 : List ℕ := eval% hits querySlice10 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits10Correct : hits querySlice10 ups2 (PageBitmap.contains rowPages2) = rank2Hits10 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits11 : List ℕ := eval% hits querySlice11 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits11Correct : hits querySlice11 ups2 (PageBitmap.contains rowPages2) = rank2Hits11 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits12 : List ℕ := eval% hits querySlice12 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits12Correct : hits querySlice12 ups2 (PageBitmap.contains rowPages2) = rank2Hits12 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits13 : List ℕ := eval% hits querySlice13 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits13Correct : hits querySlice13 ups2 (PageBitmap.contains rowPages2) = rank2Hits13 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits14 : List ℕ := eval% hits querySlice14 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits14Correct : hits querySlice14 ups2 (PageBitmap.contains rowPages2) = rank2Hits14 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits15 : List ℕ := eval% hits querySlice15 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits15Correct : hits querySlice15 ups2 (PageBitmap.contains rowPages2) = rank2Hits15 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits16 : List ℕ := eval% hits querySlice16 ups2 (PageBitmap.contains rowPages2)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank2Hits16Correct : hits querySlice16 ups2 (PageBitmap.contains rowPages2) = rank2Hits16 := by decide +kernel
+
+private def H2 : List ℕ := rank2Hits0 ++ rank2Hits1 ++ rank2Hits2 ++ rank2Hits3 ++ rank2Hits4 ++ rank2Hits5 ++ rank2Hits6 ++ rank2Hits7 ++ rank2Hits8 ++ rank2Hits9 ++ rank2Hits10 ++ rank2Hits11 ++ rank2Hits12 ++ rank2Hits13 ++ rank2Hits14 ++ rank2Hits15 ++ rank2Hits16
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def saved2 : hits L ups2 (PageBitmap.contains rowPages2) = H2 := by
+  rw [← querySlicesComplete]
+  simp only [hitsAppend, rank2Hits0Correct, rank2Hits1Correct, rank2Hits2Correct, rank2Hits3Correct, rank2Hits4Correct, rank2Hits5Correct, rank2Hits6Correct, rank2Hits7Correct, rank2Hits8Correct, rank2Hits9Correct, rank2Hits10Correct, rank2Hits11Correct, rank2Hits12Correct, rank2Hits13Correct, rank2Hits14Correct, rank2Hits15Correct, rank2Hits16Correct, H2]
 
 set_option maxRecDepth 10000 in
 private theorem spec2 (q : ℕ) (mem : q∈L) :
     q∈H2 ↔ ∃ l ∈ (List.range 51).sublistsLen 2, ∃ h ∈ (List.range' 51 22).sublistsLen 2,
       q=156659319+(l.map (fun i => v 50-v i)).sum+(h.map (fun i => v i-v 50)).sum := by
   have under := (inside q mem).2
-  rw [← saved2]
+  rw [← saved2, ← verifiedUpper2]
   apply covers_rank L 2 q 73015291 70461767 _ mem
   · intro l hl h hh eq
     let d := (l.map RankMinimum2.costDown).sum
@@ -650,24 +1076,158 @@ private theorem spec2 (q : ℕ) (mem : q∈L) :
     change q-156659319-u≤70461767
     omega
   · intro x hx
+    rw [← rowPages2Correct, PageBitmap.contains_pages _ _ (by omega)]
     have result :=  exact5 2 (by decide) x hx
     rw [← down_check,sums_eq,List.mem_map] at result
     exact result
 
-private def ups3 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 3 0 70072302
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def H3 : List ℕ := eval% hits L ups3 (AbsenceRows.lookup state5 3)
+private def rowPages3 : PageBitmap.Tree := eval% PageBitmap.pages (AbsenceRows.lookup state5 3)
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def saved3 : hits L ups3 (AbsenceRows.lookup state5 3)=H3 := by decide +kernel
+private def rowPages3Correct : PageBitmap.pages (AbsenceRows.lookup state5 3) = rowPages3 := by decide +kernel
+
+private def upperInput3 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 3 0 70072302
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def ups3 : List ℕ := eval% upperInput3
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def verifiedUpper3 : upperInput3 = ups3 := by decide +kernel
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits0 : List ℕ := eval% hits querySlice0 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits0Correct : hits querySlice0 ups3 (PageBitmap.contains rowPages3) = rank3Hits0 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits1 : List ℕ := eval% hits querySlice1 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits1Correct : hits querySlice1 ups3 (PageBitmap.contains rowPages3) = rank3Hits1 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits2 : List ℕ := eval% hits querySlice2 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits2Correct : hits querySlice2 ups3 (PageBitmap.contains rowPages3) = rank3Hits2 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits3 : List ℕ := eval% hits querySlice3 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits3Correct : hits querySlice3 ups3 (PageBitmap.contains rowPages3) = rank3Hits3 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits4 : List ℕ := eval% hits querySlice4 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits4Correct : hits querySlice4 ups3 (PageBitmap.contains rowPages3) = rank3Hits4 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits5 : List ℕ := eval% hits querySlice5 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits5Correct : hits querySlice5 ups3 (PageBitmap.contains rowPages3) = rank3Hits5 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits6 : List ℕ := eval% hits querySlice6 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits6Correct : hits querySlice6 ups3 (PageBitmap.contains rowPages3) = rank3Hits6 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits7 : List ℕ := eval% hits querySlice7 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits7Correct : hits querySlice7 ups3 (PageBitmap.contains rowPages3) = rank3Hits7 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits8 : List ℕ := eval% hits querySlice8 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits8Correct : hits querySlice8 ups3 (PageBitmap.contains rowPages3) = rank3Hits8 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits9 : List ℕ := eval% hits querySlice9 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits9Correct : hits querySlice9 ups3 (PageBitmap.contains rowPages3) = rank3Hits9 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits10 : List ℕ := eval% hits querySlice10 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits10Correct : hits querySlice10 ups3 (PageBitmap.contains rowPages3) = rank3Hits10 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits11 : List ℕ := eval% hits querySlice11 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits11Correct : hits querySlice11 ups3 (PageBitmap.contains rowPages3) = rank3Hits11 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits12 : List ℕ := eval% hits querySlice12 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits12Correct : hits querySlice12 ups3 (PageBitmap.contains rowPages3) = rank3Hits12 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits13 : List ℕ := eval% hits querySlice13 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits13Correct : hits querySlice13 ups3 (PageBitmap.contains rowPages3) = rank3Hits13 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits14 : List ℕ := eval% hits querySlice14 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits14Correct : hits querySlice14 ups3 (PageBitmap.contains rowPages3) = rank3Hits14 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits15 : List ℕ := eval% hits querySlice15 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits15Correct : hits querySlice15 ups3 (PageBitmap.contains rowPages3) = rank3Hits15 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits16 : List ℕ := eval% hits querySlice16 ups3 (PageBitmap.contains rowPages3)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank3Hits16Correct : hits querySlice16 ups3 (PageBitmap.contains rowPages3) = rank3Hits16 := by decide +kernel
+
+private def H3 : List ℕ := rank3Hits0 ++ rank3Hits1 ++ rank3Hits2 ++ rank3Hits3 ++ rank3Hits4 ++ rank3Hits5 ++ rank3Hits6 ++ rank3Hits7 ++ rank3Hits8 ++ rank3Hits9 ++ rank3Hits10 ++ rank3Hits11 ++ rank3Hits12 ++ rank3Hits13 ++ rank3Hits14 ++ rank3Hits15 ++ rank3Hits16
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def saved3 : hits L ups3 (PageBitmap.contains rowPages3) = H3 := by
+  rw [← querySlicesComplete]
+  simp only [hitsAppend, rank3Hits0Correct, rank3Hits1Correct, rank3Hits2Correct, rank3Hits3Correct, rank3Hits4Correct, rank3Hits5Correct, rank3Hits6Correct, rank3Hits7Correct, rank3Hits8Correct, rank3Hits9Correct, rank3Hits10Correct, rank3Hits11Correct, rank3Hits12Correct, rank3Hits13Correct, rank3Hits14Correct, rank3Hits15Correct, rank3Hits16Correct, H3]
 
 set_option maxRecDepth 10000 in
 private theorem spec3 (q : ℕ) (mem : q∈L) :
     q∈H3 ↔ ∃ l ∈ (List.range 51).sublistsLen 3, ∃ h ∈ (List.range' 51 22).sublistsLen 3,
       q=156659319+(l.map (fun i => v 50-v i)).sum+(h.map (fun i => v i-v 50)).sum := by
   have under := (inside q mem).2
-  rw [← saved3]
+  rw [← saved3, ← verifiedUpper3]
   apply covers_rank L 3 q 70072302 65182649 _ mem
   · intro l hl h hh eq
     let d := (l.map RankMinimum3.costDown).sum
@@ -683,24 +1243,158 @@ private theorem spec3 (q : ℕ) (mem : q∈L) :
     change q-156659319-u≤65182649
     omega
   · intro x hx
+    rw [← rowPages3Correct, PageBitmap.contains_pages _ _ (by omega)]
     have result :=  exact5 3 (by decide) x hx
     rw [← down_check,sums_eq,List.mem_map] at result
     exact result
 
-private def ups4 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 4 0 65814675
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def H4 : List ℕ := eval% hits L ups4 (AbsenceRows.lookup state5 4)
+private def rowPages4 : PageBitmap.Tree := eval% PageBitmap.pages (AbsenceRows.lookup state5 4)
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def saved4 : hits L ups4 (AbsenceRows.lookup state5 4)=H4 := by decide +kernel
+private def rowPages4Correct : PageBitmap.pages (AbsenceRows.lookup state5 4) = rowPages4 := by decide +kernel
+
+private def upperInput4 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 4 0 65814675
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def ups4 : List ℕ := eval% upperInput4
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def verifiedUpper4 : upperInput4 = ups4 := by decide +kernel
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits0 : List ℕ := eval% hits querySlice0 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits0Correct : hits querySlice0 ups4 (PageBitmap.contains rowPages4) = rank4Hits0 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits1 : List ℕ := eval% hits querySlice1 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits1Correct : hits querySlice1 ups4 (PageBitmap.contains rowPages4) = rank4Hits1 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits2 : List ℕ := eval% hits querySlice2 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits2Correct : hits querySlice2 ups4 (PageBitmap.contains rowPages4) = rank4Hits2 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits3 : List ℕ := eval% hits querySlice3 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits3Correct : hits querySlice3 ups4 (PageBitmap.contains rowPages4) = rank4Hits3 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits4 : List ℕ := eval% hits querySlice4 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits4Correct : hits querySlice4 ups4 (PageBitmap.contains rowPages4) = rank4Hits4 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits5 : List ℕ := eval% hits querySlice5 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits5Correct : hits querySlice5 ups4 (PageBitmap.contains rowPages4) = rank4Hits5 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits6 : List ℕ := eval% hits querySlice6 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits6Correct : hits querySlice6 ups4 (PageBitmap.contains rowPages4) = rank4Hits6 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits7 : List ℕ := eval% hits querySlice7 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits7Correct : hits querySlice7 ups4 (PageBitmap.contains rowPages4) = rank4Hits7 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits8 : List ℕ := eval% hits querySlice8 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits8Correct : hits querySlice8 ups4 (PageBitmap.contains rowPages4) = rank4Hits8 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits9 : List ℕ := eval% hits querySlice9 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits9Correct : hits querySlice9 ups4 (PageBitmap.contains rowPages4) = rank4Hits9 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits10 : List ℕ := eval% hits querySlice10 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits10Correct : hits querySlice10 ups4 (PageBitmap.contains rowPages4) = rank4Hits10 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits11 : List ℕ := eval% hits querySlice11 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits11Correct : hits querySlice11 ups4 (PageBitmap.contains rowPages4) = rank4Hits11 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits12 : List ℕ := eval% hits querySlice12 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits12Correct : hits querySlice12 ups4 (PageBitmap.contains rowPages4) = rank4Hits12 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits13 : List ℕ := eval% hits querySlice13 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits13Correct : hits querySlice13 ups4 (PageBitmap.contains rowPages4) = rank4Hits13 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits14 : List ℕ := eval% hits querySlice14 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits14Correct : hits querySlice14 ups4 (PageBitmap.contains rowPages4) = rank4Hits14 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits15 : List ℕ := eval% hits querySlice15 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits15Correct : hits querySlice15 ups4 (PageBitmap.contains rowPages4) = rank4Hits15 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits16 : List ℕ := eval% hits querySlice16 ups4 (PageBitmap.contains rowPages4)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank4Hits16Correct : hits querySlice16 ups4 (PageBitmap.contains rowPages4) = rank4Hits16 := by decide +kernel
+
+private def H4 : List ℕ := rank4Hits0 ++ rank4Hits1 ++ rank4Hits2 ++ rank4Hits3 ++ rank4Hits4 ++ rank4Hits5 ++ rank4Hits6 ++ rank4Hits7 ++ rank4Hits8 ++ rank4Hits9 ++ rank4Hits10 ++ rank4Hits11 ++ rank4Hits12 ++ rank4Hits13 ++ rank4Hits14 ++ rank4Hits15 ++ rank4Hits16
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def saved4 : hits L ups4 (PageBitmap.contains rowPages4) = H4 := by
+  rw [← querySlicesComplete]
+  simp only [hitsAppend, rank4Hits0Correct, rank4Hits1Correct, rank4Hits2Correct, rank4Hits3Correct, rank4Hits4Correct, rank4Hits5Correct, rank4Hits6Correct, rank4Hits7Correct, rank4Hits8Correct, rank4Hits9Correct, rank4Hits10Correct, rank4Hits11Correct, rank4Hits12Correct, rank4Hits13Correct, rank4Hits14Correct, rank4Hits15Correct, rank4Hits16Correct, H4]
 
 set_option maxRecDepth 10000 in
 private theorem spec4 (q : ℕ) (mem : q∈L) :
     q∈H4 ↔ ∃ l ∈ (List.range 51).sublistsLen 4, ∃ h ∈ (List.range' 51 22).sublistsLen 4,
       q=156659319+(l.map (fun i => v 50-v i)).sum+(h.map (fun i => v i-v 50)).sum := by
   have under := (inside q mem).2
-  rw [← saved4]
+  rw [← saved4, ← verifiedUpper4]
   apply covers_rank L 4 q 65814675 59247422 _ mem
   · intro l hl h hh eq
     let d := (l.map RankMinimum4.costDown).sum
@@ -716,24 +1410,158 @@ private theorem spec4 (q : ℕ) (mem : q∈L) :
     change q-156659319-u≤59247422
     omega
   · intro x hx
+    rw [← rowPages4Correct, PageBitmap.contains_pages _ _ (by omega)]
     have result :=  exact5 4 (by decide) x hx
     rw [← down_check,sums_eq,List.mem_map] at result
     exact result
 
-private def ups5 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 5 0 60735227
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def H5 : List ℕ := eval% hits L ups5 (AbsenceRows.lookup state5 5)
+private def rowPages5 : PageBitmap.Tree := eval% PageBitmap.pages (AbsenceRows.lookup state5 5)
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def saved5 : hits L ups5 (AbsenceRows.lookup state5 5)=H5 := by decide +kernel
+private def rowPages5Correct : PageBitmap.pages (AbsenceRows.lookup state5 5) = rowPages5 := by decide +kernel
+
+private def upperInput5 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 5 0 60735227
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def ups5 : List ℕ := eval% upperInput5
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def verifiedUpper5 : upperInput5 = ups5 := by decide +kernel
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits0 : List ℕ := eval% hits querySlice0 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits0Correct : hits querySlice0 ups5 (PageBitmap.contains rowPages5) = rank5Hits0 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits1 : List ℕ := eval% hits querySlice1 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits1Correct : hits querySlice1 ups5 (PageBitmap.contains rowPages5) = rank5Hits1 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits2 : List ℕ := eval% hits querySlice2 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits2Correct : hits querySlice2 ups5 (PageBitmap.contains rowPages5) = rank5Hits2 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits3 : List ℕ := eval% hits querySlice3 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits3Correct : hits querySlice3 ups5 (PageBitmap.contains rowPages5) = rank5Hits3 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits4 : List ℕ := eval% hits querySlice4 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits4Correct : hits querySlice4 ups5 (PageBitmap.contains rowPages5) = rank5Hits4 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits5 : List ℕ := eval% hits querySlice5 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits5Correct : hits querySlice5 ups5 (PageBitmap.contains rowPages5) = rank5Hits5 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits6 : List ℕ := eval% hits querySlice6 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits6Correct : hits querySlice6 ups5 (PageBitmap.contains rowPages5) = rank5Hits6 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits7 : List ℕ := eval% hits querySlice7 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits7Correct : hits querySlice7 ups5 (PageBitmap.contains rowPages5) = rank5Hits7 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits8 : List ℕ := eval% hits querySlice8 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits8Correct : hits querySlice8 ups5 (PageBitmap.contains rowPages5) = rank5Hits8 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits9 : List ℕ := eval% hits querySlice9 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits9Correct : hits querySlice9 ups5 (PageBitmap.contains rowPages5) = rank5Hits9 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits10 : List ℕ := eval% hits querySlice10 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits10Correct : hits querySlice10 ups5 (PageBitmap.contains rowPages5) = rank5Hits10 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits11 : List ℕ := eval% hits querySlice11 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits11Correct : hits querySlice11 ups5 (PageBitmap.contains rowPages5) = rank5Hits11 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits12 : List ℕ := eval% hits querySlice12 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits12Correct : hits querySlice12 ups5 (PageBitmap.contains rowPages5) = rank5Hits12 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits13 : List ℕ := eval% hits querySlice13 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits13Correct : hits querySlice13 ups5 (PageBitmap.contains rowPages5) = rank5Hits13 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits14 : List ℕ := eval% hits querySlice14 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits14Correct : hits querySlice14 ups5 (PageBitmap.contains rowPages5) = rank5Hits14 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits15 : List ℕ := eval% hits querySlice15 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits15Correct : hits querySlice15 ups5 (PageBitmap.contains rowPages5) = rank5Hits15 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits16 : List ℕ := eval% hits querySlice16 ups5 (PageBitmap.contains rowPages5)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank5Hits16Correct : hits querySlice16 ups5 (PageBitmap.contains rowPages5) = rank5Hits16 := by decide +kernel
+
+private def H5 : List ℕ := rank5Hits0 ++ rank5Hits1 ++ rank5Hits2 ++ rank5Hits3 ++ rank5Hits4 ++ rank5Hits5 ++ rank5Hits6 ++ rank5Hits7 ++ rank5Hits8 ++ rank5Hits9 ++ rank5Hits10 ++ rank5Hits11 ++ rank5Hits12 ++ rank5Hits13 ++ rank5Hits14 ++ rank5Hits15 ++ rank5Hits16
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def saved5 : hits L ups5 (PageBitmap.contains rowPages5) = H5 := by
+  rw [← querySlicesComplete]
+  simp only [hitsAppend, rank5Hits0Correct, rank5Hits1Correct, rank5Hits2Correct, rank5Hits3Correct, rank5Hits4Correct, rank5Hits5Correct, rank5Hits6Correct, rank5Hits7Correct, rank5Hits8Correct, rank5Hits9Correct, rank5Hits10Correct, rank5Hits11Correct, rank5Hits12Correct, rank5Hits13Correct, rank5Hits14Correct, rank5Hits15Correct, rank5Hits16Correct, H5]
 
 set_option maxRecDepth 10000 in
 private theorem spec5 (q : ℕ) (mem : q∈L) :
     q∈H5 ↔ ∃ l ∈ (List.range 51).sublistsLen 5, ∃ h ∈ (List.range' 51 22).sublistsLen 5,
       q=156659319+(l.map (fun i => v 50-v i)).sum+(h.map (fun i => v i-v 50)).sum := by
   have under := (inside q mem).2
-  rw [← saved5]
+  rw [← saved5, ← verifiedUpper5]
   apply covers_rank L 5 q 60735227 51254866 _ mem
   · intro l hl h hh eq
     let d := (l.map RankMinimum5.costDown).sum
@@ -749,24 +1577,158 @@ private theorem spec5 (q : ℕ) (mem : q∈L) :
     change q-156659319-u≤51254866
     omega
   · intro x hx
+    rw [← rowPages5Correct, PageBitmap.contains_pages _ _ (by omega)]
     have result :=  exact5 5 (by decide) x hx
     rw [← down_check,sums_eq,List.mem_map] at result
     exact result
 
-private def ups6 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 6 0 55260693
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def H6 : List ℕ := eval% hits L ups6 (AbsenceRows.lookup state5 6)
+private def rowPages6 : PageBitmap.Tree := eval% PageBitmap.pages (AbsenceRows.lookup state5 6)
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def saved6 : hits L ups6 (AbsenceRows.lookup state5 6)=H6 := by decide +kernel
+private def rowPages6Correct : PageBitmap.pages (AbsenceRows.lookup state5 6) = rowPages6 := by decide +kernel
+
+private def upperInput6 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 6 0 55260693
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def ups6 : List ℕ := eval% upperInput6
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def verifiedUpper6 : upperInput6 = ups6 := by decide +kernel
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits0 : List ℕ := eval% hits querySlice0 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits0Correct : hits querySlice0 ups6 (PageBitmap.contains rowPages6) = rank6Hits0 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits1 : List ℕ := eval% hits querySlice1 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits1Correct : hits querySlice1 ups6 (PageBitmap.contains rowPages6) = rank6Hits1 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits2 : List ℕ := eval% hits querySlice2 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits2Correct : hits querySlice2 ups6 (PageBitmap.contains rowPages6) = rank6Hits2 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits3 : List ℕ := eval% hits querySlice3 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits3Correct : hits querySlice3 ups6 (PageBitmap.contains rowPages6) = rank6Hits3 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits4 : List ℕ := eval% hits querySlice4 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits4Correct : hits querySlice4 ups6 (PageBitmap.contains rowPages6) = rank6Hits4 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits5 : List ℕ := eval% hits querySlice5 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits5Correct : hits querySlice5 ups6 (PageBitmap.contains rowPages6) = rank6Hits5 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits6 : List ℕ := eval% hits querySlice6 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits6Correct : hits querySlice6 ups6 (PageBitmap.contains rowPages6) = rank6Hits6 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits7 : List ℕ := eval% hits querySlice7 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits7Correct : hits querySlice7 ups6 (PageBitmap.contains rowPages6) = rank6Hits7 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits8 : List ℕ := eval% hits querySlice8 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits8Correct : hits querySlice8 ups6 (PageBitmap.contains rowPages6) = rank6Hits8 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits9 : List ℕ := eval% hits querySlice9 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits9Correct : hits querySlice9 ups6 (PageBitmap.contains rowPages6) = rank6Hits9 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits10 : List ℕ := eval% hits querySlice10 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits10Correct : hits querySlice10 ups6 (PageBitmap.contains rowPages6) = rank6Hits10 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits11 : List ℕ := eval% hits querySlice11 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits11Correct : hits querySlice11 ups6 (PageBitmap.contains rowPages6) = rank6Hits11 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits12 : List ℕ := eval% hits querySlice12 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits12Correct : hits querySlice12 ups6 (PageBitmap.contains rowPages6) = rank6Hits12 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits13 : List ℕ := eval% hits querySlice13 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits13Correct : hits querySlice13 ups6 (PageBitmap.contains rowPages6) = rank6Hits13 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits14 : List ℕ := eval% hits querySlice14 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits14Correct : hits querySlice14 ups6 (PageBitmap.contains rowPages6) = rank6Hits14 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits15 : List ℕ := eval% hits querySlice15 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits15Correct : hits querySlice15 ups6 (PageBitmap.contains rowPages6) = rank6Hits15 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits16 : List ℕ := eval% hits querySlice16 ups6 (PageBitmap.contains rowPages6)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank6Hits16Correct : hits querySlice16 ups6 (PageBitmap.contains rowPages6) = rank6Hits16 := by decide +kernel
+
+private def H6 : List ℕ := rank6Hits0 ++ rank6Hits1 ++ rank6Hits2 ++ rank6Hits3 ++ rank6Hits4 ++ rank6Hits5 ++ rank6Hits6 ++ rank6Hits7 ++ rank6Hits8 ++ rank6Hits9 ++ rank6Hits10 ++ rank6Hits11 ++ rank6Hits12 ++ rank6Hits13 ++ rank6Hits14 ++ rank6Hits15 ++ rank6Hits16
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def saved6 : hits L ups6 (PageBitmap.contains rowPages6) = H6 := by
+  rw [← querySlicesComplete]
+  simp only [hitsAppend, rank6Hits0Correct, rank6Hits1Correct, rank6Hits2Correct, rank6Hits3Correct, rank6Hits4Correct, rank6Hits5Correct, rank6Hits6Correct, rank6Hits7Correct, rank6Hits8Correct, rank6Hits9Correct, rank6Hits10Correct, rank6Hits11Correct, rank6Hits12Correct, rank6Hits13Correct, rank6Hits14Correct, rank6Hits15Correct, rank6Hits16Correct, H6]
 
 set_option maxRecDepth 10000 in
 private theorem spec6 (q : ℕ) (mem : q∈L) :
     q∈H6 ↔ ∃ l ∈ (List.range 51).sublistsLen 6, ∃ h ∈ (List.range' 51 22).sublistsLen 6,
       q=156659319+(l.map (fun i => v 50-v i)).sum+(h.map (fun i => v i-v 50)).sum := by
   have under := (inside q mem).2
-  rw [← saved6]
+  rw [← saved6, ← verifiedUpper6]
   apply covers_rank L 6 q 55260693 41814393 _ mem
   · intro l hl h hh eq
     let d := (l.map RankMinimum6.costDown).sum
@@ -782,24 +1744,158 @@ private theorem spec6 (q : ℕ) (mem : q∈L) :
     change q-156659319-u≤41814393
     omega
   · intro x hx
+    rw [← rowPages6Correct, PageBitmap.contains_pages _ _ (by omega)]
     have result :=  exact5 6 (by decide) x hx
     rw [← down_check,sums_eq,List.mem_map] at result
     exact result
 
-private def ups7 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 7 0 49026724
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def H7 : List ℕ := eval% hits L ups7 (AbsenceRows.lookup state5 7)
+private def rowPages7 : PageBitmap.Tree := eval% PageBitmap.pages (AbsenceRows.lookup state5 7)
 set_option maxRecDepth 150000 in
 set_option maxHeartbeats 0 in
-private def saved7 : hits L ups7 (AbsenceRows.lookup state5 7)=H7 := by decide +kernel
+private def rowPages7Correct : PageBitmap.pages (AbsenceRows.lookup state5 7) = rowPages7 := by decide +kernel
+
+private def upperInput7 : List ℕ := clipped ((List.range' 51 22).map (fun i => v i-v 50)) 7 0 49026724
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def ups7 : List ℕ := eval% upperInput7
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def verifiedUpper7 : upperInput7 = ups7 := by decide +kernel
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits0 : List ℕ := eval% hits querySlice0 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits0Correct : hits querySlice0 ups7 (PageBitmap.contains rowPages7) = rank7Hits0 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits1 : List ℕ := eval% hits querySlice1 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits1Correct : hits querySlice1 ups7 (PageBitmap.contains rowPages7) = rank7Hits1 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits2 : List ℕ := eval% hits querySlice2 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits2Correct : hits querySlice2 ups7 (PageBitmap.contains rowPages7) = rank7Hits2 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits3 : List ℕ := eval% hits querySlice3 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits3Correct : hits querySlice3 ups7 (PageBitmap.contains rowPages7) = rank7Hits3 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits4 : List ℕ := eval% hits querySlice4 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits4Correct : hits querySlice4 ups7 (PageBitmap.contains rowPages7) = rank7Hits4 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits5 : List ℕ := eval% hits querySlice5 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits5Correct : hits querySlice5 ups7 (PageBitmap.contains rowPages7) = rank7Hits5 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits6 : List ℕ := eval% hits querySlice6 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits6Correct : hits querySlice6 ups7 (PageBitmap.contains rowPages7) = rank7Hits6 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits7 : List ℕ := eval% hits querySlice7 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits7Correct : hits querySlice7 ups7 (PageBitmap.contains rowPages7) = rank7Hits7 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits8 : List ℕ := eval% hits querySlice8 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits8Correct : hits querySlice8 ups7 (PageBitmap.contains rowPages7) = rank7Hits8 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits9 : List ℕ := eval% hits querySlice9 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits9Correct : hits querySlice9 ups7 (PageBitmap.contains rowPages7) = rank7Hits9 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits10 : List ℕ := eval% hits querySlice10 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits10Correct : hits querySlice10 ups7 (PageBitmap.contains rowPages7) = rank7Hits10 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits11 : List ℕ := eval% hits querySlice11 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits11Correct : hits querySlice11 ups7 (PageBitmap.contains rowPages7) = rank7Hits11 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits12 : List ℕ := eval% hits querySlice12 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits12Correct : hits querySlice12 ups7 (PageBitmap.contains rowPages7) = rank7Hits12 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits13 : List ℕ := eval% hits querySlice13 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits13Correct : hits querySlice13 ups7 (PageBitmap.contains rowPages7) = rank7Hits13 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits14 : List ℕ := eval% hits querySlice14 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits14Correct : hits querySlice14 ups7 (PageBitmap.contains rowPages7) = rank7Hits14 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits15 : List ℕ := eval% hits querySlice15 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits15Correct : hits querySlice15 ups7 (PageBitmap.contains rowPages7) = rank7Hits15 := by decide +kernel
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits16 : List ℕ := eval% hits querySlice16 ups7 (PageBitmap.contains rowPages7)
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def rank7Hits16Correct : hits querySlice16 ups7 (PageBitmap.contains rowPages7) = rank7Hits16 := by decide +kernel
+
+private def H7 : List ℕ := rank7Hits0 ++ rank7Hits1 ++ rank7Hits2 ++ rank7Hits3 ++ rank7Hits4 ++ rank7Hits5 ++ rank7Hits6 ++ rank7Hits7 ++ rank7Hits8 ++ rank7Hits9 ++ rank7Hits10 ++ rank7Hits11 ++ rank7Hits12 ++ rank7Hits13 ++ rank7Hits14 ++ rank7Hits15 ++ rank7Hits16
+
+set_option maxRecDepth 150000 in
+set_option maxHeartbeats 0 in
+private def saved7 : hits L ups7 (PageBitmap.contains rowPages7) = H7 := by
+  rw [← querySlicesComplete]
+  simp only [hitsAppend, rank7Hits0Correct, rank7Hits1Correct, rank7Hits2Correct, rank7Hits3Correct, rank7Hits4Correct, rank7Hits5Correct, rank7Hits6Correct, rank7Hits7Correct, rank7Hits8Correct, rank7Hits9Correct, rank7Hits10Correct, rank7Hits11Correct, rank7Hits12Correct, rank7Hits13Correct, rank7Hits14Correct, rank7Hits15Correct, rank7Hits16Correct, H7]
 
 set_option maxRecDepth 10000 in
 private theorem spec7 (q : ℕ) (mem : q∈L) :
     q∈H7 ↔ ∃ l ∈ (List.range 51).sublistsLen 7, ∃ h ∈ (List.range' 51 22).sublistsLen 7,
       q=156659319+(l.map (fun i => v 50-v i)).sum+(h.map (fun i => v i-v 50)).sum := by
   have under := (inside q mem).2
-  rw [← saved7]
+  rw [← saved7, ← verifiedUpper7]
   apply covers_rank L 7 q 49026724 31626385 _ mem
   · intro l hl h hh eq
     let d := (l.map RankMinimum7.costDown).sum
@@ -815,6 +1911,7 @@ private theorem spec7 (q : ℕ) (mem : q∈L) :
     change q-156659319-u≤31626385
     omega
   · intro x hx
+    rw [← rowPages7Correct, PageBitmap.contains_pages _ _ (by omega)]
     have result :=  exact5 7 (by decide) x hx
     rw [← down_check,sums_eq,List.mem_map] at result
     exact result
@@ -826,7 +1923,8 @@ private theorem allHits (q : ℕ) : q∈H ↔ q∈L ∧ high q := by
   by_cases mem : q∈L
   · simp only [H,List.mem_append,spec1 q mem,spec2 q mem,spec3 q mem,spec4 q mem,spec5 q mem,spec6 q mem,spec7 q mem,mem,true_and,high]
     constructor
-    · rintro (((((h|h)|h)|h)|h)|h)|h
+    · intro hit
+      rcases hit with ((((((h | h) | h) | h) | h) | h) | h)
       · exact ⟨1,by decide,h⟩
       · exact ⟨2,by decide,h⟩
       · exact ⟨3,by decide,h⟩
@@ -849,7 +1947,7 @@ private theorem allHits (q : ℕ) : q∈H ↔ q∈L ∧ high q := by
       · exact Or.inl (Or.inl (Or.inr ⟨l,hl,h,hh,eq⟩))
       · exact Or.inl (Or.inr ⟨l,hl,h,hh,eq⟩)
       · exact Or.inr ⟨l,hl,h,hh,eq⟩
-  · have no (ups : List ℕ) (bits : ℕ) : q∉hits L ups bits :=
+  · have no (ups : List ℕ) (findBit : ℕ → Bool) : q∉hits L ups findBit :=
       fun h => mem (List.mem_filter.mp h).1
     simp only [H,← saved1 ,← saved2 ,← saved3 ,← saved4 ,← saved5 ,← saved6 ,← saved7,List.mem_append,no,mem,false_and,or_false]
 
