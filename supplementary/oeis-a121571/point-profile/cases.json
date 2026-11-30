@@ -1,0 +1,26 @@
+{
+  "base": "512a75ecb3920f55ab300553006959390a0cbbfa",
+  "cases": {
+    "r146-negative": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.R1.H3.lean",
+      "sha256": "c0fbadaf36f5c8ae7efe89139205a7955535a177112ced1b3b9ab5cef60347af",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.R1.lean",
+      "parent_blob": "e0e3bbabc42e8959078e0fceb4da44db6f6913d8",
+      "last": "OMA.solution"
+    },
+    "r147-root": {
+      "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.lean",
+      "sha256": "d8856fd965efefe49efc67f0fd9065afe3d0cc607652d476b991fbf707e7db85",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.lean",
+      "parent_blob": "6f2379490020b7a52ab493c46699a0620ab0ca1a",
+      "last": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1.main"
+    },
+    "eight-root": {
+      "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H4.R1.lean",
+      "sha256": "862b26aada070fd1c354cccd7f1d9956123dc5cc8b7937294208e673b18586b4",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.lean",
+      "parent_blob": "ae7824ca26cfe20f31feb7cf3074b4e75c1cfef7",
+      "last": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H4_R1.main"
+    }
+  }
+}
