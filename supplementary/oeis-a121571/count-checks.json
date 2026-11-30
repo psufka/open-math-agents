@@ -3,34 +3,44 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "147-rank-combination": [
+    "singleton-page-split": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.R1.H2.R1.lean",
-        "sha256": "2632e2099b1c471d12818faa2112f45076e640aa2d4a28a066b9c30f3dc6ea1b",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.R1.lean",
-        "parent_blob": "55bedb3624be43f8cd60b81a9755b1705aaa4ac8",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H2_R1_H1_R1_H2_R1_H2_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H2_R1_H1_R1_H2_R1.H2"
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.R1.H3.R1.H4.R1.H1.R1.lean",
+        "sha256": "67f434902e4f9d975299c27154f7dc6d46147d39d3041a3594ff0fb62b0559d3",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.R1.H3.R1.H4.R1.lean",
+        "parent_blob": "e0103ca9b62a2fb2b5f076b6660f7f22b99aa85b",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1_H3_R1_H4_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1_H3_R1_H4_R1.H1"
       }
     ],
-    "147-rank-one": [
+    "first-singleton-page": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.R1.H2.R1.H1.lean",
-        "sha256": "de564650ea0d9a86706197be04a9c196e30d7806f04fbcb07d5e3ff0d03fc00e",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.R1.H2.R1.lean",
-        "parent_blob": "60763c3621abedeeede4114e916e9c6fbd11edde",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.R1.H3.R1.H4.R1.H1.R1.H1.lean",
+        "sha256": "939d8c052d4e23efb10b3ec6701cceaefe0d2debb0fd1c8b16355ea1747a6b88",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.R1.H3.R1.H4.R1.H1.R1.lean",
+        "parent_blob": "5ae62befa41bc6f5fa2be413a9e0efec76ba3ec5",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H2_R1_H1_R1_H2_R1_H2_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1_H3_R1_H4_R1_H1_R1.H1"
       }
     ],
-    "147-rank-two": [
+    "second-high-only-window": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.R1.H2.R1.H2.lean",
-        "sha256": "6268f711e1e1cc41a37eaf3d3c88f6adb9ecb3e6bcea08586292d011e4b8905c",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.R1.H2.R1.lean",
-        "parent_blob": "60763c3621abedeeede4114e916e9c6fbd11edde",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.R1.H3.R1.H2.lean",
+        "sha256": "24d276736c9df1437ce1b8ae47d2bb766f5b59fcdd414be6bd687dea2ee3a487",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "51e657fd877c18cff5f3ea5f77071dded29ed3c8",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H2_R1_H1_R1_H2_R1_H2_R1.H2"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1_H3_R1.H2"
+      }
+    ],
+    "last-six-prime-half": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.lean",
+        "sha256": "17a7ea3057e0874df32c6b85f228b3d3566015a61f80bb07219d6974867c85de",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H4.R1.lean",
+        "parent_blob": "576311d45513fe327a64e8c4b942d9ac5cb1f8f0",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H4_R1.H3"
       }
     ]
   },
@@ -58,5 +68,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "two-separated-swap-ranks"
+  "verification_series": "split-singleton-coverage-page"
 }
