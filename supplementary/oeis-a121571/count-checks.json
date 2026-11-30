@@ -3,14 +3,164 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r85-window3-first1024-shared-omission-rank-and-window": [
+    "r88-q4-mask18-positive-split-scoped-iff-v2-transplanted": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean",
-        "sha256": "a61edf5ef348c2034fdf51a161a92209cdb7e257a53dadc3c948e4764eefce96",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "4bb0d4902ae6d2189a5bda55a5208c2f101cc1a8",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.lean",
+        "sha256": "fd62925b88b6b112300f8155790d21a564448d6be3270b4ae8e0af67e6472637",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.lean",
+        "parent_blob": "8b7b1936c4118cddab7c25828288f480e702d0c0",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1.H2"
+      }
+    ],
+    "r88-q4-mask18-negative-largest-split-v2-repinned-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H3.R1.lean",
+        "sha256": "de58f55c4d5b5c52b1e764ede1b05107a9ae2566a846dbcc64f6de6b559d20b9",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.lean",
+        "parent_blob": "bc03ce69d2b2cce79428fe9387a1c551077f5199",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H3_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1.H3"
+      }
+    ],
+    "r88-q4-mask18-negative-offsets-20-30-v2-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H3.R1.H4.R1.lean",
+        "sha256": "f2d68695a9444f6b840ff5b3dac3c6f3225ba0749d73205024ede6d5a0208cb2",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H3.R1.lean",
+        "parent_blob": "a7a688dd588d37fdc31e53b625ee3047e9387aa4",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H3_R1_H4_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H3_R1.H4"
+      }
+    ],
+    "r88-q4-mask18-negative-largest-offset-29-active-demand-v3-transplanted": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H3.R1.H4.R1.H4.lean",
+        "sha256": "8a94d2892140ff7016a01ef4abede9199fc84abe646597e3d2c5fcd6407ee8c6",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H3.R1.H4.R1.lean",
+        "parent_blob": "023181e3dce5be50c02f731ad68c1119c9c7d4b5",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1_H2_R1_H1_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H3_R1_H4_R1.H4"
+      }
+    ],
+    "r88-q4-mask18-positive-classifier-widen-endpoint-v3-transplanted": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H2.lean",
+        "sha256": "5f80f59114cdf0ff8e0e213ccc69c9d10353056c4afe1023d6ebb57453fcc42c",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.lean",
+        "parent_blob": "bc03ce69d2b2cce79428fe9387a1c551077f5199",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1.H2"
+      }
+    ],
+    "r88-q4-mask18-positive-selector-v1-repinned-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H1.R1.lean",
+        "sha256": "ddae737f8be1b341132090e75e69334820271d8d2f2040ff2f3fa326b6a444b9",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.lean",
+        "parent_blob": "bc03ce69d2b2cce79428fe9387a1c551077f5199",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1.H1"
+      }
+    ],
+    "r88-q4-mask18-positive-bank-four-slices-v2-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H1.R1.H1.R1.lean",
+        "sha256": "5f16d30c1dc5ce00b0cfd1045c0c8e9bd1af100b187ff2a51d37ec4e4c5d1ac7",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H1.R1.lean",
+        "parent_blob": "603036b689818b8877b5fc29ccaa0df3f183ddab",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H1_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H1_R1.H1"
+      }
+    ],
+    "r88-q4-mask18-positive-bank-slice-1-selector-v2-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean",
+        "sha256": "1153cc2d10cf1e2d9d58da8158e7b25d8aa5d57590c164ed201657e74860e171",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "7eff7067267a1b65ea5a1b5c80ccdbd81ad3981b",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H1_R1_H1_R1.H1"
+      }
+    ],
+    "r88-q4-mask18-positive-bank-slice-1-explicit-v2-transplanted": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.lean",
+        "sha256": "4a5b751a42579dc2621d79f20979d8eaa09178e3e4a6b32512fe1b1d6cdd1320",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "61eec1710ab86835dbc565f06e4d1a9fe1532a34",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.H2"
+      }
+    ],
+    "r88-q4-mask19-positive-split-scoped-iff-v2-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.lean",
+        "sha256": "4558db40c0c43903c4dc9035419451a48e337c5b8d38e6a96d37b1d6783c8ff9",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.lean",
+        "parent_blob": "8b7b1936c4118cddab7c25828288f480e702d0c0",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1.H3"
+      }
+    ],
+    "r88-q4-mask19-positive-classifier-v1-repinned-transplanted": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H2.lean",
+        "sha256": "25417b9fdd5e8ac1ea11bb2570dc32e9232b6aee104213c8307430a17b4d341b",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.lean",
+        "parent_blob": "f1780a4a0d84f3c936a7f3ff7a3fc817b26ce3a5",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1.H2"
+      }
+    ],
+    "r88-q4-mask19-positive-selector-v1-repinned-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.lean",
+        "sha256": "6e77602ac92c3685193c5e07515e4813e2642f3fe3ea05c9f19fe68bae53bc01",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.lean",
+        "parent_blob": "f1780a4a0d84f3c936a7f3ff7a3fc817b26ce3a5",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1.H1"
+      }
+    ],
+    "r88-q4-mask19-positive-bank-four-slices-v2-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.H1.R1.lean",
+        "sha256": "6b126f8d4ed900c4251c4ae3068b47265c8635256d7972accd6ee624c1eae28b",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.lean",
+        "parent_blob": "7b882f6606b1b6ae88f59c57ff4cf65fa0046e16",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1_H1_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1_H1_R1.H1"
+      }
+    ],
+    "r88-q4-mask19-positive-bank-slice-1-selector-v2-transplanted": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.lean",
+        "sha256": "41d19dace73d28aa5e43b0f08b142f47f656fa1bfe13fc8d491d83a61765b6f4",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "0eb8db10d36e7d462799ec18bf02d500fe13204b",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1_H1_R1_H1_R1.H1"
+      }
+    ],
+    "r88-q4-mask19-positive-bank-slice-1-explicit-v2-transplanted": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H2.lean",
+        "sha256": "d8973f77cd9ff6d3bbc35c06f5a513f16f285b59f3a5066184628d5255df1c00",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "de555fbb67f7cd84c886c14e77d90894d23e3e7b",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1.H2"
+      }
+    ],
+    "r88-q4-mask19-positive-bank-slice-1-bank-v2-transplanted": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.lean",
+        "sha256": "f99ca6b300227f2368504917145903fe7df103a92cc6a48b5695e4fd4da29cba",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H1.R1.H1.R1.H4.R1.H3.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "de555fbb67f7cd84c886c14e77d90894d23e3e7b",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H1_R1_H1_R1_H4_R1_H3_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1.H1"
       }
     ]
   },
@@ -38,5 +188,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "recheck-corrected-five-prime-window"
+  "verification_series": "check-two-mask-parents-for-remainder-88"
 }
