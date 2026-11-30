@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -26,30 +27,102 @@ SCOPE = re.compile(r"^(namespace|section|end) ([A-Za-z0-9_.]+)\s*$")
 SCOPED_OPTION = re.compile(r"^set_option .* in\s*$")
 COMPILER_ERROR = re.compile(r":\d+:\d+: error:|(?:^|\s)error:", re.IGNORECASE)
 
-# Take a final snapshot from within the service. An OOM may terminate this
-# shell first, in which case the transient unit's Result is the evidence.
-SERVICE_COMMAND = r'''
-"$@"
-status=$?
-while IFS=: read -r hierarchy controllers membership; do
-  if [ "$hierarchy" = 0 ]; then
-    group="/sys/fs/cgroup$membership"
-    for metric in memory.max memory.peak memory.swap.peak; do
-      if [ -r "$group/$metric" ]; then
-        read -r value < "$group/$metric"
-        printf 'NOE_CGROUP %s %s\n' "$metric" "$value"
-      fi
-    done
-    if [ -r "$group/memory.events" ]; then
-      while read -r kind value; do
-        printf 'NOE_CGROUP %s %s\n' "$kind" "$value"
-      done < "$group/memory.events"
-    fi
-    break
-  fi
-done < /proc/self/cgroup
-exit "$status"
-'''
+WORKER_MARKER = "NOE_SERVICE_WORKER "
+CGROUP_ROOT = Path("/sys/fs/cgroup")
+PAGE_SIZE = os.sysconf("SC_PAGE_SIZE")
+
+
+def cgroup_path(membership=Path("/proc/self/cgroup"), root=CGROUP_ROOT):
+    for line in membership.read_text().splitlines():
+        if line.startswith("0::/"):
+            path = (root / line[4:]).resolve()
+            if root.resolve() in path.parents:
+                return path
+    raise ValueError("no non-root cgroup v2 membership")
+
+
+def cgroup_snapshot(group):
+    metrics = {}
+    for metric in ("memory.max", "memory.swap.max", "memory.peak", "memory.swap.peak"):
+        try:
+            value = (group / metric).read_text().strip()
+            metrics[metric] = int(value) if value.isdecimal() else value
+        except OSError:
+            continue
+    try:
+        for line in (group / "memory.events").read_text().splitlines():
+            key, value = line.split()
+            metrics[key] = int(value)
+    except OSError:
+        pass
+    return metrics
+
+
+def valid_cap(metrics):
+    cap = metrics.get("memory.max")
+    return (type(cap) is int and abs(cap - MEMORY_MAX) < PAGE_SIZE
+            and type(metrics.get("memory.swap.max")) is int and metrics["memory.swap.max"] == 0)
+
+
+def worker_arguments(command):
+    if (len(command) == 3 and command[:2] == ["lake", "build"]
+            and re.fullmatch(r"OMAReductions\.R_[A-Za-z0-9_]+", command[2])):
+        return True
+    return (len(command) == 4 and command[:3] == ["lake", "env", "lean"]
+            and Path(command[3]).is_absolute()
+            and re.fullmatch(r"Probe[0-9]{2}\.lean", Path(command[3]).name)
+            and Path(command[3]).is_file())
+
+
+def service_worker(argv):
+    timeout, nonce, sequence, *command = argv
+    if (not timeout.isdecimal() or not 0 < int(timeout) <= 1200
+            or not re.fullmatch(r"[0-9a-f]{32}", nonce)
+            or not re.fullmatch(r"parent|[0-9]+", sequence)
+            or not worker_arguments(command)):
+        raise ValueError("invalid diagnostic worker arguments")
+    group = cgroup_path()
+    initial = cgroup_snapshot(group)
+    if not valid_cap(initial):
+        raise ValueError("diagnostic worker has the wrong memory or swap cap")
+
+    def marker(event, metrics, **extra):
+        print("\n" + WORKER_MARKER + json.dumps(dict(event=event, nonce=nonce, sequence=sequence,
+                                            cgroup=metrics, **extra)), flush=True)
+
+    marker("begin", initial)
+    result = subprocess.run(["/usr/bin/timeout", timeout, *command], check=False)
+    marker("complete", cgroup_snapshot(group), child_returncode=result.returncode)
+    return result.returncode if result.returncode >= 0 else 128 - result.returncode
+
+
+def classify_probe(markers, result, properties, errors):
+    unit_result = properties.get("Result")
+    if not markers or markers[0].get("event") != "begin":
+        return "infrastructure"
+    initial = markers[0].get("cgroup")
+    if not isinstance(initial, dict) or not valid_cap(initial):
+        return "infrastructure"
+    if len(markers) == 1:
+        return "oom" if unit_result == "oom-kill" else "infrastructure"
+    if len(markers) != 2 or markers[1].get("event") != "complete":
+        return "infrastructure"
+    metrics = markers[1].get("cgroup")
+    if not isinstance(metrics, dict) or not valid_cap(metrics):
+        return "infrastructure"
+    if (unit_result == "oom-kill"
+            or any(type(metrics.get(key)) is int and metrics[key] > initial.get(key, 0)
+                   for key in ("oom_kill", "oom_group_kill"))):
+        return "oom"
+    rc = markers[1].get("child_returncode")
+    if type(rc) is not int or result != (rc if rc >= 0 else 128 - rc):
+        return "infrastructure"
+    if rc == 124 or unit_result == "timeout":
+        return "timeout"
+    if rc == 0:
+        peak = metrics.get("memory.peak")
+        return "passed" if type(peak) is int and peak > 0 and unit_result in (None, "success") else "infrastructure"
+    return "compiler_error" if errors else "infrastructure"
 
 
 def emit(**record):
@@ -124,7 +197,8 @@ def stage_dependencies(fc):
 
 
 def run_capped(fc, stage, command, timeout, sequence):
-    unit = f"noe-lower-profile-{os.getpid()}-{sequence}.service"
+    nonce = secrets.token_hex(16)
+    unit = f"noe-lower-profile-{os.getpid()}-{sequence}-{nonce[:8]}.service"
     environment = [f"--setenv={name}={os.environ[name]}"
                    for name in ("PATH", "ELAN_HOME", "HOME", "OMA_FC") if name in os.environ]
     service = [
@@ -133,13 +207,14 @@ def run_capped(fc, stage, command, timeout, sequence):
         "--property=MemoryAccounting=yes", f"--property=MemoryMax={MEMORY_MAX}",
         "--property=MemorySwapMax=0", f"--property=RuntimeMaxSec={timeout + 15}",
         *environment,
-        "/bin/bash", "-c", SERVICE_COMMAND, "noe-diagnostic", "timeout", str(timeout), *command,
+        "/usr/bin/python3", "-I", str(Path(__file__).resolve()), "--service-worker",
+        str(timeout), nonce, str(sequence), *command,
     ]
     start = time.monotonic()
     emit(event="begin", stage=stage, sequence=sequence, source_sha256=SOURCE_SHA)
     errors = []
     tail = []
-    kernel = {}
+    markers = []
     with tempfile.TemporaryFile() as output:
         result = subprocess.run(service, stdout=output, stderr=subprocess.STDOUT, check=False)
         output.seek(0)
@@ -147,11 +222,14 @@ def run_capped(fc, stage, command, timeout, sequence):
             line = raw.decode("utf-8", errors="replace").strip()
             if not line:
                 continue
-            if line.startswith("NOE_CGROUP "):
-                fields = line.split()
-                if len(fields) == 3:
-                    _, key, value = fields
-                    kernel[key] = int(value) if value.isdecimal() else value
+            if line.startswith(WORKER_MARKER):
+                try:
+                    record = json.loads(line[len(WORKER_MARKER):])
+                    if (isinstance(record, dict) and record.get("nonce") == nonce
+                            and record.get("sequence") == str(sequence)):
+                        markers.append(record)
+                except json.JSONDecodeError:
+                    pass
             else:
                 if len(errors) < 5 and COMPILER_ERROR.search(line):
                     errors.append(line[:800])
@@ -164,25 +242,21 @@ def run_capped(fc, stage, command, timeout, sequence):
                           text=True, check=False)
     properties = dict(line.split("=", 1) for line in show.stdout.splitlines() if "=" in line)
     unit_result = properties.get("Result")
-    peak = kernel.get("memory.peak")
+    kernel = markers[-1].get("cgroup", {}) if markers else {}
+    if not isinstance(kernel, dict):
+        kernel = {}
+    # Begin-time memory is not the probe's peak if the OOM killed the worker.
+    peak = kernel.get("memory.peak") if len(markers) == 2 else None
     if not isinstance(peak, int):
         value = properties.get("MemoryPeak", "")
         peak = int(value) if value.isdecimal() else None
-    # An OOM is a resource outcome regardless of Lean's exit status.
-    if unit_result == "oom-kill" or kernel.get("oom_kill", 0) or kernel.get("oom_group_kill", 0):
-        outcome = "oom"
-    elif result.returncode == 124 or unit_result == "timeout":
-        outcome = "timeout"
-    elif result.returncode == 0:
-        outcome = "passed"
-    elif errors:
-        outcome = "compiler_error"
-    else:
-        outcome = "infrastructure"
+    outcome = classify_probe(markers, result.returncode, properties, errors)
     result_doc = dict(event="end", stage=stage, sequence=sequence, outcome=outcome,
                       seconds=round(time.monotonic() - start, 3), systemd_result=unit_result,
                       returncode=result.returncode, memory_peak_bytes=peak,
                       cgroup=kernel, unit_properties=properties, first_compiler_errors=errors,
+                      worker_events=[marker.get("event") for marker in markers],
+                      child_returncode=markers[-1].get("child_returncode") if markers else None,
                       output_tail=tail, source_sha256=SOURCE_SHA)
     emit(**result_doc)
     return outcome
@@ -260,4 +334,11 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--service-worker"]:
+        try:
+            sys.exit(service_worker(sys.argv[2:]))
+        except (ValueError, OSError) as exc:
+            print(f"Diagnostic worker: {exc}", file=sys.stderr, flush=True)
+            sys.exit(125)
     sys.exit(main())
+
