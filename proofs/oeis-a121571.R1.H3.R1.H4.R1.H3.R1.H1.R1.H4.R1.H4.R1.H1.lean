@@ -1051,7 +1051,7 @@ theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1.H1 :=
       calc
         (t.map v).sum = ((t.map v).sum + 2)-2 := (Nat.add_sub_cancel _ _).symm
         _ = q-2 := congrArg (·-2) total.symm
-  · exact (Sparse148Class67.class67 q (lt_trans hi (by decide))).trans (highCut q hi)
+  · exact (Sparse148Class67.class67 q hi).trans (highCut q hi)
 
 
 end Sparse148Classify

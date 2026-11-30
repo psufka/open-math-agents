@@ -3,34 +3,14 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "88-coverage-range-4": [
+    "148-exact-endpoint": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.lean",
-        "sha256": "6c6337c316d1bea50546830c6683a8acc7401a8fcd7435d9038c0c966ba983be",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.lean",
-        "parent_blob": "19f438b37faddd98e8fa304b3525112080fabb4b",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H4_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1.H4"
-      }
-    ],
-    "88-coverage-group-1": [
-      {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.H1.R1.lean",
-        "sha256": "38e139b879b2a3c8323dedbf86253e335af4fb9f2697a6ba1c0a25b90065ef02",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.lean",
-        "parent_blob": "a1fcb8f6e7fee1c4a76d73cac6e1a25cd06ce1d0",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H4_R1_H1_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H4_R1.H1"
-      }
-    ],
-    "88-coverage-tile-3": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.H1.R1.H3.lean",
-        "sha256": "3208e6bfa61c2f2bb1bf8d5865479f64b7c18e0a7a8b1fbbf89dd3a7554e1fcb",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.H1.R1.lean",
-        "parent_blob": "1aa7207f00f82becba1a7a5a8e7ca214061b91c3",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H1.lean",
+        "sha256": "7416783c9f7a4f5a09e71634890264d9dbed3297d3591eef93f792341bdcfbe5",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean",
+        "parent_blob": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H4_R1_H1_R1.H3"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1.H1"
       }
     ]
   },
@@ -58,5 +38,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "seven-prime-coverage-pilot-4"
+  "verification_series": "last-three-prime-endpoint"
 }
