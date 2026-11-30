@@ -32,7 +32,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_
   unfold H3 at large
   unfold H4 at eight
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R1.H2
-  intro q has
+  intro v q has
   rintro ⟨k,upper,l,hl,h,hh,sum⟩
   by_cases zero : k=0
   · subst k
@@ -41,7 +41,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_
     simp only [ln,hn,List.map_nil,List.sum_nil,Nat.add_zero] at sum
     have flag := List.contains_iff_mem.mpr has
     rw [sum,differentBase] at flag
-    contradiction
+    exact Bool.noConfusion flag
   by_cases h3 : k≤3
   · exact small q has k (by omega) h3 ⟨l,hl,h,hh,sum⟩
   by_cases h5 : k≤5
