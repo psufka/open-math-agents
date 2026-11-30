@@ -3,14 +3,14 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r81-full-cover-09-exceptions": [
+    "r85-window3-remaining15360-shared-omission-rank-and-window": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H4.R1.H3.R1.H2.lean",
-        "sha256": "f1b75ec488d33a8e0a1c44482df552be03221da59fcc76093d475bd0a7fb5a60",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H4.R1.H3.R1.lean",
-        "parent_blob": "73597119635f4357f5d801f03845dddb875b816a",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.H2.lean",
+        "sha256": "041aeda09b29245cf029dea8a4211e388de762a788d0c6f5125b190ee7169f73",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
+        "parent_blob": "4bb0d4902ae6d2189a5bda55a5208c2f101cc1a8",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H4_R1_H3_R1.H2"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1_H2_R1_H1_R1.H2"
       }
     ]
   },
@@ -38,5 +38,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "recheck-correct-prime-table-for-rank65-witnesses"
+  "verification_series": "finish-16384-positions-with-reused-five-prime-sums"
 }
