@@ -1,0 +1,672 @@
+import OMAReductions.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H3_R1_H2_R1
+import Mathlib
+import Mathlib.Tactic.Eval
+
+namespace FourthRep
+open Finset
+
+abbrev B : ℕ := 340250525752
+
+def primes (n : ℕ) : Finset ℕ := (range n).filter (fun p => 7 ≤ p ∧ p.Prime)
+def offsets : Finset ℕ := {0,16,81,97,625,641,706,722}
+def weight (p : ℕ) : ℕ := p^4/240
+
+def BRep (m : ℕ) : Prop :=
+  ∃ s : Finset ℕ, (∀ p ∈ s, p.Prime) ∧ m = ∑ p ∈ s, p^4
+
+def Reach (k q : ℕ) : Prop :=
+  ∃ s ⊆ primes 764, s.card=k ∧ (∑ p ∈ s, weight p) = q
+
+theorem minimum_sum (A T : Finset ℕ) (w : ℕ → ℕ) (cap : ℕ)
+    (left : ∀ a ∈ A, w a ≤ cap) (right : ∀ t ∈ T \ A, cap ≤ w t)
+    (card : A.card ≤ T.card) : (∑ a ∈ A, w a) ≤ ∑ t ∈ T, w t := by
+  have ac := card_sdiff_add_card_inter A T
+  have tc := card_sdiff_add_card_inter T A
+  rw [inter_comm T A] at tc
+  have diff : (A\T).card ≤ (T\A).card := by omega
+  have l : (∑ a ∈ A\T, w a) ≤ (A\T).card * cap := by
+    calc
+      _ ≤ ∑ _a ∈ A\T, cap := sum_le_sum (fun a ha => left a (mem_sdiff.mp ha).1)
+      _ = _ := by simp
+  have r : (T\A).card * cap ≤ ∑ t ∈ T\A, w t := by
+    calc
+      _ = ∑ _t ∈ T\A, cap := by simp
+      _ ≤ _ := sum_le_sum right
+  have a := sum_sdiff (f:=w) (inter_subset_left (s₁:=A) (s₂:=T))
+  have t := sum_sdiff (f:=w) (inter_subset_left (s₁:=T) (s₂:=A))
+  rw [sdiff_inter_self_left] at a t
+  rw [inter_comm T A] at t
+  have dc := Nat.mul_le_mul_right cap diff
+  omega
+
+private def countVal (p : ℕ) := if 7 ≤ p ∧ p.Prime then 1 else 0
+private def powVal (p : ℕ) := if 7 ≤ p ∧ p.Prime then p^4 else 0
+
+
+private theorem chunk0 : (∑ i ∈ range 16, countVal (0+i))=3 ∧ (∑ i ∈ range 16, powVal (0+i))=45603 := by decide +kernel
+
+private theorem front16 : (∑ i ∈ range 16, countVal i)=3 ∧ (∑ i ∈ range 16, powVal i)=45603 := by simpa using chunk0
+
+private theorem chunk16 : (∑ i ∈ range 16, countVal (16+i))=5 ∧ (∑ i ∈ range 16, powVal (16+i))=2124485 := by decide +kernel
+
+private theorem front32 : (∑ i ∈ range 32, countVal i)=8 ∧ (∑ i ∈ range 32, powVal i)=2170088 := by
+  change (∑ i ∈ range (16+16), countVal i)=8 ∧ (∑ i ∈ range (16+16), powVal i)=2170088
+  rw [sum_range_add,sum_range_add,front16.1,front16.2,chunk16.1,chunk16.2]
+  decide
+
+private theorem chunk32 : (∑ i ∈ range 16, countVal (32+i))=4 ∧ (∑ i ∈ range 16, powVal (32+i))=12998404 := by decide +kernel
+
+private theorem front48 : (∑ i ∈ range 48, countVal i)=12 ∧ (∑ i ∈ range 48, powVal i)=15168492 := by
+  change (∑ i ∈ range (32+16), countVal i)=12 ∧ (∑ i ∈ range (32+16), powVal i)=15168492
+  rw [sum_range_add,sum_range_add,front32.1,front32.2,chunk32.1,chunk32.2]
+  decide
+
+private theorem chunk48 : (∑ i ∈ range 16, countVal (48+i))=3 ∧ (∑ i ∈ range 16, powVal (48+i))=33853683 := by decide +kernel
+
+private theorem front64 : (∑ i ∈ range 64, countVal i)=15 ∧ (∑ i ∈ range 64, powVal i)=49022175 := by
+  change (∑ i ∈ range (48+16), countVal i)=15 ∧ (∑ i ∈ range (48+16), powVal i)=49022175
+  rw [sum_range_add,sum_range_add,front48.1,front48.2,chunk48.1,chunk48.2]
+  decide
+
+private theorem chunk64 : (∑ i ∈ range 16, countVal (64+i))=4 ∧ (∑ i ∈ range 16, powVal (64+i))=112911124 := by decide +kernel
+
+private theorem front80 : (∑ i ∈ range 80, countVal i)=19 ∧ (∑ i ∈ range 80, powVal i)=161933299 := by
+  change (∑ i ∈ range (64+16), countVal i)=19 ∧ (∑ i ∈ range (64+16), powVal i)=161933299
+  rw [sum_range_add,sum_range_add,front64.1,front64.2,chunk64.1,chunk64.2]
+  decide
+
+private theorem chunk80 : (∑ i ∈ range 16, countVal (80+i))=2 ∧ (∑ i ∈ range 16, powVal (80+i))=110200562 := by decide +kernel
+
+private theorem front96 : (∑ i ∈ range 96, countVal i)=21 ∧ (∑ i ∈ range 96, powVal i)=272133861 := by
+  change (∑ i ∈ range (80+16), countVal i)=21 ∧ (∑ i ∈ range (80+16), powVal i)=272133861
+  rw [sum_range_add,sum_range_add,front80.1,front80.2,chunk80.1,chunk80.2]
+  decide
+
+private theorem chunk96 : (∑ i ∈ range 16, countVal (96+i))=5 ∧ (∑ i ∈ range 16, powVal (96+i))=577378325 := by decide +kernel
+
+private theorem front112 : (∑ i ∈ range 112, countVal i)=26 ∧ (∑ i ∈ range 112, powVal i)=849512186 := by
+  change (∑ i ∈ range (96+16), countVal i)=26 ∧ (∑ i ∈ range (96+16), powVal i)=849512186
+  rw [sum_range_add,sum_range_add,front96.1,front96.2,chunk96.1,chunk96.2]
+  decide
+
+private theorem chunk112 : (∑ i ∈ range 16, countVal (112+i))=2 ∧ (∑ i ∈ range 16, powVal (112+i))=423192002 := by decide +kernel
+
+private theorem front128 : (∑ i ∈ range 128, countVal i)=28 ∧ (∑ i ∈ range 128, powVal i)=1272704188 := by
+  change (∑ i ∈ range (112+16), countVal i)=28 ∧ (∑ i ∈ range (112+16), powVal i)=1272704188
+  rw [sum_range_add,sum_range_add,front112.1,front112.2,chunk112.1,chunk112.2]
+  decide
+
+private theorem chunk128 : (∑ i ∈ range 16, countVal (128+i))=3 ∧ (∑ i ∈ range 16, powVal (128+i))=1020076323 := by decide +kernel
+
+private theorem front144 : (∑ i ∈ range 144, countVal i)=31 ∧ (∑ i ∈ range 144, powVal i)=2292780511 := by
+  change (∑ i ∈ range (128+16), countVal i)=31 ∧ (∑ i ∈ range (128+16), powVal i)=2292780511
+  rw [sum_range_add,sum_range_add,front128.1,front128.2,chunk128.1,chunk128.2]
+  decide
+
+private theorem chunk144 : (∑ i ∈ range 16, countVal (144+i))=3 ∧ (∑ i ∈ range 16, powVal (144+i))=1620343203 := by decide +kernel
+
+private theorem front160 : (∑ i ∈ range 160, countVal i)=34 ∧ (∑ i ∈ range 160, powVal i)=3913123714 := by
+  change (∑ i ∈ range (144+16), countVal i)=34 ∧ (∑ i ∈ range (144+16), powVal i)=3913123714
+  rw [sum_range_add,sum_range_add,front144.1,front144.2,chunk144.1,chunk144.2]
+  decide
+
+private theorem chunk160 : (∑ i ∈ range 16, countVal (160+i))=3 ∧ (∑ i ∈ range 16, powVal (160+i))=2379453123 := by decide +kernel
+
+private theorem front176 : (∑ i ∈ range 176, countVal i)=37 ∧ (∑ i ∈ range 176, powVal i)=6292576837 := by
+  change (∑ i ∈ range (160+16), countVal i)=37 ∧ (∑ i ∈ range (160+16), powVal i)=6292576837
+  rw [sum_range_add,sum_range_add,front160.1,front160.2,chunk160.1,chunk160.2]
+  decide
+
+private theorem chunk176 : (∑ i ∈ range 16, countVal (176+i))=3 ∧ (∑ i ∈ range 16, powVal (176+i))=3430772163 := by decide +kernel
+
+private theorem front192 : (∑ i ∈ range 192, countVal i)=40 ∧ (∑ i ∈ range 192, powVal i)=9723349000 := by
+  change (∑ i ∈ range (176+16), countVal i)=40 ∧ (∑ i ∈ range (176+16), powVal i)=9723349000
+  rw [sum_range_add,sum_range_add,front176.1,front176.2,chunk176.1,chunk176.2]
+  decide
+
+private theorem chunk192 : (∑ i ∈ range 16, countVal (192+i))=3 ∧ (∑ i ∈ range 16, powVal (192+i))=4461865683 := by decide +kernel
+
+private theorem front208 : (∑ i ∈ range 208, countVal i)=43 ∧ (∑ i ∈ range 208, powVal i)=14185214683 := by
+  change (∑ i ∈ range (192+16), countVal i)=43 ∧ (∑ i ∈ range (192+16), powVal i)=14185214683
+  rw [sum_range_add,sum_range_add,front192.1,front192.2,chunk192.1,chunk192.2]
+  decide
+
+private theorem chunk208 : (∑ i ∈ range 16, countVal (208+i))=2 ∧ (∑ i ∈ range 16, powVal (208+i))=4455092882 := by decide +kernel
+
+private theorem front224 : (∑ i ∈ range 224, countVal i)=45 ∧ (∑ i ∈ range 224, powVal i)=18640307565 := by
+  change (∑ i ∈ range (208+16), countVal i)=45 ∧ (∑ i ∈ range (208+16), powVal i)=18640307565
+  rw [sum_range_add,sum_range_add,front208.1,front208.2,chunk208.1,chunk208.2]
+  decide
+
+private theorem chunk224 : (∑ i ∈ range 16, countVal (224+i))=4 ∧ (∑ i ∈ range 16, powVal (224+i))=11615400484 := by decide +kernel
+
+private theorem front240 : (∑ i ∈ range 240, countVal i)=49 ∧ (∑ i ∈ range 240, powVal i)=30255708049 := by
+  change (∑ i ∈ range (224+16), countVal i)=49 ∧ (∑ i ∈ range (224+16), powVal i)=30255708049
+  rw [sum_range_add,sum_range_add,front224.1,front224.2,chunk224.1,chunk224.2]
+  decide
+
+private theorem chunk240 : (∑ i ∈ range 16, countVal (240+i))=2 ∧ (∑ i ∈ range 16, powVal (240+i))=7342528562 := by decide +kernel
+
+private theorem front256 : (∑ i ∈ range 256, countVal i)=51 ∧ (∑ i ∈ range 256, powVal i)=37598236611 := by
+  change (∑ i ∈ range (240+16), countVal i)=51 ∧ (∑ i ∈ range (240+16), powVal i)=37598236611
+  rw [sum_range_add,sum_range_add,front240.1,front240.2,chunk240.1,chunk240.2]
+  decide
+
+private theorem chunk256 : (∑ i ∈ range 16, countVal (256+i))=4 ∧ (∑ i ∈ range 16, powVal (256+i))=19776515764 := by decide +kernel
+
+private theorem front272 : (∑ i ∈ range 272, countVal i)=55 ∧ (∑ i ∈ range 272, powVal i)=57374752375 := by
+  change (∑ i ∈ range (256+16), countVal i)=55 ∧ (∑ i ∈ range (256+16), powVal i)=57374752375
+  rw [sum_range_add,sum_range_add,front256.1,front256.2,chunk256.1,chunk256.2]
+  decide
+
+private theorem chunk272 : (∑ i ∈ range 16, countVal (272+i))=3 ∧ (∑ i ∈ range 16, powVal (272+i))=18536426883 := by decide +kernel
+
+private theorem front288 : (∑ i ∈ range 288, countVal i)=58 ∧ (∑ i ∈ range 288, powVal i)=75911179258 := by
+  change (∑ i ∈ range (272+16), countVal i)=58 ∧ (∑ i ∈ range (272+16), powVal i)=75911179258
+  rw [sum_range_add,sum_range_add,front272.1,front272.2,chunk272.1,chunk272.2]
+  decide
+
+private theorem chunk288 : (∑ i ∈ range 16, countVal (288+i))=1 ∧ (∑ i ∈ range 16, powVal (288+i))=7370050801 := by decide +kernel
+
+private theorem front304 : (∑ i ∈ range 304, countVal i)=59 ∧ (∑ i ∈ range 304, powVal i)=83281230059 := by
+  change (∑ i ∈ range (288+16), countVal i)=59 ∧ (∑ i ∈ range (288+16), powVal i)=83281230059
+  rw [sum_range_add,sum_range_add,front288.1,front288.2,chunk288.1,chunk288.2]
+  decide
+
+private theorem chunk304 : (∑ i ∈ range 16, countVal (304+i))=4 ∧ (∑ i ∈ range 16, powVal (304+i))=37933789924 := by decide +kernel
+
+private theorem front320 : (∑ i ∈ range 320, countVal i)=63 ∧ (∑ i ∈ range 320, powVal i)=121215019983 := by
+  change (∑ i ∈ range (304+16), countVal i)=63 ∧ (∑ i ∈ range (304+16), powVal i)=121215019983
+  rw [sum_range_add,sum_range_add,front304.1,front304.2,chunk304.1,chunk304.2]
+  decide
+
+private theorem chunk320 : (∑ i ∈ range 16, countVal (320+i))=1 ∧ (∑ i ∈ range 16, powVal (320+i))=12003612721 := by decide +kernel
+
+private theorem front336 : (∑ i ∈ range 336, countVal i)=64 ∧ (∑ i ∈ range 336, powVal i)=133218632704 := by
+  change (∑ i ∈ range (320+16), countVal i)=64 ∧ (∑ i ∈ range (320+16), powVal i)=133218632704
+  rw [sum_range_add,sum_range_add,front320.1,front320.2,chunk320.1,chunk320.2]
+  decide
+
+private theorem chunk336 : (∑ i ∈ range 16, countVal (336+i))=3 ∧ (∑ i ∈ range 16, powVal (336+i))=42231728643 := by decide +kernel
+
+private theorem front352 : (∑ i ∈ range 352, countVal i)=67 ∧ (∑ i ∈ range 352, powVal i)=175450361347 := by
+  change (∑ i ∈ range (336+16), countVal i)=67 ∧ (∑ i ∈ range (336+16), powVal i)=175450361347
+  rw [sum_range_add,sum_range_add,front336.1,front336.2,chunk336.1,chunk336.2]
+  decide
+
+private theorem chunk352 : (∑ i ∈ range 16, countVal (352+i))=3 ∧ (∑ i ∈ range 16, powVal (352+i))=50278841763 := by decide +kernel
+
+private theorem front368 : (∑ i ∈ range 368, countVal i)=70 ∧ (∑ i ∈ range 368, powVal i)=225729203110 := by
+  change (∑ i ∈ range (352+16), countVal i)=70 ∧ (∑ i ∈ range (352+16), powVal i)=225729203110
+  rw [sum_range_add,sum_range_add,front352.1,front352.2,chunk352.1,chunk352.2]
+  decide
+
+private theorem chunk368 : (∑ i ∈ range 16, countVal (368+i))=3 ∧ (∑ i ∈ range 16, powVal (368+i))=61507278243 := by decide +kernel
+
+private theorem front384 : (∑ i ∈ range 384, countVal i)=73 ∧ (∑ i ∈ range 384, powVal i)=287236481353 := by
+  change (∑ i ∈ range (368+16), countVal i)=73 ∧ (∑ i ∈ range (368+16), powVal i)=287236481353
+  rw [sum_range_add,sum_range_add,front368.1,front368.2,chunk368.1,chunk368.2]
+  decide
+
+private theorem chunk384 : (∑ i ∈ range 16, countVal (384+i))=2 ∧ (∑ i ∈ range 16, powVal (384+i))=47738641922 := by decide +kernel
+
+private theorem front400 : (∑ i ∈ range 400, countVal i)=75 ∧ (∑ i ∈ range 400, powVal i)=334975123275 := by
+  change (∑ i ∈ range (384+16), countVal i)=75 ∧ (∑ i ∈ range (384+16), powVal i)=334975123275
+  rw [sum_range_add,sum_range_add,front384.1,front384.2,chunk384.1,chunk384.2]
+  decide
+
+private theorem chunk400 : (∑ i ∈ range 2, countVal (400+i))=1 ∧ (∑ i ∈ range 2, powVal (400+i))=25856961601 := by decide +kernel
+
+private theorem front402 : (∑ i ∈ range 402, countVal i)=76 ∧ (∑ i ∈ range 402, powVal i)=360832084876 := by
+  change (∑ i ∈ range (400+2), countVal i)=76 ∧ (∑ i ∈ range (400+2), powVal i)=360832084876
+  rw [sum_range_add,sum_range_add,front400.1,front400.2,chunk400.1,chunk400.2]
+  decide
+
+private theorem large_weight {p : ℕ} (hp : p.Prime) (big : 7 ≤ p) : p^4=240*weight p+1 := by
+  have div (d : ℕ) (n1 : 1<d) (n2 : d<7) : p%d ≠ 0 := by
+    intro h
+    have h' := hp.eq_one_or_self_of_dvd d (Nat.dvd_of_mod_eq_zero h)
+    omega
+  have h2 := div 2 (by decide) (by decide)
+  have h3 := div 3 (by decide) (by decide)
+  have h5 := div 5 (by decide) (by decide)
+  have tbl : ∀ u ∈ range 240, u%2≠0 → u%3≠0 → u%5≠0 → u^4%240=1 := by decide +kernel
+  have t := tbl (p%240) (mem_range.mpr (Nat.mod_lt _ (by decide))) (by omega) (by omega) (by omega)
+  rw [← Nat.pow_mod] at t
+  unfold weight
+  omega
+
+theorem facts : (primes 402).card=76 ∧ (∑ p ∈ primes 402,p^4)=360832084876 ∧
+    (∀ p ∈ primes 764, p^4=240*weight p+1) ∧
+    (({2,3,5} : Finset ℕ).powerset.image (fun s => ∑ p ∈ s,p^4))=offsets := by
+  refine ⟨?_,?_,fun p h => large_weight (mem_filter.mp h).2.2 (mem_filter.mp h).2.1,by decide⟩
+  · simpa [countVal,primes] using front402.1
+  · simpa [powVal,primes,sum_filter] using front402.2
+
+
+theorem bounded_card {s : Finset ℕ} (hp : s ⊆ primes 764) (bound : (∑ p ∈ s,p^4) ≤ B) :
+    s.card ≤ 75 := by
+  have bval : B=340250525752 := rfl
+  by_contra bad
+  have card : (primes 402).card ≤ s.card := by rw [facts.1]; omega
+  have small : ∀ p ∈ primes 402, p^4 ≤ 401^4 := by
+    intro p h
+    have lt := mem_range.mp (mem_filter.mp h).1
+    exact Nat.pow_le_pow_left (by omega) 4
+  have big : ∀ p ∈ s\primes 402, 401^4 ≤ p^4 := by
+    intro p h
+    have hm := mem_sdiff.mp h
+    have hbig := (mem_filter.mp (hp hm.1)).2
+    have lim : ¬ p < 402 := fun lt => hm.2 (mem_filter.mpr ⟨mem_range.mpr lt,hbig⟩)
+    exact Nat.pow_le_pow_left (by omega) 4
+  have low := minimum_sum (primes 402) s (fun p => p^4) (401^4) small big card
+  rw [facts.2.1] at low
+  omega
+
+theorem sum_weights {s : Finset ℕ} (hp : s ⊆ primes 764) :
+    (∑ p ∈ s,p^4) = 240*(∑ p ∈ s,weight p)+s.card := by
+  calc
+    _ = ∑ p ∈ s, (240*weight p+1) := sum_congr rfl (fun p h => facts.2.2.1 p (hp h))
+    _ = _ := by rw [sum_add_distrib,← mul_sum]; simp
+
+theorem rep_iff {m : ℕ} (leB : m ≤ B) : BRep m ↔
+    ∃ e ∈ offsets, ∃ k ≤ 75, ∃ q ≤ B/240, 240*q+k+e=m ∧ Reach k q := by
+  have bval : B=340250525752 := rfl
+  constructor
+  · rintro ⟨s,hprime,htotal⟩
+    let t := s.filter (fun p => 7 ≤ p)
+    have ts : t ⊆ s := filter_subset _ _
+    have valid : t ⊆ primes 764 := by
+      intro p hp
+      have h := mem_filter.mp hp
+      have powBound : p^4 ≤ ∑ j ∈ s,j^4 := single_le_sum (f:=fun j : ℕ => j^4) (fun j _ => Nat.zero_le _) h.1
+      have pBound : p < 764 := by
+        by_contra bad
+        have high := Nat.pow_le_pow_left (show 764 ≤ p by omega) 4
+        omega
+      exact mem_filter.mpr ⟨mem_range.mpr pBound,h.2,hprime p h.1⟩
+    have minor : s\t ⊆ ({2,3,5}:Finset ℕ) := by
+      intro p hp
+      have h := mem_sdiff.mp hp
+      have hpr := hprime p h.1
+      have low : p < 7 := by
+        by_contra notLow
+        exact h.2 (mem_filter.mpr ⟨h.1,by omega⟩)
+      have check : ∀ p ∈ range 7, p.Prime → p ∈ ({2,3,5}:Finset ℕ) := by decide
+      exact check p (mem_range.mpr low) hpr
+    let e := ∑ p ∈s\t,p^4
+    have he : e ∈ offsets := by
+      rw [← facts.2.2.2]
+      exact mem_image.mpr ⟨s\t,mem_powerset.mpr minor,rfl⟩
+    have sep := sum_sdiff (f:=fun p : ℕ => p^4) ts
+    have low : (∑ p ∈t,p^4) ≤B := by omega
+    have w := sum_weights valid
+    refine ⟨e,he,t.card,bounded_card valid low,∑ p ∈ t,weight p,?_,?_,t,valid,rfl,rfl⟩
+    · omega
+    · dsimp [e]; omega
+  · rintro ⟨e,he,k,hk,q,hq,hm,t,sub,n,sw⟩
+    rw [← facts.2.2.2] at he
+    obtain ⟨s,hs,rfl⟩ := mem_image.mp he
+    have minor := mem_powerset.mp hs
+    have dis : Disjoint t s := by
+      rw [Finset.disjoint_left]
+      intro p ht hs
+      have high := (mem_filter.mp (sub ht)).2.1
+      have low := minor hs
+      simp only [Finset.mem_insert, Finset.mem_singleton] at low
+      omega
+    have issmall : ∀ p ∈ ({2,3,5}:Finset ℕ), p.Prime := by decide
+    refine ⟨t∪s, ?_, ?_⟩
+    · intro p hp
+      rcases mem_union.mp hp with h | h
+      · exact (mem_filter.mp (sub h)).2.2
+      · exact issmall p (minor h)
+    · rw [sum_union dis, sum_weights sub,sw,n]; exact hm.symm
+
+end FourthRep
+
+namespace FourthQuotientCount.DAG.Audit.Data
+open Finset
+
+def primes : Array ℕ := #[7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823]
+def atPrime (i : ℕ) := primes[i]?.getD 0
+def weight (i : ℕ) := (atPrime i)^4/240
+end FourthQuotientCount.DAG.Audit.Data
+
+namespace FourthQuotientCount
+open Finset
+
+def Reach (w : ℕ → ℕ) (P : Finset ℕ) (k q : ℕ) :=
+  ∃ s ⊆ P, s.card = k ∧ ∑ i ∈ s, w i = q
+
+end FourthQuotientCount
+
+namespace FourthExchange
+open Finset FourthQuotientCount
+
+private theorem exchange_cost {w : ℕ → ℕ} {v : ℕ} {a b : Finset ℕ}
+    (size : a.card = b.card) (low : ∀ p ∈ a, w p ≤ v) (high : ∀ p ∈ b, v ≤ w p) :
+    (∑ p ∈ a, w p) + (∑ p ∈ a, (v-w p)) + (∑ p ∈ b, (w p-v)) = ∑ p ∈ b, w p := by
+  have left : (∑ p ∈ a, w p) + (∑ p ∈ a, (v-w p)) = a.card*v := by
+    rw [← sum_add_distrib]
+    calc
+      _ = ∑ _p ∈ a, v := sum_congr rfl (fun p hp => by have := low p hp; omega)
+      _ = _ := by simp
+  rw [left,size]
+  calc
+    b.card*v + (∑ p ∈ b, (w p-v)) = (∑ _p ∈ b, v)+(∑ p ∈ b,(w p-v)) := by simp
+    _ = ∑ p ∈ b, (v+(w p-v)) := sum_add_distrib.symm
+    _ = _ := sum_congr rfl (fun p hp => by have := high p hp; omega)
+
+private theorem parts {w : ℕ → ℕ} {L H a b : Finset ℕ} (sep : Disjoint L H)
+    (left : a ⊆ L) (right : b ⊆ H) :
+    ((L\a)∪b).card+a.card=L.card+b.card ∧
+    (∑ p ∈ (L\a)∪b, w p) + (∑ p ∈ a, w p) = (∑ p ∈ L, w p) + (∑ p ∈ b, w p) := by
+  have dis : Disjoint (L\a) b := sep.mono sdiff_subset right
+  have ca := card_sdiff_add_card_eq_card left
+  have wt := sum_sdiff (f:=w) left
+  rw [card_union_of_disjoint dis, sum_union dis]
+  omega
+
+/-- Starting with the whole lower prime set, a set of the same size removes
+and adds equal numbers of primes. All costs relative to the pivot are nonnegative. -/
+theorem reach_iff_swaps (w : ℕ → ℕ) (v : ℕ) (L H : Finset ℕ) (sep : Disjoint L H)
+    (low : ∀ p ∈ L, w p ≤ v) (high : ∀ p ∈ H, v ≤ w p) (q : ℕ) :
+    Reach w (L∪H) L.card q ↔
+      ∃ a ⊆ L, ∃ b ⊆ H, a.card=b.card ∧
+        q = (∑ p ∈ L,w p) + (∑ p ∈ a,(v-w p)) + (∑ p ∈ b,(w p-v)) := by
+  constructor
+  · rintro ⟨s,sub,card,total⟩
+    let a := L\s
+    let b := s\L
+    have la : a ⊆ L := sdiff_subset
+    have hb : b ⊆ H := by
+      intro p hp
+      exact (mem_union.mp (sub (mem_sdiff.mp hp).1)).resolve_left (mem_sdiff.mp hp).2
+    have rebuild : (L\a)∪b=s := by
+      ext p
+      by_cases pl : p∈L <;> simp [a,b,pl]
+    obtain ⟨cs,ts⟩ := parts (w:=w) sep la hb
+    rw [rebuild,card] at cs
+    rw [rebuild,total] at ts
+    have eq_count : a.card=b.card := by omega
+    have cost := exchange_cost eq_count (fun p hp => low p (la hp)) (fun p hp => high p (hb hp))
+    exact ⟨a,la,b,hb,eq_count,by omega⟩
+  · rintro ⟨a,la,b,hb,size,hq⟩
+    obtain ⟨cs,ts⟩ := parts (w:=w) sep la hb
+    have cost := exchange_cost size (fun p hp => low p (la hp)) (fun p hp => high p (hb hp))
+    refine ⟨(L\a)∪b,?_,by omega,by omega⟩
+    exact union_subset_union sdiff_subset hb
+
+end FourthExchange
+
+namespace FourthExchange.Limits
+open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
+
+def low (k : ℕ) := range k
+def high (k : ℕ) := range 132 \ low k
+def pivot (k : ℕ) := weight (k-1)
+def down (k i : ℕ) := pivot k-weight i
+def up (k i : ℕ) := weight i-pivot k
+def initial (k : ℕ) := ∑ i ∈ low k, weight i
+
+/-- The cheapest `c+1` omissions and additions bound the price of any larger exchange. -/
+def cheapLow (k c : ℕ) := low k \ range (k-(c+1))
+def cheapHigh (k c : ℕ) := range (k+(c+1)) \ low k
+
+def checkBounds (k c cap : ℕ) : Bool :=
+  let l := cheapLow k c
+  let h := cheapHigh k c
+  let lc := down k (k-(c+1))
+  let hc := up k (k+c)
+  decide (k ≤ 132 ∧ (∀ i ∈ low k, weight i ≤ pivot k) ∧
+    (∀ i ∈ high k, pivot k ≤ weight i) ∧ l.card = c+1 ∧ h.card = c+1 ∧
+    (∀ i ∈ l, down k i ≤ lc) ∧ (∀ i ∈ low k \ l, lc ≤ down k i) ∧
+    (∀ i ∈ h, up k i ≤ hc) ∧ (∀ i ∈ high k \ h, hc ≤ up k i) ∧
+    cap < initial k + (∑ i ∈ l, down k i) + (∑ i ∈ h, up k i))
+
+theorem bounded (k c cap q : ℕ) (checked : checkBounds k c cap=true) (bound : q ≤ cap) :
+    Reach weight (range 132) k q ↔
+      ∃ a ⊆ low k, ∃ b ⊆ high k, a.card=b.card ∧ b.card ≤ c ∧
+        q = initial k + (∑ i ∈ a, down k i) + (∑ i ∈ b, up k i) := by
+  unfold checkBounds at checked
+  obtain ⟨kr,small,large,cl,ch,ll,lr,hl,hr,limit⟩ := of_decide_eq_true checked
+  have whole : low k ∪ high k=range 132 := Finset.union_sdiff_of_subset (range_mono kr)
+  have sep : Disjoint (low k) (high k) := by
+    exact disjoint_left.mpr fun _ h hm => (mem_sdiff.mp hm).2 h
+  have eq := FourthExchange.reach_iff_swaps weight (pivot k) (low k) (high k) sep small large q
+  rw [whole,show (low k).card=k by simp [low]] at eq
+  constructor
+  · intro hit
+    obtain ⟨a,al,b,bh,same,tot⟩ := eq.mp hit
+    refine ⟨a,al,b,bh,same,?_,tot⟩
+    by_contra! tooMany
+    have alen : (cheapLow k c).card ≤ a.card := by omega
+    have blen : (cheapHigh k c).card ≤ b.card := by omega
+    have costA := FourthRep.minimum_sum (cheapLow k c) a (down k) _ ll
+      (fun i hi => lr i (mem_sdiff.mpr ⟨al (mem_sdiff.mp hi).1,(mem_sdiff.mp hi).2⟩)) alen
+    have costB := FourthRep.minimum_sum (cheapHigh k c) b (up k) _ hl
+      (fun i hi => hr i (mem_sdiff.mpr ⟨bh (mem_sdiff.mp hi).1,(mem_sdiff.mp hi).2⟩)) blen
+    change q=initial k+(∑ i ∈ a,down k i)+(∑ i ∈ b,up k i) at tot
+    omega
+  · rintro ⟨a,al,b,bh,same,_,tot⟩
+    exact eq.mpr ⟨a,al,b,bh,same,tot⟩
+
+end FourthExchange.Limits
+
+namespace FourthExchange.ThinIndex
+open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
+private def smallPrimeFlag (n : ℕ) : Bool :=
+  decide (7 ≤ n) && (List.range 26).all (fun j => decide (n=j+2 ∨ n%(j+2)≠0))
+
+private theorem flag_ok {n : ℕ} (hn : n<764) : smallPrimeFlag n=true ↔ 7≤n ∧ n.Prime := by
+  simp only [smallPrimeFlag,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true,List.mem_range]
+  constructor
+  · rintro ⟨big,checked⟩
+    refine ⟨big,?_⟩
+    by_contra composite
+    have prime := Nat.minFac_prime (show n≠1 by omega)
+    have two := prime.two_le
+    have sq := Nat.minFac_sq_le_self (by omega : 0<n) composite
+    have bound : n.minFac ≤ 27 := by
+      by_contra! high
+      have large := Nat.pow_le_pow_left (show 28≤n.minFac by omega) 2
+      omega
+    have trial := checked (n.minFac-2) (by omega)
+    rw [show n.minFac-2+2=n.minFac by omega] at trial
+    rcases trial with same | nondiv
+    · exact composite (same.symm ▸ prime)
+    · exact nondiv (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd n))
+  · rintro ⟨big,prime⟩
+    refine ⟨big,?_⟩
+    intro j hj
+    by_cases hd : n%(j+2)=0
+    · exact Or.inl (by have eq := prime.eq_one_or_self_of_dvd (j+2) (Nat.dvd_of_mod_eq_zero hd); omega)
+    · exact Or.inr hd
+
+
+private def keys := (List.range 132).map atPrime
+private def checkChunk (b : ℕ) := (List.range 32).all fun j =>
+  let q := 32*b+j
+  !smallPrimeFlag q || keys.contains q
+set_option maxRecDepth 20000 in
+private theorem entries : ∀ i∈range 132, atPrime i<764 ∧ smallPrimeFlag (atPrime i)=true := by decide +kernel
+set_option maxRecDepth 20000 in
+private theorem known : (List.range 24).all checkChunk=true := by decide +kernel
+set_option maxRecDepth 12000 in
+private theorem ordered : ∀ i∈range 131, atPrime i < atPrime (i+1) := by decide +kernel
+
+private theorem unique {i j : ℕ} (hi : i<132) (hj : j<132) (same : atPrime i=atPrime j) : i=j := by
+  have mono : StrictMono (fun v : Fin 132 => atPrime v.val) := Fin.strictMono_iff_lt_succ.mpr
+    (fun v => ordered v.val (mem_range.mpr v.isLt))
+  have eq : (⟨i,hi⟩ : Fin 132)=⟨j,hj⟩ := mono.injective same
+  exact congrArg Fin.val eq
+
+private theorem cover {a : ℕ} (ha : a∈FourthRep.primes 764) : a∈(range 132).image atPrime := by
+  have sig := mem_filter.mp ha
+  have small := mem_range.mp sig.1
+  have flag := (flag_ok small).2 sig.2
+  have ch := List.all_eq_true.mp known (a/32) (List.mem_range.mpr (by omega))
+  have flagAt := List.all_eq_true.mp ch (a%32) (List.mem_range.mpr (by omega))
+  change (!smallPrimeFlag (32*(a/32)+a%32) || keys.contains (32*(a/32)+a%32))=true at flagAt
+  rw [show 32*(a/32)+a%32=a by omega,flag] at flagAt
+  have here : a∈keys := by simpa using flagAt
+  obtain ⟨j,hj,rfl⟩ := List.mem_map.mp here
+  exact mem_image.mpr ⟨j,mem_range.mpr (List.mem_range.mp hj),rfl⟩
+
+private theorem to_reach {k q : ℕ} : Reach weight (range 132) k q → FourthRep.Reach k q := by
+  rintro ⟨s,sub,card,eq⟩
+  have bound (i : ℕ) (hi : i∈s) : i<132 := mem_range.mp (sub hi)
+  have inj (i : ℕ) (hi : i∈s) (j : ℕ) (hj : j∈s) (same : atPrime i=atPrime j) := unique (bound i hi) (bound j hj) same
+  refine ⟨s.image atPrime,?_,?_,?_⟩
+  · intro a ha
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp ha
+    obtain ⟨lt,ok⟩ := entries i (sub hi)
+    exact mem_filter.mpr ⟨mem_range.mpr lt,(flag_ok lt).1 ok⟩
+  · rw [card_image_of_injOn (by intro a ha b hb h; exact inj a ha b hb h),card]
+  · rw [sum_image inj]
+    exact eq
+
+theorem iff_index (k q : ℕ) : FourthRep.Reach k q ↔ Reach weight (range 132) k q := by
+  refine ⟨?_,to_reach⟩
+  rintro ⟨s,sub,card,wt⟩
+  let t := (range 132).filter (fun i => atPrime i∈s)
+  have bound {i : ℕ} (hi : i∈t) : i∈range 132 := (mem_filter.mp hi).1
+  have both : t.image atPrime=s := by
+    ext a
+    constructor
+    · rintro ha
+      obtain ⟨i,hi,rfl⟩ := mem_image.mp ha
+      exact (mem_filter.mp hi).2
+    · intro ha
+      obtain ⟨i,hi,rfl⟩ := mem_image.mp (cover (sub ha))
+      exact mem_image.mpr ⟨i,mem_filter.mpr ⟨hi,ha⟩,rfl⟩
+  have inj : Set.InjOn atPrime ↑t := fun _ ha _ hb same => unique (mem_range.mp (bound ha)) (mem_range.mp (bound hb)) same
+  rw [←both,card_image_of_injOn inj] at card
+  rw [←both,sum_image (by intro i hi j hj eq;exact inj hi hj eq)] at wt
+  exact ⟨t,fun _ hi=>bound hi,card,wt⟩
+end FourthExchange.ThinIndex
+
+namespace SparseExchangePoints
+open Finset FourthExchange FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
+
+private def queries : List ℕ := [259321910,259749779,260015670,260107579,260707699,260951877,262157262,263008979,263649090,263754429,263875537,264260298,264432457,264869221,265336867,265609360,266126133,267550767,271046545,272254021,272494888,273936926,274867713,274947562,276394173,277555437,278225315,279306403,279403829,279835477,281217928,281368639,281541614,281727849,283575062,284822580,284916845,286167144,286339993,286827560,287066536,287444303,287666629,287753170,288318709,290834144,291343848,292303209]
+private def downCost : List ℕ := [0,656109,2538458,4296292,5935227,8417408,8878216,10192854,11014675,11409761,12169196,14214421,15938922,16197675,16692052,16927988,18001239,18195645,18740981,19232434,19531953,19941697,20307062,20419567,20917831,21005438,21246169,21389316,21793888,21885093,21927087,22004290,22039667,22104380,22211826,22275509,22310960,22354926,22367370,22389289,22415561,22422763,22440375,22452920,22459007,22461478,22465443,22469404,22470305,22472086,22472709,22472904,22473133,22473191,22473242]
+private def upCost : List ℕ := [2057329,3505246,4252781,8235293,14538723,16505714,17518102,19601911,27541801,31268072,37936445,39341263,42224260,46736382,53114776,58180409,63496485,67183676,72935269,81029235,85264088,94122302,105950351,108419965,121306536,123993936,132282514,138000373,146872428,159268018,165714979,169002032,175705131,196873300,211898142,219693617,235866323,244249890,257205767,284527650,289268889,334452447,350551855,378586923,396149027,414281686,420454805,439367244,472225897,492764328,513935738,521135758,543171188,565869837,581377226,589244881,638077506,680956732,689777063,707666310,735129395,763360027,772943249,832296244,852799549,884243361,927477187,983672343,1030394197,1091062896,1141455514,1180357871,1220227359,1247352158,1302931448,1345798233,1374948134]
+
+set_option maxRecDepth 30000 in
+private theorem downMem : ∀ i ∈ Limits.low 55, Limits.down 55 i ∈ downCost.toFinset := by decide +kernel
+set_option maxRecDepth 30000 in
+private theorem upMem : ∀ i ∈ Limits.high 55, Limits.up 55 i ∈ upCost.toFinset := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 5500000 in
+private theorem downUnique : ∀ i ∈ Limits.low 55, ∀ j ∈ Limits.low 55,
+    Limits.down 55 i = Limits.down 55 j → i=j := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 5500000 in
+private theorem upUnique : ∀ i ∈ Limits.high 55, ∀ j ∈ Limits.high 55,
+    Limits.up 55 i = Limits.up 55 j → i=j := by decide +kernel
+
+set_option maxRecDepth 55000 in
+set_option maxHeartbeats 0 in
+private theorem qBound : ∀ q ∈ queries, q ≤ 292303209 := by decide +kernel
+set_option maxRecDepth 30000 in
+private theorem qAbove : ∀ q ∈ queries, 239061468<q := by decide +kernel
+
+open FourthRep
+
+private theorem lower_weight {k q t : ℕ} (rep : Reach k q)
+    (small_card : (primes t).card ≤ k) :
+    (∑ p ∈ primes t, weight p) ≤ q := by
+  obtain ⟨s,hs,card,sum⟩ := rep
+  have left : ∀ p ∈ primes t, weight p≤weight t := by
+    intro p hp
+    have range := Finset.mem_range.mp (Finset.mem_filter.mp hp).1
+    exact Nat.div_le_div_right (Nat.pow_le_pow_left (by omega) 4)
+  have right : ∀ p ∈ s \ primes t, weight t≤weight p := by
+    intro p hp
+    have present := Finset.mem_sdiff.mp hp
+    have good := (Finset.mem_filter.mp (hs present.1)).2
+    have ge : t≤p := by
+      by_contra! h
+      exact present.2 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr h,good⟩)
+    exact Nat.div_le_div_right (Nat.pow_le_pow_left ge 4)
+  have compared := minimum_sum (primes t) s weight (weight t) left right (by simpa only [card] using small_card)
+  simpa only [sum] using compared
+
+set_option maxRecDepth 10000 in
+private theorem first69 : (primes 367).card=69 ∧
+    (∑ p ∈ primes 367, weight p)=864950318 := by decide +kernel
+
+private theorem no_large {k q : ℕ} (size : 69≤k) (below : q<716306294) : ¬ Reach k q := by
+  intro yes
+  have need := lower_weight (t:=367) yes (by rw [first69.1]; exact size)
+  rw [first69.2] at need
+  omega
+set_option maxRecDepth 10000 in
+private theorem class71 (q : ℕ) (inside : q<292303210) :
+    BRep (240*q+71) ↔ Reach 55 q := by
+  have bound : 240*q+71≤B := by change 240*q+71≤340250525752; omega
+  rw [rep_iff bound]
+  constructor
+  · rintro ⟨e,he,k,hk,t,ht,eq,hit⟩
+    simp only [FourthRep.offsets,Finset.mem_insert,Finset.mem_singleton] at he
+    have shape : (k=55 ∧ t=q) ∨ (69≤k ∧ t≤q) := by
+      rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
+    rcases shape with ⟨size,index⟩ | ⟨size,below⟩
+    · rw [size,index] at hit
+      exact hit
+    · exact (no_large size (by omega) hit).elim
+  · intro hit
+    exact ⟨16,by decide,55,by decide,q,(by change q≤1417710523; omega),by omega,hit⟩
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 4000000 in
+theorem shape : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H3_R1_H2_R1.H1 := by
+  intro q hq rep
+  have upper := qBound q hq
+  have yes := (class71 q (by omega)).mp rep
+  have qo := qBound q hq
+  have large := qAbove q hq
+  have check : Limits.checkBounds 55 5 292303209=true := by decide +kernel
+  have yes' := (ThinIndex.iff_index 55 q).mp yes
+  obtain ⟨a,ha,b,hb,size,lim,eq⟩ := (Limits.bounded 55 5 _ q check qo).mp yes'
+  let x := a.image (Limits.down 55)
+  let y := b.image (Limits.up 55)
+  have ia : Set.InjOn (Limits.down 55) ↑a := by
+    intro i hi j hj ij
+    exact downUnique i (ha hi) j (ha hj) ij
+  have ib : Set.InjOn (Limits.up 55) ↑b := by
+    intro i hi j hj ij
+    exact upUnique i (hb hi) j (hb hj) ij
+  have xc : x.card=b.card := (Finset.card_image_of_injOn ia).trans size
+  have yc : y.card=b.card := Finset.card_image_of_injOn ib
+  have xs : x ⊆ downCost.toFinset := by
+    intro i hi
+    obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hi
+    exact downMem j (ha hj)
+  have ys : y ⊆ upCost.toFinset := by
+    intro i hi
+    obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hi
+    exact upMem j (hb hj)
+  have init : Limits.initial 55 = 239061468 := by decide +kernel
+  have total : q = 239061468+(∑ i ∈ x,i)+(∑ i ∈ y,i) := by
+    simpa only [x,y,Finset.sum_image ia,Finset.sum_image ib,init] using eq
+  have nonzero : 1≤b.card := by
+    by_contra! notPositive
+    have z : b.card=0 := by omega
+    have xz := Finset.card_eq_zero.mp (xc.trans z)
+    have yz := Finset.card_eq_zero.mp (yc.trans z)
+    simp [xz,yz] at total
+    omega
+  have nonzero_y : 1 ≤ y.card := by
+    rw [yc]
+    exact nonzero
+  have limit_y : y.card ≤ 5 := by
+    rw [yc]
+    exact lim
+  exact ⟨x,y,xs,ys,xc.trans yc.symm,nonzero_y,limit_y,total⟩
+
+end SparseExchangePoints
+
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H3_R1_H2_R1.H1 := SparseExchangePoints.shape
