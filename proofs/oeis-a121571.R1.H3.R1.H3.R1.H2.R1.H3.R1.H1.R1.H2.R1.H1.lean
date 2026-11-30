@@ -978,7 +978,7 @@ private theorem high_points (q : ℕ) (inside : q < 738197504) :
       have iv : i < 67 := List.mem_range.mp ii
       have jv : j < 65 := List.mem_range.mp jj
       refine ⟨{i},Finset.singleton_subset_iff.mpr (mem_range.mpr iv),
-        {67+j},Finset.singleton_subset_iff.mpr ?_,rfl,by decide,?_⟩
+        {67+j},Finset.singleton_subset_iff.mpr ?_,rfl,by simp only [Finset.card_singleton, Nat.le_refl],?_⟩
       · exact mem_sdiff.mpr ⟨mem_range.mpr (by omega),fun h => by have := mem_range.mp h; omega⟩
       · simpa only [basis,sum_singleton] using eq.symm
 
@@ -1169,7 +1169,7 @@ private def lowChunk16Exact : lowClip lowChunk16 = [] := by decide +kernel
 private def lowOuter : List.range 132 = lowChunk0 ++ lowChunk1 ++ lowChunk2 ++ lowChunk3 ++ lowChunk4 ++ lowChunk5 ++ lowChunk6 ++ lowChunk7 ++ lowChunk8 ++ lowChunk9 ++ lowChunk10 ++ lowChunk11 ++ lowChunk12 ++ lowChunk13 ++ lowChunk14 ++ lowChunk15 ++ lowChunk16 := by decide +kernel
 
 private theorem lowAppend (xs ys : List ℕ) : lowClip (xs++ys) = lowClip xs ++ lowClip ys := by
-  exact clips_append _ _ _ _ _ _
+  exact clips_append _ _ _ _ _ _ _
 
 private theorem lowExact : lowClip (List.range 132) = [730139572,730139623,730139681,730139910,730140105,730140728,730142509,730143410,730147371,730151336,730153807,730159894,730172439,730190051,730197253,730223525,730245444,730257888,730301854,730337305,730400988,730508434,730573147,730608524,730685727,730727721,730818926,731223498,731366645,731607376,731694983,732193247,732305752,732671117,733080861,733380380,733871833,734417169,734611575,735684826,735920762,736415139,736673892,730427275,732185109,734067458,734723567,736780896,730156017,734138529,736138786,732274081,734743695,732122877,734810277,734990120,731797241,735084294,734587373,734584132,736866018,730364420,729950806] := by
   rw [lowOuter]
@@ -1232,7 +1232,7 @@ private def highChunk8Exact : highClip highChunk8 = [735330987,733926169] := by 
 private def highOuter : List.range 67 = highChunk0 ++ highChunk1 ++ highChunk2 ++ highChunk3 ++ highChunk4 ++ highChunk5 ++ highChunk6 ++ highChunk7 ++ highChunk8 := by decide +kernel
 
 private theorem highAppend (xs ys : List ℕ) : highClip (xs++ys) = highClip xs ++ highClip ys := by
-  exact clips_append _ _ _ _ _ _
+  exact clips_append _ _ _ _ _ _ _
 
 private theorem highExact : highClip (List.range 67) = [735330987,733926169] := by
   rw [highOuter]
@@ -1287,7 +1287,7 @@ theorem count : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H3_R1_H1_R1_H2_R1.H1 := 
   · intro q
     rw [support_mem,mem_Ico]
   · intro q
-    simp only [mem_filter,OMA.S_oeis_a121571.Rep,FourthRep.BRep]
+    exact Finset.mem_filter
 
 end Sparse83
 
