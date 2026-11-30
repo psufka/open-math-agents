@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-modular-5d2707215a455044c8f920481909fcda51222a41
+  group: noe-count-inventory-balanced-full
   cancel-in-progress: false
 jobs:
   plan:
@@ -27,7 +27,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     name: Inventory / ${{ matrix.group }}
-    timeout-minutes: 255
+    timeout-minutes: 135
     strategy:
       fail-fast: false
       max-parallel: 1
