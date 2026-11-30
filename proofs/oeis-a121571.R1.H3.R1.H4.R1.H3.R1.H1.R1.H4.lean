@@ -3196,1917 +3196,1429 @@ end FourthWindowWitness
 end
 
 
-section
-namespace FourthStreamed.Win067Fine
-open FourthWindowWitness FourthWindowCheckpoint
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev inputs : List Nat := [258339575, 242166869, 234371394, 219346552, 198178383, 191475284, 188188231, 181741270, 169345680, 160473625, 154755766, 146467188, 143779788, 130893217, 128423603, 116595554, 107737340, 103502487, 95408521, 89656928, 85969737, 80653661, 75588028, 69209634, 64697512, 61814515, 60409697, 53741324, 50015053, 42075163, 39991354, 38978966, 37011975, 30708545, 26726033, 25978498, 24530581, 22473252, 21817143, 19934794, 18176960, 16538025, 14055844, 13595036, 12280398, 11458577, 11063491, 10304056, 8258831, 6534330, 6275577, 5781200, 5545264, 4472013, 4277607, 3732271, 3240818, 2941299, 2531555, 2166190, 2053685, 1555421, 1467814, 1227083, 1083936, 679364, 588159, 546165, 468962, 433585, 368872, 261426, 197743, 162292, 118326, 105882, 83963, 57691, 50489, 32877, 20332, 14245, 11774, 7809, 3848, 2947, 1166, 543, 348, 119, 61, 10]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev options : List (Nat × Nat) := [(51, 0)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev initial : List Nat := [103396508, 119934533, 133990377, 147585413, 159865811, 171324388, 182387879, 192691935, 200950766, 207485096, 213760673, 219541873, 225087137, 229559150, 233836757, 237569028, 240809846, 243751145, 246282700, 248448890, 250502575, 252057996, 253525810, 254752893, 255836829, 256516193, 257104352, 257650517, 258119479, 258553064, 258921936, 259183362, 259381105, 259543397, 259661723, 259767605, 259851568, 259909259, 259959748, 259992625, 260012957, 260027202, 260038976, 260046785, 260050633, 260053580, 260054746, 260055289, 260055637, 260055756, 260055817, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev n : Nat := 260055827
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev c : Nat := 51
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w1 : List Nat := [348, 119, 61, 10]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h1 : List Nat := [20994897, 43468149, 65285292, 85220086, 103397046, 119935071, 133990915, 147585951, 159866349, 171324926, 182388417, 192692473, 200951304, 207485634, 213761211, 219542411, 225087675, 229559688, 233837295, 237569566, 240810384, 243751683, 246283238, 248449428, 250503113, 252058534, 253526348, 254753431, 255837367, 256516731, 257104890, 257651055, 258120017, 258553602, 258922474, 259183900, 259381643, 259543935, 259662261, 259768143, 259852106, 259909797, 259960286, 259993163, 260013495, 260027740, 260039514, 260047323, 260051171, 260054118, 260055284, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w2 : List Nat := [3848, 2947, 1166, 543]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h2 : List Nat := [0, 0, 0, 0, 21003401, 43476653, 65293796, 85228590, 103405550, 119943575, 133999419, 147594455, 159874853, 171333430, 182396921, 192700977, 200959808, 207494138, 213769715, 219550915, 225096179, 229568192, 233845799, 237578070, 240818888, 243760187, 246291742, 248457932, 250511617, 252067038, 253534852, 254761935, 255845871, 256525235, 257113394, 257659559, 258128521, 258562106, 258930978, 259192404, 259390147, 259552439, 259670765, 259776647, 259860610, 259918301, 259968790, 260001667, 260021999, 260036244, 260048018, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w3 : List Nat := [20332, 14245, 11774, 7809]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h3 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 21057561, 43530813, 65347956, 85282750, 103459710, 119997735, 134053579, 147648615, 159929013, 171387590, 182451081, 192755137, 201013968, 207548298, 213823875, 219605075, 225150339, 229622352, 233899959, 237632230, 240873048, 243814347, 246345902, 248512092, 250565777, 252121198, 253589012, 254816095, 255900031, 256579395, 257167554, 257713719, 258182681, 258616266, 258985138, 259246564, 259444307, 259606599, 259724925, 259830807, 259914770, 259972461, 260022950, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w4 : List Nat := [83963, 57691, 50489, 32877]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h4 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21282581, 43755833, 65572976, 85507770, 103684730, 120222755, 134278599, 147873635, 160154033, 171612610, 182676101, 192980157, 201238988, 207773318, 214048895, 219830095, 225375359, 229847372, 234124979, 237857250, 241098068, 244039367, 246570922, 248737112, 250790797, 252346218, 253814032, 255041115, 256125051, 256804415, 257392574, 257938739, 258407701, 258841286, 259210158, 259471584, 259669327, 259831619, 259949945, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w5 : List Nat := [197743, 162292, 118326, 105882]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h5 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21866824, 44340076, 66157219, 86092013, 104268973, 120806998, 134862842, 148457878, 160738276, 172196853, 183260344, 193564400, 201823231, 208357561, 214633138, 220414338, 225959602, 230431615, 234709222, 238441493, 241682311, 244623610, 247155165, 249321355, 251375040, 252930461, 254398275, 255625358, 256709294, 257388658, 257976817, 258522982, 258991944, 259425529, 259794401, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w6 : List Nat := [468962, 433585, 368872, 261426]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h6 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23399669, 45872921, 67690064, 87624858, 105801818, 122339843, 136395687, 149990723, 162271121, 173729698, 184793189, 195097245, 203356076, 209890406, 216165983, 221947183, 227492447, 231964460, 236242067, 239974338, 243215156, 246156455, 248688010, 250854200, 252907885, 254463306, 255931120, 257158203, 258242139, 258921503, 259509662, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w7 : List Nat := [1083936, 679364, 588159, 546165]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h7 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1766712, 26297293, 48770545, 70587688, 90522482, 108699442, 125237467, 139293311, 152888347, 165168745, 176627322, 187690813, 197994869, 206253700, 212788030, 219063607, 224844807, 230390071, 234862084, 239139691, 242871962, 246112780, 249054079, 251585634, 253751824, 255805509, 257360930, 258828744, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w8 : List Nat := [2053685, 1555421, 1467814, 1227083]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h8 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8070715, 32601296, 55074548, 76891691, 96826485, 115003445, 131541470, 145597314, 159192350, 171472748, 182931325, 193994816, 204298872, 212557703, 219092033, 225367610, 231148810, 236694074, 241166087, 245443694, 249175965, 252416783, 255358082, 257889637, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w9 : List Nat := [3240818, 2941299, 2531555, 2166190]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h9 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18950577, 43481158, 65954410, 87771553, 107706347, 125883307, 142421332, 156477176, 170072212, 182352610, 193811187, 204874678, 215178734, 223437565, 229971895, 236247472, 242028672, 247573936, 252045949, 256323556, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w10 : List Nat := [5545264, 4472013, 4277607, 3732271]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h10 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10999234, 36977732, 61508313, 83981565, 105798708, 125733502, 143910462, 160448487, 174504331, 188099367, 200379765, 211838342, 222901833, 233205889, 241464720, 247999050, 254274627, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w11 : List Nat := [8258831, 6534330, 6275577, 5781200]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h11 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11123139, 37849172, 63827670, 88358251, 110831503, 132648646, 152583440, 170760400, 187298425, 201354269, 214949305, 227229703, 238688280, 249751771, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w12 : List Nat := [11063491, 10304056]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h12 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1782141, 32490686, 59216719, 85195217, 109725798, 132199050, 154016193, 173950987, 192127947, 208665972, 222721816, 236316852, 248597250, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w13 : List Nat := [11458577]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h13 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13240718, 43949263, 70675296, 96653794, 121184375, 143657627, 165474770, 185409564, 203586524, 220124549, 234180393, 247775429, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w14 : List Nat := [12280398]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h14 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25521116, 56229661, 82955694, 108934192, 133464773, 155938025, 177755168, 197689962, 215866922, 232404947, 246460791, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w15 : List Nat := [13595036]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h15 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2104177, 39116152, 69824697, 96550730, 122529228, 147059809, 169533061, 191350204, 211284998, 229461958, 245999983, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w16 : List Nat := [14055844]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h16 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16160021, 53171996, 83880541, 110606574, 136585072, 161115653, 183588905, 205406048, 225340842, 243517802, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w17 : List Nat := [16538025]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h17 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32698046, 69710021, 100418566, 127144599, 153123097, 177653678, 200126930, 221944073, 241878867, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w18 : List Nat := [18176960]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h18 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11896040, 50875006, 87886981, 118595526, 145321559, 171300057, 195830638, 218303890, 240121033, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w19 : List Nat := [19934794]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h19 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31830834, 70809800, 107821775, 138530320, 165256353, 191234851, 215765432, 238238684, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w20 : List Nat := [21817143]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h20 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13656623, 53647977, 92626943, 129638918, 160347463, 187073496, 213051994, 237582575, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w21 : List Nat := [22473252]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h21 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36129875, 76121229, 115100195, 152112170, 182820715, 209546748, 235525246, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w22 : List Nat := [24530581]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h22 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18585293, 60660456, 100651810, 139630776, 176642751, 207351296, 234077329, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w23 : List Nat := [25978498]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h23 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 44563791, 86638954, 126630308, 165609274, 202621249, 233329794, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w24 : List Nat := [26726033]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h24 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21274771, 71289824, 113364987, 153356341, 192335307, 229347282, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w25 : List Nat := [30708545]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h25 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 51983316, 101998369, 144073532, 184064886, 223043852, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w26 : List Nat := [37011975]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h26 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35253967, 88995291, 139010344, 181085507, 221076861, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w27 : List Nat := [38978966]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h27 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13823236, 74232933, 127974257, 177989310, 220064473, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w28 : List Nat := [39991354]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h28 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 53814590, 114224287, 167965611, 217980664, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w29 : List Nat := [42075163]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h29 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34075238, 95889753, 156299450, 210040774, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w30 : List Nat := [50015053]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h30 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19392779, 84090291, 145904806, 206314503, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w31 : List Nat := [53741324]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h31 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3924469, 73134103, 137831615, 199646130, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w32 : List Nat := [60409697]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h32 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64334166, 133543800, 198241312, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w33 : List Nat := [61814515]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h33 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50560653, 126148681, 195358315, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w34 : List Nat := [64697512]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h34 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34604504, 115258165, 190846193, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w35 : List Nat := [69209634]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h35 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17844401, 103814138, 184467799, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w36 : List Nat := [75588028]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h36 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3775501, 93432429, 179402166, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w37 : List Nat := [80653661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h37 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84429162, 174086090, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w38 : List Nat := [85969737]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h38 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 74990378, 170398899, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w39 : List Nat := [89656928]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h39 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 61144819, 164647306, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w40 : List Nat := [95408521]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h40 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48816000, 156553340, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w41 : List Nat := [103502487]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h41 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35722933, 152318487, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w42 : List Nat := [107737340]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h42 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15036670, 143460273, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w43 : List Nat := [116595554]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h43 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 739007, 131632224, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w44 : List Nat := [128423603]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h44 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 129162610, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w45 : List Nat := [130893217]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h45 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 116276039, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w46 : List Nat := [143779788]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h46 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 113588639, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w47 : List Nat := [146467188]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h47 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 105300061, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w48 : List Nat := [154755766]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h48 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99582202, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w49 : List Nat := [160473625]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h49 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 90710147, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w50 : List Nat := [169345680]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h50 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 78314557, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w51 : List Nat := [181741270]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h51 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71867596, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w52 : List Nat := [188188231]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h52 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68580543, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w53 : List Nat := [219346552, 198178383, 191475284]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h53 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25684433, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev w54 : List Nat := [258339575, 242166869, 234371394]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev h54 : List Nat := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 260055827]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev steps : List Segment := [(w1,h1), (w2,h2), (w3,h3), (w4,h4), (w5,h5), (w6,h6), (w7,h7), (w8,h8), (w9,h9), (w10,h10), (w11,h11), (w12,h12), (w13,h13), (w14,h14), (w15,h15), (w16,h16), (w17,h17), (w18,h18), (w19,h19), (w20,h20), (w21,h21), (w22,h22), (w23,h23), (w24,h24), (w25,h25), (w26,h26), (w27,h27), (w28,h28), (w29,h29), (w30,h30), (w31,h31), (w32,h32), (w33,h33), (w34,h34), (w35,h35), (w36,h36), (w37,h37), (w38,h38), (w39,h39), (w40,h40), (w41,h41), (w42,h42), (w43,h43), (w44,h44), (w45,h45), (w46,h46), (w47,h47), (w48,h48), (w49,h49), (w50,h50), (w51,h51), (w52,h52), (w53,h53), (w54,h54)]
-end FourthStreamed.Win067Fine
-end
 
-section
-namespace FourthStreamed.Win067Fine.S000
-open FourthWindowWitness FourthWindowCheckpoint
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-abbrev state : Saved := seed
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 0) state := Chain.nil _
-end FourthStreamed.Win067Fine.S000
-end
 
-section
-namespace FourthStreamed.Win067Fine.S001
-open FourthWindowWitness FourthWindowCheckpoint
+namespace LowBank
+open FourthWindow FourthWindowCheckpoint FourthWindowWitness
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S000.state w1 h1
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S000.state w1 h1=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 1) state := by
-  have split : steps.take 1 = (steps.take 0)++[(w1,h1)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S000.trace valid
-end FourthStreamed.Win067Fine.S001
-end
-
-section
-namespace FourthStreamed.Win067Fine.S002
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S001.state w2 h2
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S001.state w2 h2=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 2) state := by
-  have split : steps.take 2 = (steps.take 1)++[(w2,h2)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S001.trace valid
-end FourthStreamed.Win067Fine.S002
-end
-
-section
-namespace FourthStreamed.Win067Fine.S003
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S002.state w3 h3
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S002.state w3 h3=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 3) state := by
-  have split : steps.take 3 = (steps.take 2)++[(w3,h3)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S002.trace valid
-end FourthStreamed.Win067Fine.S003
-end
-
-section
-namespace FourthStreamed.Win067Fine.S004
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S003.state w4 h4
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S003.state w4 h4=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 4) state := by
-  have split : steps.take 4 = (steps.take 3)++[(w4,h4)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S003.trace valid
-end FourthStreamed.Win067Fine.S004
-end
-
-section
-namespace FourthStreamed.Win067Fine.S005
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S004.state w5 h5
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S004.state w5 h5=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 5) state := by
-  have split : steps.take 5 = (steps.take 4)++[(w5,h5)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S004.trace valid
-end FourthStreamed.Win067Fine.S005
-end
-
-section
-namespace FourthStreamed.Win067Fine.S006
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S005.state w6 h6
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S005.state w6 h6=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 6) state := by
-  have split : steps.take 6 = (steps.take 5)++[(w6,h6)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S005.trace valid
-end FourthStreamed.Win067Fine.S006
-end
-
-section
-namespace FourthStreamed.Win067Fine.S007
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S006.state w7 h7
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S006.state w7 h7=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 7) state := by
-  have split : steps.take 7 = (steps.take 6)++[(w7,h7)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S006.trace valid
-end FourthStreamed.Win067Fine.S007
-end
-
-section
-namespace FourthStreamed.Win067Fine.S008
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S007.state w8 h8
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S007.state w8 h8=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 8) state := by
-  have split : steps.take 8 = (steps.take 7)++[(w8,h8)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S007.trace valid
-end FourthStreamed.Win067Fine.S008
-end
-
-section
-namespace FourthStreamed.Win067Fine.S009
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S008.state w9 h9
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S008.state w9 h9=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 9) state := by
-  have split : steps.take 9 = (steps.take 8)++[(w9,h9)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S008.trace valid
-end FourthStreamed.Win067Fine.S009
-end
-
-section
-namespace FourthStreamed.Win067Fine.S010
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S009.state w10 h10
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S009.state w10 h10=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 10) state := by
-  have split : steps.take 10 = (steps.take 9)++[(w10,h10)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S009.trace valid
-end FourthStreamed.Win067Fine.S010
-end
-
-section
-namespace FourthStreamed.Win067Fine.S011
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S010.state w11 h11
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S010.state w11 h11=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 11) state := by
-  have split : steps.take 11 = (steps.take 10)++[(w11,h11)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S010.trace valid
-end FourthStreamed.Win067Fine.S011
-end
-
-section
-namespace FourthStreamed.Win067Fine.S012
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S011.state w12 h12
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S011.state w12 h12=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 12) state := by
-  have split : steps.take 12 = (steps.take 11)++[(w12,h12)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S011.trace valid
-end FourthStreamed.Win067Fine.S012
-end
-
-section
-namespace FourthStreamed.Win067Fine.S013
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S012.state w13 h13
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S012.state w13 h13=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 13) state := by
-  have split : steps.take 13 = (steps.take 12)++[(w13,h13)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S012.trace valid
-end FourthStreamed.Win067Fine.S013
-end
-
-section
-namespace FourthStreamed.Win067Fine.S014
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S013.state w14 h14
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S013.state w14 h14=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 14) state := by
-  have split : steps.take 14 = (steps.take 13)++[(w14,h14)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S013.trace valid
-end FourthStreamed.Win067Fine.S014
-end
-
-section
-namespace FourthStreamed.Win067Fine.S015
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S014.state w15 h15
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S014.state w15 h15=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 15) state := by
-  have split : steps.take 15 = (steps.take 14)++[(w15,h15)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S014.trace valid
-end FourthStreamed.Win067Fine.S015
-end
-
-section
-namespace FourthStreamed.Win067Fine.S016
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S015.state w16 h16
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S015.state w16 h16=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 16) state := by
-  have split : steps.take 16 = (steps.take 15)++[(w16,h16)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S015.trace valid
-end FourthStreamed.Win067Fine.S016
-end
-
-section
-namespace FourthStreamed.Win067Fine.S017
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S016.state w17 h17
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S016.state w17 h17=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 17) state := by
-  have split : steps.take 17 = (steps.take 16)++[(w17,h17)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S016.trace valid
-end FourthStreamed.Win067Fine.S017
-end
-
-section
-namespace FourthStreamed.Win067Fine.S018
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S017.state w18 h18
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S017.state w18 h18=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 18) state := by
-  have split : steps.take 18 = (steps.take 17)++[(w18,h18)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S017.trace valid
-end FourthStreamed.Win067Fine.S018
-end
-
-section
-namespace FourthStreamed.Win067Fine.S019
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S018.state w19 h19
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S018.state w19 h19=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 19) state := by
-  have split : steps.take 19 = (steps.take 18)++[(w19,h19)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S018.trace valid
-end FourthStreamed.Win067Fine.S019
-end
-
-section
-namespace FourthStreamed.Win067Fine.S020
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S019.state w20 h20
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S019.state w20 h20=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 20) state := by
-  have split : steps.take 20 = (steps.take 19)++[(w20,h20)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S019.trace valid
-end FourthStreamed.Win067Fine.S020
-end
-
-section
-namespace FourthStreamed.Win067Fine.S021
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S020.state w21 h21
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S020.state w21 h21=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 21) state := by
-  have split : steps.take 21 = (steps.take 20)++[(w21,h21)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S020.trace valid
-end FourthStreamed.Win067Fine.S021
-end
-
-section
-namespace FourthStreamed.Win067Fine.S022
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S021.state w22 h22
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S021.state w22 h22=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 22) state := by
-  have split : steps.take 22 = (steps.take 21)++[(w22,h22)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S021.trace valid
-end FourthStreamed.Win067Fine.S022
-end
-
-section
-namespace FourthStreamed.Win067Fine.S023
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S022.state w23 h23
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S022.state w23 h23=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 23) state := by
-  have split : steps.take 23 = (steps.take 22)++[(w23,h23)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S022.trace valid
-end FourthStreamed.Win067Fine.S023
-end
-
-section
-namespace FourthStreamed.Win067Fine.S024
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S023.state w24 h24
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S023.state w24 h24=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 24) state := by
-  have split : steps.take 24 = (steps.take 23)++[(w24,h24)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S023.trace valid
-end FourthStreamed.Win067Fine.S024
-end
-
-section
-namespace FourthStreamed.Win067Fine.S025
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S024.state w25 h25
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S024.state w25 h25=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 25) state := by
-  have split : steps.take 25 = (steps.take 24)++[(w25,h25)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S024.trace valid
-end FourthStreamed.Win067Fine.S025
-end
-
-section
-namespace FourthStreamed.Win067Fine.S026
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S025.state w26 h26
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S025.state w26 h26=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 26) state := by
-  have split : steps.take 26 = (steps.take 25)++[(w26,h26)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S025.trace valid
-end FourthStreamed.Win067Fine.S026
-end
-
-section
-namespace FourthStreamed.Win067Fine.S027
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S026.state w27 h27
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S026.state w27 h27=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 27) state := by
-  have split : steps.take 27 = (steps.take 26)++[(w27,h27)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S026.trace valid
-end FourthStreamed.Win067Fine.S027
-end
-
-section
-namespace FourthStreamed.Win067Fine.S028
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S027.state w28 h28
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S027.state w28 h28=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 28) state := by
-  have split : steps.take 28 = (steps.take 27)++[(w28,h28)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S027.trace valid
-end FourthStreamed.Win067Fine.S028
-end
-
-section
-namespace FourthStreamed.Win067Fine.S029
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S028.state w29 h29
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S028.state w29 h29=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 29) state := by
-  have split : steps.take 29 = (steps.take 28)++[(w29,h29)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S028.trace valid
-end FourthStreamed.Win067Fine.S029
-end
-
-section
-namespace FourthStreamed.Win067Fine.S030
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S029.state w30 h30
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S029.state w30 h30=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 30) state := by
-  have split : steps.take 30 = (steps.take 29)++[(w30,h30)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S029.trace valid
-end FourthStreamed.Win067Fine.S030
-end
-
-section
-namespace FourthStreamed.Win067Fine.S031
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S030.state w31 h31
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S030.state w31 h31=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 31) state := by
-  have split : steps.take 31 = (steps.take 30)++[(w31,h31)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S030.trace valid
-end FourthStreamed.Win067Fine.S031
-end
-
-section
-namespace FourthStreamed.Win067Fine.S032
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S031.state w32 h32
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S031.state w32 h32=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 32) state := by
-  have split : steps.take 32 = (steps.take 31)++[(w32,h32)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S031.trace valid
-end FourthStreamed.Win067Fine.S032
-end
-
-section
-namespace FourthStreamed.Win067Fine.S033
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S032.state w33 h33
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S032.state w33 h33=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 33) state := by
-  have split : steps.take 33 = (steps.take 32)++[(w33,h33)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S032.trace valid
-end FourthStreamed.Win067Fine.S033
-end
-
-section
-namespace FourthStreamed.Win067Fine.S034
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S033.state w34 h34
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S033.state w34 h34=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 34) state := by
-  have split : steps.take 34 = (steps.take 33)++[(w34,h34)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S033.trace valid
-end FourthStreamed.Win067Fine.S034
-end
-
-section
-namespace FourthStreamed.Win067Fine.S035
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S034.state w35 h35
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S034.state w35 h35=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 35) state := by
-  have split : steps.take 35 = (steps.take 34)++[(w35,h35)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S034.trace valid
-end FourthStreamed.Win067Fine.S035
-end
-
-section
-namespace FourthStreamed.Win067Fine.S036
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S035.state w36 h36
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S035.state w36 h36=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 36) state := by
-  have split : steps.take 36 = (steps.take 35)++[(w36,h36)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S035.trace valid
-end FourthStreamed.Win067Fine.S036
-end
-
-section
-namespace FourthStreamed.Win067Fine.S037
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S036.state w37 h37
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S036.state w37 h37=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 37) state := by
-  have split : steps.take 37 = (steps.take 36)++[(w37,h37)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S036.trace valid
-end FourthStreamed.Win067Fine.S037
-end
-
-section
-namespace FourthStreamed.Win067Fine.S038
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S037.state w38 h38
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S037.state w38 h38=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 38) state := by
-  have split : steps.take 38 = (steps.take 37)++[(w38,h38)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S037.trace valid
-end FourthStreamed.Win067Fine.S038
-end
-
-section
-namespace FourthStreamed.Win067Fine.S039
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S038.state w39 h39
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S038.state w39 h39=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 39) state := by
-  have split : steps.take 39 = (steps.take 38)++[(w39,h39)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S038.trace valid
-end FourthStreamed.Win067Fine.S039
-end
-
-section
-namespace FourthStreamed.Win067Fine.S040
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S039.state w40 h40
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S039.state w40 h40=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 40) state := by
-  have split : steps.take 40 = (steps.take 39)++[(w40,h40)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S039.trace valid
-end FourthStreamed.Win067Fine.S040
-end
-
-section
-namespace FourthStreamed.Win067Fine.S041
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S040.state w41 h41
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S040.state w41 h41=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 41) state := by
-  have split : steps.take 41 = (steps.take 40)++[(w41,h41)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S040.trace valid
-end FourthStreamed.Win067Fine.S041
-end
-
-section
-namespace FourthStreamed.Win067Fine.S042
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S041.state w42 h42
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S041.state w42 h42=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 42) state := by
-  have split : steps.take 42 = (steps.take 41)++[(w42,h42)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S041.trace valid
-end FourthStreamed.Win067Fine.S042
-end
-
-section
-namespace FourthStreamed.Win067Fine.S043
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S042.state w43 h43
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S042.state w43 h43=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 43) state := by
-  have split : steps.take 43 = (steps.take 42)++[(w43,h43)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S042.trace valid
-end FourthStreamed.Win067Fine.S043
-end
-
-section
-namespace FourthStreamed.Win067Fine.S044
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S043.state w44 h44
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S043.state w44 h44=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 44) state := by
-  have split : steps.take 44 = (steps.take 43)++[(w44,h44)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S043.trace valid
-end FourthStreamed.Win067Fine.S044
-end
-
-section
-namespace FourthStreamed.Win067Fine.S045
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S044.state w45 h45
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S044.state w45 h45=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 45) state := by
-  have split : steps.take 45 = (steps.take 44)++[(w45,h45)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S044.trace valid
-end FourthStreamed.Win067Fine.S045
-end
-
-section
-namespace FourthStreamed.Win067Fine.S046
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S045.state w46 h46
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S045.state w46 h46=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 46) state := by
-  have split : steps.take 46 = (steps.take 45)++[(w46,h46)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S045.trace valid
-end FourthStreamed.Win067Fine.S046
-end
-
-section
-namespace FourthStreamed.Win067Fine.S047
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S046.state w47 h47
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S046.state w47 h47=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 47) state := by
-  have split : steps.take 47 = (steps.take 46)++[(w47,h47)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S046.trace valid
-end FourthStreamed.Win067Fine.S047
-end
-
-section
-namespace FourthStreamed.Win067Fine.S048
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S047.state w48 h48
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S047.state w48 h48=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 48) state := by
-  have split : steps.take 48 = (steps.take 47)++[(w48,h48)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S047.trace valid
-end FourthStreamed.Win067Fine.S048
-end
-
-section
-namespace FourthStreamed.Win067Fine.S049
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S048.state w49 h49
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S048.state w49 h49=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 49) state := by
-  have split : steps.take 49 = (steps.take 48)++[(w49,h49)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S048.trace valid
-end FourthStreamed.Win067Fine.S049
-end
-
-section
-namespace FourthStreamed.Win067Fine.S050
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S049.state w50 h50
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S049.state w50 h50=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 50) state := by
-  have split : steps.take 50 = (steps.take 49)++[(w50,h50)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S049.trace valid
-end FourthStreamed.Win067Fine.S050
-end
-
-section
-namespace FourthStreamed.Win067Fine.S051
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S050.state w51 h51
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S050.state w51 h51=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 51) state := by
-  have split : steps.take 51 = (steps.take 50)++[(w51,h51)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S050.trace valid
-end FourthStreamed.Win067Fine.S051
-end
-
-section
-namespace FourthStreamed.Win067Fine.S052
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S051.state w52 h52
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S051.state w52 h52=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 52) state := by
-  have split : steps.take 52 = (steps.take 51)++[(w52,h52)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S051.trace valid
-end FourthStreamed.Win067Fine.S052
-end
-
-section
-namespace FourthStreamed.Win067Fine.S053
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S052.state w53 h53
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S052.state w53 h53=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 53) state := by
-  have split : steps.take 53 = (steps.take 52)++[(w53,h53)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S052.trace valid
-end FourthStreamed.Win067Fine.S053
-end
-
-section
-namespace FourthStreamed.Win067Fine.S054
-open FourthWindowWitness FourthWindowCheckpoint
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-def state : Saved := eval% advance c FourthStreamed.Win067Fine.S053.state w54 h54
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private def valid : advance c FourthStreamed.Win067Fine.S053.state w54 h54=state := by decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem trace : Chain c seed (steps.take 54) state := by
-  have split : steps.take 54 = (steps.take 53)++[(w54,h54)] := by decide +kernel
-  rw [split]; exact extend FourthStreamed.Win067Fine.S053.trace valid
-end FourthStreamed.Win067Fine.S054
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link1 : fronts c w1 h1 = initial := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link2 : fronts c w2 h2 = h1 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link3 : fronts c w3 h3 = h2 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link4 : fronts c w4 h4 = h3 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link5 : fronts c w5 h5 = h4 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link6 : fronts c w6 h6 = h5 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link7 : fronts c w7 h7 = h6 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link8 : fronts c w8 h8 = h7 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link9 : fronts c w9 h9 = h8 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link10 : fronts c w10 h10 = h9 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link11 : fronts c w11 h11 = h10 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link12 : fronts c w12 h12 = h11 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link13 : fronts c w13 h13 = h12 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link14 : fronts c w14 h14 = h13 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link15 : fronts c w15 h15 = h14 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link16 : fronts c w16 h16 = h15 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link17 : fronts c w17 h17 = h16 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link18 : fronts c w18 h18 = h17 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link19 : fronts c w19 h19 = h18 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link20 : fronts c w20 h20 = h19 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link21 : fronts c w21 h21 = h20 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link22 : fronts c w22 h22 = h21 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link23 : fronts c w23 h23 = h22 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link24 : fronts c w24 h24 = h23 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link25 : fronts c w25 h25 = h24 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link26 : fronts c w26 h26 = h25 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link27 : fronts c w27 h27 = h26 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link28 : fronts c w28 h28 = h27 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link29 : fronts c w29 h29 = h28 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link30 : fronts c w30 h30 = h29 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link31 : fronts c w31 h31 = h30 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link32 : fronts c w32 h32 = h31 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link33 : fronts c w33 h33 = h32 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link34 : fronts c w34 h34 = h33 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link35 : fronts c w35 h35 = h34 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link36 : fronts c w36 h36 = h35 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link37 : fronts c w37 h37 = h36 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link38 : fronts c w38 h38 = h37 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link39 : fronts c w39 h39 = h38 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link40 : fronts c w40 h40 = h39 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link41 : fronts c w41 h41 = h40 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link42 : fronts c w42 h42 = h41 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link43 : fronts c w43 h43 = h42 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link44 : fronts c w44 h44 = h43 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link45 : fronts c w45 h45 = h44 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link46 : fronts c w46 h46 = h45 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link47 : fronts c w47 h47 = h46 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link48 : fronts c w48 h48 = h47 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link49 : fronts c w49 h49 = h48 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link50 : fronts c w50 h50 = h49 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link51 : fronts c w51 h51 = h50 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link52 : fronts c w52 h52 = h51 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link53 : fronts c w53 h53 = h52 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem link54 : fronts c w54 h54 = h53 := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-section
-namespace FourthStreamed.Win067Fine.Bounds
-open FourthWindowCheckpoint FourthWindow FourthScalarShape
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-private theorem terminal : h54 = needs n c options := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem shape : compatible c initial steps (needs n c options)=true := by
-  exact checkedHead link1 (checkedHead link2 (checkedHead link3 (checkedHead link4 (checkedHead link5 (checkedHead link6 (checkedHead link7 (checkedHead link8 (checkedHead link9 (checkedHead link10 (checkedHead link11 (checkedHead link12 (checkedHead link13 (checkedHead link14 (checkedHead link15 (checkedHead link16 (checkedHead link17 (checkedHead link18 (checkedHead link19 (checkedHead link20 (checkedHead link21 (checkedHead link22 (checkedHead link23 (checkedHead link24 (checkedHead link25 (checkedHead link26 (checkedHead link27 (checkedHead link28 (checkedHead link29 (checkedHead link30 (checkedHead link31 (checkedHead link32 (checkedHead link33 (checkedHead link34 (checkedHead link35 (checkedHead link36 (checkedHead link37 (checkedHead link38 (checkedHead link39 (checkedHead link40 (checkedHead link41 (checkedHead link42 (checkedHead link43 (checkedHead link44 (checkedHead link45 (checkedHead link46 (checkedHead link47 (checkedHead link48 (checkedHead link49 (checkedHead link50 (checkedHead link51 (checkedHead link52 (checkedHead link53 (checkedHead link54 (checkedNil terminal))))))))))))))))))))))))))))))))))))))))))))))))))))))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
-theorem sequence : FourthScalarShape.weights steps=inputs := by decide +kernel
-end FourthStreamed.Win067Fine.Bounds
-end
-
-
-
-namespace Noe148Points
-open Finset FourthRep FourthWindow FourthQuotientCount
-
-private theorem zero_same (c : ℕ) (ws : List ℕ) : lookup (FourthPaged.dense c ws) 0 = 1 := by
-  induction ws with
-  | nil => rfl
-  | cons w ws ih => simpa only [expand_dense_step _ _ _ _ (Nat.zero_le _),FourthPaged.denseCell] using ih
-
-def sums : List ℕ → ℕ → List ℕ
-  | [], 0 => [0]
-  | [], _+1 => []
-  | _::_, 0 => [0]
-  | w::ws,k+1 => sums ws (k+1) ++ (sums ws k).map (·+w)
-
-theorem sums_hit (c : ℕ) (ws : List ℕ) (k q : ℕ) (hk : k ≤ c) :
-    (lookup (FourthPaged.dense c ws) k).testBit q=true ↔ q∈sums ws k := by
-  induction ws generalizing k q with
-  | nil =>
-    cases k with
-    | zero => simp [sums,FourthPaged.dense,lookup,Nat.testBit_one_eq_true_iff_self_eq_zero]
-    | succ k => simp [sums,FourthPaged.dense,lookup]
-  | cons w ws ih =>
-    have ix : k<c+1 := by omega
-    have head : lookup (FourthPaged.dense c (w::ws)) k = FourthPaged.denseCell w (FourthPaged.dense c ws) k := by
-      simp [FourthPaged.dense,FourthPaged.denseUp,lookup,List.getElem?_range ix]
-    rw [head]
-    cases k with
-    | zero => simp [sums,FourthPaged.denseCell,zero_same,Nat.testBit_one_eq_true_iff_self_eq_zero]
-    | succ k =>
-      simp only [sums,FourthPaged.denseCell,Nat.testBit_lor,Bool.or_eq_true,Nat.testBit_shiftLeft,
-        Bool.and_eq_true,decide_eq_true_eq,ih (k+1) q hk,ih k (q-w) (by omega),List.mem_append,List.mem_map]
-      apply or_congr Iff.rfl
-      constructor
-      · rintro ⟨aw,mem⟩;exact ⟨q-w,mem,by omega⟩
-      · rintro ⟨v,mem,eq⟩;have eq' : q-w=v := by omega
-        exact ⟨by omega,by simpa [eq'] using mem⟩
-
-
-def addFront (x : ℕ) : List ℕ → List ℕ
-  | [] => [x]
-  | y::ys => if x=y then y::ys else x::y::ys
-
-def squash : List ℕ → List ℕ
-  | [] => []
-  | x::xs => addFront x (squash xs)
-
-theorem mem_squash (a : ℕ) (xs : List ℕ) : a∈squash xs ↔ a∈xs := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    change a∈addFront x (squash xs) ↔ a∈x::xs
-    rw [List.mem_cons,←ih]
-    cases h : squash xs with
-    | nil => simp [addFront]
-    | cons y ys => by_cases e : x=y <;> simp [addFront,e]
-
-theorem increasing_squash (xs : List ℕ) (sorted : xs.Pairwise (·≤·)) : (squash xs).Pairwise (·<·) := by
-  induction xs with
-  | nil => simp [squash]
-  | cons x xs ih =>
-    obtain ⟨before,rest⟩ := List.pairwise_cons.mp sorted
-    have inc := ih rest
-    change (addFront x (squash xs)).Pairwise (·<·)
-    cases e : squash xs with
-    | nil => simp [addFront]
-    | cons y ys =>
-      rw [e] at inc
-      have contains : y ∈ squash xs := by rw [e];exact List.mem_cons_self ..
-      have le := before y ((mem_squash y xs).mp contains)
-      by_cases eq : x=y
-      · simpa [addFront,eq] using inc
-      · rw [addFront,if_neg eq]
-        apply List.pairwise_cons.mpr
-        refine ⟨?_,inc⟩
-        have xy : x<y := lt_of_le_of_ne le eq
-        intro t mem
-        rcases List.mem_cons.mp mem with rfl|q
-        · exact xy
-        · exact lt_trans xy ((List.pairwise_cons.mp inc).1 _ q)
-
-def unique (xs : List ℕ) := squash (xs.mergeSort (·≤·))
-
-theorem unique_mem (xs : List ℕ) (a : ℕ) : a∈unique xs ↔ a∈xs :=
-  (mem_squash a _).trans (List.mergeSort_perm xs (·≤·)).mem_iff
-
-theorem unique_nodup (xs : List ℕ) : (unique xs).Nodup := by
-  have s := increasing_squash _ (List.pairwise_mergeSort' (·≤·) xs)
-  exact s.imp fun h => ne_of_lt h
-
-
-def within (a b : ℕ) (ws : List ℕ) : List ℕ :=
-  unique (((sums ws 3).map (·+2)).filter (fun q => decide (a≤q ∧ q<b)))
-
-def cutWeights (b : ℕ) : List ℕ :=
-  FourthWindowInputs.weights.filter (fun w => decide (w<b))
-
-theorem low_iff (b q : ℕ) (inside : q<b) (cap : b≤260055827) :
-    q∈sums (cutWeights b) 3 ↔ FourthRep.Reach 3 q := by
-  rw [← sums_hit 75 _ 3 q (by decide),cutWeights,filter_dense 75 b _ 3 q (by decide) inside]
-  rw [← FourthWindowInputs.weights_eq]
-  have same := FourthPaged.dense_limited 75 (B/240) FourthPaged.weights 3 q
-    (by decide) (by change q≤1417710523; omega)
-  rw [same]
-  have exactBit := FourthAssembly.cell (k:=3) (q:=q) (by decide) (by change q≤1417710523; omega)
-  simpa only [FourthPaged.weights,FourthPaged.limited_eq,FourthAssembly.table] using exactBit
-
-theorem within_iff (a b q : ℕ) (cap : b≤260055827) :
-    q ∈ within a b (cutWeights b) ↔ (a≤q ∧ q<b) ∧ 2≤q ∧ FourthRep.Reach 3 (q-2) := by
-  simp only [within,unique_mem,List.mem_filter,List.mem_map,decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨w,m,eq⟩,rng⟩
-    refine ⟨rng,by omega,(low_iff b (q-2) (by omega) cap).mp ?_⟩
-    rwa [show q-2=w by omega]
-  · rintro ⟨rng,h,reach⟩
-    exact ⟨⟨q-2,(low_iff b (q-2) (by omega) cap).mpr reach,by omega⟩,rng⟩
-
-theorem cardinal (a b : ℕ) (bLim : b≤260055827) (test : ℕ → Bool)
-    (equiv : ∀ q<b, test q=true ↔ ¬ OMA.S_oeis_a121571.Rep (240*q+67)) :
-    ((within a b (cutWeights b)).filter test).length =
-      ((range 260055827).filter (fun q => (a≤q ∧ q<b) ∧ (2≤q ∧ FourthRep.Reach 3 (q-2)) ∧
-           ¬ OMA.S_oeis_a121571.Rep (240*q+67))).card := by
-  classical
-  have uniqueProof : (within a b (cutWeights b)).Nodup := unique_nodup _
-  rw [← List.toFinset_card_of_nodup (uniqueProof.filter test)]
-  apply congrArg Finset.card
-  ext q
-  simp only [List.mem_toFinset,List.mem_filter,within_iff a b q bLim,mem_filter,mem_range]
-  constructor
-  · rintro ⟨⟨rng,lo,reach⟩,val⟩
-    exact ⟨by omega,rng,⟨lo,reach⟩,(equiv q rng.2).mp val⟩
-  · rintro ⟨_,rng,⟨lo,reach⟩,val⟩
-    exact ⟨⟨rng,lo,reach⟩,(equiv q rng.2).mpr val⟩
-
-end Noe148Points
-
-namespace Noe148Late
-open Finset FourthRep FourthWindow FourthWindowCheckpoint FourthWindowWitness
-open FourthStreamed.Win067Fine Noe148Points
-
-theorem saved_correct (c n : ℕ) (opts : List (ℕ × ℕ)) (steps : List Segment) (ws st : List ℕ) (out : Saved)
-    (shape : FourthScalarShape.compatible c st steps (needs n c opts)=true)
-    (same : FourthScalarShape.weights steps=ws) (trace : Chain c seed steps out) :
-    out = pack (run c ws (needs n c opts)) := by
-  rw [shape_eq] at shape
-  rw [FourthWindowWitness.weights_eq] at same
-  have init : seed=pack (run c [] st) := rfl
-  have h := checked trace [] st (needs n c opts) init shape
-  simpa [same] using h
-
-
-private def high_window : Window := merged (unpack S054.state) [(51,0)]
-private def high_hit (w : Window) (q : ℕ) : Bool := decide (w.offset≤q) && w.bits.testBit (q-w.offset)
+abbrev selected : List ℕ := [258339575,242166869,234371394,219346552,198178383,191475284,188188231,181741270,169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]
+abbrev spec : List Segment := [([543,348,119,61,10],[260047864,260051712,260054659,260055825]),([11774,7809,3848,2947,1166],[259988371,260021248,260041580,260055825]),([57691,50489,32877,20332,14245],[259747654,259865980,259971862,260055825]),([197743,162292,118326,105882,83963],[258991942,259425527,259794399,260055825]),([546165,468962,433585,368872,261426],[257704366,258788302,259467666,260055825]),([1467814,1227083,1083936,679364,588159],[254280529,256446719,258500404,260055825]),([2941299,2531555,2166190,2053685,1555421],[248805129,253082736,256815007,260055825]),([5545264,4472013,4277607,3732271,3240818],[241464718,247999048,254274625,260055825]),([10304056,8258831,6534330,6275577,5781200],[225253359,237533757,248992334,260055825]),([14055844,13595036,12280398,11458577,11063491],[205406046,225340840,243517800,260055825]),([22473252,21817143,19934794,18176960,16538025],[182820713,209546746,235525244,260055825]),([37011975,30708545,26726033,25978498,24530581],[139010342,181085505,221076859,260055825]),([53741324,50015053,42075163,39991354,38978966],[73134101,137831613,199646128,260055825]),([75588028,69209634,64697512,61814515,60409697],[3775499,93432427,179402164,260055825]),([103502487,95408521,89656928,85969737,80653661],[0,35722931,152318485,260055825]),([143779788,130893217,128423603,116595554,107737340],[0,0,113588637,260055825]),([181741270,169345680,160473625,154755766,146467188],[0,0,71867594,260055825]),([234371394,219346552,198178383,191475284,188188231],[0,0,17888956,260055825]),([258339575,242166869],[0,0,0,260055825])]
+abbrev initial : List ℕ := [260055635,260055754,260055815,260055825]
+abbrev s0 : Saved := seed
+private theorem t0 : Chain 3 seed (spec.take 0) s0 := Chain.nil _
 
 set_option maxRecDepth 30000 in
-private theorem high_state :
-    S054.state=pack (run 51 inputs (needs 260055827 50 [(51,0)])) := by
-  have done : steps.take 54=steps := by decide +kernel
-  exact saved_correct c n options steps inputs initial S054.state Bounds.shape Bounds.sequence (done ▸ S054.trace)
-
-set_option maxRecDepth 20000 in
-private theorem high_bit (q : ℕ) (inside : q<260055827) :
-    high_hit high_window q = (FourthAssembly.residueRow 67).testBit q := by
-  have limits : ∀ k z, (k,z) ∈ ([(51,0)] : List (ℕ × ℕ)) → k≤51 := by decide +kernel
-  have shape : prune 260055827 1417710524 FourthWindowInputs.minima (picks 67 FourthAssembly.choices)=[(51,0)] := by decide +kernel
-  have order : ∀ k z, (k,z) ∈ picks 67 FourthAssembly.choices → k≤75 := by
-    intro k z h
-    obtain ⟨e,he⟩ := picks_member k z 66 _ h
-    exact ((FourthAssembly.in_choices _ _).mp he).1
-  have weights : FourthWindowInputs.weights.filter (fun w => decide (w<260055827))=inputs := by decide +kernel
-  have window : high_hit high_window q = (expanded high_window).testBit q := by
-    simp [high_hit,expanded,Nat.testBit_shiftLeft]
-  rw [window, high_window, high_state, unpack_pack,
-      run_merged 51 75 260055827 q inputs [(51,0)] inside (by decide) limits]
-  have reduced := raw_congr (FourthQuotientCount.lookup (FourthPaged.dense 75 inputs))
-    (FourthQuotientCount.lookup (FourthPaged.dense 75 FourthWindowInputs.weights))
-    [(51,0)] 260055827 q inside (by
-      intro k z h t ht
-      rw [← weights]
-      exact filter_dense 75 260055827 _ k t ((limits k z h).trans (by decide)) (by omega))
-  rw [reduced, ← shape, ← FourthWindowInputs.minima_eq,
-      prune_eq _ _ _ _ _ _ inside (by decide) order,picks_raw, ← FourthWindowInputs.weights_eq]
-  exact Bool.eq_iff_iff.mpr (FourthPaged.rowIff 67 q (by change q≤1417710523; omega))
-
-
-private def outsideHigh (q : ℕ) : Bool := !high_hit high_window q
-
-private theorem outside_correct (q : ℕ) (inside : q<260055827) :
-    outsideHigh q=true ↔ ¬ OMA.S_oeis_a121571.Rep (240*q+67) := by
-  have bits := high_bit q inside
-  have rep := FourthAssembly.rep_bit 67 q (by decide) (by change 240*q+67≤340250525752; omega)
-  rw [← bits] at rep
-  unfold outsideHigh
-  rw [← rep]
-  cases high_hit high_window q <;> simp
-
-set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private def highChecked : ((within 156659319 260055827 (cutWeights 260055827)).filter outsideHigh).length=21871 := by
-  decide +kernel
+def s1 : Saved := eval% advance 3 s0 [543,348,119,61,10] [260047864,260051712,260054659,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge1 : advance 3 s0 [543,348,119,61,10] [260047864,260051712,260054659,260055825] = s1 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t1 : Chain 3 seed (spec.take 1) s1 := by
+  have append : spec.take 1 = spec.take 0 ++ [([543,348,119,61,10],[260047864,260051712,260054659,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t0 edge1
 
-theorem late : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1.H4 := by
-  have equality := cardinal 156659319 260055827 (by decide) outsideHigh outside_correct
-  have specialize :
-      ((range 260055827).filter (fun q => (156659319≤q ∧ q<260055827) ∧ (2≤q ∧ Reach 3 (q-2)) ∧
-        ¬ OMA.S_oeis_a121571.Rep (240*q+67))) =
-      ((range 260055827).filter (fun q => 156659319≤q ∧ (2≤q ∧ Reach 3 (q-2)) ∧
-        ¬ OMA.S_oeis_a121571.Rep (240*q+67))) := by
-    ext q
-    simp only [mem_filter,mem_range]
-    tauto
-  rw [specialize] at equality
-  exact equality.symm.trans highChecked
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s2 : Saved := eval% advance 3 s1 [11774,7809,3848,2947,1166] [259988371,260021248,260041580,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge2 : advance 3 s1 [11774,7809,3848,2947,1166] [259988371,260021248,260041580,260055825] = s2 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t2 : Chain 3 seed (spec.take 2) s2 := by
+  have append : spec.take 2 = spec.take 1 ++ [([11774,7809,3848,2947,1166],[259988371,260021248,260041580,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t1 edge2
 
-end Noe148Late
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s3 : Saved := eval% advance 3 s2 [57691,50489,32877,20332,14245] [259747654,259865980,259971862,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge3 : advance 3 s2 [57691,50489,32877,20332,14245] [259747654,259865980,259971862,260055825] = s3 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t3 : Chain 3 seed (spec.take 3) s3 := by
+  have append : spec.take 3 = spec.take 2 ++ [([57691,50489,32877,20332,14245],[259747654,259865980,259971862,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t2 edge3
 
-theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1.H4 := Noe148Late.late
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s4 : Saved := eval% advance 3 s3 [197743,162292,118326,105882,83963] [258991942,259425527,259794399,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge4 : advance 3 s3 [197743,162292,118326,105882,83963] [258991942,259425527,259794399,260055825] = s4 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t4 : Chain 3 seed (spec.take 4) s4 := by
+  have append : spec.take 4 = spec.take 3 ++ [([197743,162292,118326,105882,83963],[258991942,259425527,259794399,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t3 edge4
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s5 : Saved := eval% advance 3 s4 [546165,468962,433585,368872,261426] [257704366,258788302,259467666,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge5 : advance 3 s4 [546165,468962,433585,368872,261426] [257704366,258788302,259467666,260055825] = s5 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t5 : Chain 3 seed (spec.take 5) s5 := by
+  have append : spec.take 5 = spec.take 4 ++ [([546165,468962,433585,368872,261426],[257704366,258788302,259467666,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t4 edge5
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s6 : Saved := eval% advance 3 s5 [1467814,1227083,1083936,679364,588159] [254280529,256446719,258500404,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge6 : advance 3 s5 [1467814,1227083,1083936,679364,588159] [254280529,256446719,258500404,260055825] = s6 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t6 : Chain 3 seed (spec.take 6) s6 := by
+  have append : spec.take 6 = spec.take 5 ++ [([1467814,1227083,1083936,679364,588159],[254280529,256446719,258500404,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t5 edge6
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s7 : Saved := eval% advance 3 s6 [2941299,2531555,2166190,2053685,1555421] [248805129,253082736,256815007,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge7 : advance 3 s6 [2941299,2531555,2166190,2053685,1555421] [248805129,253082736,256815007,260055825] = s7 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t7 : Chain 3 seed (spec.take 7) s7 := by
+  have append : spec.take 7 = spec.take 6 ++ [([2941299,2531555,2166190,2053685,1555421],[248805129,253082736,256815007,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t6 edge7
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s8 : Saved := eval% advance 3 s7 [5545264,4472013,4277607,3732271,3240818] [241464718,247999048,254274625,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge8 : advance 3 s7 [5545264,4472013,4277607,3732271,3240818] [241464718,247999048,254274625,260055825] = s8 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t8 : Chain 3 seed (spec.take 8) s8 := by
+  have append : spec.take 8 = spec.take 7 ++ [([5545264,4472013,4277607,3732271,3240818],[241464718,247999048,254274625,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t7 edge8
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s9 : Saved := eval% advance 3 s8 [10304056,8258831,6534330,6275577,5781200] [225253359,237533757,248992334,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge9 : advance 3 s8 [10304056,8258831,6534330,6275577,5781200] [225253359,237533757,248992334,260055825] = s9 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t9 : Chain 3 seed (spec.take 9) s9 := by
+  have append : spec.take 9 = spec.take 8 ++ [([10304056,8258831,6534330,6275577,5781200],[225253359,237533757,248992334,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t8 edge9
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s10 : Saved := eval% advance 3 s9 [14055844,13595036,12280398,11458577,11063491] [205406046,225340840,243517800,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge10 : advance 3 s9 [14055844,13595036,12280398,11458577,11063491] [205406046,225340840,243517800,260055825] = s10 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t10 : Chain 3 seed (spec.take 10) s10 := by
+  have append : spec.take 10 = spec.take 9 ++ [([14055844,13595036,12280398,11458577,11063491],[205406046,225340840,243517800,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t9 edge10
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s11 : Saved := eval% advance 3 s10 [22473252,21817143,19934794,18176960,16538025] [182820713,209546746,235525244,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge11 : advance 3 s10 [22473252,21817143,19934794,18176960,16538025] [182820713,209546746,235525244,260055825] = s11 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t11 : Chain 3 seed (spec.take 11) s11 := by
+  have append : spec.take 11 = spec.take 10 ++ [([22473252,21817143,19934794,18176960,16538025],[182820713,209546746,235525244,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t10 edge11
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s12 : Saved := eval% advance 3 s11 [37011975,30708545,26726033,25978498,24530581] [139010342,181085505,221076859,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge12 : advance 3 s11 [37011975,30708545,26726033,25978498,24530581] [139010342,181085505,221076859,260055825] = s12 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t12 : Chain 3 seed (spec.take 12) s12 := by
+  have append : spec.take 12 = spec.take 11 ++ [([37011975,30708545,26726033,25978498,24530581],[139010342,181085505,221076859,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t11 edge12
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s13 : Saved := eval% advance 3 s12 [53741324,50015053,42075163,39991354,38978966] [73134101,137831613,199646128,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge13 : advance 3 s12 [53741324,50015053,42075163,39991354,38978966] [73134101,137831613,199646128,260055825] = s13 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t13 : Chain 3 seed (spec.take 13) s13 := by
+  have append : spec.take 13 = spec.take 12 ++ [([53741324,50015053,42075163,39991354,38978966],[73134101,137831613,199646128,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t12 edge13
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s14 : Saved := eval% advance 3 s13 [75588028,69209634,64697512,61814515,60409697] [3775499,93432427,179402164,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge14 : advance 3 s13 [75588028,69209634,64697512,61814515,60409697] [3775499,93432427,179402164,260055825] = s14 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t14 : Chain 3 seed (spec.take 14) s14 := by
+  have append : spec.take 14 = spec.take 13 ++ [([75588028,69209634,64697512,61814515,60409697],[3775499,93432427,179402164,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t13 edge14
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s15 : Saved := eval% advance 3 s14 [103502487,95408521,89656928,85969737,80653661] [0,35722931,152318485,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge15 : advance 3 s14 [103502487,95408521,89656928,85969737,80653661] [0,35722931,152318485,260055825] = s15 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t15 : Chain 3 seed (spec.take 15) s15 := by
+  have append : spec.take 15 = spec.take 14 ++ [([103502487,95408521,89656928,85969737,80653661],[0,35722931,152318485,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t14 edge15
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s16 : Saved := eval% advance 3 s15 [143779788,130893217,128423603,116595554,107737340] [0,0,113588637,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge16 : advance 3 s15 [143779788,130893217,128423603,116595554,107737340] [0,0,113588637,260055825] = s16 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t16 : Chain 3 seed (spec.take 16) s16 := by
+  have append : spec.take 16 = spec.take 15 ++ [([143779788,130893217,128423603,116595554,107737340],[0,0,113588637,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t15 edge16
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s17 : Saved := eval% advance 3 s16 [181741270,169345680,160473625,154755766,146467188] [0,0,71867594,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge17 : advance 3 s16 [181741270,169345680,160473625,154755766,146467188] [0,0,71867594,260055825] = s17 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t17 : Chain 3 seed (spec.take 17) s17 := by
+  have append : spec.take 17 = spec.take 16 ++ [([181741270,169345680,160473625,154755766,146467188],[0,0,71867594,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t16 edge17
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s18 : Saved := eval% advance 3 s17 [234371394,219346552,198178383,191475284,188188231] [0,0,17888956,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge18 : advance 3 s17 [234371394,219346552,198178383,191475284,188188231] [0,0,17888956,260055825] = s18 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t18 : Chain 3 seed (spec.take 18) s18 := by
+  have append : spec.take 18 = spec.take 17 ++ [([234371394,219346552,198178383,191475284,188188231],[0,0,17888956,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t17 edge18
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s19 : Saved := eval% advance 3 s18 [258339575,242166869] [0,0,0,260055825]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge19 : advance 3 s18 [258339575,242166869] [0,0,0,260055825] = s19 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t19 : Chain 3 seed (spec.take 19) s19 := by
+  have append : spec.take 19 = spec.take 18 ++ [([258339575,242166869],[0,0,0,260055825])] := by decide +kernel
+  rw [append]
+  exact extend t18 edge19
+
+abbrev final : Saved := s19
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+theorem final_eq :
+    final = pack (run 3 (FourthWindowInputs.weights.filter (fun w => decide (w<260055827)))
+      (needs 260055827 3 [(3,2)])) := by
+  have picks : spec.take 19=spec := by decide +kernel
+  have shape : compatible 3 initial spec (needs 260055827 3 [(3,2)])=true := by decide +kernel
+  have weights : FourthWindowWitness.weights spec=selected := by decide +kernel
+  have cut : FourthWindowInputs.weights.filter (fun w => decide (w<260055827))=selected := by decide +kernel
+  have start : seed=pack (run 3 [] initial) := rfl
+  have full := checked (picks ▸ t19) [] initial (needs 260055827 3 [(3,2)]) start shape
+  simpa only [weights,cut,List.append_nil] using full
+
+abbrev terminal : Window := merged (unpack final) [(3,2)]
+
+end LowBank
+
+namespace HighBank
+open FourthWindow FourthWindowCheckpoint FourthWindowWitness
+
+abbrev selected : List ℕ := [258339575,242166869,234371394,219346552,198178383,191475284,188188231,181741270,169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]
+abbrev spec : List Segment := [([348,119,61,10],[20994897,43468149,65285292,85220086,103397046,119935071,133990915,147585951,159866349,171324926,182388417,192692473,200951304,207485634,213761211,219542411,225087675,229559688,233837295,237569566,240810384,243751683,246283238,248449428,250503113,252058534,253526348,254753431,255837367,256516731,257104890,257651055,258120017,258553602,258922474,259183900,259381643,259543935,259662261,259768143,259852106,259909797,259960286,259993163,260013495,260027740,260039514,260047323,260051171,260054118,260055284,260055827]),([3848,2947,1166,543],[0,0,0,0,21003401,43476653,65293796,85228590,103405550,119943575,133999419,147594455,159874853,171333430,182396921,192700977,200959808,207494138,213769715,219550915,225096179,229568192,233845799,237578070,240818888,243760187,246291742,248457932,250511617,252067038,253534852,254761935,255845871,256525235,257113394,257659559,258128521,258562106,258930978,259192404,259390147,259552439,259670765,259776647,259860610,259918301,259968790,260001667,260021999,260036244,260048018,260055827]),([20332,14245,11774,7809],[0,0,0,0,0,0,0,0,21057561,43530813,65347956,85282750,103459710,119997735,134053579,147648615,159929013,171387590,182451081,192755137,201013968,207548298,213823875,219605075,225150339,229622352,233899959,237632230,240873048,243814347,246345902,248512092,250565777,252121198,253589012,254816095,255900031,256579395,257167554,257713719,258182681,258616266,258985138,259246564,259444307,259606599,259724925,259830807,259914770,259972461,260022950,260055827]),([83963,57691,50489,32877],[0,0,0,0,0,0,0,0,0,0,0,0,21282581,43755833,65572976,85507770,103684730,120222755,134278599,147873635,160154033,171612610,182676101,192980157,201238988,207773318,214048895,219830095,225375359,229847372,234124979,237857250,241098068,244039367,246570922,248737112,250790797,252346218,253814032,255041115,256125051,256804415,257392574,257938739,258407701,258841286,259210158,259471584,259669327,259831619,259949945,260055827]),([197743,162292,118326,105882],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21866824,44340076,66157219,86092013,104268973,120806998,134862842,148457878,160738276,172196853,183260344,193564400,201823231,208357561,214633138,220414338,225959602,230431615,234709222,238441493,241682311,244623610,247155165,249321355,251375040,252930461,254398275,255625358,256709294,257388658,257976817,258522982,258991944,259425529,259794401,260055827]),([468962,433585,368872,261426],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,23399669,45872921,67690064,87624858,105801818,122339843,136395687,149990723,162271121,173729698,184793189,195097245,203356076,209890406,216165983,221947183,227492447,231964460,236242067,239974338,243215156,246156455,248688010,250854200,252907885,254463306,255931120,257158203,258242139,258921503,259509662,260055827]),([1083936,679364,588159,546165],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1766712,26297293,48770545,70587688,90522482,108699442,125237467,139293311,152888347,165168745,176627322,187690813,197994869,206253700,212788030,219063607,224844807,230390071,234862084,239139691,242871962,246112780,249054079,251585634,253751824,255805509,257360930,258828744,260055827]),([2053685,1555421,1467814,1227083],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8070715,32601296,55074548,76891691,96826485,115003445,131541470,145597314,159192350,171472748,182931325,193994816,204298872,212557703,219092033,225367610,231148810,236694074,241166087,245443694,249175965,252416783,255358082,257889637,260055827]),([3240818,2941299,2531555,2166190],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18950577,43481158,65954410,87771553,107706347,125883307,142421332,156477176,170072212,182352610,193811187,204874678,215178734,223437565,229971895,236247472,242028672,247573936,252045949,256323556,260055827]),([5545264,4472013,4277607,3732271],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10999234,36977732,61508313,83981565,105798708,125733502,143910462,160448487,174504331,188099367,200379765,211838342,222901833,233205889,241464720,247999050,254274627,260055827]),([8258831,6534330,6275577,5781200],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11123139,37849172,63827670,88358251,110831503,132648646,152583440,170760400,187298425,201354269,214949305,227229703,238688280,249751771,260055827]),([11063491,10304056],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1782141,32490686,59216719,85195217,109725798,132199050,154016193,173950987,192127947,208665972,222721816,236316852,248597250,260055827]),([11458577],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13240718,43949263,70675296,96653794,121184375,143657627,165474770,185409564,203586524,220124549,234180393,247775429,260055827]),([12280398],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25521116,56229661,82955694,108934192,133464773,155938025,177755168,197689962,215866922,232404947,246460791,260055827]),([13595036],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2104177,39116152,69824697,96550730,122529228,147059809,169533061,191350204,211284998,229461958,245999983,260055827]),([14055844],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16160021,53171996,83880541,110606574,136585072,161115653,183588905,205406048,225340842,243517802,260055827]),([16538025],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32698046,69710021,100418566,127144599,153123097,177653678,200126930,221944073,241878867,260055827]),([18176960],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11896040,50875006,87886981,118595526,145321559,171300057,195830638,218303890,240121033,260055827]),([19934794],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31830834,70809800,107821775,138530320,165256353,191234851,215765432,238238684,260055827]),([21817143],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13656623,53647977,92626943,129638918,160347463,187073496,213051994,237582575,260055827]),([22473252],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36129875,76121229,115100195,152112170,182820715,209546748,235525246,260055827]),([24530581],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18585293,60660456,100651810,139630776,176642751,207351296,234077329,260055827]),([25978498],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44563791,86638954,126630308,165609274,202621249,233329794,260055827]),([26726033],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21274771,71289824,113364987,153356341,192335307,229347282,260055827]),([30708545],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51983316,101998369,144073532,184064886,223043852,260055827]),([37011975],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,35253967,88995291,139010344,181085507,221076861,260055827]),([38978966],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13823236,74232933,127974257,177989310,220064473,260055827]),([39991354],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,53814590,114224287,167965611,217980664,260055827]),([42075163],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34075238,95889753,156299450,210040774,260055827]),([50015053],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19392779,84090291,145904806,206314503,260055827]),([53741324],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3924469,73134103,137831615,199646130,260055827]),([60409697],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64334166,133543800,198241312,260055827]),([61814515],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50560653,126148681,195358315,260055827]),([64697512],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34604504,115258165,190846193,260055827]),([69209634],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17844401,103814138,184467799,260055827]),([75588028],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3775501,93432429,179402166,260055827]),([80653661],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,84429162,174086090,260055827]),([85969737],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,74990378,170398899,260055827]),([89656928],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,61144819,164647306,260055827]),([95408521],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,48816000,156553340,260055827]),([103502487],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,35722933,152318487,260055827]),([107737340],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15036670,143460273,260055827]),([116595554],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,739007,131632224,260055827]),([128423603],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,129162610,260055827]),([130893217],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116276039,260055827]),([143779788],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,113588639,260055827]),([146467188],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,105300061,260055827]),([154755766],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,99582202,260055827]),([160473625],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,90710147,260055827]),([169345680],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,78314557,260055827]),([181741270],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,71867596,260055827]),([188188231],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,68580543,260055827]),([219346552,198178383,191475284],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25684433,260055827]),([258339575,242166869,234371394],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,260055827])]
+abbrev initial : List ℕ := [103396508,119934533,133990377,147585413,159865811,171324388,182387879,192691935,200950766,207485096,213760673,219541873,225087137,229559150,233836757,237569028,240809846,243751145,246282700,248448890,250502575,252057996,253525810,254752893,255836829,256516193,257104352,257650517,258119479,258553064,258921936,259183362,259381105,259543397,259661723,259767605,259851568,259909259,259959748,259992625,260012957,260027202,260038976,260046785,260050633,260053580,260054746,260055289,260055637,260055756,260055817,260055827]
+abbrev s0 : Saved := seed
+private theorem t0 : Chain 51 seed (spec.take 0) s0 := Chain.nil _
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s1 : Saved := eval% advance 51 s0 [348,119,61,10] [20994897,43468149,65285292,85220086,103397046,119935071,133990915,147585951,159866349,171324926,182388417,192692473,200951304,207485634,213761211,219542411,225087675,229559688,233837295,237569566,240810384,243751683,246283238,248449428,250503113,252058534,253526348,254753431,255837367,256516731,257104890,257651055,258120017,258553602,258922474,259183900,259381643,259543935,259662261,259768143,259852106,259909797,259960286,259993163,260013495,260027740,260039514,260047323,260051171,260054118,260055284,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge1 : advance 51 s0 [348,119,61,10] [20994897,43468149,65285292,85220086,103397046,119935071,133990915,147585951,159866349,171324926,182388417,192692473,200951304,207485634,213761211,219542411,225087675,229559688,233837295,237569566,240810384,243751683,246283238,248449428,250503113,252058534,253526348,254753431,255837367,256516731,257104890,257651055,258120017,258553602,258922474,259183900,259381643,259543935,259662261,259768143,259852106,259909797,259960286,259993163,260013495,260027740,260039514,260047323,260051171,260054118,260055284,260055827] = s1 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t1 : Chain 51 seed (spec.take 1) s1 := by
+  have append : spec.take 1 = spec.take 0 ++ [([348,119,61,10],[20994897,43468149,65285292,85220086,103397046,119935071,133990915,147585951,159866349,171324926,182388417,192692473,200951304,207485634,213761211,219542411,225087675,229559688,233837295,237569566,240810384,243751683,246283238,248449428,250503113,252058534,253526348,254753431,255837367,256516731,257104890,257651055,258120017,258553602,258922474,259183900,259381643,259543935,259662261,259768143,259852106,259909797,259960286,259993163,260013495,260027740,260039514,260047323,260051171,260054118,260055284,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t0 edge1
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s2 : Saved := eval% advance 51 s1 [3848,2947,1166,543] [0,0,0,0,21003401,43476653,65293796,85228590,103405550,119943575,133999419,147594455,159874853,171333430,182396921,192700977,200959808,207494138,213769715,219550915,225096179,229568192,233845799,237578070,240818888,243760187,246291742,248457932,250511617,252067038,253534852,254761935,255845871,256525235,257113394,257659559,258128521,258562106,258930978,259192404,259390147,259552439,259670765,259776647,259860610,259918301,259968790,260001667,260021999,260036244,260048018,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge2 : advance 51 s1 [3848,2947,1166,543] [0,0,0,0,21003401,43476653,65293796,85228590,103405550,119943575,133999419,147594455,159874853,171333430,182396921,192700977,200959808,207494138,213769715,219550915,225096179,229568192,233845799,237578070,240818888,243760187,246291742,248457932,250511617,252067038,253534852,254761935,255845871,256525235,257113394,257659559,258128521,258562106,258930978,259192404,259390147,259552439,259670765,259776647,259860610,259918301,259968790,260001667,260021999,260036244,260048018,260055827] = s2 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t2 : Chain 51 seed (spec.take 2) s2 := by
+  have append : spec.take 2 = spec.take 1 ++ [([3848,2947,1166,543],[0,0,0,0,21003401,43476653,65293796,85228590,103405550,119943575,133999419,147594455,159874853,171333430,182396921,192700977,200959808,207494138,213769715,219550915,225096179,229568192,233845799,237578070,240818888,243760187,246291742,248457932,250511617,252067038,253534852,254761935,255845871,256525235,257113394,257659559,258128521,258562106,258930978,259192404,259390147,259552439,259670765,259776647,259860610,259918301,259968790,260001667,260021999,260036244,260048018,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t1 edge2
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s3 : Saved := eval% advance 51 s2 [20332,14245,11774,7809] [0,0,0,0,0,0,0,0,21057561,43530813,65347956,85282750,103459710,119997735,134053579,147648615,159929013,171387590,182451081,192755137,201013968,207548298,213823875,219605075,225150339,229622352,233899959,237632230,240873048,243814347,246345902,248512092,250565777,252121198,253589012,254816095,255900031,256579395,257167554,257713719,258182681,258616266,258985138,259246564,259444307,259606599,259724925,259830807,259914770,259972461,260022950,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge3 : advance 51 s2 [20332,14245,11774,7809] [0,0,0,0,0,0,0,0,21057561,43530813,65347956,85282750,103459710,119997735,134053579,147648615,159929013,171387590,182451081,192755137,201013968,207548298,213823875,219605075,225150339,229622352,233899959,237632230,240873048,243814347,246345902,248512092,250565777,252121198,253589012,254816095,255900031,256579395,257167554,257713719,258182681,258616266,258985138,259246564,259444307,259606599,259724925,259830807,259914770,259972461,260022950,260055827] = s3 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t3 : Chain 51 seed (spec.take 3) s3 := by
+  have append : spec.take 3 = spec.take 2 ++ [([20332,14245,11774,7809],[0,0,0,0,0,0,0,0,21057561,43530813,65347956,85282750,103459710,119997735,134053579,147648615,159929013,171387590,182451081,192755137,201013968,207548298,213823875,219605075,225150339,229622352,233899959,237632230,240873048,243814347,246345902,248512092,250565777,252121198,253589012,254816095,255900031,256579395,257167554,257713719,258182681,258616266,258985138,259246564,259444307,259606599,259724925,259830807,259914770,259972461,260022950,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t2 edge3
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s4 : Saved := eval% advance 51 s3 [83963,57691,50489,32877] [0,0,0,0,0,0,0,0,0,0,0,0,21282581,43755833,65572976,85507770,103684730,120222755,134278599,147873635,160154033,171612610,182676101,192980157,201238988,207773318,214048895,219830095,225375359,229847372,234124979,237857250,241098068,244039367,246570922,248737112,250790797,252346218,253814032,255041115,256125051,256804415,257392574,257938739,258407701,258841286,259210158,259471584,259669327,259831619,259949945,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge4 : advance 51 s3 [83963,57691,50489,32877] [0,0,0,0,0,0,0,0,0,0,0,0,21282581,43755833,65572976,85507770,103684730,120222755,134278599,147873635,160154033,171612610,182676101,192980157,201238988,207773318,214048895,219830095,225375359,229847372,234124979,237857250,241098068,244039367,246570922,248737112,250790797,252346218,253814032,255041115,256125051,256804415,257392574,257938739,258407701,258841286,259210158,259471584,259669327,259831619,259949945,260055827] = s4 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t4 : Chain 51 seed (spec.take 4) s4 := by
+  have append : spec.take 4 = spec.take 3 ++ [([83963,57691,50489,32877],[0,0,0,0,0,0,0,0,0,0,0,0,21282581,43755833,65572976,85507770,103684730,120222755,134278599,147873635,160154033,171612610,182676101,192980157,201238988,207773318,214048895,219830095,225375359,229847372,234124979,237857250,241098068,244039367,246570922,248737112,250790797,252346218,253814032,255041115,256125051,256804415,257392574,257938739,258407701,258841286,259210158,259471584,259669327,259831619,259949945,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t3 edge4
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s5 : Saved := eval% advance 51 s4 [197743,162292,118326,105882] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21866824,44340076,66157219,86092013,104268973,120806998,134862842,148457878,160738276,172196853,183260344,193564400,201823231,208357561,214633138,220414338,225959602,230431615,234709222,238441493,241682311,244623610,247155165,249321355,251375040,252930461,254398275,255625358,256709294,257388658,257976817,258522982,258991944,259425529,259794401,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge5 : advance 51 s4 [197743,162292,118326,105882] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21866824,44340076,66157219,86092013,104268973,120806998,134862842,148457878,160738276,172196853,183260344,193564400,201823231,208357561,214633138,220414338,225959602,230431615,234709222,238441493,241682311,244623610,247155165,249321355,251375040,252930461,254398275,255625358,256709294,257388658,257976817,258522982,258991944,259425529,259794401,260055827] = s5 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t5 : Chain 51 seed (spec.take 5) s5 := by
+  have append : spec.take 5 = spec.take 4 ++ [([197743,162292,118326,105882],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21866824,44340076,66157219,86092013,104268973,120806998,134862842,148457878,160738276,172196853,183260344,193564400,201823231,208357561,214633138,220414338,225959602,230431615,234709222,238441493,241682311,244623610,247155165,249321355,251375040,252930461,254398275,255625358,256709294,257388658,257976817,258522982,258991944,259425529,259794401,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t4 edge5
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s6 : Saved := eval% advance 51 s5 [468962,433585,368872,261426] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,23399669,45872921,67690064,87624858,105801818,122339843,136395687,149990723,162271121,173729698,184793189,195097245,203356076,209890406,216165983,221947183,227492447,231964460,236242067,239974338,243215156,246156455,248688010,250854200,252907885,254463306,255931120,257158203,258242139,258921503,259509662,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge6 : advance 51 s5 [468962,433585,368872,261426] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,23399669,45872921,67690064,87624858,105801818,122339843,136395687,149990723,162271121,173729698,184793189,195097245,203356076,209890406,216165983,221947183,227492447,231964460,236242067,239974338,243215156,246156455,248688010,250854200,252907885,254463306,255931120,257158203,258242139,258921503,259509662,260055827] = s6 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t6 : Chain 51 seed (spec.take 6) s6 := by
+  have append : spec.take 6 = spec.take 5 ++ [([468962,433585,368872,261426],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,23399669,45872921,67690064,87624858,105801818,122339843,136395687,149990723,162271121,173729698,184793189,195097245,203356076,209890406,216165983,221947183,227492447,231964460,236242067,239974338,243215156,246156455,248688010,250854200,252907885,254463306,255931120,257158203,258242139,258921503,259509662,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t5 edge6
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s7 : Saved := eval% advance 51 s6 [1083936,679364,588159,546165] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1766712,26297293,48770545,70587688,90522482,108699442,125237467,139293311,152888347,165168745,176627322,187690813,197994869,206253700,212788030,219063607,224844807,230390071,234862084,239139691,242871962,246112780,249054079,251585634,253751824,255805509,257360930,258828744,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge7 : advance 51 s6 [1083936,679364,588159,546165] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1766712,26297293,48770545,70587688,90522482,108699442,125237467,139293311,152888347,165168745,176627322,187690813,197994869,206253700,212788030,219063607,224844807,230390071,234862084,239139691,242871962,246112780,249054079,251585634,253751824,255805509,257360930,258828744,260055827] = s7 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t7 : Chain 51 seed (spec.take 7) s7 := by
+  have append : spec.take 7 = spec.take 6 ++ [([1083936,679364,588159,546165],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1766712,26297293,48770545,70587688,90522482,108699442,125237467,139293311,152888347,165168745,176627322,187690813,197994869,206253700,212788030,219063607,224844807,230390071,234862084,239139691,242871962,246112780,249054079,251585634,253751824,255805509,257360930,258828744,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t6 edge7
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s8 : Saved := eval% advance 51 s7 [2053685,1555421,1467814,1227083] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8070715,32601296,55074548,76891691,96826485,115003445,131541470,145597314,159192350,171472748,182931325,193994816,204298872,212557703,219092033,225367610,231148810,236694074,241166087,245443694,249175965,252416783,255358082,257889637,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge8 : advance 51 s7 [2053685,1555421,1467814,1227083] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8070715,32601296,55074548,76891691,96826485,115003445,131541470,145597314,159192350,171472748,182931325,193994816,204298872,212557703,219092033,225367610,231148810,236694074,241166087,245443694,249175965,252416783,255358082,257889637,260055827] = s8 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t8 : Chain 51 seed (spec.take 8) s8 := by
+  have append : spec.take 8 = spec.take 7 ++ [([2053685,1555421,1467814,1227083],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8070715,32601296,55074548,76891691,96826485,115003445,131541470,145597314,159192350,171472748,182931325,193994816,204298872,212557703,219092033,225367610,231148810,236694074,241166087,245443694,249175965,252416783,255358082,257889637,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t7 edge8
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s9 : Saved := eval% advance 51 s8 [3240818,2941299,2531555,2166190] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18950577,43481158,65954410,87771553,107706347,125883307,142421332,156477176,170072212,182352610,193811187,204874678,215178734,223437565,229971895,236247472,242028672,247573936,252045949,256323556,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge9 : advance 51 s8 [3240818,2941299,2531555,2166190] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18950577,43481158,65954410,87771553,107706347,125883307,142421332,156477176,170072212,182352610,193811187,204874678,215178734,223437565,229971895,236247472,242028672,247573936,252045949,256323556,260055827] = s9 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t9 : Chain 51 seed (spec.take 9) s9 := by
+  have append : spec.take 9 = spec.take 8 ++ [([3240818,2941299,2531555,2166190],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18950577,43481158,65954410,87771553,107706347,125883307,142421332,156477176,170072212,182352610,193811187,204874678,215178734,223437565,229971895,236247472,242028672,247573936,252045949,256323556,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t8 edge9
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s10 : Saved := eval% advance 51 s9 [5545264,4472013,4277607,3732271] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10999234,36977732,61508313,83981565,105798708,125733502,143910462,160448487,174504331,188099367,200379765,211838342,222901833,233205889,241464720,247999050,254274627,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge10 : advance 51 s9 [5545264,4472013,4277607,3732271] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10999234,36977732,61508313,83981565,105798708,125733502,143910462,160448487,174504331,188099367,200379765,211838342,222901833,233205889,241464720,247999050,254274627,260055827] = s10 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t10 : Chain 51 seed (spec.take 10) s10 := by
+  have append : spec.take 10 = spec.take 9 ++ [([5545264,4472013,4277607,3732271],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10999234,36977732,61508313,83981565,105798708,125733502,143910462,160448487,174504331,188099367,200379765,211838342,222901833,233205889,241464720,247999050,254274627,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t9 edge10
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s11 : Saved := eval% advance 51 s10 [8258831,6534330,6275577,5781200] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11123139,37849172,63827670,88358251,110831503,132648646,152583440,170760400,187298425,201354269,214949305,227229703,238688280,249751771,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge11 : advance 51 s10 [8258831,6534330,6275577,5781200] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11123139,37849172,63827670,88358251,110831503,132648646,152583440,170760400,187298425,201354269,214949305,227229703,238688280,249751771,260055827] = s11 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t11 : Chain 51 seed (spec.take 11) s11 := by
+  have append : spec.take 11 = spec.take 10 ++ [([8258831,6534330,6275577,5781200],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11123139,37849172,63827670,88358251,110831503,132648646,152583440,170760400,187298425,201354269,214949305,227229703,238688280,249751771,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t10 edge11
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s12 : Saved := eval% advance 51 s11 [11063491,10304056] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1782141,32490686,59216719,85195217,109725798,132199050,154016193,173950987,192127947,208665972,222721816,236316852,248597250,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge12 : advance 51 s11 [11063491,10304056] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1782141,32490686,59216719,85195217,109725798,132199050,154016193,173950987,192127947,208665972,222721816,236316852,248597250,260055827] = s12 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t12 : Chain 51 seed (spec.take 12) s12 := by
+  have append : spec.take 12 = spec.take 11 ++ [([11063491,10304056],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1782141,32490686,59216719,85195217,109725798,132199050,154016193,173950987,192127947,208665972,222721816,236316852,248597250,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t11 edge12
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s13 : Saved := eval% advance 51 s12 [11458577] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13240718,43949263,70675296,96653794,121184375,143657627,165474770,185409564,203586524,220124549,234180393,247775429,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge13 : advance 51 s12 [11458577] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13240718,43949263,70675296,96653794,121184375,143657627,165474770,185409564,203586524,220124549,234180393,247775429,260055827] = s13 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t13 : Chain 51 seed (spec.take 13) s13 := by
+  have append : spec.take 13 = spec.take 12 ++ [([11458577],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13240718,43949263,70675296,96653794,121184375,143657627,165474770,185409564,203586524,220124549,234180393,247775429,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t12 edge13
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s14 : Saved := eval% advance 51 s13 [12280398] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25521116,56229661,82955694,108934192,133464773,155938025,177755168,197689962,215866922,232404947,246460791,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge14 : advance 51 s13 [12280398] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25521116,56229661,82955694,108934192,133464773,155938025,177755168,197689962,215866922,232404947,246460791,260055827] = s14 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t14 : Chain 51 seed (spec.take 14) s14 := by
+  have append : spec.take 14 = spec.take 13 ++ [([12280398],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25521116,56229661,82955694,108934192,133464773,155938025,177755168,197689962,215866922,232404947,246460791,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t13 edge14
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s15 : Saved := eval% advance 51 s14 [13595036] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2104177,39116152,69824697,96550730,122529228,147059809,169533061,191350204,211284998,229461958,245999983,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge15 : advance 51 s14 [13595036] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2104177,39116152,69824697,96550730,122529228,147059809,169533061,191350204,211284998,229461958,245999983,260055827] = s15 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t15 : Chain 51 seed (spec.take 15) s15 := by
+  have append : spec.take 15 = spec.take 14 ++ [([13595036],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2104177,39116152,69824697,96550730,122529228,147059809,169533061,191350204,211284998,229461958,245999983,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t14 edge15
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s16 : Saved := eval% advance 51 s15 [14055844] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16160021,53171996,83880541,110606574,136585072,161115653,183588905,205406048,225340842,243517802,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge16 : advance 51 s15 [14055844] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16160021,53171996,83880541,110606574,136585072,161115653,183588905,205406048,225340842,243517802,260055827] = s16 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t16 : Chain 51 seed (spec.take 16) s16 := by
+  have append : spec.take 16 = spec.take 15 ++ [([14055844],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16160021,53171996,83880541,110606574,136585072,161115653,183588905,205406048,225340842,243517802,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t15 edge16
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s17 : Saved := eval% advance 51 s16 [16538025] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32698046,69710021,100418566,127144599,153123097,177653678,200126930,221944073,241878867,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge17 : advance 51 s16 [16538025] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32698046,69710021,100418566,127144599,153123097,177653678,200126930,221944073,241878867,260055827] = s17 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t17 : Chain 51 seed (spec.take 17) s17 := by
+  have append : spec.take 17 = spec.take 16 ++ [([16538025],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32698046,69710021,100418566,127144599,153123097,177653678,200126930,221944073,241878867,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t16 edge17
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s18 : Saved := eval% advance 51 s17 [18176960] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11896040,50875006,87886981,118595526,145321559,171300057,195830638,218303890,240121033,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge18 : advance 51 s17 [18176960] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11896040,50875006,87886981,118595526,145321559,171300057,195830638,218303890,240121033,260055827] = s18 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t18 : Chain 51 seed (spec.take 18) s18 := by
+  have append : spec.take 18 = spec.take 17 ++ [([18176960],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11896040,50875006,87886981,118595526,145321559,171300057,195830638,218303890,240121033,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t17 edge18
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s19 : Saved := eval% advance 51 s18 [19934794] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31830834,70809800,107821775,138530320,165256353,191234851,215765432,238238684,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge19 : advance 51 s18 [19934794] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31830834,70809800,107821775,138530320,165256353,191234851,215765432,238238684,260055827] = s19 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t19 : Chain 51 seed (spec.take 19) s19 := by
+  have append : spec.take 19 = spec.take 18 ++ [([19934794],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31830834,70809800,107821775,138530320,165256353,191234851,215765432,238238684,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t18 edge19
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s20 : Saved := eval% advance 51 s19 [21817143] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13656623,53647977,92626943,129638918,160347463,187073496,213051994,237582575,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge20 : advance 51 s19 [21817143] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13656623,53647977,92626943,129638918,160347463,187073496,213051994,237582575,260055827] = s20 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t20 : Chain 51 seed (spec.take 20) s20 := by
+  have append : spec.take 20 = spec.take 19 ++ [([21817143],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13656623,53647977,92626943,129638918,160347463,187073496,213051994,237582575,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t19 edge20
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s21 : Saved := eval% advance 51 s20 [22473252] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36129875,76121229,115100195,152112170,182820715,209546748,235525246,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge21 : advance 51 s20 [22473252] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36129875,76121229,115100195,152112170,182820715,209546748,235525246,260055827] = s21 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t21 : Chain 51 seed (spec.take 21) s21 := by
+  have append : spec.take 21 = spec.take 20 ++ [([22473252],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36129875,76121229,115100195,152112170,182820715,209546748,235525246,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t20 edge21
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s22 : Saved := eval% advance 51 s21 [24530581] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18585293,60660456,100651810,139630776,176642751,207351296,234077329,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge22 : advance 51 s21 [24530581] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18585293,60660456,100651810,139630776,176642751,207351296,234077329,260055827] = s22 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t22 : Chain 51 seed (spec.take 22) s22 := by
+  have append : spec.take 22 = spec.take 21 ++ [([24530581],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18585293,60660456,100651810,139630776,176642751,207351296,234077329,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t21 edge22
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s23 : Saved := eval% advance 51 s22 [25978498] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44563791,86638954,126630308,165609274,202621249,233329794,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge23 : advance 51 s22 [25978498] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44563791,86638954,126630308,165609274,202621249,233329794,260055827] = s23 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t23 : Chain 51 seed (spec.take 23) s23 := by
+  have append : spec.take 23 = spec.take 22 ++ [([25978498],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44563791,86638954,126630308,165609274,202621249,233329794,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t22 edge23
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s24 : Saved := eval% advance 51 s23 [26726033] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21274771,71289824,113364987,153356341,192335307,229347282,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge24 : advance 51 s23 [26726033] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21274771,71289824,113364987,153356341,192335307,229347282,260055827] = s24 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t24 : Chain 51 seed (spec.take 24) s24 := by
+  have append : spec.take 24 = spec.take 23 ++ [([26726033],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21274771,71289824,113364987,153356341,192335307,229347282,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t23 edge24
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s25 : Saved := eval% advance 51 s24 [30708545] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51983316,101998369,144073532,184064886,223043852,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge25 : advance 51 s24 [30708545] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51983316,101998369,144073532,184064886,223043852,260055827] = s25 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t25 : Chain 51 seed (spec.take 25) s25 := by
+  have append : spec.take 25 = spec.take 24 ++ [([30708545],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,51983316,101998369,144073532,184064886,223043852,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t24 edge25
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s26 : Saved := eval% advance 51 s25 [37011975] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,35253967,88995291,139010344,181085507,221076861,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge26 : advance 51 s25 [37011975] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,35253967,88995291,139010344,181085507,221076861,260055827] = s26 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t26 : Chain 51 seed (spec.take 26) s26 := by
+  have append : spec.take 26 = spec.take 25 ++ [([37011975],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,35253967,88995291,139010344,181085507,221076861,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t25 edge26
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s27 : Saved := eval% advance 51 s26 [38978966] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13823236,74232933,127974257,177989310,220064473,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge27 : advance 51 s26 [38978966] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13823236,74232933,127974257,177989310,220064473,260055827] = s27 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t27 : Chain 51 seed (spec.take 27) s27 := by
+  have append : spec.take 27 = spec.take 26 ++ [([38978966],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13823236,74232933,127974257,177989310,220064473,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t26 edge27
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s28 : Saved := eval% advance 51 s27 [39991354] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,53814590,114224287,167965611,217980664,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge28 : advance 51 s27 [39991354] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,53814590,114224287,167965611,217980664,260055827] = s28 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t28 : Chain 51 seed (spec.take 28) s28 := by
+  have append : spec.take 28 = spec.take 27 ++ [([39991354],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,53814590,114224287,167965611,217980664,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t27 edge28
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s29 : Saved := eval% advance 51 s28 [42075163] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34075238,95889753,156299450,210040774,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge29 : advance 51 s28 [42075163] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34075238,95889753,156299450,210040774,260055827] = s29 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t29 : Chain 51 seed (spec.take 29) s29 := by
+  have append : spec.take 29 = spec.take 28 ++ [([42075163],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34075238,95889753,156299450,210040774,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t28 edge29
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s30 : Saved := eval% advance 51 s29 [50015053] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19392779,84090291,145904806,206314503,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge30 : advance 51 s29 [50015053] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19392779,84090291,145904806,206314503,260055827] = s30 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t30 : Chain 51 seed (spec.take 30) s30 := by
+  have append : spec.take 30 = spec.take 29 ++ [([50015053],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19392779,84090291,145904806,206314503,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t29 edge30
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s31 : Saved := eval% advance 51 s30 [53741324] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3924469,73134103,137831615,199646130,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge31 : advance 51 s30 [53741324] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3924469,73134103,137831615,199646130,260055827] = s31 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t31 : Chain 51 seed (spec.take 31) s31 := by
+  have append : spec.take 31 = spec.take 30 ++ [([53741324],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3924469,73134103,137831615,199646130,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t30 edge31
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s32 : Saved := eval% advance 51 s31 [60409697] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64334166,133543800,198241312,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge32 : advance 51 s31 [60409697] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64334166,133543800,198241312,260055827] = s32 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t32 : Chain 51 seed (spec.take 32) s32 := by
+  have append : spec.take 32 = spec.take 31 ++ [([60409697],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64334166,133543800,198241312,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t31 edge32
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s33 : Saved := eval% advance 51 s32 [61814515] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50560653,126148681,195358315,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge33 : advance 51 s32 [61814515] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50560653,126148681,195358315,260055827] = s33 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t33 : Chain 51 seed (spec.take 33) s33 := by
+  have append : spec.take 33 = spec.take 32 ++ [([61814515],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50560653,126148681,195358315,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t32 edge33
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s34 : Saved := eval% advance 51 s33 [64697512] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34604504,115258165,190846193,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge34 : advance 51 s33 [64697512] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34604504,115258165,190846193,260055827] = s34 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t34 : Chain 51 seed (spec.take 34) s34 := by
+  have append : spec.take 34 = spec.take 33 ++ [([64697512],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,34604504,115258165,190846193,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t33 edge34
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s35 : Saved := eval% advance 51 s34 [69209634] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17844401,103814138,184467799,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge35 : advance 51 s34 [69209634] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17844401,103814138,184467799,260055827] = s35 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t35 : Chain 51 seed (spec.take 35) s35 := by
+  have append : spec.take 35 = spec.take 34 ++ [([69209634],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17844401,103814138,184467799,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t34 edge35
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s36 : Saved := eval% advance 51 s35 [75588028] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3775501,93432429,179402166,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge36 : advance 51 s35 [75588028] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3775501,93432429,179402166,260055827] = s36 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t36 : Chain 51 seed (spec.take 36) s36 := by
+  have append : spec.take 36 = spec.take 35 ++ [([75588028],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3775501,93432429,179402166,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t35 edge36
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s37 : Saved := eval% advance 51 s36 [80653661] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,84429162,174086090,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge37 : advance 51 s36 [80653661] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,84429162,174086090,260055827] = s37 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t37 : Chain 51 seed (spec.take 37) s37 := by
+  have append : spec.take 37 = spec.take 36 ++ [([80653661],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,84429162,174086090,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t36 edge37
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s38 : Saved := eval% advance 51 s37 [85969737] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,74990378,170398899,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge38 : advance 51 s37 [85969737] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,74990378,170398899,260055827] = s38 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t38 : Chain 51 seed (spec.take 38) s38 := by
+  have append : spec.take 38 = spec.take 37 ++ [([85969737],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,74990378,170398899,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t37 edge38
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s39 : Saved := eval% advance 51 s38 [89656928] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,61144819,164647306,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge39 : advance 51 s38 [89656928] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,61144819,164647306,260055827] = s39 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t39 : Chain 51 seed (spec.take 39) s39 := by
+  have append : spec.take 39 = spec.take 38 ++ [([89656928],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,61144819,164647306,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t38 edge39
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s40 : Saved := eval% advance 51 s39 [95408521] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,48816000,156553340,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge40 : advance 51 s39 [95408521] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,48816000,156553340,260055827] = s40 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t40 : Chain 51 seed (spec.take 40) s40 := by
+  have append : spec.take 40 = spec.take 39 ++ [([95408521],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,48816000,156553340,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t39 edge40
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s41 : Saved := eval% advance 51 s40 [103502487] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,35722933,152318487,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge41 : advance 51 s40 [103502487] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,35722933,152318487,260055827] = s41 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t41 : Chain 51 seed (spec.take 41) s41 := by
+  have append : spec.take 41 = spec.take 40 ++ [([103502487],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,35722933,152318487,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t40 edge41
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s42 : Saved := eval% advance 51 s41 [107737340] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15036670,143460273,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge42 : advance 51 s41 [107737340] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15036670,143460273,260055827] = s42 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t42 : Chain 51 seed (spec.take 42) s42 := by
+  have append : spec.take 42 = spec.take 41 ++ [([107737340],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15036670,143460273,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t41 edge42
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s43 : Saved := eval% advance 51 s42 [116595554] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,739007,131632224,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge43 : advance 51 s42 [116595554] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,739007,131632224,260055827] = s43 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t43 : Chain 51 seed (spec.take 43) s43 := by
+  have append : spec.take 43 = spec.take 42 ++ [([116595554],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,739007,131632224,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t42 edge43
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s44 : Saved := eval% advance 51 s43 [128423603] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,129162610,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge44 : advance 51 s43 [128423603] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,129162610,260055827] = s44 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t44 : Chain 51 seed (spec.take 44) s44 := by
+  have append : spec.take 44 = spec.take 43 ++ [([128423603],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,129162610,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t43 edge44
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s45 : Saved := eval% advance 51 s44 [130893217] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116276039,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge45 : advance 51 s44 [130893217] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116276039,260055827] = s45 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t45 : Chain 51 seed (spec.take 45) s45 := by
+  have append : spec.take 45 = spec.take 44 ++ [([130893217],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116276039,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t44 edge45
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s46 : Saved := eval% advance 51 s45 [143779788] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,113588639,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge46 : advance 51 s45 [143779788] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,113588639,260055827] = s46 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t46 : Chain 51 seed (spec.take 46) s46 := by
+  have append : spec.take 46 = spec.take 45 ++ [([143779788],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,113588639,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t45 edge46
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s47 : Saved := eval% advance 51 s46 [146467188] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,105300061,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge47 : advance 51 s46 [146467188] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,105300061,260055827] = s47 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t47 : Chain 51 seed (spec.take 47) s47 := by
+  have append : spec.take 47 = spec.take 46 ++ [([146467188],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,105300061,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t46 edge47
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s48 : Saved := eval% advance 51 s47 [154755766] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,99582202,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge48 : advance 51 s47 [154755766] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,99582202,260055827] = s48 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t48 : Chain 51 seed (spec.take 48) s48 := by
+  have append : spec.take 48 = spec.take 47 ++ [([154755766],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,99582202,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t47 edge48
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s49 : Saved := eval% advance 51 s48 [160473625] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,90710147,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge49 : advance 51 s48 [160473625] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,90710147,260055827] = s49 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t49 : Chain 51 seed (spec.take 49) s49 := by
+  have append : spec.take 49 = spec.take 48 ++ [([160473625],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,90710147,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t48 edge49
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s50 : Saved := eval% advance 51 s49 [169345680] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,78314557,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge50 : advance 51 s49 [169345680] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,78314557,260055827] = s50 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t50 : Chain 51 seed (spec.take 50) s50 := by
+  have append : spec.take 50 = spec.take 49 ++ [([169345680],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,78314557,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t49 edge50
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s51 : Saved := eval% advance 51 s50 [181741270] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,71867596,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge51 : advance 51 s50 [181741270] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,71867596,260055827] = s51 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t51 : Chain 51 seed (spec.take 51) s51 := by
+  have append : spec.take 51 = spec.take 50 ++ [([181741270],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,71867596,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t50 edge51
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s52 : Saved := eval% advance 51 s51 [188188231] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,68580543,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge52 : advance 51 s51 [188188231] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,68580543,260055827] = s52 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t52 : Chain 51 seed (spec.take 52) s52 := by
+  have append : spec.take 52 = spec.take 51 ++ [([188188231],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,68580543,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t51 edge52
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s53 : Saved := eval% advance 51 s52 [219346552,198178383,191475284] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25684433,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge53 : advance 51 s52 [219346552,198178383,191475284] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25684433,260055827] = s53 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t53 : Chain 51 seed (spec.take 53) s53 := by
+  have append : spec.take 53 = spec.take 52 ++ [([219346552,198178383,191475284],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25684433,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t52 edge53
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+def s54 : Saved := eval% advance 51 s53 [258339575,242166869,234371394] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,260055827]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge54 : advance 51 s53 [258339575,242166869,234371394] [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,260055827] = s54 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem t54 : Chain 51 seed (spec.take 54) s54 := by
+  have append : spec.take 54 = spec.take 53 ++ [([258339575,242166869,234371394],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,260055827])] := by decide +kernel
+  rw [append]
+  exact extend t53 edge54
+
+abbrev final : Saved := s54
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+theorem final_eq :
+    final = pack (run 51 (FourthWindowInputs.weights.filter (fun w => decide (w<260055827)))
+      (needs 260055827 51 [(51,0)])) := by
+  have picks : spec.take 54=spec := by decide +kernel
+  have shape : compatible 51 initial spec (needs 260055827 51 [(51,0)])=true := by decide +kernel
+  have weights : FourthWindowWitness.weights spec=selected := by decide +kernel
+  have cut : FourthWindowInputs.weights.filter (fun w => decide (w<260055827))=selected := by decide +kernel
+  have start : seed=pack (run 51 [] initial) := rfl
+  have full := checked (picks ▸ t54) [] initial (needs 260055827 51 [(51,0)]) start shape
+  simpa only [weights,cut,List.append_nil] using full
+
+abbrev terminal : Window := merged (unpack final) [(51,0)]
+
+end HighBank
+
+
+namespace TripletPages
+open Finset FourthRep FourthWindow FourthWindowCheckpoint
+open scoped Classical
+
+private theorem lower_weight {k q t : ℕ} (rep : Reach k q)
+    (small_card : (primes t).card ≤ k) :
+    (∑ p ∈ primes t, weight p) ≤ q := by
+  obtain ⟨s,hs,card,sum⟩ := rep
+  have left : ∀ p ∈ primes t, weight p≤weight t := by
+    intro p hp
+    have range := Finset.mem_range.mp (Finset.mem_filter.mp hp).1
+    exact Nat.div_le_div_right (Nat.pow_le_pow_left (by omega) 4)
+  have right : ∀ p ∈ s \ primes t, weight t≤weight p := by
+    intro p hp
+    have present := Finset.mem_sdiff.mp hp
+    have good := (Finset.mem_filter.mp (hs present.1)).2
+    have ge : t≤p := by
+      by_contra! h
+      exact present.2 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr h,good⟩)
+    exact Nat.div_le_div_right (Nat.pow_le_pow_left ge 4)
+  have compared := minimum_sum (primes t) s weight (weight t) left right (by simpa only [card] using small_card)
+  simpa only [sum] using compared
+
+set_option maxRecDepth 10000 in
+private theorem first62 : (primes 317).card=62 ∧
+    (∑ p ∈ primes 317, weight p)=462987420 := by decide +kernel
+
+private theorem no_large {k q : ℕ} (size : 62≤k) (below : q<260055827) : ¬ Reach k q := by
+  intro yes
+  have need := lower_weight (t:=317) yes (by rw [first62.1]; exact size)
+  rw [first62.2] at need
+  omega
+
+private theorem class67 (q : ℕ) (inside : q<260055827) :
+    BRep (240*q+67) ↔ Reach 51 q := by
+  have bound : 240*q+67≤B := by change 240*q+67≤340250525752; omega
+  rw [rep_iff bound]
+  constructor
+  · rintro ⟨e,he,k,hk,t,ht,eq,hit⟩
+    simp only [offsets, Finset.mem_insert, Finset.mem_singleton] at he
+    have shape : (k=51 ∧ t=q) ∨ (62≤k ∧ t≤q) := by
+      rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
+    rcases shape with ⟨rfl,rfl⟩ | ⟨size,below⟩
+    · exact hit
+    · exact (no_large size (by omega) hit).elim
+  · intro hit
+    exact ⟨16,by decide,51,by decide,q,(by change q≤1417710523; omega),by omega,hit⟩
+
+
+
+set_option maxRecDepth 10000 in
+private theorem minimum51 : (primes 257).card=51 ∧
+    (∑ p ∈ primes 257, weight p)=156659319 := by decide +kernel
+
+private theorem noHighEarly (q : ℕ) (h : q<156659319) : ¬ BRep (240*q+67) := by
+  intro rep
+  have reach : Reach 51 q := (class67 q (by omega)).mp rep
+  have lo := lower_weight reach minimum51.1.le
+  rw [minimum51.2] at lo
+  omega
+
+
+private theorem window_point (hi c z q : ℕ) (within : q<hi) (valid : c≤75)
+    (s : Saved) (state : s = pack (run c (FourthWindowInputs.weights.filter (fun w => decide (w<hi)))
+          (needs hi c [(c,z)]))) :
+    (expanded (merged (unpack s) [(c,z)])).testBit q =
+      (rawMerge (FourthQuotientCount.lookup (FourthPaged.dense 75 FourthWindowInputs.weights)) [(c,z)]).testBit q := by
+  rw [state,unpack_pack,run_merged c 75 hi q _ [(c,z)] within valid]
+  · apply raw_congr _ _ _ _ _ within
+    intro k b m j h
+    have eq := List.mem_singleton.mp m
+    change (k,b)=(c,z) at eq
+    have kc : k=c := congrArg Prod.fst eq
+    exact filter_dense 75 hi _ k j (by omega) (by omega)
+  · intro k b m
+    have eq := List.mem_singleton.mp m
+    exact (congrArg Prod.fst eq).le
+
+
+private theorem dense_reaches (d q : ℕ) (hd : d≤75) (hq : q≤1417710523) :
+    (FourthQuotientCount.lookup (FourthPaged.dense 75 FourthWindowInputs.weights) d).testBit q=true ↔
+      FourthRep.Reach d q := by
+  rw [← FourthWindowInputs.weights_eq]
+  have same := FourthPaged.dense_limited 75 (B/240) FourthPaged.weights d q hd (by change q≤1417710523; exact hq)
+  rw [same]
+  have exactBit := FourthAssembly.cell (k:=d) (q:=q) hd (by change q≤1417710523; exact hq)
+  simpa only [FourthPaged.weights,FourthPaged.limited_eq,FourthAssembly.table] using exactBit
+
+private theorem bit_reaches (hi c z q : ℕ) (within : q<hi) (bound : hi≤260055827) (valid : c≤75)
+    (s : Saved) (state : s=pack (run c (FourthWindowInputs.weights.filter (fun w => decide (w<hi)))
+        (needs hi c [(c,z)]))) :
+    (expanded (merged (unpack s) [(c,z)])).testBit q=true ↔ z≤q ∧ FourthRep.Reach c (q-z) := by
+  rw [window_point hi c z q within valid s state]
+  simp only [rawMerge,Nat.lor_zero,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq]
+  exact and_congr Iff.rfl (dense_reaches c (q-z) valid (by omega))
+
+private def slice (v offset start width : ℕ) : ℕ :=
+  if offset ≤ start then trim (v >>> (start-offset)) width
+  else if width < offset-start then 0
+  else trim ((trim v width) <<< (offset-start)) width
+
+private theorem slice_bit (v offset start width q : ℕ) (hq : q < width) :
+    (slice v offset start width).testBit q = (v <<< offset).testBit (start+q) := by
+  unfold slice
+  by_cases before : offset ≤ start
+  · simp only [if_pos before,trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
+    have reaches : offset ≤ start+q := by omega
+    simp [reaches, show q+(start-offset)=start+q-offset by omega]
+  · simp only [if_neg before]
+    by_cases reach : offset-start ≤ q
+    · have within : ¬ width < offset-start := by omega
+      have later : offset ≤ start+q := by omega
+      simp only [if_neg within,trim_bit _ _ _ hq,Nat.testBit_shiftLeft]
+      simp [reach,later,trim_bit _ _ _ (show q-(offset-start)<width by omega),
+        show q-(offset-start)=start+q-offset by omega]
+    · have earlier : ¬ offset ≤ start+q := by omega
+      by_cases far : width < offset-start
+      · simp [far, Nat.testBit_shiftLeft, earlier]
+      · simp [far,trim_bit _ _ _ hq,Nat.testBit_shiftLeft,reach,earlier]
+
+
+
+private def pageHits (lo hi : Window) (start width : ℕ) : ℕ :=
+  FourthPop.fastCount ((width+31)/32) ((slice lo.bits lo.offset start width) &&&
+    FourthAssembly.missing (slice hi.bits hi.offset start width) width)
+
+private def atPoint (lo hi : Window) (q : ℕ) : Bool :=
+  (expanded lo).testBit q && !(expanded hi).testBit q
+
+private def pref (lo hi : Window) (endp : ℕ) :=
+  ((range endp).filter (fun q => atPoint lo hi q=true)).card
+
+private theorem cells (lo hi : Window) (a w : ℕ) (small : w≤8388608) :
+    pref lo hi (a+w)=pref lo hi a + pageHits lo hi a w := by
+  unfold pref pageHits
+  rw [FourthPop.fastCount_spec _ _ (by omega)]
+  simp only [Finset.card_filter]
+  rw [Finset.sum_range_add]
+  congr 1
+  let block := (slice lo.bits lo.offset a w) &&&
+    FourthAssembly.missing (slice hi.bits hi.offset a w) w
+  change (∑ i ∈ range w, (if atPoint lo hi (a+i)=true then 1 else 0 : ℕ)) =
+    ∑ i ∈ range (32*((w+31)/32)), (if block.testBit i then 1 else 0 : ℕ)
+  rw [← Finset.sum_subset (range_mono (by omega : w≤32*((w+31)/32)))]
+  · apply Finset.sum_congr rfl
+    intro i h
+    have narrow := mem_range.mp h
+    simp only [block,Nat.testBit_land,FourthAssembly.bit_missing,decide_eq_true narrow,
+      Bool.true_and,slice_bit _ _ _ _ _ narrow,atPoint,expanded]
+  · intro i _ neg
+    have wide : ¬ i<w := fun h => neg (mem_range.mpr h)
+    simp [block,Nat.testBit_land,FourthAssembly.bit_missing,wide]
+
+private theorem interval (lo hi : Window) (a b : ℕ) (ab : a≤b) (F : ℕ → Prop)
+    (equiv : ∀ q<b, F q ↔ atPoint lo hi q=true) :
+    ((range b).filter (fun q => a≤q ∧ F q)).card + pref lo hi a = pref lo hi b := by
+  classical
+  let left := (range a).filter (fun q => atPoint lo hi q=true)
+  let right := (range b).filter (fun q => a≤q ∧ atPoint lo hi q=true)
+  have joined : right ∪ left = (range b).filter (fun q => atPoint lo hi q=true) := by
+    apply Finset.ext
+    intro q
+    simp only [left,right,mem_union,mem_filter,mem_range]
+    by_cases hit : atPoint lo hi q=true
+    · simp only [hit,and_true]
+      omega
+    · simp [hit]
+  have sep : Disjoint right left := by
+    apply disjoint_left.mpr
+    intro q h g
+    have low := (mem_filter.mp h).2.1
+    have upper := mem_range.mp (mem_filter.mp g).1
+    omega
+  have same : ((range b).filter (fun q => a≤q ∧ F q)) = right := by
+    apply Finset.ext
+    intro q
+    simp only [right,mem_filter,mem_range]
+    by_cases bound : q<b
+    · simp [bound,equiv q bound]
+    · simp [bound]
+  rw [same]
+  exact (card_union_of_disjoint sep).symm.trans (congrArg Finset.card joined)
+
+
+private abbrev lowW : Window := LowBank.terminal
+private abbrev highW : Window := HighBank.terminal
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points (q : ℕ) (bound : q<260055827) :
+    (2≤q ∧ FourthRep.Reach 3 (q-2)) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67) ↔ atPoint lowW highW q=true := by
+  have lb := bit_reaches 260055827 3 2 q bound (by decide) (by decide) LowBank.final LowBank.final_eq
+  change (expanded lowW).testBit q=true ↔ _ at lb
+
+  have hb := bit_reaches 260055827 51 0 q bound (by decide) (by decide) HighBank.final HighBank.final_eq
+  change (expanded highW).testBit q=true ↔ _ at hb
+  simp only [Nat.zero_le,true_and,Nat.sub_zero] at hb
+  have representation : (expanded highW).testBit q=true ↔ OMA.S_oeis_a121571.Rep (240*q+67) :=
+    hb.trans (class67 q bound).symm
+  rw [← representation,atPoint]
+  cases eq : (expanded highW).testBit q
+  · exact ⟨fun h => lb.mpr h.1, fun h => ⟨lb.mp h,by simp⟩⟩
+  · simp [eq]
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value0 : ℕ := eval% pageHits lowW highW 156659319 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check0 : pageHits lowW highW 156659319 8388608=value0 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value1 : ℕ := eval% pageHits lowW highW 165047927 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check1 : pageHits lowW highW 165047927 8388608=value1 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value2 : ℕ := eval% pageHits lowW highW 173436535 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check2 : pageHits lowW highW 173436535 8388608=value2 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value3 : ℕ := eval% pageHits lowW highW 181825143 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check3 : pageHits lowW highW 181825143 8388608=value3 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value4 : ℕ := eval% pageHits lowW highW 190213751 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check4 : pageHits lowW highW 190213751 8388608=value4 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value5 : ℕ := eval% pageHits lowW highW 198602359 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check5 : pageHits lowW highW 198602359 8388608=value5 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value6 : ℕ := eval% pageHits lowW highW 206990967 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check6 : pageHits lowW highW 206990967 8388608=value6 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value7 : ℕ := eval% pageHits lowW highW 215379575 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check7 : pageHits lowW highW 215379575 8388608=value7 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value8 : ℕ := eval% pageHits lowW highW 223768183 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check8 : pageHits lowW highW 223768183 8388608=value8 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value9 : ℕ := eval% pageHits lowW highW 232156791 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check9 : pageHits lowW highW 232156791 8388608=value9 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value10 : ℕ := eval% pageHits lowW highW 240545399 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check10 : pageHits lowW highW 240545399 8388608=value10 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value11 : ℕ := eval% pageHits lowW highW 248934007 8388608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check11 : pageHits lowW highW 248934007 8388608=value11 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def value12 : ℕ := eval% pageHits lowW highW 257322615 2733212
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def check12 : pageHits lowW highW 257322615 2733212=value12 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def sum_checked : (value0 + value1 + value2 + value3 + value4 + value5 + value6 + value7 + value8 + value9 + value10 + value11 + value12)=21871 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem tally : pref lowW highW 260055827=pref lowW highW 156659319+21871 := by
+
+  have e0 : pref lowW highW 165047927=pref lowW highW 156659319+value0 := by
+    have p := cells lowW highW 156659319 8388608 (by decide)
+    rw [check0] at p
+    exact p
+  have t0 : pref lowW highW 165047927=pref lowW highW 156659319+(value0) := by
+    exact e0
+
+  have e1 : pref lowW highW 173436535=pref lowW highW 165047927+value1 := by
+    have p := cells lowW highW 165047927 8388608 (by decide)
+    rw [check1] at p
+    exact p
+  have t1 : pref lowW highW 173436535=pref lowW highW 156659319+(value0 + value1) := by
+    exact e1.trans ((congrArg (·+value1) t0).trans (Nat.add_assoc _ _ _))
+
+  have e2 : pref lowW highW 181825143=pref lowW highW 173436535+value2 := by
+    have p := cells lowW highW 173436535 8388608 (by decide)
+    rw [check2] at p
+    exact p
+  have t2 : pref lowW highW 181825143=pref lowW highW 156659319+(value0 + value1 + value2) := by
+    exact e2.trans ((congrArg (·+value2) t1).trans (Nat.add_assoc _ _ _))
+
+  have e3 : pref lowW highW 190213751=pref lowW highW 181825143+value3 := by
+    have p := cells lowW highW 181825143 8388608 (by decide)
+    rw [check3] at p
+    exact p
+  have t3 : pref lowW highW 190213751=pref lowW highW 156659319+(value0 + value1 + value2 + value3) := by
+    exact e3.trans ((congrArg (·+value3) t2).trans (Nat.add_assoc _ _ _))
+
+  have e4 : pref lowW highW 198602359=pref lowW highW 190213751+value4 := by
+    have p := cells lowW highW 190213751 8388608 (by decide)
+    rw [check4] at p
+    exact p
+  have t4 : pref lowW highW 198602359=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4) := by
+    exact e4.trans ((congrArg (·+value4) t3).trans (Nat.add_assoc _ _ _))
+
+  have e5 : pref lowW highW 206990967=pref lowW highW 198602359+value5 := by
+    have p := cells lowW highW 198602359 8388608 (by decide)
+    rw [check5] at p
+    exact p
+  have t5 : pref lowW highW 206990967=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4 + value5) := by
+    exact e5.trans ((congrArg (·+value5) t4).trans (Nat.add_assoc _ _ _))
+
+  have e6 : pref lowW highW 215379575=pref lowW highW 206990967+value6 := by
+    have p := cells lowW highW 206990967 8388608 (by decide)
+    rw [check6] at p
+    exact p
+  have t6 : pref lowW highW 215379575=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4 + value5 + value6) := by
+    exact e6.trans ((congrArg (·+value6) t5).trans (Nat.add_assoc _ _ _))
+
+  have e7 : pref lowW highW 223768183=pref lowW highW 215379575+value7 := by
+    have p := cells lowW highW 215379575 8388608 (by decide)
+    rw [check7] at p
+    exact p
+  have t7 : pref lowW highW 223768183=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4 + value5 + value6 + value7) := by
+    exact e7.trans ((congrArg (·+value7) t6).trans (Nat.add_assoc _ _ _))
+
+  have e8 : pref lowW highW 232156791=pref lowW highW 223768183+value8 := by
+    have p := cells lowW highW 223768183 8388608 (by decide)
+    rw [check8] at p
+    exact p
+  have t8 : pref lowW highW 232156791=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4 + value5 + value6 + value7 + value8) := by
+    exact e8.trans ((congrArg (·+value8) t7).trans (Nat.add_assoc _ _ _))
+
+  have e9 : pref lowW highW 240545399=pref lowW highW 232156791+value9 := by
+    have p := cells lowW highW 232156791 8388608 (by decide)
+    rw [check9] at p
+    exact p
+  have t9 : pref lowW highW 240545399=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4 + value5 + value6 + value7 + value8 + value9) := by
+    exact e9.trans ((congrArg (·+value9) t8).trans (Nat.add_assoc _ _ _))
+
+  have e10 : pref lowW highW 248934007=pref lowW highW 240545399+value10 := by
+    have p := cells lowW highW 240545399 8388608 (by decide)
+    rw [check10] at p
+    exact p
+  have t10 : pref lowW highW 248934007=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4 + value5 + value6 + value7 + value8 + value9 + value10) := by
+    exact e10.trans ((congrArg (·+value10) t9).trans (Nat.add_assoc _ _ _))
+
+  have e11 : pref lowW highW 257322615=pref lowW highW 248934007+value11 := by
+    have p := cells lowW highW 248934007 8388608 (by decide)
+    rw [check11] at p
+    exact p
+  have t11 : pref lowW highW 257322615=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4 + value5 + value6 + value7 + value8 + value9 + value10 + value11) := by
+    exact e11.trans ((congrArg (·+value11) t10).trans (Nat.add_assoc _ _ _))
+
+  have e12 : pref lowW highW 260055827=pref lowW highW 257322615+value12 := by
+    have p := cells lowW highW 257322615 2733212 (by decide)
+    rw [check12] at p
+    exact p
+  have t12 : pref lowW highW 260055827=pref lowW highW 156659319+(value0 + value1 + value2 + value3 + value4 + value5 + value6 + value7 + value8 + value9 + value10 + value11 + value12) := by
+    exact e12.trans ((congrArg (·+value12) t11).trans (Nat.add_assoc _ _ _))
+  exact t12.trans (congrArg (pref lowW highW 156659319 + ·) sum_checked)
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+theorem result : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1.H4 := by
+  let F (q : ℕ) := (2≤q ∧ FourthRep.Reach 3 (q-2)) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)
+  have eq := interval lowW highW 156659319 260055827 (by decide) F points
+  exact Nat.add_right_cancel (eq.trans (tally.trans (Nat.add_comm _ _)))
+
+end TripletPages
+
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1.H4 := TripletPages.result
