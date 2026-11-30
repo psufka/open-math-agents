@@ -67,7 +67,8 @@ private theorem collect (rows : List Row) (lo hi n : ℕ)
   let points := rows.map Row.q
   have nd : points.Nodup := (order_sound points 0 order).2.imp (fun lt => ne_of_lt lt)
   refine ⟨points.toFinset,?_,?_⟩
-  · simpa only [List.toFinset_card_of_nodup nd,List.length_map] using length
+  · rw [List.toFinset_card_of_nodup nd]
+    simpa only [points, List.length_map] using length
   · intro q mem
     have comesFrom : q ∈ rows.map Row.q := List.mem_toFinset.mp mem
     obtain ⟨r,seen,confirmed⟩ := List.mem_map.mp comesFrom

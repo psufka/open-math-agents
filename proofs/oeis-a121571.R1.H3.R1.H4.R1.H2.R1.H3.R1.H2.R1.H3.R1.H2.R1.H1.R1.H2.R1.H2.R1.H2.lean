@@ -138,12 +138,12 @@ private theorem excludedBySearch (base cap k floorD floorU : ℕ)
   have rangeB : b≤cap-floorD := by omega
   have hasB : b∈knownUpper := by
     by_contra n
-    have flag : !(knownUpper.contains b)=true := by
+    have flag : (!(knownUpper.contains b)) = true := by
       have e : knownUpper.contains b=false := by
         cases h : knownUpper.contains b
         · rfl
         · exact (n (List.contains_iff_mem.mp h)).elim
-      simp only [e,Bool.not_false]
+      exact congrArg Bool.not e
     have hit := detects (fun n => !(knownUpper.contains n)) up y k (cap-floorD) 0
       sortedUp hy cy rangeB (by simpa only [Nat.zero_add] using flag)
     rw [completeU] at hit
@@ -151,7 +151,7 @@ private theorem excludedBySearch (base cap k floorD floorU : ℕ)
   have no : lowEntry a=false := by
     have eq : q-base-b=a := by omega
     simpa only [eq] using (exclude q hq b hasB (by omega))
-  have flag : !lowEntry a=true := by simp only [no,Bool.not_false]
+  have flag : (!(lowEntry a)) = true := congrArg Bool.not no
   have hit := detects (fun n => !lowEntry n) down x k (cap-floorU) 0
     sortedDown hx cx rangeA (by simpa only [Nat.zero_add] using flag)
   rw [completeD] at hit
