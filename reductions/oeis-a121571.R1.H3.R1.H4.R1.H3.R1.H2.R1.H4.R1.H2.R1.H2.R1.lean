@@ -1,0 +1,25 @@
+import OMAReductions.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H2_R1_H4_R1_H2_R1
+import Mathlib
+
+namespace OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H2_R1_H4_R1_H2_R1_H2_R1
+open Finset
+open scoped Classical
+
+def H1 : Prop := ∀ q : ℕ, 184549376≤q → q<192937984 → ((fun q : ℕ => OMA.S_oeis_a121571.Rep (240*q+149)) q ↔ (fun q : ℕ => (fun q : ℕ => 2≤q ∧ ∃ s : Finset ℕ, s ⊆ (range 464).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=4 ∧ (∑ p ∈ s, p^4 / 240)=q-2) q ∨ q∈((((List.range 209).foldl (fun (z : ℕ × List ℕ) i => let v := z.1 + ((0x3b2207740d99120040081103b82dcb04df0074304bb8429910970054c04bb87f6922bf43841089ec0ccd01b7c28c91ef54421e1895414660d89c749c165fc8580265d82f4845f9827fb11330f78f0fa98137b06c0442f10af085cbd0d89c245706afc97e30a704e6191b60958c7061703074016ccce1b0eff47c331a6182c881a754863b165141b0130350a933399c43627043f007840319423a506c044eac0ce081b01541bc12ee08ce412ee399c4b6cc0bbb585081030c3ea605bd00081216e8488a042ec2bba00ec812f07aebc12ee1e49c300a265d82f48208d429480ce0860e20d89d06340eed4362719c2136350b9f014eb09fed3c5b030e0531743f6823e706afc062625c2578100333482350eff48b2306c06ab8483c64141f14884e67116c308aad0d89d8fa44d468d9ff22c9497091133040c315668df80674f42f482adf4338203a700c6508e9467080d89d6b704f16cd8e42591412ee47260488a25c2406260fa98531743f687a4f5915904427e81d939e23bd8c4a5087321cfa9d3b5351a16a5a1d6c0ce081b017d06171960d89c60e211330f78f338f0e5b96865c12ee16a51a7bd86f98a8d80d89d9d3d64e79c1ee5e0409d2f8c085351ab1a15cb629d885c5cba1d4012ee0c77afae5e02bc91ad >>> (18*i)) &&& 262143); (v,v::z.2)) (184549376,[])).2) : List ℕ)) q)
+
+def H2 : Prop := ((range 8388608).filter (fun i => ¬ (fun q : ℕ => (fun q : ℕ => 2≤q ∧ ∃ s : Finset ℕ, s ⊆ (range 464).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=4 ∧ (∑ p ∈ s, p^4 / 240)=q-2) q ∨ q∈((((List.range 209).foldl (fun (z : ℕ × List ℕ) i => let v := z.1 + ((0x3b2207740d99120040081103b82dcb04df0074304bb8429910970054c04bb87f6922bf43841089ec0ccd01b7c28c91ef54421e1895414660d89c749c165fc8580265d82f4845f9827fb11330f78f0fa98137b06c0442f10af085cbd0d89c245706afc97e30a704e6191b60958c7061703074016ccce1b0eff47c331a6182c881a754863b165141b0130350a933399c43627043f007840319423a506c044eac0ce081b01541bc12ee08ce412ee399c4b6cc0bbb585081030c3ea605bd00081216e8488a042ec2bba00ec812f07aebc12ee1e49c300a265d82f48208d429480ce0860e20d89d06340eed4362719c2136350b9f014eb09fed3c5b030e0531743f6823e706afc062625c2578100333482350eff48b2306c06ab8483c64141f14884e67116c308aad0d89d8fa44d468d9ff22c9497091133040c315668df80674f42f482adf4338203a700c6508e9467080d89d6b704f16cd8e42591412ee47260488a25c2406260fa98531743f687a4f5915904427e81d939e23bd8c4a5087321cfa9d3b5351a16a5a1d6c0ce081b017d06171960d89c60e211330f78f338f0e5b96865c12ee16a51a7bd86f98a8d80d89d9d3d64e79c1ee5e0409d2f8c085351ab1a15cb629d885c5cba1d4012ee0c77afae5e02bc91ad >>> (18*i)) &&& 262143); (v,v::z.2)) (184549376,[])).2) : List ℕ)) (184549376+i))).card = 8323385
+
+set_option maxRecDepth 10000 in
+theorem main : H1 → H2 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H2_R1_H4_R1_H2_R1.H2 := by
+  intro classified count
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H2_R1_H4_R1_H2_R1.H2
+  unfold H2 at count
+  refine (congrArg Finset.card ?_).trans count
+  ext i
+  simp only [mem_filter,mem_range]
+  constructor
+  · rintro ⟨inside, missing⟩
+    exact ⟨inside, fun found => missing ((classified (184549376+i) (by omega) (by omega)).2 found)⟩
+  · rintro ⟨inside, missing⟩
+    exact ⟨inside, fun found => missing ((classified (184549376+i) (by omega) (by omega)).1 found)⟩
+end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H2_R1_H4_R1_H2_R1_H2_R1

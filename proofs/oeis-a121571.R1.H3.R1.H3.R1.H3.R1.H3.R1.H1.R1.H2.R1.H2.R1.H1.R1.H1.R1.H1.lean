@@ -676,11 +676,12 @@ private def primesNodup : selectedPrimes.Nodup := by decide +kernel
 private def checkedWeights : selectedPrimes.map offsetWeight = [8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] := by decide +kernel
 
 private theorem selected_reach (q : ℕ) :
-    (lookup (FourthPaged.dense 6 [8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]) 6).testBit q=true ↔
+    (lookup (FourthPaged.dense 6 localWeights) 6).testBit q=true ↔
       ∃ s : Finset ℕ, s ⊆ (range 212).filter (fun p => 7≤p ∧ p.Prime) ∧
         s.card=6 ∧ (∑ p ∈ s, p^4 / 240)=q := by
   have h := dense_reach offsetWeight selectedPrimes primesNodup 6 q (le_refl _)
-  rw [checkedWeights,checkedPrimes] at h
+  have weightsMatch : selectedPrimes.map offsetWeight = localWeights := checkedWeights
+  rw [weightsMatch,checkedPrimes] at h
   exact h
 
 private theorem page_tally (P : ℕ → Prop) (v : Window) (start width total : ℕ)
@@ -744,7 +745,11 @@ private def popChecked :
 private theorem at_point (q : ℕ) (lower : (4194304 : ℕ)≤q) (upper : q<(8388608 : ℕ)) :
     (fun q : ℕ => ∃ s : Finset ℕ, s ⊆ (range 537).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=6 ∧ (∑ p ∈ s, p^4/240)=q) q ↔ (expanded terminal).testBit q=true := by
   have membership := restrict_pool 212 537 8388608 q (by decide) (by decide) upper
-  exact membership.trans ((selected_reach q).symm.trans (by rw [SixBand.bounds q lower upper]))
+  have same := SixBand.bounds q lower upper
+  have bitIff : (lookup (FourthPaged.dense 6 localWeights) 6).testBit q=true ↔
+      (expanded terminal).testBit q=true :=
+    ⟨fun yes => same.trans yes,fun yes => same.symm.trans yes⟩
+  exact membership.trans ((selected_reach q).symm.trans bitIff)
 
 set_option maxRecDepth 8000 in
 theorem result : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1.H1 := by

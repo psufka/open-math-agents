@@ -12,5 +12,5 @@ theorem main : H1 → H2 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1
   intro page1 page2 q lo hi outside
   by_cases bound0 : q < 906615056
   · exact page1 q (by omega) bound0 outside
-  · exact page2 q (by omega) hi outside
+  exact page2 q (by omega) hi outside
 end OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1

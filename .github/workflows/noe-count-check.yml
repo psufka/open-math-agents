@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-family-test-packed-exchanges-and-ordered-prime-sums
+  group: noe-count-family-finish-confirmed-gap-and-endpoint-siblings
   cancel-in-progress: false
 jobs:
   parent_1:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r85-window2-strip1-sparse-support-main"]
+        group: ["r84-next-prefix4-group-1-piece-2-archive-page-74-separate-bounds-v6-root"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["r85-window2-strip1-four-prime-index-classifier", "r85-window2-strip1-explicit-supported-points"]
+        group: ["r84-next-prefix4-group-1-piece-2-archive-page-74-separate-bounds-v6-order"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -148,7 +148,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r83-pages-97-100-join"]
+        group: ["r84-next-prefix4-group-2-piece-2-archive-page-82-separate-bounds-v6-root"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -214,7 +214,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["r83-page-100-rank5-two-sided-explicit-membership"]
+        group: ["r84-next-prefix4-group-2-piece-2-archive-page-82-separate-bounds-v6-order", "r84-next-prefix4-group-2-piece-2-archive-page-82-separate-bounds-v6-arithmetic"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -279,7 +279,73 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r147-last-two-rank5-split-static"]
+        group: ["r149-window4-page22-bounded-sparse-split"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_3:
+    needs: parent_3
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r149-window4-page22-sparse-arithmetic-bounded-parent"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -344,7 +410,73 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r147-last-two-rank6-case1-split-static"]
+        group: ["r149-window4-page21-classifier-three-facts"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_4:
+    needs: parent_4
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r149-window4-page21-classifier-physical", "r149-window4-page21-classifier-forward", "r149-window4-page21-classifier-explicit"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -409,7 +541,73 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r81-explicit-exchange-join-00000-16384"]
+        group: ["r152-mask19-positive-bank-slice-2-selector"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_5:
+    needs: parent_5
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r152-mask19-positive-bank-slice-2-explicit", "r152-mask19-positive-bank-slice-2-bank"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -474,7 +672,73 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r86-window3-join-64-144"]
+        group: ["r152-mask19-positive-bank-slice-3-selector"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_6:
+    needs: parent_6
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r152-mask19-positive-bank-slice-3-explicit", "r152-mask19-positive-bank-slice-3-bank"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -531,7 +795,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_7:
-    needs: parent_1
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -540,7 +803,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r85-window2-strip1-ordered-support-four-ranges"]
+        group: ["r152-mask19-positive-bank-slice-4-selector"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -606,7 +869,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["r85-window2-strip1-largest-first-index-empty", "r85-window2-strip1-ordered-support-range-3"]
+        group: ["r152-mask19-positive-bank-slice-4-explicit", "r152-mask19-positive-bank-slice-4-bank"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -663,7 +926,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_8:
-    needs: parent_3
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -672,73 +934,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r147-last-two-rank5-case1-split-static"]
-    env:
-      ELAN_HOME: /mnt/oma/elan
-      OMA_FC: /mnt/oma/fc
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /tools/
-            /data/
-            /supplementary/oeis-a121571/count-checks.json
-            /supplementary/oeis-a121571/check-group.py
-            /supplementary/oeis-a121571/fork-check-phase.py
-            /statements/oeis-a121571.lean
-            /reductions/oeis-a121571.R1*.lean
-            /proofs/oeis-a121571.R1.H3*.lean
-      - name: Prepare the pinned Lean toolchain and Mathlib
-        id: prepare
-        run: |
-          set -euo pipefail
-          sudo mkdir -p /mnt/oma
-          sudo chown "$(id -u):$(id -g)" /mnt/oma
-          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
-          git init -q "$OMA_FC"
-          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
-          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
-          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
-          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
-          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
-          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
-          export PATH="$ELAN_HOME/bin:$PATH"
-          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
-          cd "$OMA_FC"
-          lake exe cache get || lake exe cache get
-      - name: Verify the assigned proofs with Lean
-        env:
-          NOE_GROUP: ${{ matrix.group }}
-        run: |
-          set -euo pipefail
-          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
-          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
-          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
-            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
-            echo "Using a transient 7 GB memory cap for this proof"
-            code=0
-            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
-              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
-              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
-              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
-            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
-            exit "$code"
-          fi
-          echo "Using unprivileged memory measurements for this proof"
-          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
-  children_8:
-    needs: parent_8
-    if: github.repository == 'psufka/open-math-agents'
-    runs-on: ubuntu-latest
-    name: Count / ${{ matrix.group }}
-    timeout-minutes: 65
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        group: ["r147-last-two-rank5-case1-case1-static"]
+        group: ["r152-mask18-slice-1-rank4-four-tiles"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -795,7 +991,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_9:
-    needs: parent_4
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -804,73 +999,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r147-last-two-rank6-case1-case1-split-static"]
-    env:
-      ELAN_HOME: /mnt/oma/elan
-      OMA_FC: /mnt/oma/fc
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /tools/
-            /data/
-            /supplementary/oeis-a121571/count-checks.json
-            /supplementary/oeis-a121571/check-group.py
-            /supplementary/oeis-a121571/fork-check-phase.py
-            /statements/oeis-a121571.lean
-            /reductions/oeis-a121571.R1*.lean
-            /proofs/oeis-a121571.R1.H3*.lean
-      - name: Prepare the pinned Lean toolchain and Mathlib
-        id: prepare
-        run: |
-          set -euo pipefail
-          sudo mkdir -p /mnt/oma
-          sudo chown "$(id -u):$(id -g)" /mnt/oma
-          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
-          git init -q "$OMA_FC"
-          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
-          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
-          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
-          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
-          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
-          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
-          export PATH="$ELAN_HOME/bin:$PATH"
-          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
-          cd "$OMA_FC"
-          lake exe cache get || lake exe cache get
-      - name: Verify the assigned proofs with Lean
-        env:
-          NOE_GROUP: ${{ matrix.group }}
-        run: |
-          set -euo pipefail
-          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
-          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
-          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
-            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
-            echo "Using a transient 7 GB memory cap for this proof"
-            code=0
-            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
-              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
-              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
-              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
-            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
-            exit "$code"
-          fi
-          echo "Using unprivileged memory measurements for this proof"
-          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
-  children_9:
-    needs: parent_9
-    if: github.repository == 'psufka/open-math-agents'
-    runs-on: ubuntu-latest
-    name: Count / ${{ matrix.group }}
-    timeout-minutes: 65
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        group: ["r147-last-two-rank6-case1-case1-case1-static"]
+        group: ["r81-explicit-exchange-join-00000-16384"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -927,7 +1056,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_10:
-    needs: parent_5
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -936,7 +1064,73 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r81-explicit-exchange-join-00000-04096"]
+        group: ["r88-initial-seven-window-2-2-typed-join"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_10:
+    needs: parent_10
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r88-initial-seven-window-2-2-1-typed-join", "r88-initial-seven-window-2-2-2-typed-join", "r88-initial-seven-window-2-2-3-typed-join"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -993,7 +1187,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_11:
-    needs: parent_5
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -1002,7 +1195,73 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r81-explicit-exchange-join-08192-12288"]
+        group: ["r88-initial-seven-window-3-2-typed-join"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_11:
+    needs: parent_11
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r88-initial-seven-window-3-2-1-typed-join", "r88-initial-seven-window-3-2-2-typed-join", "r88-initial-seven-window-3-2-3-typed-join"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -1059,7 +1318,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_12:
-    needs: parent_6
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -1068,7 +1326,73 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r86-window3-join-64-84"]
+        group: ["prerequisite-r149-window4-page-27-rank6-overlay-symbolic"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_12:
+    needs: parent_12
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r149-window4-page-27-rank6-overlay-symbolic"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -1125,7 +1449,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_13:
-    needs: parent_10
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -1134,7 +1457,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r81-explicit-exchange-join-00000-01024"]
+        group: ["prerequisite-r150-window4-page-37-rank8-overlay-symbolic"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -1200,7 +1523,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["r81-explicit-exchange-page-01"]
+        group: ["r150-window4-page-37-rank8-overlay-symbolic"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -1257,7 +1580,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_14:
-    needs: parent_11
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -1266,73 +1588,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r81-explicit-exchange-join-08192-09216"]
-    env:
-      ELAN_HOME: /mnt/oma/elan
-      OMA_FC: /mnt/oma/fc
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /tools/
-            /data/
-            /supplementary/oeis-a121571/count-checks.json
-            /supplementary/oeis-a121571/check-group.py
-            /supplementary/oeis-a121571/fork-check-phase.py
-            /statements/oeis-a121571.lean
-            /reductions/oeis-a121571.R1*.lean
-            /proofs/oeis-a121571.R1.H3*.lean
-      - name: Prepare the pinned Lean toolchain and Mathlib
-        id: prepare
-        run: |
-          set -euo pipefail
-          sudo mkdir -p /mnt/oma
-          sudo chown "$(id -u):$(id -g)" /mnt/oma
-          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
-          git init -q "$OMA_FC"
-          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
-          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
-          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
-          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
-          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
-          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
-          export PATH="$ELAN_HOME/bin:$PATH"
-          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
-          cd "$OMA_FC"
-          lake exe cache get || lake exe cache get
-      - name: Verify the assigned proofs with Lean
-        env:
-          NOE_GROUP: ${{ matrix.group }}
-        run: |
-          set -euo pipefail
-          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
-          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
-          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
-            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
-            echo "Using a transient 7 GB memory cap for this proof"
-            code=0
-            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
-              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
-              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
-              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
-            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
-            exit "$code"
-          fi
-          echo "Using unprivileged memory measurements for this proof"
-          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
-  children_14:
-    needs: parent_14
-    if: github.repository == 'psufka/open-math-agents'
-    runs-on: ubuntu-latest
-    name: Count / ${{ matrix.group }}
-    timeout-minutes: 65
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        group: ["r81-explicit-exchange-page-18"]
+        group: ["prerequisite-prerequisite-r149-window4-page-33-rank8-overlay-symbolic"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -1389,7 +1645,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_15:
-    needs: parent_12
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -1398,7 +1653,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r86-window3-join-64-69"]
+        group: ["prerequisite-prerequisite-r150-window4-page-31-rank6-overlay-symbolic"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -1455,7 +1710,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_16:
-    needs: parent_15
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -1464,7 +1718,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r86-window3-join-64-66"]
+        group: ["prerequisite-prerequisite-r151-window4-page-34-rank6-overlay-symbolic"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -1520,8 +1774,140 @@ jobs:
           fi
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
-  children_16:
-    needs: parent_16
+  parent_17:
+    needs: parent_1
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["r84-page74-prime-index-partition-v7-root"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  parent_18:
+    needs: parent_8
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["r152-mask18-slice-1-rank4-tile-1-selector"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_18:
+    needs: parent_18
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -1530,7 +1916,865 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["r86-window3-page-01-two-sided-terminal"]
+        group: ["r152-mask18-slice-1-rank4-tile-1-bank", "r152-mask18-slice-1-rank4-tile-1-explicit"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  parent_19:
+    needs: parent_9
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["r81-explicit-exchange-join-00000-04096"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  parent_20:
+    needs: parent_14
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["prerequisite-r149-window4-page-33-rank8-overlay-symbolic"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_20:
+    needs: parent_20
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r149-window4-page-33-rank8-overlay-symbolic"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  parent_21:
+    needs: parent_15
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["prerequisite-r150-window4-page-31-rank6-overlay-symbolic"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_21:
+    needs: parent_21
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r150-window4-page-31-rank6-overlay-symbolic"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  parent_22:
+    needs: parent_16
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["prerequisite-r151-window4-page-34-rank6-overlay-symbolic"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_22:
+    needs: parent_22
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r151-window4-page-34-rank6-overlay-symbolic"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  parent_23:
+    needs: parent_17
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["r84-page74-prime-index-partition-v7-group1"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_23:
+    needs: parent_23
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r84-page74-prime-index-partition-v7-group1-shard2"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  parent_24:
+    needs: parent_17
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["r84-page74-prime-index-partition-v7-group4"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_24:
+    needs: parent_24
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r84-page74-prime-index-partition-v7-group4-shard2"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  parent_25:
+    needs: parent_19
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ["r81-explicit-exchange-join-00000-01024"]
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
+            /supplementary/oeis-a121571/fork-check-phase.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the assigned proofs with Lean
+        env:
+          NOE_GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+  children_25:
+    needs: parent_25
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["r81-explicit-exchange-page-01"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -1595,7 +2839,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["r83-page-91-rank3-clipped-explicit-membership", "r83-page-94-rank4-two-sided-explicit-membership", "lower-r147-range3-band3-rank3-high-high-static"]
+        group: ["r87-early1-page-01-six-prime-terminal", "r151-window4-page-40-rank8-overlay-symbolic"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
