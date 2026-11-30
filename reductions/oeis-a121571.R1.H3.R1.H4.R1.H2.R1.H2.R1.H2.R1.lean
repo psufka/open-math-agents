@@ -1,0 +1,66 @@
+import OMAReductions.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1
+import Mathlib
+
+namespace OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1_H2_R1
+open Finset
+open scoped Classical
+
+def H1 : Prop := ∀ q : ℕ, q < 212128782 →
+  (OMA.S_oeis_a121571.Rep (240*q+146) ↔ OMA.S_oeis_a121571.Rep (240*q+65) ∨ q ∈ ([12,63,121,350,545,1168,2949,3850,7811,11776,14247,20334,32879,50491,57693,83965,105884,118328,162294,197745,261428,368874,433587,468964,546167,588161,679366,1083938,1227085,1467816,1555423,2053687,2166192,2531557,2941301,3240820,3732273,4277609,4472015,5545266,5781202,6275579,6534332,8258833,10304058,11063493,11458579,12280400,13595038,14055846,16538027,18176962,19934796,21817145,22473254,24530583,25978500,26726035,30708547,37011977,38978968,39991356,42075165,50015055,53741326,60409699,61814517,64697514,69209636,75588030,80653663,85969739,89656930,95408523,103502489,107737342,116595556,128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233,191475286,198178385] : List ℕ).toFinset)
+
+def H2 : Prop := ∀ q : ℕ, q < 126065450 → ¬ OMA.S_oeis_a121571.Rep (240*q+65)
+
+def H3 : Prop := ∀ q ∈ ([128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233] : List ℕ).toFinset, ¬ OMA.S_oeis_a121571.Rep (240*q+65)
+
+def H4 : Prop := OMA.S_oeis_a121571.Rep (240*191475286+65) ∧ OMA.S_oeis_a121571.Rep (240*198178385+65)
+
+section Proof
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 5000000 in
+theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1.H2 := by
+  classical
+  intro bridge below absent seen
+  let positions : Finset ℕ := ([12,63,121,350,545,1168,2949,3850,7811,11776,14247,20334,32879,50491,57693,83965,105884,118328,162294,197745,261428,368874,433587,468964,546167,588161,679366,1083938,1227085,1467816,1555423,2053687,2166192,2531557,2941301,3240820,3732273,4277609,4472015,5545266,5781202,6275579,6534332,8258833,10304058,11063493,11458579,12280400,13595038,14055846,16538027,18176962,19934796,21817145,22473254,24530583,25978500,26726035,30708547,37011977,38978968,39991356,42075165,50015055,53741326,60409699,61814517,64697514,69209636,75588030,80653663,85969739,89656930,95408523,103502489,107737342,116595556,128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233,191475286,198178385] : List ℕ).toFinset
+  let bonus : Finset ℕ := ([12,63,121,350,545,1168,2949,3850,7811,11776,14247,20334,32879,50491,57693,83965,105884,118328,162294,197745,261428,368874,433587,468964,546167,588161,679366,1083938,1227085,1467816,1555423,2053687,2166192,2531557,2941301,3240820,3732273,4277609,4472015,5545266,5781202,6275579,6534332,8258833,10304058,11063493,11458579,12280400,13595038,14055846,16538027,18176962,19934796,21817145,22473254,24530583,25978500,26726035,30708547,37011977,38978968,39991356,42075165,50015055,53741326,60409699,61814517,64697514,69209636,75588030,80653663,85969739,89656930,95408523,103502489,107737342,116595556,128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233] : List ℕ).toFinset
+  have bonusData : ∀ q ∈ bonus, q < 212128782 ∧ q ∈ positions ∧
+      (q < 126065450 ∨ q ∈ ([128423605,130893219,143779790,146467190,154755768,160473627,169345682,181741272,188188233] : List ℕ).toFinset) := by decide +kernel
+  have partition : ∀ q ∈ positions, q ∈ bonus ∨ q = 191475286 ∨ q = 198178385 := by decide +kernel
+  have nb : bonus.card = 86 := by decide +kernel
+  have noHigh (q : ℕ) (hb : q ∈ bonus) : ¬ OMA.S_oeis_a121571.Rep (240*q+65) := by
+    rcases (bonusData q hb).2.2 with low | pending
+    · exact below q low
+    · exact absent q pending
+  let high := (range 212128782).filter (fun q =>
+    240*q+65 ≤ 340250525752 ∧ 0 < 240*q+65 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+65))
+  let low := (range 212128782).filter (fun q =>
+    240*q+146 ≤ 340250525752 ∧ 0 < 240*q+146 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+146))
+  have sets : high = low ∪ bonus := by
+    ext q
+    simp only [high, low, mem_filter, mem_range, mem_union]
+    constructor
+    · rintro ⟨hq, _, _, missing⟩
+      by_cases yes : OMA.S_oeis_a121571.Rep (240*q+146)
+      · rcases (bridge q hq).mp yes with old | pos
+        · exact False.elim (missing old)
+        · rcases partition q pos with new | old1 | old2
+          · exact Or.inr new
+          · subst q
+            exact False.elim (missing seen.1)
+          · subst q
+            exact False.elim (missing seen.2)
+      · exact Or.inl ⟨hq, by omega, by omega, yes⟩
+    · rintro (⟨hq, _, _, missing⟩ | new)
+      · exact ⟨hq, by omega, by omega, fun highHit => missing ((bridge q hq).mpr (Or.inl highHit))⟩
+      · have inside := (bonusData q new).1
+        exact ⟨inside, by omega, by omega, noHigh q new⟩
+  have disjoint : Disjoint low bonus := by
+    apply Finset.disjoint_left.mpr
+    intro q hl hb
+    have info := bonusData q hb
+    have hn := (mem_filter.mp hl).2.2.2
+    exact hn ((bridge q info.1).mpr (Or.inr info.2.1))
+  exact (congrArg Finset.card sets).trans ((Finset.card_union_of_disjoint disjoint).trans (congrArg (low.card + ·) nb))
+
+end Proof
+end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1_H2_R1
