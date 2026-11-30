@@ -1,0 +1,69 @@
+{
+  "final": {
+    "audit_log_sha256": "b83c91165c8c343e4bceee4c52d94a74774a8fadbe8648eabfc73d85210dbf2f",
+    "audit_olean_sha256": "d24b3534877f78679a6cf62fb76691903a70fdba1f3cc2b643ddd0186a9d469e",
+    "audit_source_sha256": "3bc22e14196a48736e52ba6b72364d0ba0fb1d1cc8b0f90d638d3e6b73a08d25",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "declaration": "NoeCertificate.complete",
+    "root_olean_sha256": "6d44e35dc38a22ea56681bb483762585054c348880664ba3828321165f614395",
+    "statement_type_check": "example : type_of% @_root_.OMA.S_oeis_a121571.main := NoeCertificate.complete"
+  },
+  "module_manifest": {
+    "file": "hosted-proof-modules.tsv.gz",
+    "format": "TSV, gzip",
+    "rows": 9052,
+    "sha256": "1e1f22a9c22345c9b4a7c30b727c613654040e0ef1fbb9789cdf7857c578a15e",
+    "uncompressed_sha256": "e0a3e2648a8aff18099478d94e04a3fecd028b41866e804b9521a2c3c45a8f47"
+  },
+  "schema": "noe-hosted-proof-receipt-v1",
+  "source": {
+    "branch": "codex/noe-a121571-complete",
+    "bundle": "supplementary/oeis-a121571/A121571-proof.zip",
+    "bundle_git_blob": "dfb30993274f24a18af49fdf0cf42417eae9f555",
+    "bundle_sha256": "56ee1f28a3a4eb9644b8b84c0cda15b542377f1f135072ee0f11b49298f0b68b",
+    "commit": "e4c1923cb1ab3457018a83c832c214b6a21326de",
+    "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "lean_archive_sha256": "229ce79c93b3b1784bb98cc46a866944ecc68ee4ccb411486b92ca93e402e9f1",
+    "repository": "psufka/open-math-agents",
+    "source_manifest_sha256": "a25b420107a684091247b475870b7da6919f14c918559d5b29daba1f8975961e"
+  },
+  "verification": {
+    "attempt": 1,
+    "compiler_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "cut_sha256": "1b613abdfd69fa592d161a55f8ae7f04757df45265f3e190b803cab5072f8a27",
+    "dependencies_sha256": "c8ffc0d59f492007162fe54c68396e4b9f2f305fcf69210a7fbaf0b18fcd8cd9",
+    "jobs": {
+      "consume": {
+        "conclusion": "success",
+        "fresh_modules": 7559,
+        "id": 15355903100,
+        "job_id": 141661797557,
+        "name": "noe-cut-result-46360409236-1",
+        "replay_ledger_sha256": "9ec3480230c0537278d21faa38d4cf5b6465e8bccde4d5b6ccd473d0acc38365",
+        "zip_sha256": "260d7b8903bddd84e965a3b5308c35bc73cf725d22fc384ab334dbc7ebb01dbf"
+      },
+      "produce": {
+        "conclusion": "success",
+        "fresh_modules": 1493,
+        "id": 15350314742,
+        "job_id": 141654055442,
+        "name": "noe-cut-producer-46360409236-1",
+        "replay_ledger_sha256": "8c57bddcc50b074067961aab0a6f62b89c4466cd3f5ff66348ffb91d6eea8a32",
+        "zip_sha256": "b2bcd464fcf5c1ccd6bb2417139929d80ebcbc71a0789f24cdd0e0bc1a18373d"
+      }
+    },
+    "named_modules": 9052,
+    "repository": "psufka/open-math-agents",
+    "run": 46360409236,
+    "scope": "independent contributor-fork replay",
+    "seed_archive_sha256": "dfdc08e634972408677e60509afe79a29d51f3caace9dd42094204fff1513005",
+    "toolchain": "leanprover/lean4:v4.33.1",
+    "verified": true,
+    "workflow": ".github/workflows/noe-compressed-replay.yml",
+    "workflow_head": "f10d889b8fbf3c399f8992bbdc5b6910c19c29df"
+  }
+}
