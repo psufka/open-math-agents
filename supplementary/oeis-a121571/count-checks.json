@@ -3,14 +3,54 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "147-distinct-count-halves": [
+    "152-quarter-two-facts": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.lean",
-        "sha256": "2b868e1a9e417c604a8886b942cbe2d1c3573a472dc48ed2e31a7cd11222ce6f",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "b38ca0a23d2f0c81c4bb40cc1ee4523dd7917516",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H1.R1.lean",
+        "sha256": "01da4b46487e6410afba5edfc6918216a9c0a21edf4136328736e32b1a7d0cb0",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean",
+        "parent_blob": "ca41aa93545972d75fb8cb4717f6c3ef1ff5fa9a",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1.H1"
+      }
+    ],
+    "152-quarter-classification": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H1.R1.H1.lean",
+        "sha256": "c985ba37b2ae5f3604523cac2236ef57fa64e225ffc6e7058d73493e521a4123",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "2fdd5bddfc53a4c4eead86941cb090b4e43bce07",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H1_R1.H2"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H1_R1.H1"
+      }
+    ],
+    "152-quarter-arithmetic": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.lean",
+        "sha256": "536ddd0c6dadd2497f98876d6df049a3ebd2dd73c018bec6457c9e4578303890",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "2fdd5bddfc53a4c4eead86941cb090b4e43bce07",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H1_R1.H2"
+      }
+    ],
+    "81-four-coverage-intervals": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H3.R1.lean",
+        "sha256": "ec553a656ba1c0d845f8b8fea63a1fb583aad3573807622208984559bcffb0b5",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "3284d85f23b9fd5b45d58709bce439cf0834d09b",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H3_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1.H3"
+      }
+    ],
+    "81-first-coverage-interval": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.lean",
+        "sha256": "94e206f60cf9790718331085b2ea7f32f3c3f7509cb8229f13da8e9501714d1a",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "62921e910bc91a92c21a571aea7601b1266de9fb",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H3_R1.H1"
       }
     ]
   },
@@ -38,5 +78,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "radix-pair-count-from-two-halves"
+  "verification_series": "separate-representability-and-arithmetic"
 }
