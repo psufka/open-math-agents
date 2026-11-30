@@ -170,21 +170,6 @@ private theorem find_sum (hit : ℕ → Bool) (xs : List ℕ) (k cap acc q : ℕ
         exact ⟨by omega,ih k (cap-w) (acc+w) r hr (by omega) (by
           rwa [show acc+w+r=acc+q by omega])⟩
 
-private def heads : List ℕ → List (ℕ × List ℕ)
-  | [] => []
-  | w::ws => (w,ws)::heads ws
-
-private theorem real_head (xs : List ℕ) (k q : ℕ) (h : q∈sums xs (k+1)) :
-    ∃ row ∈ heads xs, ∃ rem ∈ sums row.2 k, q=row.1+rem := by
-  induction xs with
-  | nil => simp [sums] at h
-  | cons w ws ih =>
-    simp only [sums,List.mem_append,List.mem_map] at h
-    rcases h with omit | ⟨x,hx,eq⟩
-    · obtain ⟨row,mem,rem,rmem,same⟩ := ih omit
-      exact ⟨row,List.mem_cons_of_mem _ mem,rem,rmem,same⟩
-    · exact ⟨(w,ws),List.mem_cons_self ..,x,hx,by omega⟩
-
 private def clearHead (hit : ℕ → Bool) (k cap : ℕ) (row : ℕ × List ℕ) : Bool :=
   decide (cap<row.1) || !(findSum hit row.2 k (cap-row.1) row.1)
 

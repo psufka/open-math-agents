@@ -325,7 +325,7 @@ theorem rep_iff {m : ℕ} (leB : m ≤ B) : BRep m ↔
 end FourthRep
 
 
-namespace R149Relational
+namespace R85Relational
 open Finset FourthRep
 
 private theorem lower_weight {k q t : ℕ} (rep : Reach k q)

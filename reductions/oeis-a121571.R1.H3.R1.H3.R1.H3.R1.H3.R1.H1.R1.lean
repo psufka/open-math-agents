@@ -5,13 +5,13 @@ namespace OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1
 open Finset OMA.S_oeis_a121571
 open scoped Classical
 
-def H1 : Prop := ((range 4194304).filter (fun q => ¬ (fun q : ℕ => Rep (240*q+87)) (0+q))).card = 3164031
+def H1 : Prop := ((range 4194304).filter (fun q => ¬ (fun q : ℕ => OMA.S_oeis_a121571.Rep (240*q+87)) (0+q))).card = 3164031
 
-def H2 : Prop := ((range 339738624).filter (fun q => ¬ (fun q : ℕ => Rep (240*q+87)) (4194304+q))).card = 97418709
+def H2 : Prop := ((range 339738624).filter (fun q => ¬ (fun q : ℕ => OMA.S_oeis_a121571.Rep (240*q+87)) (4194304+q))).card = 97418709
 
-def H3 : Prop := ((range 339738624).filter (fun q => ¬ (fun q : ℕ => Rep (240*q+87)) (343932928+q))).card = 58257579
+def H3 : Prop := ((range 339738624).filter (fun q => ¬ (fun q : ℕ => OMA.S_oeis_a121571.Rep (240*q+87)) (343932928+q))).card = 58257579
 
-def H4 : Prop := ((range 335544320).filter (fun q => ¬ (fun q : ℕ => Rep (240*q+87)) (683671552+q))).card = 37856910
+def H4 : Prop := ((range 335544320).filter (fun q => ¬ (fun q : ℕ => OMA.S_oeis_a121571.Rep (240*q+87)) (683671552+q))).card = 37856910
 
 section Proof
 private theorem tally_join (P : ℕ → Prop) (begin doneLength len endIndex width a b answer : ℕ)
@@ -31,7 +31,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_
   unfold H2 at b
   unfold H3 at c
   unfold H4 at d
-  let P (q : ℕ) : Prop := Rep (240*q+87)
+  let P (q : ℕ) : Prop := OMA.S_oeis_a121571.Rep (240*q+87)
   have goal1 := tally_join P 0 4194304 339738624 4194304 343932928 3164031 97418709 100582740
     (by decide) (by decide) (by decide) (by
     refine (congrArg Finset.card ?_).trans a

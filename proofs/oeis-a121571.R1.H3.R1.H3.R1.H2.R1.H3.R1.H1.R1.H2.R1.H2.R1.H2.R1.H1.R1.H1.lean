@@ -2286,16 +2286,31 @@ private theorem answerTally :
     (∑ i∈range (754974720-746586112), (if pageBits.testBit i=false then 1 else 0 : ℕ))=8388574 := by
   exact (pop_eq_sum pageBits width (by decide)).symm.trans checked
 
+private theorem filterMember (S : Finset ℕ) (predicate : ℕ → Prop)
+    (D : DecidablePred predicate) (q : ℕ) :
+    q ∈ @Finset.filter ℕ predicate D S ↔ q ∈ S ∧ predicate q := by
+  letI := D
+  exact Finset.mem_filter
+
+private theorem retainCount (S T U : Finset ℕ) (predicate : ℕ → Prop) (size : ℕ)
+    (count : U.card = size)
+    (left : ∀ q, q ∈ T ↔ q ∈ S ∧ predicate q)
+    (right : ∀ q, q ∈ U ↔ q ∈ S ∧ predicate q) :
+    T.card = size := by
+  have same : T = U := Finset.ext fun q => (left q).trans (right q).symm
+  exact (congrArg Finset.card same).trans count
+
 set_option maxRecDepth 10000 in
 theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H3_R1_H1_R1_H2_R1_H2_R1_H2_R1_H1_R1.H1 := by
   let P (q : ℕ) : Prop := FourthRep.BRep (240*q+83)
   have count := count_filter P (fun q => Classical.propDecidable (¬ P q))
     746586112 754974720 8388574 pageBits answerPoint answerTally
   unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H3_R1_H1_R1_H2_R1_H2_R1_H2_R1_H1_R1.H1
-  refine (congrArg Finset.card ?_).trans count
-  apply Finset.ext
-  intro q
-  simp only [Finset.mem_filter, P, FourthRep.BRep]
+  refine retainCount (Ico 746586112 754974720) _ _ (fun q => ¬ P q) 8388574 count ?_ ?_
+  · intro q
+    exact (filterMember _ (fun t => ¬ OMA.S_oeis_a121571.Rep (240*t+83)) _ q).trans Iff.rfl
+  · intro q
+    exact filterMember _ (fun t => ¬ P t) (fun t => Classical.propDecidable (¬ P t)) q
 
 end Prefix83
 

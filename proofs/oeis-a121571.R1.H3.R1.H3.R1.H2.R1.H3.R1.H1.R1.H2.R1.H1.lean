@@ -1020,11 +1020,11 @@ private theorem mem_clips {a b q : ℕ} {outer inner : List ℕ}
     obtain ⟨i,hi,rest⟩ := List.mem_flatMap.mp h
     obtain ⟨j,hj,rfl⟩ := List.mem_map.mp rest
     obtain ⟨has,good⟩ := List.mem_filter.mp hj
-    have flags := Bool.and_eq_true.mp good
+    have flags := Bool.and_eq_true_iff.mp good
     exact ⟨of_decide_eq_true flags.2,i,hi,j,has,flags.1,rfl⟩
   · rintro ⟨inside,i,hi,j,hj,okJ,rfl⟩
     exact List.mem_flatMap.mpr ⟨i,hi,List.mem_map.mpr
-      ⟨j,List.mem_filter.mpr ⟨hj,Bool.and_eq_true.mpr ⟨okJ,decide_eq_true inside⟩⟩,rfl⟩⟩
+      ⟨j,List.mem_filter.mpr ⟨hj,Bool.and_eq_true_iff.mpr ⟨okJ,decide_eq_true inside⟩⟩,rfl⟩⟩
 
 private theorem clips_append (a b : ℕ) (xs ys js : List ℕ)
     (ok : ℕ → ℕ → Bool) (cost : ℕ → ℕ → ℕ) :
