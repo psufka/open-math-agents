@@ -657,26 +657,410 @@ private abbrev win : Window := SevenBand.terminal
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def page1 :
-    FourthWinFast.pop 16777216 (slice win.bits win.offset 100663296 16777216)=2739 := by decide +kernel
+private def chunk0 : ℕ := eval% slice win.bits win.offset 100663296 2097152
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def page2 :
-    FourthWinFast.pop 16777216 (slice win.bits win.offset 117440512 16777216)=1720 := by decide +kernel
+private theorem chunk0Eq : slice win.bits win.offset 100663296 2097152 = chunk0 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes0 : ℕ := eval% FourthWinFast.pop 2097152 chunk0
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes0Eq : FourthWinFast.pop 2097152 chunk0 = holes0 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance0 :
+    holesBefore win 102760448 = holesBefore win 100663296 + holes0 := by
+  have step := extend win 100663296 2097152 (by decide)
+  rw [chunk0Eq, holes0Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk1 : ℕ := eval% slice win.bits win.offset 102760448 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk1Eq : slice win.bits win.offset 102760448 2097152 = chunk1 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes1 : ℕ := eval% FourthWinFast.pop 2097152 chunk1
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes1Eq : FourthWinFast.pop 2097152 chunk1 = holes1 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance1 :
+    holesBefore win 104857600 = holesBefore win 102760448 + holes1 := by
+  have step := extend win 102760448 2097152 (by decide)
+  rw [chunk1Eq, holes1Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk2 : ℕ := eval% slice win.bits win.offset 104857600 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk2Eq : slice win.bits win.offset 104857600 2097152 = chunk2 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes2 : ℕ := eval% FourthWinFast.pop 2097152 chunk2
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes2Eq : FourthWinFast.pop 2097152 chunk2 = holes2 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance2 :
+    holesBefore win 106954752 = holesBefore win 104857600 + holes2 := by
+  have step := extend win 104857600 2097152 (by decide)
+  rw [chunk2Eq, holes2Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk3 : ℕ := eval% slice win.bits win.offset 106954752 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk3Eq : slice win.bits win.offset 106954752 2097152 = chunk3 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes3 : ℕ := eval% FourthWinFast.pop 2097152 chunk3
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes3Eq : FourthWinFast.pop 2097152 chunk3 = holes3 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance3 :
+    holesBefore win 109051904 = holesBefore win 106954752 + holes3 := by
+  have step := extend win 106954752 2097152 (by decide)
+  rw [chunk3Eq, holes3Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk4 : ℕ := eval% slice win.bits win.offset 109051904 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk4Eq : slice win.bits win.offset 109051904 2097152 = chunk4 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes4 : ℕ := eval% FourthWinFast.pop 2097152 chunk4
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes4Eq : FourthWinFast.pop 2097152 chunk4 = holes4 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance4 :
+    holesBefore win 111149056 = holesBefore win 109051904 + holes4 := by
+  have step := extend win 109051904 2097152 (by decide)
+  rw [chunk4Eq, holes4Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk5 : ℕ := eval% slice win.bits win.offset 111149056 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk5Eq : slice win.bits win.offset 111149056 2097152 = chunk5 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes5 : ℕ := eval% FourthWinFast.pop 2097152 chunk5
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes5Eq : FourthWinFast.pop 2097152 chunk5 = holes5 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance5 :
+    holesBefore win 113246208 = holesBefore win 111149056 + holes5 := by
+  have step := extend win 111149056 2097152 (by decide)
+  rw [chunk5Eq, holes5Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk6 : ℕ := eval% slice win.bits win.offset 113246208 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk6Eq : slice win.bits win.offset 113246208 2097152 = chunk6 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes6 : ℕ := eval% FourthWinFast.pop 2097152 chunk6
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes6Eq : FourthWinFast.pop 2097152 chunk6 = holes6 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance6 :
+    holesBefore win 115343360 = holesBefore win 113246208 + holes6 := by
+  have step := extend win 113246208 2097152 (by decide)
+  rw [chunk6Eq, holes6Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk7 : ℕ := eval% slice win.bits win.offset 115343360 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk7Eq : slice win.bits win.offset 115343360 2097152 = chunk7 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes7 : ℕ := eval% FourthWinFast.pop 2097152 chunk7
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes7Eq : FourthWinFast.pop 2097152 chunk7 = holes7 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance7 :
+    holesBefore win 117440512 = holesBefore win 115343360 + holes7 := by
+  have step := extend win 115343360 2097152 (by decide)
+  rw [chunk7Eq, holes7Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk8 : ℕ := eval% slice win.bits win.offset 117440512 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk8Eq : slice win.bits win.offset 117440512 2097152 = chunk8 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes8 : ℕ := eval% FourthWinFast.pop 2097152 chunk8
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes8Eq : FourthWinFast.pop 2097152 chunk8 = holes8 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance8 :
+    holesBefore win 119537664 = holesBefore win 117440512 + holes8 := by
+  have step := extend win 117440512 2097152 (by decide)
+  rw [chunk8Eq, holes8Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk9 : ℕ := eval% slice win.bits win.offset 119537664 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk9Eq : slice win.bits win.offset 119537664 2097152 = chunk9 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes9 : ℕ := eval% FourthWinFast.pop 2097152 chunk9
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes9Eq : FourthWinFast.pop 2097152 chunk9 = holes9 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance9 :
+    holesBefore win 121634816 = holesBefore win 119537664 + holes9 := by
+  have step := extend win 119537664 2097152 (by decide)
+  rw [chunk9Eq, holes9Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk10 : ℕ := eval% slice win.bits win.offset 121634816 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk10Eq : slice win.bits win.offset 121634816 2097152 = chunk10 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes10 : ℕ := eval% FourthWinFast.pop 2097152 chunk10
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes10Eq : FourthWinFast.pop 2097152 chunk10 = holes10 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance10 :
+    holesBefore win 123731968 = holesBefore win 121634816 + holes10 := by
+  have step := extend win 121634816 2097152 (by decide)
+  rw [chunk10Eq, holes10Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk11 : ℕ := eval% slice win.bits win.offset 123731968 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk11Eq : slice win.bits win.offset 123731968 2097152 = chunk11 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes11 : ℕ := eval% FourthWinFast.pop 2097152 chunk11
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes11Eq : FourthWinFast.pop 2097152 chunk11 = holes11 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance11 :
+    holesBefore win 125829120 = holesBefore win 123731968 + holes11 := by
+  have step := extend win 123731968 2097152 (by decide)
+  rw [chunk11Eq, holes11Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk12 : ℕ := eval% slice win.bits win.offset 125829120 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk12Eq : slice win.bits win.offset 125829120 2097152 = chunk12 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes12 : ℕ := eval% FourthWinFast.pop 2097152 chunk12
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes12Eq : FourthWinFast.pop 2097152 chunk12 = holes12 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance12 :
+    holesBefore win 127926272 = holesBefore win 125829120 + holes12 := by
+  have step := extend win 125829120 2097152 (by decide)
+  rw [chunk12Eq, holes12Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk13 : ℕ := eval% slice win.bits win.offset 127926272 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk13Eq : slice win.bits win.offset 127926272 2097152 = chunk13 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes13 : ℕ := eval% FourthWinFast.pop 2097152 chunk13
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes13Eq : FourthWinFast.pop 2097152 chunk13 = holes13 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance13 :
+    holesBefore win 130023424 = holesBefore win 127926272 + holes13 := by
+  have step := extend win 127926272 2097152 (by decide)
+  rw [chunk13Eq, holes13Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk14 : ℕ := eval% slice win.bits win.offset 130023424 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk14Eq : slice win.bits win.offset 130023424 2097152 = chunk14 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes14 : ℕ := eval% FourthWinFast.pop 2097152 chunk14
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes14Eq : FourthWinFast.pop 2097152 chunk14 = holes14 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance14 :
+    holesBefore win 132120576 = holesBefore win 130023424 + holes14 := by
+  have step := extend win 130023424 2097152 (by decide)
+  rw [chunk14Eq, holes14Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def chunk15 : ℕ := eval% slice win.bits win.offset 132120576 2097152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem chunk15Eq : slice win.bits win.offset 132120576 2097152 = chunk15 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def holes15 : ℕ := eval% FourthWinFast.pop 2097152 chunk15
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem holes15Eq : FourthWinFast.pop 2097152 chunk15 = holes15 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem advance15 :
+    holesBefore win 134217728 = holesBefore win 132120576 + holes15 := by
+  have step := extend win 132120576 2097152 (by decide)
+  rw [chunk15Eq, holes15Eq] at step
+  exact step
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem firstPageTotal : holes0 + holes1 + holes2 + holes3 + holes4 + holes5 + holes6 + holes7 = 2739 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem secondPageTotal : holes8 + holes9 + holes10 + holes11 + holes12 + holes13 + holes14 + holes15 = 1720 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 private theorem tally : holesBefore win 134217728=holesBefore win 100663296+4459 := by
-  have L : holesBefore win 117440512=holesBefore win 100663296+2739 := by
-    have eq := extend win 100663296 16777216 (by decide)
-    rw [page1] at eq
-    exact eq
-  have R : holesBefore win 134217728=holesBefore win 117440512+1720 := by
-    have eq := extend win 117440512 16777216 (by decide)
-    rw [page2] at eq
-    exact eq
-  exact R.trans ((congrArg (·+1720) L).trans (Nat.add_assoc _ _ _))
+  have sum : (holes0 + holes1 + holes2 + holes3 + holes4 + holes5 + holes6 + holes7 + holes8 + holes9 + holes10 + holes11 + holes12 + holes13 + holes14 + holes15) = 4459 := by
+    have left := firstPageTotal
+    have right := secondPageTotal
+    omega
+  have count : holesBefore win 134217728 = holesBefore win 100663296+(holes0 + holes1 + holes2 + holes3 + holes4 + holes5 + holes6 + holes7 + holes8 + holes9 + holes10 + holes11 + holes12 + holes13 + holes14 + holes15) := by
+    calc
+      _ = holesBefore win 132120576 + holes15 := advance15
+      _ = _ := by
+        rw [advance14, advance13, advance12, advance11, advance10, advance9, advance8, advance7, advance6, advance5, advance4, advance3, advance2, advance1, advance0]
+        simp only [Nat.add_assoc]
+  rw [count, sum]
 
 private theorem bit_partition (v : Window) (a b : ℕ) (ab : a ≤ b) :
     ((range b).filter (fun q => a ≤ q ∧ (expanded v).testBit q = false)).card +
