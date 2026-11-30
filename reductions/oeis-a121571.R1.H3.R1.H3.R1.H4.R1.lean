@@ -73,22 +73,26 @@ private theorem rep153 (q : ℕ) (eight : (∃ s : Finset ℕ, (∀ p ∈ s, p.P
   have h := rep_add q 5 eight (by decide) (by decide)
   convert h using 1 <;> norm_num <;> omega
 
-private theorem truncate (r n : ℕ) (pos : 0 < r) (fits : ∀ q < n, 240*q+r ≤ 340250525752)
-    (tail : ∀ q, n ≤ q → 240*q+r ≤ 340250525752 → Rep (240*q+r)) :
-    ((range (340250525752/240+1)).filter (fun q =>
-    240*q+r ≤ 340250525752 ∧ 0 < 240*q+r ∧ ¬ Rep (240*q+r))).card = ((range n).filter (fun q => ¬ Rep (240*q+r))).card := by
+private theorem normalized_row (bound residue n : ℕ) (P : ℕ → Prop)
+    (positive : 0 < residue)
+    (fits : ∀ q < n, 240*q+residue ≤ bound)
+    (low : ∀ q < n, Rep (240*q+residue) ↔ P q)
+    (tail : ∀ q, n ≤ q → 240*q+residue ≤ bound → Rep (240*q+residue)) :
+    ((range (bound/240+1)).filter (fun q =>
+      240*q+residue ≤ bound ∧ 0 < 240*q+residue ∧ ¬ Rep (240*q+residue))).card =
+    ((range n).filter (fun q => ¬ P q)).card := by
   apply congrArg Finset.card
   ext q
   simp only [mem_filter, mem_range]
   constructor
   · rintro ⟨_, upper, _, missing⟩
-    have hq : q < n := by
-      by_contra h
+    have small : q < n := by
+      by_contra outside
       exact missing (tail q (by omega) upper)
-    exact ⟨hq, missing⟩
-  · rintro ⟨hq, missing⟩
-    have upper := fits q hq
-    exact ⟨by omega, upper, by omega, missing⟩
+    exact ⟨small, fun h => missing ((low q small).mpr h)⟩
+  · rintro ⟨small, missing⟩
+    have upper := fits q small
+    exact ⟨by omega, upper, by omega, fun h => missing ((low q small).mp h)⟩
 
 private theorem shift_two (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
     ((range (n+2)).filter (fun q => ¬ (2 ≤ q ∧ P (q-2)))).card =
@@ -113,45 +117,34 @@ private theorem shift_two (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
   simp [lower,shift]
 
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1.H4 := by
-  classical
   intro low count central late
-  have covered (q : ℕ) (lo : 15976560 ≤ q) (hi : q ≤ 1417710523) : (∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
-    (∑ p ∈ s, p^4/240) = q) := by
-    by_cases h : q ≤ 220000000
-    · exact central q lo h
+  let P (q : ℕ) : Prop :=
+    ∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
+      (∑ p ∈ s, p^4/240) = q
+  have covered (q : ℕ) (lo : 15976560 ≤ q) (hi : q ≤ 1417710523) : P q := by
+    by_cases small : q ≤ 220000000
+    · exact central q lo small
     · exact late q (by omega) hi
-  change ((range (340250525752/240+1)).filter (fun q =>
-    240*q+89 ≤ 340250525752 ∧ 0 < 240*q+89 ∧ ¬ Rep (240*q+89))).card = 749106 ∧
-    ((range (340250525752/240+1)).filter (fun q =>
-    240*q+153 ≤ 340250525752 ∧ 0 < 240*q+153 ∧ ¬ Rep (240*q+153))).card = 749108
-  constructor
-  · rw [truncate 89 15976560 (by decide) (by omega)
-      (fun q lo hi => rep89 q (covered q lo (by omega)))]
-    calc
-      _ = ((range 15976560).filter (fun q => ¬ (∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
-    (∑ p ∈ s, p^4/240) = q))).card := by
-        apply congrArg Finset.card
-        ext q
-        simp only [mem_filter, mem_range]
-        exact ⟨fun ⟨h, nh⟩ => ⟨h, fun hh => nh ((low.1 q h).mpr hh)⟩,
-          fun ⟨h, nh⟩ => ⟨h, fun hh => nh ((low.1 q h).mp hh)⟩⟩
-      _ = 749106 := count
-  · rw [truncate 153 15976562 (by decide) (by omega) ?_]
-    · calc
-        _ = ((range (15976560+2)).filter (fun q => ¬ (2 ≤ q ∧ (∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
-    (∑ p ∈ s, p^4/240) = (q-2))))).card := by
-          apply congrArg Finset.card
-          ext q
-          simp only [mem_filter, mem_range]
-          exact ⟨fun ⟨h, nh⟩ => ⟨h, fun hh => nh ((low.2 q h).mpr hh)⟩,
-            fun ⟨h, nh⟩ => ⟨h, fun hh => nh ((low.2 q h).mp hh)⟩⟩
-        _ = 2 + ((range 15976560).filter (fun q => ¬ (∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
-    (∑ p ∈ s, p^4/240) = q))).card := shift_two (fun q => (∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
-    (∑ p ∈ s, p^4/240) = q)) _
-        _ = 749108 := by rw [count]
-    · intro q lo hi
-      have eq : q-2+2=q := by omega
-      simpa only [eq] using rep153 (q-2) (covered (q-2) (by omega) (by omega))
+  have fits89 : ∀ q < 15976560, 240*q+89 ≤ 340250525752 := by
+    intro q small
+    omega
+  have fits153 : ∀ q < 15976560+2, 240*q+153 ≤ 340250525752 := by
+    intro q small
+    omega
+  have tail89 (q : ℕ) (lo : 15976560 ≤ q) (hi : 240*q+89 ≤ 340250525752) :
+      Rep (240*q+89) :=
+    rep89 q (covered q lo (by omega))
+  have tail153 (q : ℕ) (lo : 15976560+2 ≤ q) (hi : 240*q+153 ≤ 340250525752) :
+      Rep (240*q+153) := by
+    have restored : q-2+2=q := by omega
+    simpa only [restored] using rep153 (q-2) (covered (q-2) (by omega) (by omega))
+  have row89 := normalized_row 340250525752 89 15976560 P
+    (by decide) fits89 low.1 tail89
+  have row153 := normalized_row 340250525752 153 (15976560+2) (fun q => 2 ≤ q ∧ P (q-2))
+    (by decide) fits153 low.2 tail153
+  have tally : ((range 15976560).filter (fun q => ¬ P q)).card = 749106 := count
+  have shifted := (shift_two P 15976560).trans (congrArg (fun n : ℕ => 2+n) tally)
+  exact ⟨row89.trans tally, row153.trans shifted⟩
 
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H4_R1

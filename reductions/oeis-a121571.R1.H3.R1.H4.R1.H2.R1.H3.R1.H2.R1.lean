@@ -13,70 +13,114 @@ def H4 : Prop := ∃ seen : Finset ℕ, seen ⊆ (((((range 490).filter (fun p =
   (∀ q ∈ seen, OMA.S_oeis_a121571.Rep (240*q+66))
 
 section Proof
+private theorem excluded (U C : Finset ℕ) (P Q : ℕ → Prop)
+    (contained : C ⊆ U) (bridge : ∀ q ∈ U, Q q ↔ P q ∨ q∈C) :
+    (U.filter (fun q => ¬ P q)).card =
+      (U.filter (fun q => ¬ Q q)).card + (C.filter (fun q => ¬P q)).card := by
+  classical
+  let high := U.filter (fun q => ¬ P q)
+  let low := U.filter (fun q => ¬ Q q)
+  let gained := C.filter (fun q => ¬ P q)
+  have union : high = low ∪ gained := by
+    apply Finset.ext
+    intro q
+    simp only [high, low, gained, mem_filter, mem_union]
+    constructor
+    · rintro ⟨hq, absent⟩
+      by_cases yes : Q q
+      · rcases (bridge q hq).mp yes with old | pos
+        · exact False.elim (absent old)
+        · exact Or.inr ⟨pos, absent⟩
+      · exact Or.inl ⟨hq, yes⟩
+    · rintro (⟨hq, absent⟩ | ⟨inC, absent⟩)
+      · exact ⟨hq, fun yes => absent ((bridge q hq).mpr (Or.inl yes))⟩
+      · exact ⟨contained inC, absent⟩
+  have separated : Disjoint low gained := by
+    apply disjoint_left.mpr
+    intro q h h'
+    have old := mem_filter.mp h
+    have newHit := (mem_filter.mp h').1
+    exact old.2 ((bridge q old.1).mpr (Or.inr newHit))
+  exact (congrArg Finset.card union).trans (card_union_of_disjoint separated)
 
-set_option maxRecDepth 20000 in
-private theorem correction (C : Finset ℕ) (P Q : ℕ → Prop)
-    (count : C.card=3766) (inside : ∀ q ∈ C, q<236760139)
-    (bridge : ∀ q < 236760139, Q q ↔ P q ∨ q∈C)
-    (below : ∀ q < 140121294, ¬ P q)
-    (upper : ∀ seen : Finset ℕ, seen ⊆ C → (∀ q ∈ seen, 140121294≤q ∧ P q) → seen.card≤210)
-    (lower : ∃ seen : Finset ℕ, seen ⊆ C ∧ seen.card=210 ∧ ∀ q ∈ seen, P q) :
-    (((range 236760139).filter (fun q => 240*q+66≤340250525752 ∧ 0<240*q+66 ∧ ¬ P q)).card) =
-      (((range 236760139).filter (fun q => 240*q+147≤340250525752 ∧ 0<240*q+147 ∧ ¬ Q q)).card)+3556 := by
+private theorem gained_count (C : Finset ℕ) (P : ℕ → Prop) (base : ℕ)
+    (size : C.card=3766)
+    (below : ∀ q < base, ¬ P q)
+    (upper : ∀ S : Finset ℕ, S ⊆ C → (∀ q ∈ S, base≤q ∧ P q) → S.card≤210)
+    (lower : ∃ S : Finset ℕ, S ⊆ C ∧ S.card=210 ∧ ∀ q ∈ S, P q) :
+    (C.filter (fun q => ¬P q)).card=3556 := by
   classical
   let seen := C.filter P
-  let bonus := C.filter (fun q => ¬ P q)
-  have seeLE : seen.card ≤ 210 := upper seen (filter_subset _ _) (by
+  let bonus := C.filter (fun q => ¬P q)
+  have hi : seen.card≤210 := upper seen (filter_subset _ _) (by
     intro q h
     have hit := (mem_filter.mp h).2
     exact ⟨Nat.le_of_not_gt (fun lo => below q lo hit), hit⟩)
-  obtain ⟨known, sub, cardKnown, knownHit⟩ := lower
-  have inclusion : known ⊆ seen := by
+  obtain ⟨known, sub, knownSize, knownHit⟩ := lower
+  have knownLE : known.card ≤ seen.card := by
+    apply card_le_card
     intro q h
     exact mem_filter.mpr ⟨sub h, knownHit q h⟩
-  have seeGE : 210 ≤ seen.card := by
-    rw [← cardKnown]
-    exact card_le_card inclusion
-  have partition : seen ∪ bonus = C := by
-    ext q
-    by_cases yes : P q <;> simp [seen,bonus,yes]
-  have separate : Disjoint seen bonus := by
+  rw [knownSize] at knownLE
+  have joined : seen ∪ bonus = C := by
+    apply Finset.ext
+    intro q
+    by_cases h : P q <;> simp [seen, bonus, h]
+  have sep : Disjoint seen bonus := by
     apply disjoint_left.mpr
-    intro q h b
-    exact (mem_filter.mp b).2 (mem_filter.mp h).2
-  have total := (card_union_of_disjoint separate).symm.trans (congrArg card partition)
-  rw [count] at total
-  have nb : bonus.card=3556 := by omega
-  let high := (range 236760139).filter (fun q => 240*q+66≤340250525752 ∧ 0<240*q+66 ∧ ¬P q)
-  let low := (range 236760139).filter (fun q => 240*q+147≤340250525752 ∧ 0<240*q+147 ∧ ¬Q q)
-  have sets : high = low ∪ bonus := by
-    ext q
-    simp only [high,low,mem_filter,mem_range,mem_union]
-    constructor
-    · rintro ⟨hq,_,_,missing⟩
-      by_cases yes : Q q
-      · rcases (bridge q hq).mp yes with old | pos
-        · exact False.elim (missing old)
-        · exact Or.inr (mem_filter.mpr ⟨pos,missing⟩)
-      · exact Or.inl ⟨hq,by omega,by omega,yes⟩
-    · rintro (⟨hq,_,_,missing⟩ | new)
-      · exact ⟨hq,by omega,by omega,fun old => missing ((bridge q hq).mpr (Or.inl old))⟩
-      · have info := mem_filter.mp new
-        have bound := inside q info.1
-        exact ⟨bound,by omega,by omega,info.2⟩
-  have disjoint : Disjoint low bonus := by
-    apply disjoint_left.mpr
-    intro q hl hb
-    have pos := (mem_filter.mp hb).1
-    exact (mem_filter.mp hl).2.2.2 ((bridge q (inside q pos)).mpr (Or.inr pos))
-  exact (congrArg card sets).trans ((card_union_of_disjoint disjoint).trans (congrArg (low.card + ·) nb))
+    intro q h h'
+    exact (mem_filter.mp h').2 (mem_filter.mp h).2
+  have both := (card_union_of_disjoint sep).symm.trans (congrArg Finset.card joined)
+  rw [size] at both
+  have unique_numeral (x y : ℕ) (a : x≤210) (b : 210≤x) (c : x+y=3766) : y=3556 := by omega
+  exact unique_numeral seen.card bonus.card hi knownLE both
 
-set_option maxRecDepth 20000 in
-theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1.H2 := by
-  intro both below upper lower
-  exact correction (((((range 490).filter (fun p => 7 ≤ p ∧ p.Prime)).powersetCard 2).image (fun s => (∑ p ∈ s, p^4/240)+2)).filter (·<236760139))
+private theorem uniform (N r : ℕ) (P : ℕ → Prop)
+    (bound : ∀ q<N, 240*q+r≤340250525752 ∧ 0<240*q+r) :
+    ((range N).filter (fun q => 240*q+r≤340250525752 ∧ 0<240*q+r ∧ ¬P q)).card =
+      ((range N).filter (fun q => ¬P q)).card := by
+  classical
+  apply congrArg Finset.card
+  apply Finset.ext
+  intro q
+  simp only [mem_filter,mem_range]
+  constructor
+  · rintro ⟨h,_,_,p⟩
+    exact ⟨h,p⟩
+  · rintro ⟨h,p⟩
+    exact ⟨h,(bound q h).1,(bound q h).2,p⟩
+
+private theorem wrapper (N base : ℕ) (C : Finset ℕ) (P Q : ℕ → Prop)
+    (contain : C ⊆ range N)
+    (bP : ∀ q<N, 240*q+66≤340250525752 ∧ 0<240*q+66)
+    (bQ : ∀ q<N, 240*q+147≤340250525752 ∧ 0<240*q+147)
+    (pair : (∀ q<N, Q q ↔ P q ∨ q∈C) ∧ C.card=3766)
+    (below : ∀ q<base, ¬P q)
+    (upper : ∀ X : Finset ℕ, X ⊆ C → (∀ q ∈ X, base≤q ∧ P q) → X.card≤210)
+    (lower : ∃ X : Finset ℕ, X ⊆ C ∧ X.card=210 ∧ ∀ q ∈ X, P q) :
+    ((range N).filter (fun q => 240*q+66≤340250525752 ∧ 0<240*q+66 ∧ ¬P q)).card =
+      ((range N).filter (fun q => 240*q+147≤340250525752 ∧ 0<240*q+147 ∧ ¬Q q)).card + 3556 := by
+  classical
+  have delta := excluded (range N) C P Q contain (fun q h => pair.1 q (mem_range.mp h))
+  have gained := gained_count C P base pair.2 below upper lower
+  have high := uniform N 66 P bP
+  have low := uniform N 147 Q bQ
+  exact high.trans (delta.trans (congrArg₂ Nat.add low.symm gained))
+
+private theorem subset_bound (N : ℕ) (C : Finset ℕ) : C.filter (·<N) ⊆ range N := by
+  intro q h
+  exact mem_range.mpr (mem_filter.mp h).2
+
+private theorem high_bound (q : ℕ) (h : q<236760139) :
+    240*q+66≤340250525752 ∧ 0<240*q+66 := by omega
+
+private theorem low_bound (q : ℕ) (h : q<236760139) :
+    240*q+147≤340250525752 ∧ 0<240*q+147 := by omega
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1.H2 :=
+  wrapper 236760139 140121294 (((((range 490).filter (fun p => 7 ≤ p ∧ p.Prime)).powersetCard 2).image (fun s => (∑ p ∈ s, p^4/240)+2)).filter (·<236760139))
     (fun q => OMA.S_oeis_a121571.Rep (240*q+66)) (fun q => OMA.S_oeis_a121571.Rep (240*q+147))
-    both.2 (fun _ h => (mem_filter.mp h).2) both.1 below upper lower
+    (subset_bound 236760139 ((((range 490).filter (fun p => 7 ≤ p ∧ p.Prime)).powersetCard 2).image (fun s => (∑ p ∈ s, p^4/240)+2))) high_bound low_bound
 
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1
