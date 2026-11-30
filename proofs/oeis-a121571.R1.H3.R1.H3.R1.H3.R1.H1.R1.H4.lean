@@ -3336,5 +3336,11 @@ theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1.H4 := by
   have onPrimes := MixedEightIndex.indexed_to_reach 69 q
     (FourthQuotientCount.DAG.on_larger_prefix inside indexed)
   change FourthRep.BRep (240*q+85)
-  exact (FourthRep.rep_iff (by omega : 240*q+85 ≤ FourthRep.B)).mpr
-    ⟨16,by decide,69,by decide,q,by omega,by omega,onPrimes⟩
+  have cap : 240*q+85 ≤ FourthRep.B := by
+    change 240*q+85 ≤ 340250525752
+    omega
+  have quotient : q ≤ FourthRep.B/240 := by
+    change q ≤ 1417710523
+    omega
+  exact (FourthRep.rep_iff cap).mpr
+    ⟨16,by decide,69,by decide,q,quotient,by omega,onPrimes⟩
