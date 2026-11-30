@@ -700,16 +700,15 @@ open scoped Classical
 private def primesTable : Array ℕ := #[ 7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673]
 private def cost (i : ℕ) := (primesTable[i]?.getD 0)^4/240
 
-open FourthRep in
-private theorem lower_weight {k q t : ℕ} (rep : Reach k q)
-    (small_card : (primes t).card ≤ k) :
-    (∑ p ∈ primes t, weight p) ≤ q := by
+private theorem lower_weight {k q t : ℕ} (rep : FourthRep.Reach k q)
+    (small_card : (FourthRep.primes t).card ≤ k) :
+    (∑ p ∈ FourthRep.primes t, FourthRep.weight p) ≤ q := by
   obtain ⟨s,hs,card,sum⟩ := rep
-  have left : ∀ p ∈ primes t, weight p≤weight t := by
+  have left : ∀ p ∈ FourthRep.primes t, FourthRep.weight p≤FourthRep.weight t := by
     intro p hp
     have range := Finset.mem_range.mp (Finset.mem_filter.mp hp).1
     exact Nat.div_le_div_right (Nat.pow_le_pow_left (by omega) 4)
-  have right : ∀ p ∈ s \ primes t, weight t≤weight p := by
+  have right : ∀ p ∈ s \ FourthRep.primes t, FourthRep.weight t≤FourthRep.weight p := by
     intro p hp
     have present := Finset.mem_sdiff.mp hp
     have good := (Finset.mem_filter.mp (hs present.1)).2
@@ -717,7 +716,7 @@ private theorem lower_weight {k q t : ℕ} (rep : Reach k q)
       by_contra! h
       exact present.2 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr h,good⟩)
     exact Nat.div_le_div_right (Nat.pow_le_pow_left ge 4)
-  have compared := minimum_sum (primes t) s weight (weight t) left right (by simpa only [card] using small_card)
+  have compared := FourthRep.minimum_sum (FourthRep.primes t) s FourthRep.weight (FourthRep.weight t) left right (by simpa only [card] using small_card)
   simpa only [sum] using compared
 
 
@@ -731,7 +730,7 @@ private theorem narrow_index (w : ℕ → ℕ) (n cap q : ℕ)
   · rintro ⟨s,inside,card,exactSum⟩
     refine ⟨s,?_,card,exactSum⟩
     intro i hi
-    by_contra' outside
+    by_contra outside
     have large := wide i (mem_sdiff.mpr ⟨inside hi,outside⟩)
     have small : w i ≤ ∑ j ∈ s, w j :=
       Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
@@ -739,11 +738,11 @@ private theorem narrow_index (w : ℕ → ℕ) (n cap q : ℕ)
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def allCosts : ((List.range 119).all (fun i => decide (cost i=weight i)))=true := by decide +kernel
+private def allCosts : ((List.range 119).all (fun i => decide (cost i=FourthQuotientCount.DAG.Audit.Data.weight i)))=true := by decide +kernel
 
-private theorem cost_matches (i : ℕ) (hi : i<119) : cost i=weight i :=
+private theorem cost_matches (i : ℕ) (hi : i<119) : cost i=FourthQuotientCount.DAG.Audit.Data.weight i :=
   of_decide_eq_true (List.all_eq_true.mp allCosts i (List.mem_range.mpr hi))
-private def excluded : ∀ i ∈ range 132 \ range 119, 864092159<weight i := by decide +kernel
+private def excluded : ∀ i ∈ range 132 \ range 119, 864092159<FourthQuotientCount.DAG.Audit.Data.weight i := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
@@ -782,8 +781,8 @@ private theorem physical (q : ℕ) (lo : 864026624≤q) (hi : q<864092160)
   have cases : (k=4 ∧ t=q) ∨ (69≤k ∧ t≤q) := by
     rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
   rcases cases with ⟨hK,hT⟩ | ⟨hK,hT⟩
-  · rw [hK,hT,Index81.index_iff,← narrow_index weight 119 864092159 q (by decide) (by omega) excluded] at hit
-    obtain ⟨i,j,k,l,ij,jk,kl,il,eq⟩ := sorted_four weight q hit
+  · rw [hK,hT,Index81.index_iff,← narrow_index FourthQuotientCount.DAG.Audit.Data.weight 119 864092159 q (by decide) (by omega) excluded] at hit
+    obtain ⟨i,j,k,l,ij,jk,kl,il,eq⟩ := sorted_four FourthQuotientCount.DAG.Audit.Data.weight q hit
     refine ⟨i,j,k,l,ij,jk,kl,il,?_⟩
     rw [cost_matches i (by omega),cost_matches j (by omega),cost_matches k (by omega),cost_matches l il]
     exact eq
