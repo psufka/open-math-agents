@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        case: [r146-negative, r147-root, eight-root]
+        case: ["r147-relational-bridge", "r88-coverage", "r82-prefix"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc

@@ -370,16 +370,23 @@ private theorem class66 (q : ℕ) (inside : q<236760139) :
   · intro hit
     exact ⟨16,by decide,50,by decide,q,(by change q≤1417710523; omega),by omega,hit⟩
 
-private def positions : Finset ℕ :=
-  (((primes 490).powersetCard 2).image (fun s => (∑ p ∈ s, weight p)+2)).filter (·<236760139)
+private theorem mem_positions_iff (U : Finset ℕ) (w : ℕ → ℕ) (N q : ℕ) (inside : q<N) :
+    q ∈ (((U.powersetCard 2).image (fun s => (∑ p ∈ s, w p)+2)).filter (·<N)) ↔
+      ∃ s ⊆ U, s.card=2 ∧ (∑ p ∈ s, w p)+2=q := by
+  simp only [mem_filter,mem_image,mem_powersetCard,inside,and_true]
+  exact ⟨fun ⟨s,⟨sub,card⟩,sum⟩ => ⟨s,sub,card,sum⟩,
+         fun ⟨s,sub,card,sum⟩ => ⟨s,⟨sub,card⟩,sum⟩⟩
 
-private theorem positions_in {q : ℕ} (inside : q<236760139) :
-    q∈positions ↔ 2≤q ∧ Reach 2 (q-2) := by
-  simp only [positions,mem_filter,inside,and_true,mem_image,mem_powersetCard]
+private theorem pair_reach {q : ℕ} (inside : q<236760139) :
+    (∃ s ⊆ primes 490, s.card=2 ∧ (∑ p ∈ s, weight p)+2=q) ↔
+      2≤q ∧ Reach 2 (q-2) := by
   constructor
-  · rintro ⟨s,⟨small,card⟩,eq⟩
-    have subset : primes 490 ⊆ primes 764 :=
-      fun p h => mem_filter.mpr ⟨mem_range.mpr (by have := mem_range.mp (mem_filter.mp h).1; omega), (mem_filter.mp h).2⟩
+  · rintro ⟨s,small,card,eq⟩
+    have subset : primes 490 ⊆ primes 764 := by
+      intro p hp
+      obtain ⟨lower,prime⟩ := mem_filter.mp hp
+      have bound := mem_range.mp lower
+      exact mem_filter.mpr ⟨mem_range.mpr (by omega),prime⟩
     exact ⟨by omega,s,small.trans subset,card,by omega⟩
   · rintro ⟨two,s,sub,card,sum⟩
     have small : s ⊆ primes 490 := by
@@ -392,10 +399,10 @@ private theorem positions_in {q : ℕ} (inside : q<236760139) :
         change 240200041 ≤ weight p at high
         omega
       exact mem_filter.mpr ⟨mem_range.mpr f,props⟩
-    exact ⟨s,⟨small,card⟩,by omega⟩
+    exact ⟨s,small,card,by omega⟩
 
 private theorem class147 (q : ℕ) (inside : q<236760139) :
-    BRep (240*q+147) ↔ BRep (240*q+66) ∨ q∈positions := by
+    BRep (240*q+147) ↔ BRep (240*q+66) ∨ (∃ s ⊆ primes 490, s.card=2 ∧ (∑ p ∈ s, weight p)+2=q) := by
   have bound : 240*q+147≤B := by change 240*q+147≤340250525752; omega
   rw [rep_iff bound]
   constructor
@@ -403,15 +410,23 @@ private theorem class147 (q : ℕ) (inside : q<236760139) :
     simp only [offsets,Finset.mem_insert,Finset.mem_singleton] at he
     have shape : (k=50 ∧ t=q) ∨ (k=2 ∧ 2≤q ∧ t=q-2) ∨ (62≤k ∧ t≤q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
-    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,two,rfl⟩ | ⟨size,below⟩
-    · exact Or.inl ((class66 q inside).mpr hit)
-    · exact Or.inr ((positions_in inside).mpr ⟨two,hit⟩)
+    rcases shape with ⟨kEq,tEq⟩ | ⟨kEq,two,tEq⟩ | ⟨size,below⟩
+    · rw [kEq,tEq] at hit
+      exact Or.inl ((class66 q inside).mpr hit)
+    · rw [kEq,tEq] at hit
+      exact Or.inr ((pair_reach inside).mpr ⟨two,hit⟩)
     · exact (no_large size (by omega) hit).elim
   · rintro (high | extra)
     · have hit := (class66 q inside).mp high
       exact ⟨97,by decide,50,by decide,q,(by change q≤1417710523; omega),by omega,hit⟩
-    · obtain ⟨two,hit⟩ := (positions_in inside).mp extra
+    · obtain ⟨two,hit⟩ := (pair_reach inside).mp extra
       exact ⟨625,by decide,2,by decide,q-2,(by change q-2≤1417710523; omega),by omega,hit⟩
 
 
-theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H1_R1.H1 := class147
+set_option maxRecDepth 4000 in
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H1_R1.H1 := by
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H1_R1.H1
+  intro q inside
+  exact (class147 q inside).trans (or_congr Iff.rfl
+    (mem_positions_iff ((range 490).filter (fun p => 7≤p ∧ p.Prime))
+      (fun p => p^4/240) 236760139 q inside).symm)

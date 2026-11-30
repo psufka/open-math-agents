@@ -69,7 +69,7 @@ def prefixes(raw, last):
                     scopes.append((kind, name))
             elif OTHER.match(code) or code.startswith(("/-", "--")):
                 controls.append(line_no)
-            elif code and not code.startswith("and "):
+            elif code and not code.startswith(("and ", "deriving ")):
                 raise ValueError(f"unsupported unindented syntax at line {line_no}: {code[:120]}")
         for token in re.finditer(r"/-|-/|--", line):
             if token[0] == "--":
