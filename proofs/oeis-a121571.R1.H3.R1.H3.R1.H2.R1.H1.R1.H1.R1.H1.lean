@@ -1364,6 +1364,7 @@ private theorem prime_index_injective : Set.InjOn atPrime (↑(range 132) : Set 
   have eq : (⟨i,mem_range.mp hi⟩ : Fin 132) = ⟨j,mem_range.mp hj⟩ := increasing.injective same
   exact congrArg Fin.val eq
 
+set_option maxRecDepth 20000 in
 theorem index_iff (k q : ℕ) :
     FourthRep.Reach k q ↔ Reach weight (range 132) k q := by
   constructor
@@ -1379,7 +1380,9 @@ theorem index_iff (k q : ℕ) :
       · intro hp
         have hi : p ∈ (range 132).image atPrime := by rw [prime_image]; exact sub hp
         obtain ⟨i,hi,rfl⟩ := mem_image.mp hi
-        exact mem_image.mpr ⟨i,mem_filter.mpr ⟨hi,hp⟩,rfl⟩
+        have indexed : i ∈ t := Finset.mem_filter.mpr
+          (show i ∈ range 132 ∧ atPrime i ∈ s from ⟨hi,hp⟩)
+        exact Finset.mem_image.mpr ⟨i,indexed,rfl⟩
     have inj : Set.InjOn atPrime ↑t :=
       fun _ hi _ hj eq => prime_index_injective (within hi) (within hj) eq
     rw [← image,card_image_of_injOn inj] at count
@@ -1566,7 +1569,7 @@ theorem bounded (k c cap q : ℕ) (checked : checkBounds k c cap=true) (bound : 
   · intro hit
     obtain ⟨a,al,b,bh,same,tot⟩ := eq.mp hit
     refine ⟨a,al,b,bh,same,?_,tot⟩
-    by_contra! over
+    by_contra! tooMany
     have alen : (cheapLow k c).card ≤ a.card := by omega
     have blen : (cheapHigh k c).card ≤ b.card := by omega
     have costA := FourthRep.minimum_sum (cheapLow k c) a (down k) _ ll

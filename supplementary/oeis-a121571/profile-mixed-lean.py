@@ -19,7 +19,7 @@ import time
 
 PARENT_ID = "oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1"
 SOURCE = Path(f"proofs/{PARENT_ID}.H1.lean")
-SOURCE_SHA = "ef464ae784987796980adecf023c4c26778ff202c060a284d9ef335ae834098b"
+SOURCE_SHA = "e2792b78fd2a2204eb98bee167f9c45cb0de3feb146def975967c760a6946497"
 PARENT = Path(f"reductions/{PARENT_ID}.lean")
 PARENT_BLOB = "3284d85f23b9fd5b45d58709bce439cf0834d09b"
 PARENT_MODULE = "OMAReductions.R_" + re.sub(r"[^A-Za-z0-9]", "_", PARENT_ID)
@@ -279,14 +279,21 @@ def parse_diagnostics(log):
     log.seek(0)
     errors, tail = [], []
     limit = False
+    context = None
     for raw in log:
         line = raw.decode("utf-8", errors="replace").strip()
         if not line:
             continue
         limit |= bool(LEAN_MEMORY.search(line))
-        if (match := LEAN_ERROR.match(line)) and len(errors) < 5:
-            errors.append(dict(file=Path(match[1]).name, line=int(match[2]),
-                               column=int(match[3]), message=match[4][:800]))
+        if match := LEAN_ERROR.match(line):
+            context = []
+            if len(errors) < 30:
+                errors.append(dict(file=Path(match[1]).name, line=int(match[2]),
+                                   column=int(match[3]), message=match[4][:800], context=context))
+        elif re.match(r"^.*?\.lean:\d+:\d+:", line):
+            context = None
+        elif context is not None and len(context) < 10:
+            context.append(line[:500])
         tail.append(line[:500])
         tail = tail[-8:]
     return errors, tail, limit
