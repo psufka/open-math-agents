@@ -732,6 +732,7 @@ end FourthLowEight
 
 namespace NoeLowTally
 open Finset FourthQuotientCount FourthWindow FourthPaged
+open scoped Classical
 
 def primes : List ℕ := [241, 239, 233, 229, 227, 223, 211, 199, 197, 193, 191, 181, 179, 173, 167, 163, 157, 151, 149, 139, 137, 131, 127, 113, 109, 107, 103, 101, 97, 89, 83, 79, 73, 71, 67, 61, 59, 53, 47, 43, 41, 37, 31, 29, 23, 19, 17, 13, 11, 7]
 
@@ -875,33 +876,46 @@ private theorem eight_iff (q : ℕ) (hq : q < 15976560) :
   · rintro ⟨s, sub, count, total⟩
     exact ⟨s, fun p hp => (mem_filter.mp (sub hp)).2, count, total⟩
 
-private theorem certified :
-    ((range 15976560).filter (fun q =>
-      ¬ ∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
-        (∑ p ∈ s, p^4/240) = q)).card = 749106 := by
+private theorem missing_transport (n : ℕ) (P : ℕ → Prop) (win : Window)
+    (small : (n+31)/32 < 4294967295)
+    (hit : ∀ q<n, P q ↔ (expanded win).testBit q=true) :
+    ((range n).filter (fun q => ¬ P q)).card = missingCount win n := by
   classical
-  rw [← FourthLowEight.tally, FourthWinFast.count_eq, strictCount_eq, count]
-  rw [missing_eq _ _ (by decide), card_filter]
-  symm
+  rw [card_filter,missing_eq _ _ small]
   apply sum_congr rfl
   intro q hq
-  have below := mem_range.mp hq
+  rw [hit q (mem_range.mp hq)]
+  cases (expanded win).testBit q <;> simp
+
+private abbrev window : Window :=
+  merged (run 8 FourthLowEight.weights (needs 15976560 8 [(8,0)])) [(8,0)]
+
+set_option maxRecDepth 30000 in
+private theorem describes (q : ℕ) (below : q < 15976560) :
+    (∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
+      (∑ p ∈ s, p^4/240) = q) ↔ (expanded window).testBit q=true := by
   have ws : primes.map weight = FourthLowEight.weights := by decide +kernel
-  have exactBit :=
-    list_exact 8 15976559 primes (by decide +kernel) 8 q (by decide) (by omega)
+  have exactBit := list_exact 8 15976559 primes (by decide +kernel) 8 q (by decide) (by omega)
   rw [ws] at exactBit
   have cardBounds : ∀ k z : ℕ, (k,z) ∈ ([(8,0)] : List (ℕ × ℕ)) → k ≤ 8 := by
     intro k z h
     simpa using (show k = 8 ∧ z = 0 from by simpa using h).1.le
+  unfold window
   rw [run_merged 8 8 15976560 q _ _ below (by decide) cardBounds]
-  simp [rawMerge]
+  simp only [rawMerge,Nat.shiftLeft_zero,Nat.lor_zero]
   rw [FourthPaged.dense_limited 8 15976559 _ 8 q (by decide) (by omega)]
-  have hit := (eight_iff q below).trans exactBit.symm
-  by_cases h : (lookup (limited 8 15976559 FourthLowEight.weights) 8).testBit q = true
-  · simp [h, hit]
-  · have z : (lookup (limited 8 15976559 FourthLowEight.weights) 8).testBit q = false :=
-      Bool.eq_false_iff.mpr h
-    simp [h, z, hit]
+  exact (eight_iff q below).trans exactBit.symm
+
+private theorem same_count : FourthWinFast.count 15976560 8 FourthLowEight.weights [(8,0)] =
+    missingCount window 15976560 := by
+  rw [FourthWinFast.count_eq, strictCount_eq, count] <;> rfl
+
+set_option maxRecDepth 30000 in
+theorem certified : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H4_R1.H2 := by
+  have matchCount := missing_transport 15976560
+    (fun q => ∃ s : Finset ℕ, (∀ p ∈ s, p.Prime ∧ 7 ≤ p) ∧ s.card = 8 ∧
+      (∑ p ∈ s, p^4/240) = q) window (by decide) describes
+  exact matchCount.trans (same_count.symm.trans FourthLowEight.tally)
 
 end NoeLowTally
 

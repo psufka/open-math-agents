@@ -448,28 +448,38 @@ theorem low_classification : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H4_R1.H1 := by
   · intro q hq
     constructor
     · intro rep
-      have top : 240*q+89 ≤ FourthRep.B := by omega
+      have top : 240*q+89 ≤ FourthRep.B := by
+        change 240*q+89 ≤ 340250525752
+        omega
       obtain ⟨e,he,k,hk,t,ht,eq,found⟩ := (FourthRep.rep_iff top).mp rep
       have small : t < 15976562 := by omega
       have card := low_card found small
       simp only [FourthRep.offsets, Finset.mem_insert, Finset.mem_singleton] at he
       have same : k = 8 ∧ t = q := by
         rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
-      obtain ⟨rfl,rfl⟩ := same
+      obtain ⟨cardinality,index⟩ := same
+      rw [cardinality,index] at found
       exact reach_to_eight found
     · exact rep89 q
   · intro q hq
     constructor
     · intro rep
-      have top : 240*q+153 ≤ FourthRep.B := by omega
+      have top : 240*q+153 ≤ FourthRep.B := by
+        change 240*q+153 ≤ 340250525752
+        omega
       obtain ⟨e,he,k,hk,t,ht,eq,found⟩ := (FourthRep.rep_iff top).mp rep
       have small : t < 15976562 := by omega
       have card := low_card found small
       simp only [FourthRep.offsets, Finset.mem_insert, Finset.mem_singleton] at he
       have same : k = 8 ∧ q = t + 2 := by
         rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
-      obtain ⟨rfl,rfl⟩ := same
-      exact ⟨by omega, by simpa using reach_to_eight found⟩
+      obtain ⟨cardinality,index⟩ := same
+      rw [cardinality] at found
+      have shift : q-2=t := by omega
+      have witness : Eight (q-2) := by
+        rw [shift]
+        exact reach_to_eight found
+      exact ⟨by omega, witness⟩
     · rintro ⟨two, h⟩
       have eq : q-2+2=q := by omega
       simpa only [eq] using rep153 (q-2) h

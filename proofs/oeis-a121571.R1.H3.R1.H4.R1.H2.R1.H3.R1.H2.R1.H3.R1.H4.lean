@@ -673,7 +673,7 @@ private theorem upOrder : upCost.Pairwise (·≤·) := by decide +kernel
 
 private theorem floor (u v : Finset ℕ) (j edge ans : ℕ)
     (shape : u.card=j) (val : (∑ i ∈ u,i)=ans)
-    (inside : ∀ i∈u, i≤edge) (outside : ∀ i∈v\u, edge≤i)
+    (inside : ∀ i∈u, i≤edge) (outside : ∀ i∈v\u, edge ≤ i)
     (s : Finset ℕ) (sub : s ⊆ v) (hc : s.card=j) :
     ans ≤ ∑ i ∈ s,i := by
   rw [← val]
