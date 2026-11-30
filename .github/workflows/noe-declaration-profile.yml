@@ -53,7 +53,7 @@ jobs:
           rows=[json.loads(s.split(" ",1)[1]) for s in open(sys.argv[1]) if s.startswith("NOE_MIXED_PROFILE ")]
           end=[r for r in rows if r.get("event")=="end"]
           assert end and all(r["source_sha256"]=="2400a559840d081f63300eafa92426bc032132cec359f67b62efe77c7a3d8620" for r in rows)
-          assert all(r.get("memory_peak_bytes",0) and r["memory_peak_bytes"]>0 for r in end if r["outcome"]=="passed")
+          assert all(r.get("output_olean") is True and r.get("returncode")==0 for r in end if r["outcome"]=="passed")
           assert rows[-1]["event"]=="summary" and rows[-1]["outcome"] in ("completed","bracketed"), rows[-1]
           PY
       - name: Preserve the declaration-level measurements

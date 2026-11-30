@@ -11,9 +11,11 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 PARENT_ID = "oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1"
 SOURCE = Path(f"proofs/{PARENT_ID}.H1.lean")
@@ -132,7 +134,7 @@ def profile_search(points, probe):
     if lower_result != "passed":
         return dict(outcome="imports_failed", observed=lower_result, probes=used)
     upper_result = run(upper)
-    blocking = {"oom", "compiler_error", "timeout"}
+    blocking = {"oom", "guard", "lean_memory_limit", "compiler_error", "timeout", "killed_unattributed"}
     if upper_result not in blocking:
         return dict(outcome="completed" if upper_result == "passed" else "not_bracketed",
                     observed=upper_result, probes=used)
@@ -172,34 +174,179 @@ def load_probe_helper(path):
     return module
 
 
+LEAN_LIMIT_MB = 4500
+ANON_LIMIT_BYTES = 5_500_000_000
+AVAILABLE_FLOOR_BYTES = 900_000_000
+LEAN_ERROR = re.compile(r"^(.*?\.lean):(\d+):(\d+): error: (.*)")
+LEAN_MEMORY = re.compile(r"excessive memory consumption|memory limit|out of memory", re.I)
+
+
+def proc_kib(text, key):
+    match = re.search(rf"^{re.escape(key)}:\s+(\d+)\s+kB$", text, re.M)
+    return int(match[1])*1024 if match else None
+
+
+def process_memory(group, root=Path("/proc")):
+    """Collect anonymous memory only from our own process group."""
+    total = samples = 0
+    members = set()
+    for process in root.iterdir():
+        if not process.name.isdecimal():
+            continue
+        try:
+            fields = (process/"stat").read_text().rsplit(")", 1)[1].split()
+            if int(fields[2]) != group:
+                continue
+        except (OSError, IndexError, ValueError):
+            continue
+        members.add(int(process.name))
+        try:
+            rollup = (process/"smaps_rollup").read_text()
+        except OSError:
+            continue
+        anon = proc_kib(rollup, "Pss_Anon")
+        if anon is None:
+            anon = proc_kib(rollup, "Anonymous")
+        if anon is not None:
+            total += anon
+            samples += 1
+    available = proc_kib((root/"meminfo").read_text(), "MemAvailable")
+    if available is None:
+        raise ValueError("Linux MemAvailable is unavailable")
+    return total if samples else None, available, members, samples
+
+
+def stop_group(child):
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(child.pid, sig)
+        except ProcessLookupError:
+            return
+        if sig == signal.SIGTERM:
+            time.sleep(0.4)
+
+
+def parse_diagnostics(log):
+    log.seek(0)
+    errors, tail = [], []
+    limit = False
+    for raw in log:
+        line = raw.decode("utf-8", errors="replace").strip()
+        if not line:
+            continue
+        limit |= bool(LEAN_MEMORY.search(line))
+        if (match := LEAN_ERROR.match(line)) and len(errors) < 5:
+            errors.append(dict(file=Path(match[1]).name, line=int(match[2]),
+                               column=int(match[3]), message=match[4][:800]))
+        tail.append(line[:500])
+        tail = tail[-8:]
+    return errors, tail, limit
+
+
+def kernel_oom_pids(started_at, pids):
+    """Attribute a kernel OOM only when its log names a sampled group PID."""
+    try:
+        result = subprocess.run(
+            ["journalctl", "-k", f"--since=@{started_at}", "--no-pager", "-n", "100", "-o", "cat"],
+            capture_output=True, text=True, timeout=3, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    if result.returncode:
+        return []
+    killed = re.findall(r"(?:Out of memory|Memory cgroup out of memory): Killed process (\d+)\b",
+                        result.stdout, re.I)
+    return sorted({int(pid) for pid in killed} & pids)
+
+
+def run_direct(fc, command, output, timeout, **context):
+    if output.exists() or output.is_symlink():
+        raise ValueError(f"diagnostic output is not fresh: {output.name}")
+    emit(event="begin", **context, lean_limit_mb=LEAN_LIMIT_MB if context["phase"] != "prerequisite" else None)
+    start = time.monotonic()
+    started_at = int(time.time())
+    guard = None
+    peak = minimum_available = None
+    sampled = max_members = 0
+    with tempfile.TemporaryFile() as log:
+        child = subprocess.Popen(command, cwd=fc, stdout=log, stderr=subprocess.STDOUT,
+                                 start_new_session=True)
+        group_pids = {child.pid}
+        try:
+            while child.poll() is None:
+                anon, available, members, samples = process_memory(child.pid)
+                max_members = max(max_members, len(members))
+                group_pids.update(members)
+                if anon is not None:
+                    sampled += samples
+                    peak = max(peak or 0, anon)
+                minimum_available = min(minimum_available or available, available)
+                if available < AVAILABLE_FLOOR_BYTES:
+                    guard = "host_mem_available"
+                elif anon is not None and anon >= ANON_LIMIT_BYTES:
+                    guard = "process_group_anonymous"
+                elif time.monotonic()-start > timeout:
+                    guard = "deadline"
+                if guard:
+                    break
+                time.sleep(0.5)
+        finally:
+            if child.poll() is None or guard:
+                stop_group(child)
+            rc = child.wait()
+        errors, tail, lean_limit = parse_diagnostics(log)
+    has_output = not output.is_symlink() and output.is_file() and output.stat().st_size > 0
+    oom_pids = kernel_oom_pids(started_at, group_pids) if rc and not guard and not lean_limit else []
+    if guard:
+        outcome = "timeout" if guard == "deadline" else "guard"
+    elif rc == 0:
+        outcome = "passed" if has_output else "infrastructure"
+    elif lean_limit:
+        outcome = "lean_memory_limit"
+    elif oom_pids:
+        outcome = "oom"
+    elif errors:
+        outcome = "compiler_error"
+    elif rc in (-signal.SIGKILL, 128+signal.SIGKILL):
+        # A signal alone cannot establish a Linux OOM kill.
+        outcome = "killed_unattributed"
+    else:
+        outcome = "infrastructure"
+    emit(event="end", **context, outcome=outcome, returncode=rc, output_olean=has_output,
+         guard=guard, kernel_oom_pids=oom_pids, anon_peak_sampled_bytes=peak, host_mem_available_min_bytes=minimum_available,
+         proc_memory_samples=sampled, max_group_members=max_members,
+         seconds=round(time.monotonic()-start, 3), first_compiler_errors=errors, output_tail=tail)
+    return outcome
+
+
 def run_profile(fc, raw, points, helper):
     parent = PARENT.read_bytes()
     if hashlib.sha1(f"blob {len(parent)}\0".encode()+parent).hexdigest() != PARENT_BLOB:
         raise ValueError(f"{PARENT} does not match the fixed prerequisite")
+    if not Path("/proc/meminfo").is_file():
+        raise ValueError("the direct profiler requires Linux /proc")
     helper.stage_dependencies(fc)
-    context = {"phase": "prerequisite", "declaration": None, "declaration_line": None}
-
-    def forward(**record):
-        if record.pop("source_sha256") != SOURCE_SHA:
-            raise ValueError("unexpected probe digest")
-        if record["event"] == "end":
-            record["oom"] = record["outcome"] == "oom"
-        emit(**record, **context)
-
-    helper.emit = forward
-    if helper.run_capped(fc, "prerequisite", ["lake", "build", PARENT_MODULE], 1200, "parent") != "passed":
-        emit(event="summary", outcome="prerequisite_failed", probes=0)
+    parent_output = fc/".lake/build/lib/lean"/(PARENT_MODULE.replace(".", "/")+".olean")
+    # Only the exact target is removed in this disposable diagnostics checkout.
+    parent_output.unlink(missing_ok=True)
+    parent_status = run_direct(fc, ["lake", "build", PARENT_MODULE], parent_output, 1200,
+                               phase="prerequisite", declaration=None, declaration_line=None)
+    if parent_status != "passed":
+        emit(event="summary", outcome="prerequisite_failed", observed=parent_status, probes=0)
         return 1
 
     lines = raw.splitlines(keepends=True)
     with tempfile.TemporaryDirectory(prefix="noe-mixed-profile-", dir=fc) as folder:
+        root = Path(folder)
         def probe(checkpoint, sequence, recheck):
-            context.clear()
-            context.update(checkpoint.metadata(), recheck=recheck)
-            path = Path(folder) / f"Probe{sequence:02}.lean"
+            name = f"NoeMixedProbe{sequence:02}"
+            path = root/(name+".lean")
+            output = root/(name+".olean")
             path.write_bytes(probe_source(lines, checkpoint))
-            return helper.run_capped(fc, checkpoint.declaration or "imports",
-                                     ["lake", "env", "lean", str(path)], 180, sequence)
+            command = ["lake", "env", "lean", "-M", str(LEAN_LIMIT_MB), "-R", str(root),
+                       "-o", str(output), str(path)]
+            return run_direct(fc, command, output, 180, sequence=sequence, recheck=recheck,
+                              **checkpoint.metadata())
 
         report = profile_search(points, probe)
     emit(event="summary", **report)
