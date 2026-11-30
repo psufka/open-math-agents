@@ -103,31 +103,30 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_
   let b := (List.range 9).map (fun i => r a (8-i))
   (r (h.foldr s b) 8).testBit q=true) [0,3726271,11666161,13749970,14762358,16729349,23032779,27015291,27762826,29210743,31268072,31924181,33806530,35564364,37203299,39685480,40146288,41460926,42282747,42677833,43437268,45482493,47206994,47465747,47960124,48196060,49269311,49463717,50009053,50500506,50800025,51209769,51575134,51687639,52185903,52273510,52514241,52657388,53061960,53153165,53195159,53272362,53307739,53372452,53479898,53543581,53579032,53622998,53635442,53657361,53683633,53690835,53708447,53720992,53727079,53729550,53733515,53737476,53738377,53740158,53740781,53740976,53741205,53741263,53741314] [1343680062,1314530161,1271663376,1216084086,1188959287,1149089799,1110187442,1059794824,999126125,952404271,896209115,852975289,821531477,801028172,741675177,732091955,703861323,676398238,658508991,649688660,606809434,557976809,550109154,534601765,511903116,489867686,482667666,461496256,440957825,408099172,389186733,383013614,364880955,347318851,319283783,303184375,258000817,253259578,225937695,212981818,204598251,188425545,180630070,165605228,144437059,137733960,134446907,127999946,115604356,106732301,101014442,92725864,90038464,77151893,74682279,62854230,53996016,49761163,41667197,35915604,32228413,26912337,21846704,15468310,10956188,8073191,6668373] (q)
   unfold H1 at u
-  have u' : ((range 33554432).filter (fun q => ¬ P (142606336+q))).card=32050183 := by
-    refine (congrArg Finset.card ?_).trans u
-    apply Finset.ext
-    intro q
-    simp only [Finset.mem_filter] <;> rfl
   unfold H2 at v
-  have v' : ((range 41943040).filter (fun q => ¬ P (176160768+q))).card=30308481 := by
-    refine (congrArg Finset.card ?_).trans v
-    apply Finset.ext
-    intro q
-    simp only [Finset.mem_filter] <;> rfl
   unfold H3 at w
-  have w' : ((range 41943040).filter (fun q => ¬ P (218103808+q))).card=7158614 := by
-    refine (congrArg Finset.card ?_).trans w
-    apply Finset.ext
-    intro q
-    simp only [Finset.mem_filter] <;> rfl
   unfold H4 at x
-  have x' : ((range 33554432).filter (fun q => ¬ P (260046848+q))).card=45734 := by
-    refine (congrArg Finset.card ?_).trans x
-    apply Finset.ext
-    intro q
-    simp only [Finset.mem_filter] <;> rfl
   have merged := four_parts P 142606336 33554432 41943040 41943040 33554432 176160768 218103808 260046848 32050183 30308481 7158614 45734 69563012
-    (by decide) (by decide) (by decide) u' v' w' x' (by decide)
+    (by decide) (by decide) (by decide) (by
+      refine (congrArg Finset.card ?_).trans u
+      apply Finset.ext
+      intro j
+      simp only [Finset.mem_filter] <;> rfl)
+    (by
+      refine (congrArg Finset.card ?_).trans v
+      apply Finset.ext
+      intro j
+      simp only [Finset.mem_filter] <;> rfl)
+    (by
+      refine (congrArg Finset.card ?_).trans w
+      apply Finset.ext
+      intro j
+      simp only [Finset.mem_filter] <;> rfl)
+    (by
+      refine (congrArg Finset.card ?_).trans x
+      apply Finset.ext
+      intro j
+      simp only [Finset.mem_filter] <;> rfl) (by decide)
   have sizes : 33554432+41943040+41943040+33554432=150994944 := by decide
   rw [sizes] at merged
   unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1.H2

@@ -20,21 +20,23 @@ private theorem two_pages (P : ℕ → Prop) (n a b : ℕ)
   simp only [Finset.card_filter,zero_add] at first second ⊢
   rw [Finset.sum_range_add,first,second]
 
+set_option maxRecDepth 8000 in
 theorem main : H1 → H2 → H3 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1.H1 := by
   intro classify lo hi
   let P (q : ℕ) : Prop := ((fun q : ℕ => 2≤q ∧ ∃ s : Finset ℕ, s ⊆ (range 252).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=6 ∧ (∑ p ∈ s, p^4 / 240)=q-2) (q))
-  have lo' : ((range 8388608).filter (fun q => ¬P (0+q))).card=5738346 := by
-    unfold H2 at lo
-    refine (congrArg Finset.card ?_).trans lo
-    ext q
-    simp only [Finset.mem_filter] <;> rfl
-  have hi' : ((range 8388608).filter (fun q => ¬P (8388608+q))).card=4689445 := by
-    unfold H3 at hi
-    refine (congrArg Finset.card ?_).trans hi
-    ext q
-    simp only [Finset.mem_filter] <;> rfl
-  have total : ((range 16777216).filter (fun q => ¬ P q)).card=10427791 :=
-    two_pages P 8388608 5738346 4689445 lo' hi'
+  unfold H2 at lo
+  unfold H3 at hi
+  have total := two_pages P 8388608 5738346 4689445
+    (by
+      refine (congrArg Finset.card ?_).trans lo
+      apply Finset.ext
+      intro j
+      simp only [Finset.mem_filter] <;> rfl)
+    (by
+      refine (congrArg Finset.card ?_).trans hi
+      apply Finset.ext
+      intro j
+      simp only [Finset.mem_filter] <;> rfl)
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1.H1
   refine (congrArg Finset.card ?_).trans total
   apply Finset.ext
