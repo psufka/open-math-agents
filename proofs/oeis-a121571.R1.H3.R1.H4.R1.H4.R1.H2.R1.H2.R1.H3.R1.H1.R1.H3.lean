@@ -346,8 +346,11 @@ def Exact (ws lo hi : List ℕ) (s : Saved) : Prop :=
 
 private def fitsOne (lo hi : List ℕ) (t : Step) : Bool :=
   (List.range 8).all fun i => decide (
-    limit lo i ≤ limit t.lo i ∧ limit t.hi i ≤ limit hi i ∧
-    (i<7 → limit lo i ≤ limit t.lo (i+1)-t.weight ∧ limit t.hi (i+1)-t.weight ≤ limit hi i))
+    (limit t.lo i < limit t.hi i →
+      limit lo i ≤ limit t.lo i ∧ limit t.hi i ≤ limit hi i) ∧
+    (i<7 → limit t.lo (i+1) < limit t.hi (i+1) →
+      t.weight < limit t.hi (i+1) →
+      limit lo i ≤ limit t.lo (i+1)-t.weight ∧ limit t.hi (i+1)-t.weight ≤ limit hi i))
 
 def fits (lo hi : List ℕ) : List Step → Bool
   | [] => true
@@ -387,8 +390,8 @@ private theorem one (ws lo hi : List ℕ) (s : Saved) (t : Step)
   intro k hk q lower upper
   have demand (i : ℕ) (iBound : i≤7) :=
     of_decide_eq_true (List.all_eq_true.mp legal i (List.mem_range.mpr (by omega)))
-  have current := demand k hk
-  have same := old k hk q (current.1.trans lower) (lt_of_lt_of_le upper current.2.1)
+  have current := (demand k hk).1 (lt_of_le_of_lt lower upper)
+  have same := old k hk q (current.1.trans lower) (lt_of_lt_of_le upper current.2)
   rw [at_row _ _ _ hk,dense_step 7 _ _ _ hk]
   cases k with
   | zero =>
@@ -397,7 +400,7 @@ private theorem one (ws lo hi : List ℕ) (s : Saved) (t : Step)
     simp only [next,FourthPaged.denseCell,expand_union,Nat.testBit_lor,clip_bit _ lower upper,
       same,expand_shift,Nat.testBit_shiftLeft]
     by_cases shiftOK : t.weight≤q
-    · have prev := (demand k (by omega)).2.2 (by omega)
+    · have prev := (demand k (by omega)).2 (by omega) (lt_of_le_of_lt lower upper) (by omega)
       have prevLow : limit lo k≤q-t.weight := le_trans prev.1 (Nat.sub_le_sub_right lower _)
       have prevHigh : q-t.weight<limit hi k :=
         lt_of_lt_of_le (by omega : q-t.weight<limit t.hi (k+1)-t.weight) prev.2
