@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import signal
 import subprocess
 import sys
@@ -20,6 +21,13 @@ ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 LOG_LIMIT = 6000
 MEMORY_LIMIT = 7_000_000_000
 PROGRESS_SECONDS = 20
+_PHASE_PATH = Path(__file__).resolve().with_name("fork-check-phase.py")
+if not _PHASE_PATH.is_file():
+    _PHASE_PATH = _PHASE_PATH.parent.parent / _PHASE_PATH.name
+_PHASE = runpy.run_path(str(_PHASE_PATH))
+sample_checker = _PHASE["sample"]
+phase_key = _PHASE["phase_key"]
+SAMPLE_SECONDS = _PHASE["SAMPLE_SECONDS"]
 PROC_ROOT = Path("/proc")
 CGROUP_ROOT = Path("/sys/fs/cgroup")
 REQUIRED = ("file", "sha256", "parent", "parent_blob", "target", "theorem")
@@ -75,36 +83,8 @@ def output_tail(stream):
 
 
 def process_tree_rss(root_pid, proc_root=PROC_ROOT, page_size=None):
-    """Sum Linux RSS pages for the checker and descendants across process groups."""
-    if page_size is None:
-        page_size = os.sysconf("SC_PAGE_SIZE")
-    pages = {}
-    children = {}
-    try:
-        for entry in proc_root.iterdir():
-            if not entry.name.isdecimal():
-                continue
-            try:
-                # comm can contain spaces and parentheses. All fields after
-                # its final ')' are unambiguous.
-                tail = (entry / "stat").read_text().rsplit(")", 1)[1].split()
-                pid, parent = int(entry.name), int(tail[1])
-                pages[pid] = max(0, int(tail[21]))
-                children.setdefault(parent, []).append(pid)
-            except (OSError, ValueError, IndexError):
-                continue
-    except OSError:
-        return None
-    if root_pid not in pages and root_pid not in children:
-        return None
-    total, seen, pending = 0, set(), [root_pid]
-    while pending:
-        pid = pending.pop()
-        if pid not in seen:
-            seen.add(pid)
-            total += pages.get(pid, 0)
-            pending.extend(children.get(pid, ()))
-    return total * page_size
+    """Sum Linux RSS pages for the checker and descendants."""
+    return sample_checker(root_pid, proc_root, page_size)["rss_bytes"]
 
 
 def available_memory(proc_root=PROC_ROOT):
@@ -244,34 +224,56 @@ def monitor_checker(item, head, verdict_path, output):
         def resources():
             evidence = {"mode": mode, "sampled_peak_tree_rss_bytes": peak_rss,
                         "memory_max_bytes": memory_max, "swap_max_bytes": 0 if evidence_group else None,
-                        "limit_unavailable": unavailable}
+                        "limit_unavailable": unavailable, "last_phase": last_phase}
             if evidence_group:
                 evidence.update(resource_evidence(evidence_group))
             return evidence
 
-        def progress(seconds, rss, **extra):
+        def progress(seconds, observed, **extra):
             memory = resource_evidence(evidence_group, ("memory.current", "memory.peak")) if evidence_group else {}
-            emit("NOE_PROGRESS", {**identity, "seconds": seconds, "pid": checker.pid, "rss_bytes": rss,
-                 "available_bytes": available_memory(), "mode": mode, **memory, **extra})
+            phase_unknown = observed["phase"] in ("checker_setup", "unavailable")
+            prior_active = last_phase and last_phase["phase"] != "checker_setup"
+            fields = {key: value for key, value in observed.items() if key != "rss_bytes"}
+            if phase_unknown and prior_active:
+                fields = {**last_phase, "phase_stale": True}
+            emit("NOE_PROGRESS", {**identity, "seconds": seconds, "pid": checker.pid,
+                 "rss_bytes": observed["rss_bytes"], "available_bytes": available_memory(),
+                 "mode": mode, **fields, **memory, **extra})
 
-        peak_rss = process_tree_rss(checker.pid)
-        progress(0, peak_rss, memory_max_bytes=memory_max,
-                 swap_max_bytes=0 if evidence_group else None, limit_unavailable=unavailable)
+        peak_rss, last_phase, last_report = None, None, start
+
+        def probe():
+            nonlocal peak_rss, last_phase
+            seen = sample_checker(checker.pid, PROC_ROOT)
+            rss = seen["rss_bytes"]
+            if rss is not None:
+                peak_rss = max(peak_rss or 0, rss)
+            phase = seen["phase"]
+            if phase != "unavailable" and (phase != "checker_setup" or last_phase is None):
+                last_phase = {key: value for key, value in seen.items() if key != "rss_bytes"}
+            return seen
+
         previous_handler = signal.signal(signal.SIGTERM, stop_on_sigterm)
         try:
+            observed = probe()
+            progress(0, observed, memory_max_bytes=memory_max,
+                     swap_max_bytes=0 if evidence_group else None, limit_unavailable=unavailable)
             while True:
                 try:
-                    checker.wait(timeout=PROGRESS_SECONDS)
+                    checker.wait(timeout=SAMPLE_SECONDS)
                     break
                 except subprocess.TimeoutExpired:
-                    rss = process_tree_rss(checker.pid)
-                    if rss is not None:
-                        peak_rss = max(peak_rss or 0, rss)
-                    progress(round(time.monotonic()-start, 3), rss)
+                    previous = phase_key(last_phase or {})
+                    observed = probe()
+                    now = time.monotonic()
+                    if previous != phase_key(last_phase or {}) or now - last_report >= PROGRESS_SECONDS:
+                        progress(round(now-start, 3), observed)
+                        last_report = now
         except BaseException as exc:
             if isinstance(exc, CheckerInterrupted):
+                observed = probe()
                 exc.resources = resources()
-                progress(round(time.monotonic()-start, 3), process_tree_rss(checker.pid),
+                progress(round(time.monotonic()-start, 3), observed,
                          event="runner_signal", resources=exc.resources)
             try:
                 os.killpg(checker.pid, signal.SIGKILL)
@@ -299,6 +301,7 @@ def check_entry(item, head):
                 code, evidence = monitor_checker(item, head, verdict_path, shell_log)
                 result["returncode"] = code
                 result["resources"] = evidence
+                result["last_phase"] = evidence["last_phase"]
                 result["log"] = output_tail(shell_log)
             events = evidence.get("memory.events", {})
             if events.get("oom_kill", 0) or events.get("oom_group_kill", 0):
@@ -341,6 +344,7 @@ def check_entry(item, head):
         result["reason"] = str(exc)
         if hasattr(exc, "resources"):
             result["resources"] = exc.resources
+            result["last_phase"] = exc.resources["last_phase"]
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         result["reason"] = str(exc)
     if result.get("failure_kind") == "resource_limit":
