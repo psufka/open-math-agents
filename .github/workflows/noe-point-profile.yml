@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        case: ["radix-pair-errors", "first-seven-window"]
+        case: ["84-first-sparse-triples", "147-first-exclusions"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
