@@ -39,8 +39,9 @@ private theorem three_pages (P F : ℕ → Prop) (a n u v w total : ℕ)
     have hi : a+q<a+(n+n+n) := by omega
     simp only [lo,true_and,point _ lo hi]
   rw [shift,Finset.sum_range_add,Finset.sum_range_add,first]
-  simp only [← Nat.add_assoc, second, third]
-  exact number
+  simp only [Nat.add_assoc] at second third ⊢
+  rw [second, third]
+  simpa only [Nat.add_assoc] using number
 
 set_option maxRecDepth 8000 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H3_R1.H4 := by
