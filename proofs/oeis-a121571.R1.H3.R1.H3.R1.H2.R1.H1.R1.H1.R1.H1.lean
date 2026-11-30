@@ -1106,10 +1106,252 @@ end FourthQuotientCount.DAG.Audit.Data
 
 namespace Index81
 open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
+namespace PrimeImageBlocks
+def valid (b len : ℕ) (options : List ℕ) := (List.range len).all (fun x =>
+  let p := b+x
+  options.any (fun j => decide (j < 132 ∧ atPrime j=p)) || decide (p < 7 ∨ ¬p.Prime))
+
+theorem covers {b len p : ℕ} (options : List ℕ) (checked : valid b len options=true)
+    (lo : b ≤ p) (hi : p < b+len) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, atPrime j=p := by
+  have flag := List.all_eq_true.mp checked (p-b) (List.mem_range.mpr (by omega))
+  rw [show b+(p-b)=p by omega] at flag
+  rw [Bool.or_eq_true] at flag
+  rcases flag with yes | impossible
+  · obtain ⟨j,_,h⟩ := List.any_eq_true.mp yes
+    obtain ⟨small,right⟩ := of_decide_eq_true h
+    exact ⟨j,small,right⟩
+  · rcases of_decide_eq_true impossible with less | composite
+    · omega
+    · exact (composite prime).elim
+
+theorem b0 {p : ℕ} (lo : 0 ≤ p) (hi : p < 32) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=0) (len:=32) [0,1,2,3,4,5,6,7] (by decide +kernel) lo hi large prime
+
+theorem b32 {p : ℕ} (lo : 32 ≤ p) (hi : p < 64) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=32) (len:=32) [8,9,10,11,12,13,14] (by decide +kernel) lo hi large prime
+
+theorem b64 {p : ℕ} (lo : 64 ≤ p) (hi : p < 96) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=64) (len:=32) [15,16,17,18,19,20] (by decide +kernel) lo hi large prime
+
+theorem b96 {p : ℕ} (lo : 96 ≤ p) (hi : p < 128) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=96) (len:=32) [21,22,23,24,25,26,27] (by decide +kernel) lo hi large prime
+
+theorem b128 {p : ℕ} (lo : 128 ≤ p) (hi : p < 160) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=128) (len:=32) [28,29,30,31,32,33] (by decide +kernel) lo hi large prime
+
+theorem b160 {p : ℕ} (lo : 160 ≤ p) (hi : p < 192) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=160) (len:=32) [34,35,36,37,38,39] (by decide +kernel) lo hi large prime
+
+theorem b192 {p : ℕ} (lo : 192 ≤ p) (hi : p < 224) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=192) (len:=32) [40,41,42,43,44] (by decide +kernel) lo hi large prime
+
+theorem b224 {p : ℕ} (lo : 224 ≤ p) (hi : p < 256) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=224) (len:=32) [45,46,47,48,49,50] (by decide +kernel) lo hi large prime
+
+theorem b256 {p : ℕ} (lo : 256 ≤ p) (hi : p < 288) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=256) (len:=32) [51,52,53,54,55,56,57] (by decide +kernel) lo hi large prime
+
+theorem b288 {p : ℕ} (lo : 288 ≤ p) (hi : p < 320) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=288) (len:=32) [58,59,60,61,62] (by decide +kernel) lo hi large prime
+
+theorem b320 {p : ℕ} (lo : 320 ≤ p) (hi : p < 352) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=320) (len:=32) [63,64,65,66] (by decide +kernel) lo hi large prime
+
+theorem b352 {p : ℕ} (lo : 352 ≤ p) (hi : p < 384) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=352) (len:=32) [67,68,69,70,71,72] (by decide +kernel) lo hi large prime
+
+theorem b384 {p : ℕ} (lo : 384 ≤ p) (hi : p < 416) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=384) (len:=32) [73,74,75,76] (by decide +kernel) lo hi large prime
+
+theorem b416 {p : ℕ} (lo : 416 ≤ p) (hi : p < 448) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=416) (len:=32) [77,78,79,80,81,82] (by decide +kernel) lo hi large prime
+
+theorem b448 {p : ℕ} (lo : 448 ≤ p) (hi : p < 480) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=448) (len:=32) [83,84,85,86,87,88] (by decide +kernel) lo hi large prime
+
+theorem b480 {p : ℕ} (lo : 480 ≤ p) (hi : p < 512) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=480) (len:=32) [89,90,91,92,93] (by decide +kernel) lo hi large prime
+
+theorem b512 {p : ℕ} (lo : 512 ≤ p) (hi : p < 544) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=512) (len:=32) [94,95,96] (by decide +kernel) lo hi large prime
+
+theorem b544 {p : ℕ} (lo : 544 ≤ p) (hi : p < 576) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=544) (len:=32) [97,98,99,100,101] (by decide +kernel) lo hi large prime
+
+theorem b576 {p : ℕ} (lo : 576 ≤ p) (hi : p < 608) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=576) (len:=32) [102,103,104,105,106,107] (by decide +kernel) lo hi large prime
+
+theorem b608 {p : ℕ} (lo : 608 ≤ p) (hi : p < 640) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=608) (len:=32) [108,109,110,111] (by decide +kernel) lo hi large prime
+
+theorem b640 {p : ℕ} (lo : 640 ≤ p) (hi : p < 672) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=640) (len:=32) [112,113,114,115,116,117] (by decide +kernel) lo hi large prime
+
+theorem b672 {p : ℕ} (lo : 672 ≤ p) (hi : p < 704) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=672) (len:=32) [118,119,120,121,122] (by decide +kernel) lo hi large prime
+
+theorem b704 {p : ℕ} (lo : 704 ≤ p) (hi : p < 736) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=704) (len:=32) [123,124,125,126] (by decide +kernel) lo hi large prime
+
+theorem b736 {p : ℕ} (lo : 736 ≤ p) (hi : p < 764) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=736) (len:=28) [127,128,129,130,131] (by decide +kernel) lo hi large prime
+
+private theorem cover : FourthRep.primes 764 ⊆ (range 132).image atPrime := by
+  intro p hp
+  obtain ⟨bound,large,prime⟩ := mem_filter.mp hp
+  have lim := mem_range.mp bound
+  suffices existsHere : ∃ j < 132, atPrime j=p by
+    obtain ⟨j,hi,eq⟩ := existsHere
+    exact mem_image.mpr ⟨j,mem_range.mpr hi,eq⟩
+  by_cases h0 : p < 32
+  · exact PrimeImageBlocks.b0 (by omega) h0 large prime
+  by_cases h32 : p < 64
+  · exact PrimeImageBlocks.b32 (by omega) h32 large prime
+  by_cases h64 : p < 96
+  · exact PrimeImageBlocks.b64 (by omega) h64 large prime
+  by_cases h96 : p < 128
+  · exact PrimeImageBlocks.b96 (by omega) h96 large prime
+  by_cases h128 : p < 160
+  · exact PrimeImageBlocks.b128 (by omega) h128 large prime
+  by_cases h160 : p < 192
+  · exact PrimeImageBlocks.b160 (by omega) h160 large prime
+  by_cases h192 : p < 224
+  · exact PrimeImageBlocks.b192 (by omega) h192 large prime
+  by_cases h224 : p < 256
+  · exact PrimeImageBlocks.b224 (by omega) h224 large prime
+  by_cases h256 : p < 288
+  · exact PrimeImageBlocks.b256 (by omega) h256 large prime
+  by_cases h288 : p < 320
+  · exact PrimeImageBlocks.b288 (by omega) h288 large prime
+  by_cases h320 : p < 352
+  · exact PrimeImageBlocks.b320 (by omega) h320 large prime
+  by_cases h352 : p < 384
+  · exact PrimeImageBlocks.b352 (by omega) h352 large prime
+  by_cases h384 : p < 416
+  · exact PrimeImageBlocks.b384 (by omega) h384 large prime
+  by_cases h416 : p < 448
+  · exact PrimeImageBlocks.b416 (by omega) h416 large prime
+  by_cases h448 : p < 480
+  · exact PrimeImageBlocks.b448 (by omega) h448 large prime
+  by_cases h480 : p < 512
+  · exact PrimeImageBlocks.b480 (by omega) h480 large prime
+  by_cases h512 : p < 544
+  · exact PrimeImageBlocks.b512 (by omega) h512 large prime
+  by_cases h544 : p < 576
+  · exact PrimeImageBlocks.b544 (by omega) h544 large prime
+  by_cases h576 : p < 608
+  · exact PrimeImageBlocks.b576 (by omega) h576 large prime
+  by_cases h608 : p < 640
+  · exact PrimeImageBlocks.b608 (by omega) h608 large prime
+  by_cases h640 : p < 672
+  · exact PrimeImageBlocks.b640 (by omega) h640 large prime
+  by_cases h672 : p < 704
+  · exact PrimeImageBlocks.b672 (by omega) h672 large prime
+  by_cases h704 : p < 736
+  · exact PrimeImageBlocks.b704 (by omega) h704 large prime
+  exact PrimeImageBlocks.b736 (by omega) lim large prime
+
+end PrimeImageBlocks
+
+private theorem primeImageGood0 :
+    ∀ i ∈ range 12,
+      atPrime (0+i) < 764 ∧ 7 ≤ atPrime (0+i) ∧ (atPrime (0+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood12 :
+    ∀ i ∈ range 12,
+      atPrime (12+i) < 764 ∧ 7 ≤ atPrime (12+i) ∧ (atPrime (12+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood24 :
+    ∀ i ∈ range 12,
+      atPrime (24+i) < 764 ∧ 7 ≤ atPrime (24+i) ∧ (atPrime (24+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood36 :
+    ∀ i ∈ range 12,
+      atPrime (36+i) < 764 ∧ 7 ≤ atPrime (36+i) ∧ (atPrime (36+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood48 :
+    ∀ i ∈ range 12,
+      atPrime (48+i) < 764 ∧ 7 ≤ atPrime (48+i) ∧ (atPrime (48+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood60 :
+    ∀ i ∈ range 12,
+      atPrime (60+i) < 764 ∧ 7 ≤ atPrime (60+i) ∧ (atPrime (60+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood72 :
+    ∀ i ∈ range 12,
+      atPrime (72+i) < 764 ∧ 7 ≤ atPrime (72+i) ∧ (atPrime (72+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood84 :
+    ∀ i ∈ range 12,
+      atPrime (84+i) < 764 ∧ 7 ≤ atPrime (84+i) ∧ (atPrime (84+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood96 :
+    ∀ i ∈ range 12,
+      atPrime (96+i) < 764 ∧ 7 ≤ atPrime (96+i) ∧ (atPrime (96+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood108 :
+    ∀ i ∈ range 12,
+      atPrime (108+i) < 764 ∧ 7 ≤ atPrime (108+i) ∧ (atPrime (108+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood120 :
+    ∀ i ∈ range 12,
+      atPrime (120+i) < 764 ∧ 7 ≤ atPrime (120+i) ∧ (atPrime (120+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood (i : ℕ) (hi : i < 132) :
+    atPrime i < 764 ∧ 7 ≤ atPrime i ∧ (atPrime i).Prime := by
+  by_cases next0 : i < 12
+  · have h := primeImageGood0 (i-0) (mem_range.mpr (by omega))
+    rwa [show 0+(i-0)=i by omega] at h
+  by_cases next12 : i < 24
+  · have h := primeImageGood12 (i-12) (mem_range.mpr (by omega))
+    rwa [show 12+(i-12)=i by omega] at h
+  by_cases next24 : i < 36
+  · have h := primeImageGood24 (i-24) (mem_range.mpr (by omega))
+    rwa [show 24+(i-24)=i by omega] at h
+  by_cases next36 : i < 48
+  · have h := primeImageGood36 (i-36) (mem_range.mpr (by omega))
+    rwa [show 36+(i-36)=i by omega] at h
+  by_cases next48 : i < 60
+  · have h := primeImageGood48 (i-48) (mem_range.mpr (by omega))
+    rwa [show 48+(i-48)=i by omega] at h
+  by_cases next60 : i < 72
+  · have h := primeImageGood60 (i-60) (mem_range.mpr (by omega))
+    rwa [show 60+(i-60)=i by omega] at h
+  by_cases next72 : i < 84
+  · have h := primeImageGood72 (i-72) (mem_range.mpr (by omega))
+    rwa [show 72+(i-72)=i by omega] at h
+  by_cases next84 : i < 96
+  · have h := primeImageGood84 (i-84) (mem_range.mpr (by omega))
+    rwa [show 84+(i-84)=i by omega] at h
+  by_cases next96 : i < 108
+  · have h := primeImageGood96 (i-96) (mem_range.mpr (by omega))
+    rwa [show 96+(i-96)=i by omega] at h
+  by_cases next108 : i < 120
+  · have h := primeImageGood108 (i-108) (mem_range.mpr (by omega))
+    rwa [show 108+(i-108)=i by omega] at h
+  have h := primeImageGood120 (i-120) (mem_range.mpr (by omega))
+  rwa [show 120+(i-120)=i by omega] at h
+
 private theorem prime_image :
-    (range 132).image atPrime = FourthRep.primes 764 := by decide +kernel
+    (range 132).image atPrime = FourthRep.primes 764 := by
+  ext p
+  constructor
+  · intro hp
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hp
+    obtain ⟨bound, large, prime⟩ := primeImageGood i (mem_range.mp hi)
+    exact mem_filter.mpr ⟨mem_range.mpr bound, large, prime⟩
+  · exact PrimeImageBlocks.cover
 
 private theorem prime_index_injective : Set.InjOn atPrime (↑(range 132) : Set ℕ) := by
   have checked : (List.range 131).all (fun j => decide (atPrime j < atPrime (j+1))) = true := by

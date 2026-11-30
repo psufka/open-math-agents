@@ -3,34 +3,14 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r146-serial-correction": [
+    "r81-prime-blocks": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.lean",
-        "sha256": "13eaf693b7ad15177d4abb9e53942bcf661b2a2464b3ea3d241e058d27761c7f",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.lean",
-        "parent_blob": "21b1a47f2e7db351f0a79bab78311eee68fb053a",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H1.lean",
+        "sha256": "0c18f13a68e79cfdfe925433f4a7284046c4765fd73bb94ae9428e7641547274",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "3284d85f23b9fd5b45d58709bce439cf0834d09b",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1.H2"
-      }
-    ],
-    "r147-serial-correction": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.lean",
-        "sha256": "1ebaa4cbc0970419071d92be813cb140ab16eef80b826056b07bce1a21420464",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.lean",
-        "parent_blob": "6f2379490020b7a52ab493c46699a0620ab0ca1a",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1.H2"
-      }
-    ],
-    "r145-serial-high": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean",
-        "sha256": "4ccca58f8033d04136a50834abb1e54d14883294c0f123124447deb5f5b44a53",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "e3d9a3afd6d2ceb453fd2f6610083d9728c19fef",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1.H1"
       }
     ]
   },
@@ -58,5 +38,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "lower-three-serial-counts"
+  "verification_series": "mixed-r81-small-prime-blocks"
 }
