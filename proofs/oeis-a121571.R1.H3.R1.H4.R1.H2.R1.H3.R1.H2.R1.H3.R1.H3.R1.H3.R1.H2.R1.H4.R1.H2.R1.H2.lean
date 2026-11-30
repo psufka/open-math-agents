@@ -94,7 +94,7 @@ theorem detects (hit : ℕ → Bool) (xs : List ℕ) (s : Finset ℕ) (k cap acc
           · exact List.mem_toFinset.mpr inside
         exact ih s k cap acc ord.2 tail card fits found
 
-def rejectedDemand def rejectedDemand (pts : List ℕ) (base small : ℕ) (hit : ℕ → Bool) (u : ℕ) : Bool :=
+def rejectedDemand (pts : List ℕ) (base small : ℕ) (hit : ℕ → Bool) (u : ℕ) : Bool :=
   pts.any (fun q => decide (base+u+small ≤ q) && !(hit (q-base-u)))
 
 private theorem excludes (base cap jA jB smallA smallB : ℕ)
