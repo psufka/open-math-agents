@@ -2021,29 +2021,6 @@ theorem table_with_heavy (k c cap : ℕ) (ls hs : List Segment) (heavy lstart hs
 
 end FourthExchange.PureReverse
 
-namespace Balanced
-open FourthQuotientCount
-def reverseRows (c : ℕ) (rows : List ℕ) := (List.range (c+1)).map (fun j => lookup rows (c-j))
-
-def runRows (w : ℕ → ℕ) (c d : ℕ) (seed : List ℕ) (ids : List ℕ) :=
-  (ids.map w).foldr (FourthQuotientCount.advance c d) seed
-
-theorem runRows_cons (w : ℕ → ℕ) (c d : ℕ) (seed : List ℕ) (i : ℕ) (xs : List ℕ) :
-    runRows w c d seed (i::xs)=FourthQuotientCount.advance c d (w i) (runRows w c d seed xs) := rfl
-end Balanced
-
-namespace BalancedWindows
-open FourthWindow
-def reverseTable (c : ℕ) (table : List Window) := (List.range (c+1)).map fun i => row table (c-i)
-def reverseLimits (c : ℕ) (bounds : List ℕ) := (List.range (c+1)).map fun i => limit bounds (c-i)
-end BalancedWindows
-
-namespace FourthWindowCheckpoint
-open FourthWindow
-def reverseSaved (c : ℕ) (s : Saved) : Saved :=
-  pack (BalancedWindows.reverseTable c (unpack s))
-end FourthWindowCheckpoint
-
 namespace R81Clip
 open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint FourthWindowWitness FourthExchange
 
@@ -2142,18 +2119,24 @@ def lastHi (hi : List ℕ) : List Step → List ℕ
   | [] => hi
   | t::ts => lastHi t.hi ts
 
+private theorem dense_cons (cost : ℕ → ℕ) (dense : List ℕ) (i : ℕ) (tail : List ℕ) :
+    FourthExchange.Balanced.runRows cost 5 cap dense (i::tail) =
+      FourthQuotientCount.advance 5 cap (cost i)
+        (FourthExchange.Balanced.runRows cost 5 cap dense tail) := by
+  rw [FourthExchange.Balanced.runRows, strictRows_eq]
+
 theorem append_dense (cost : ℕ → ℕ) (old newer : List ℕ) (dense : List ℕ) :
-    Balanced.runRows cost 5 cap dense (newer ++ old) =
-      Balanced.runRows cost 5 cap (Balanced.runRows cost 5 cap dense old) newer := by
+    FourthExchange.Balanced.runRows cost 5 cap dense (newer ++ old) =
+      FourthExchange.Balanced.runRows cost 5 cap (FourthExchange.Balanced.runRows cost 5 cap dense old) newer := by
   induction newer with
   | nil => rfl
-  | cons i more ih => simp only [List.cons_append, Balanced.runRows, ih]
+  | cons i more ih => rw [List.cons_append,dense_cons,dense_cons,ih]
 
 theorem check_run (cost : ℕ → ℕ) (ids : List ℕ) (steps : List Step)
     (s : Saved) (dense lo hi : List ℕ)
     (weights : ids.map cost = steps.map Step.weight)
     (valid : legal lo hi steps=true) (prior : Corr s dense lo hi) :
-    Corr (run s steps) (Balanced.runRows cost 5 cap dense ids.reverse)
+    Corr (run s steps) (FourthExchange.Balanced.runRows cost 5 cap dense ids.reverse)
       (lastLo lo steps) (lastHi hi steps) := by
   induction steps generalizing ids s dense lo hi with
   | nil =>
@@ -2167,7 +2150,7 @@ theorem check_run (cost : ℕ → ℕ) (ids : List ℕ) (steps : List Step)
       have pair := List.cons.inj (show cost i :: is.map cost=t.weight :: ts.map Step.weight from weights)
       have ok := Bool.and_eq_true_iff.mp valid
       have start := one s dense lo hi t ok.1 prior
-      rw [List.reverse_cons,append_dense,Balanced.runRows,Balanced.runRows,strictRows_eq,pair.1]
+      rw [List.reverse_cons,append_dense,dense_cons,pair.1]
       exact ih is (runOne s t) _ t.lo t.hi pair.2 ok.2 start
 
 theorem start (lo hi : List ℕ) : Corr seed [1] lo hi := by
@@ -2185,24 +2168,24 @@ private theorem pack_unpack_local (s : Saved) : pack (unpack s) = s := by
     rw [ih]
 
 theorem flip (s : Saved) (dense lo hi : List ℕ) (prior : Corr s dense
-    (BalancedWindows.reverseLimits 5 lo) (BalancedWindows.reverseLimits 5 hi)) :
-    Corr (FourthExchange.Numeric.reverseSaved 5 s) (Balanced.reverseRows 5 dense) lo hi := by
+    (FourthExchange.BalancedWindows.reverseLimits 5 lo) (FourthExchange.BalancedWindows.reverseLimits 5 hi)) :
+    Corr (FourthExchange.Numeric.reverseSaved 5 s) (FourthExchange.Balanced.reverseRows 5 dense) lo hi := by
   intro k q hk hq lower upper
   have ix : k<6 := by omega
   have rk : 5-k<6 := by omega
   have again : 5-(5-k)=k := by omega
-  have reverse_limit (xs : List ℕ) : limit (BalancedWindows.reverseLimits 5 xs) (5-k)=limit xs k := by
-    simp [limit,BalancedWindows.reverseLimits,List.getElem?_range rk,again]
+  have reverse_limit (xs : List ℕ) : limit (FourthExchange.BalancedWindows.reverseLimits 5 xs) (5-k)=limit xs k := by
+    simp [limit,FourthExchange.BalancedWindows.reverseLimits,List.getElem?_range rk,again]
   have hit := prior (5-k) q (by omega) hq
     (by rw [reverse_limit]; exact lower) (by rw [reverse_limit]; exact upper)
   have table : unpack (FourthExchange.Numeric.reverseSaved 5 s) =
-      BalancedWindows.reverseTable 5 (unpack s) := by
+      FourthExchange.BalancedWindows.reverseTable 5 (unpack s) := by
     calc
       _ = unpack (FourthExchange.Numeric.reverseSaved 5 (pack (unpack s))) :=
         congrArg (fun t => unpack (FourthExchange.Numeric.reverseSaved 5 t)) (pack_unpack_local s).symm
       _ = _ := by rw [FourthExchange.Numeric.reverse_pack, unpack_pack]
   rw [table]
-  simpa [BalancedWindows.reverseTable,Balanced.reverseRows,row,lookup,List.getElem?_range ix] using hit
+  simpa [FourthExchange.BalancedWindows.reverseTable,FourthExchange.Balanced.reverseRows,row,lookup,List.getElem?_range ix] using hit
 
 private def around (load : ℕ → Window) (t : Step) : ℕ → Window
   | 0 => clip (load 0) (limit t.lo 0) (limit t.hi 0)
@@ -2266,7 +2249,7 @@ private def low01State : Saved := eval% run seed low01Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low01Edge : run seed low01Steps=low01State := by decide +kernel
-private def low01Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap [1] ([0,1,2,3,4,5,6,7] : List ℕ).reverse
+private def low01Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap [1] ([0,1,2,3,4,5,6,7] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low01Good : Corr low01State low01Dense low01Lo low01Hi := by
@@ -2285,7 +2268,7 @@ private def low02State : Saved := eval% run low01State low02Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low02Edge : run low01State low02Steps=low02State := by decide +kernel
-private def low02Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low01Dense ([8,9,10,11,12,13,14,15,16] : List ℕ).reverse
+private def low02Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low01Dense ([8,9,10,11,12,13,14,15,16] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low02Good : Corr low02State low02Dense low02Lo low02Hi := by
@@ -2304,7 +2287,7 @@ private def low03State : Saved := eval% run low02State low03Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low03Edge : run low02State low03Steps=low03State := by decide +kernel
-private def low03Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low02Dense ([17,18,19,20,21,22,23,24,25] : List ℕ).reverse
+private def low03Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low02Dense ([17,18,19,20,21,22,23,24,25] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low03Good : Corr low03State low03Dense low03Lo low03Hi := by
@@ -2323,7 +2306,7 @@ private def low04State : Saved := eval% run low03State low04Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low04Edge : run low03State low04Steps=low04State := by decide +kernel
-private def low04Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low03Dense ([26,27,28,29,30,31,32,33,34] : List ℕ).reverse
+private def low04Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low03Dense ([26,27,28,29,30,31,32,33,34] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low04Good : Corr low04State low04Dense low04Lo low04Hi := by
@@ -2342,7 +2325,7 @@ private def low05State : Saved := eval% run low04State low05Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low05Edge : run low04State low05Steps=low05State := by decide +kernel
-private def low05Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low04Dense ([35,36,37,38,39,40,41,42,43] : List ℕ).reverse
+private def low05Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low04Dense ([35,36,37,38,39,40,41,42,43] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low05Good : Corr low05State low05Dense low05Lo low05Hi := by
@@ -2361,7 +2344,7 @@ private def low06State : Saved := eval% run low05State low06Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low06Edge : run low05State low06Steps=low06State := by decide +kernel
-private def low06Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low05Dense ([44,45,46,47,48,49,50,51,52] : List ℕ).reverse
+private def low06Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low05Dense ([44,45,46,47,48,49,50,51,52] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low06Good : Corr low06State low06Dense low06Lo low06Hi := by
@@ -2437,7 +2420,7 @@ private theorem low07Rows (k : ℕ) (hk : k≤5) :
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low07Rank5Eq.symm).trans
         (unpack_pair _)
   exact point.trans (rank_match low06State low07Steps k hk)
-private def low07Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low06Dense ([53,54,55] : List ℕ).reverse
+private def low07Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low06Dense ([53,54,55] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low07Good : Corr low07State low07Dense low07Lo low07Hi := by
@@ -2512,7 +2495,7 @@ private theorem low08Rows (k : ℕ) (hk : k≤5) :
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low08Rank5Eq.symm).trans
         (unpack_pair _)
   exact point.trans (rank_match low07State low08Steps k hk)
-private def low08Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low07Dense ([56,57,58] : List ℕ).reverse
+private def low08Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low07Dense ([56,57,58] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low08Good : Corr low08State low08Dense low08Lo low08Hi := by
@@ -2587,7 +2570,7 @@ private theorem low09Rows (k : ℕ) (hk : k≤5) :
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) low09Rank5Eq.symm).trans
         (unpack_pair _)
   exact point.trans (rank_match low08State low09Steps k hk)
-private def low09Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low08Dense ([59,60,61] : List ℕ).reverse
+private def low09Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low08Dense ([59,60,61] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low09Good : Corr low09State low09Dense low09Lo low09Hi := by
@@ -2605,7 +2588,7 @@ private def low10State : Saved := eval% run low09State low10Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def low10Edge : run low09State low10Steps=low10State := by decide +kernel
-private def low10Dense : List ℕ := Balanced.runRows (Limits.down 66) 5 cap low09Dense ([62,63,64,65] : List ℕ).reverse
+private def low10Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.down 66) 5 cap low09Dense ([62,63,64,65] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem low10Good : Corr low10State low10Dense low10Lo low10Hi := by
@@ -2618,7 +2601,7 @@ private theorem low10Good : Corr low10State low10Dense low10Lo low10Hi := by
 private def pivotLo : List ℕ := [158246407,187493638,222492462,265585252,312912895,369098752]
 private def pivotHi : List ℕ := [327572495,347816459,362994790,371794727,376082542,377487360]
 private def pivotState : Saved := FourthExchange.Numeric.reverseSaved 5 low10State
-private def pivotDense : List ℕ := Balanced.reverseRows 5 low10Dense
+private def pivotDense : List ℕ := FourthExchange.Balanced.reverseRows 5 low10Dense
 private theorem pivotGood : Corr pivotState pivotDense pivotLo pivotHi := flip _ _ _ _ low10Good
 
 private def high01Steps : List Step := [⟨1404818,[158246407,187493638,222492462,265585252,312912895,369098752],[303417273,328977313,349221277,364399608,373199545,377487360]⟩,⟨4287815,[158246407,187493638,222492462,265585252,312912895,369098752],[278457857,307705088,333265128,353509092,368687423,377487360]⟩,⟨8799937,[158246407,187493638,222492462,265585252,312912895,369098752],[252258970,287257794,316505025,342065065,362309029,377487360]⟩]
@@ -2687,7 +2670,7 @@ private theorem high01Rows (k : ℕ) (hk : k≤5) :
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high01Rank5Eq.symm).trans
         (unpack_pair _)
   exact point.trans (rank_match pivotState high01Steps k hk)
-private def high01Dense : List ℕ := Balanced.runRows (Limits.up 66) 5 cap pivotDense ([66,67,68] : List ℕ).reverse
+private def high01Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.up 66) 5 cap pivotDense ([66,67,68] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high01Good : Corr high01State high01Dense high01Lo high01Hi := by
@@ -2762,7 +2745,7 @@ private theorem high02Rows (k : ℕ) (hk : k≤5) :
       exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) high02Rank5Eq.symm).trans
         (unpack_pair _)
   exact point.trans (rank_match high01State high02Steps k hk)
-private def high02Dense : List ℕ := Balanced.runRows (Limits.up 66) 5 cap high01Dense ([69,70] : List ℕ).reverse
+private def high02Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.up 66) 5 cap high01Dense ([69,70] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high02Good : Corr high02State high02Dense high02Lo high02Hi := by
@@ -2780,7 +2763,7 @@ private def high03State : Saved := eval% run high02State high03Steps
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private def high03Edge : run high02State high03Steps=high03State := by decide +kernel
-private def high03Dense : List ℕ := Balanced.runRows (Limits.up 66) 5 cap high02Dense ([71,72,73,74,75,76] : List ℕ).reverse
+private def high03Dense : List ℕ := FourthExchange.Balanced.runRows (Limits.up 66) 5 cap high02Dense ([71,72,73,74,75,76] : List ℕ).reverse
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem high03Good : Corr high03State high03Dense high03Lo high03Hi := by
@@ -2794,19 +2777,23 @@ private def highPool : List ℕ :=
   (List.range 77).filter (fun j => decide (66 ≤ j))
 
 private def positiveDense (c d : ℕ) :=
-  let lows := Balanced.runRows (Limits.down 66) c d [1] (PureReverse.lowIds 66)
-  Balanced.runRows (Limits.up 66) c d (Balanced.reverseRows c lows) highPool.reverse
+  let lows := FourthExchange.Balanced.runRows (Limits.down 66) c d [1] (PureReverse.lowIds 66)
+  FourthExchange.Balanced.runRows (Limits.up 66) c d (FourthExchange.Balanced.reverseRows c lows) highPool.reverse
 
-private theorem positive (q : ℕ) (lo : 669228657 ≤ q) (hi : q-669228657 ≤ 377487359)
-    (hit : (lookup (positiveDense 5 377487359) 5).testBit (q-669228657)=true) :
+set_option maxRecDepth 12000 in
+private theorem positive (d q : ℕ) (lo : 669228657 ≤ q) (hi : q-669228657 ≤ d)
+    (hit : (lookup (positiveDense 5 d) 5).testBit (q-669228657)=true) :
     FourthRep.Reach 66 q := by
-  let lows := Balanced.runRows (Limits.down 66) 5 377487359 [1] (PureReverse.lowIds 66)
-  have exactLow : ExactRows (Limits.down 66) (Limits.low 66) 5 377487359 lows := by
-    have facts := Balanced.high_exact (Limits.down 66) 5 377487359 (PureReverse.lowIds 66)
+  let lows := FourthExchange.Balanced.runRows (Limits.down 66) 5 d [1] (PureReverse.lowIds 66)
+  have exactLow : ExactRows (Limits.down 66) (Limits.low 66) 5 d lows := by
+    have facts := FourthExchange.Balanced.high_exact (Limits.down 66) 5 d (PureReverse.lowIds 66)
       (List.nodup_reverse.mpr List.nodup_range)
-    simpa only [PureReverse.lowIds,List.toFinset_reverse,List.toFinset_range,Limits.low,lows] using facts
+    have lowSet : (PureReverse.lowIds 66).toFinset = Limits.low 66 := by
+      simp only [PureReverse.lowIds,List.toFinset_reverse,List.toFinset_range,Limits.low]
+    rw [lowSet] at facts
+    exact facts
   have nodup : highPool.reverse.Nodup := List.nodup_reverse.mpr (List.nodup_range.filter _)
-  have facts := Balanced.low_exact (Limits.up 66) (Limits.down 66) (Limits.low 66) 5 377487359 lows
+  have facts := FourthExchange.Balanced.low_exact (Limits.up 66) (Limits.down 66) (Limits.low 66) 5 d lows
     highPool.reverse nodup exactLow
   obtain ⟨a,ha,b,hb,_,equal,total⟩ := (facts 5 (q-669228657) (le_refl _) hi).mp hit
   have ah : a ⊆ Limits.high 66 := by
@@ -2846,14 +2833,7 @@ private theorem positive (q : ℕ) (lo : 669228657 ≤ q) (hi : q-669228657 ≤ 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem dense_shape : high03Dense = positiveDense 5 377487359 := by
-  unfold high03Dense high02Dense high01Dense
-  unfold positiveDense pivotDense
-  rw [← append_dense, ← append_dense]
-  congr 1
-  · unfold low10Dense low09Dense low08Dense low07Dense low06Dense low05Dense low04Dense low03Dense low02Dense low01Dense
-    rw [← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense, ← append_dense]
-    rfl
-  · rfl
+  simp only [positiveDense, pivotDense, low10Dense, low09Dense, low08Dense, low07Dense, low06Dense, low05Dense, low04Dense, low03Dense, low02Dense, low01Dense, high03Dense, high02Dense, high01Dense, ← append_dense] <;> rfl
 
 private abbrev terminal := row (unpack high03State) 5
 
@@ -2905,7 +2885,7 @@ private theorem reach (q : ℕ) (lo : 1038327409 ≤ q) (hi : q < 1046716017)
     (by change 369098752 ≤ q-669228657; omega) (by change q-669228657 < 377487360; omega)
   change (expanded terminal).testBit (q-669228657) = (lookup high03Dense 5).testBit (q-669228657) at corr
   rw [dense_shape] at corr
-  exact positive q (by omega) (by omega) (corr.symm.trans bit)
+  exact positive 377487359 q (by omega) (by omega) (corr.symm.trans bit)
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in

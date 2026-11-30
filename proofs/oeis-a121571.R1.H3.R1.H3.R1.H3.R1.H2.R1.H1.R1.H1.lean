@@ -2191,7 +2191,9 @@ private theorem tally_join (P : ℕ → Prop) (begin doneLength len endIndex wid
 
 private theorem public_rep (q : ℕ) (bound : q < 1417710524) :
     (FourthRep.Reach 5 q ∨ FourthRep.Reach 70 q) ↔ FourthRep.BRep (240*q+86) := by
-  have within : 240*q+86 ≤ FourthRep.B := by omega
+  have within : 240*q+86 ≤ FourthRep.B := by
+    change 240*q+86 ≤ 340250525752
+    omega
   constructor
   · rintro (lo|hi)
     · exact (FourthRep.rep_iff within).mpr ⟨81,by decide,5,by decide,q,by omega,by omega,lo⟩
