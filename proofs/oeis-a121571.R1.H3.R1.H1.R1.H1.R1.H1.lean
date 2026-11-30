@@ -2201,1136 +2201,1702 @@ namespace NoeMiddleCardinality
 open Finset FourthQuotientCount FourthQuotientCount.DAG FourthQuotientCount.DAG.Audit.Data
 
 
+set_option maxRecDepth 30000 in
 private theorem p0 : Good weight ⟨30,11,1796974,3854249⟩ := FourthSuffixBank.Cert.stage30 (11,1796974,3854249) (by decide +kernel)
 
+set_option maxRecDepth 30000 in
 private theorem p1 : Good weight ⟨30,12,1664574,4648883⟩ := FourthSuffixBank.Cert.stage30 (12,1664574,4648883) (by decide +kernel)
 
+set_option maxRecDepth 30000 in
 private theorem p2 : Good weight ⟨30,13,1625470,5189445⟩ := FourthSuffixBank.Cert.stage30 (13,1625470,5189445) (by decide +kernel)
 
+set_option maxRecDepth 30000 in
 private theorem p3 : Good weight ⟨31,12,3352395,5409670⟩ := move_good p0 31
 
+set_option maxRecDepth 30000 in
 private theorem p4 : Good weight ⟨31,13,3219995,6204304⟩ := move_good p1 31
 
+set_option maxRecDepth 30000 in
 private theorem p5 : Good weight ⟨31,12,1664574,5409670⟩ := join_good p1 p3
 
+set_option maxRecDepth 30000 in
 private theorem p6 : Good weight ⟨31,13,1625470,6204304⟩ := join_good p2 p4
 
+set_option maxRecDepth 30000 in
 private theorem p7 : Good weight ⟨32,12,3850659,5907934⟩ := move_good p0 32
 
+set_option maxRecDepth 30000 in
 private theorem p8 : Good weight ⟨32,13,3718259,7463355⟩ := move_good p5 32
 
+set_option maxRecDepth 30000 in
 private theorem p9 : Good weight ⟨32,12,1664574,5907934⟩ := join_good p5 p7
 
+set_option maxRecDepth 30000 in
 private theorem p10 : Good weight ⟨32,13,1625470,7463355⟩ := join_good p6 p8
 
+set_option maxRecDepth 30000 in
 private theorem p11 : Good weight ⟨33,12,3963164,6020439⟩ := move_good p0 33
 
+set_option maxRecDepth 30000 in
 private theorem p12 : Good weight ⟨33,13,3830764,8074124⟩ := move_good p9 33
 
+set_option maxRecDepth 30000 in
 private theorem p13 : Good weight ⟨33,12,1664574,6020439⟩ := join_good p9 p11
 
+set_option maxRecDepth 30000 in
 private theorem p14 : Good weight ⟨33,13,1625470,8074124⟩ := join_good p10 p12
 
+set_option maxRecDepth 30000 in
 private theorem p15 : Good weight ⟨34,12,4328529,6385804⟩ := move_good p0 34
 
+set_option maxRecDepth 30000 in
 private theorem p16 : Good weight ⟨34,13,4196129,8551994⟩ := move_good p13 34
 
+set_option maxRecDepth 30000 in
 private theorem p17 : Good weight ⟨34,12,1664574,6385804⟩ := join_good p13 p15
 
+set_option maxRecDepth 30000 in
 private theorem p18 : Good weight ⟨34,13,1625470,8551994⟩ := join_good p14 p16
 
+set_option maxRecDepth 30000 in
 private theorem p19 : Good weight ⟨35,12,4738273,6795548⟩ := move_good p0 35
 
+set_option maxRecDepth 30000 in
 private theorem p20 : Good weight ⟨35,13,4605873,9327103⟩ := move_good p17 35
 
+set_option maxRecDepth 30000 in
 private theorem p21 : Good weight ⟨35,12,1664574,6795548⟩ := join_good p17 p19
 
+set_option maxRecDepth 30000 in
 private theorem p22 : Good weight ⟨35,13,1625470,9327103⟩ := join_good p18 p20
 
+set_option maxRecDepth 30000 in
 private theorem p23 : Good weight ⟨36,12,5037792,7095067⟩ := move_good p0 36
 
+set_option maxRecDepth 30000 in
 private theorem p24 : Good weight ⟨36,13,4905392,10036366⟩ := move_good p21 36
 
+set_option maxRecDepth 30000 in
 private theorem p25 : Good weight ⟨36,12,1664574,7095067⟩ := join_good p21 p23
 
+set_option maxRecDepth 30000 in
 private theorem p26 : Good weight ⟨36,13,1625470,10036366⟩ := join_good p22 p24
 
+set_option maxRecDepth 30000 in
 private theorem p27 : Good weight ⟨37,12,5529245,7586520⟩ := move_good p0 37
 
+set_option maxRecDepth 30000 in
 private theorem p28 : Good weight ⟨37,13,5396845,10827338⟩ := move_good p25 37
 
+set_option maxRecDepth 30000 in
 private theorem p29 : Good weight ⟨37,12,1664574,7586520⟩ := join_good p25 p27
 
+set_option maxRecDepth 30000 in
 private theorem p30 : Good weight ⟨37,13,1625470,10827338⟩ := join_good p26 p28
 
+set_option maxRecDepth 30000 in
 private theorem p31 : Good weight ⟨38,12,6074581,8131856⟩ := move_good p0 38
 
+set_option maxRecDepth 30000 in
 private theorem p32 : Good weight ⟨38,13,5942181,11864127⟩ := move_good p29 38
 
+set_option maxRecDepth 30000 in
 private theorem p33 : Good weight ⟨38,12,1664574,8131856⟩ := join_good p29 p31
 
+set_option maxRecDepth 30000 in
 private theorem p34 : Good weight ⟨38,13,1625470,11864127⟩ := join_good p30 p32
 
+set_option maxRecDepth 30000 in
 private theorem p35 : Good weight ⟨39,12,6268987,8326262⟩ := move_good p0 39
 
+set_option maxRecDepth 30000 in
 private theorem p36 : Good weight ⟨39,13,6136587,12603869⟩ := move_good p33 39
 
+set_option maxRecDepth 30000 in
 private theorem p37 : Good weight ⟨39,12,1664574,8326262⟩ := join_good p33 p35
 
+set_option maxRecDepth 30000 in
 private theorem p38 : Good weight ⟨39,13,1625470,12603869⟩ := join_good p34 p36
 
+set_option maxRecDepth 30000 in
 private theorem p39 : Good weight ⟨40,12,7342238,9399513⟩ := move_good p0 40
 
+set_option maxRecDepth 30000 in
 private theorem p40 : Good weight ⟨40,13,7209838,13871526⟩ := move_good p37 40
 
+set_option maxRecDepth 30000 in
 private theorem p41 : Good weight ⟨40,12,1664574,9399513⟩ := join_good p37 p39
 
+set_option maxRecDepth 30000 in
 private theorem p42 : Good weight ⟨40,13,1625470,13871526⟩ := join_good p38 p40
 
+set_option maxRecDepth 30000 in
 private theorem p43 : Good weight ⟨41,12,7578174,9635449⟩ := move_good p0 41
 
+set_option maxRecDepth 30000 in
 private theorem p44 : Good weight ⟨41,13,7445774,15180713⟩ := move_good p41 41
 
+set_option maxRecDepth 30000 in
 private theorem p45 : Good weight ⟨41,12,1664574,9635449⟩ := join_good p41 p43
 
+set_option maxRecDepth 30000 in
 private theorem p46 : Good weight ⟨41,13,1625470,15180713⟩ := join_good p42 p44
 
+set_option maxRecDepth 30000 in
 private theorem p47 : Good weight ⟨42,12,8072551,10129826⟩ := move_good p0 42
 
+set_option maxRecDepth 30000 in
 private theorem p48 : Good weight ⟨42,13,7940151,15911026⟩ := move_good p45 42
 
+set_option maxRecDepth 30000 in
 private theorem p49 : Good weight ⟨42,12,1664574,10129826⟩ := join_good p45 p47
 
+set_option maxRecDepth 30000 in
 private theorem p50 : Good weight ⟨42,13,1625470,15911026⟩ := join_good p46 p48
 
+set_option maxRecDepth 30000 in
 private theorem p51 : Good weight ⟨43,12,8331304,10388579⟩ := move_good p0 43
 
+set_option maxRecDepth 30000 in
 private theorem p52 : Good weight ⟨43,13,8198904,16664156⟩ := move_good p49 43
 
+set_option maxRecDepth 30000 in
 private theorem p53 : Good weight ⟨43,12,1664574,10388579⟩ := join_good p49 p51
 
+set_option maxRecDepth 30000 in
 private theorem p54 : Good weight ⟨43,13,1625470,16664156⟩ := join_good p50 p52
 
+set_option maxRecDepth 30000 in
 private theorem p55 : Good weight ⟨44,12,10055805,12113080⟩ := move_good p0 44
 
+set_option maxRecDepth 30000 in
 private theorem p56 : Good weight ⟨44,13,9923405,18647410⟩ := move_good p53 44
 
+set_option maxRecDepth 30000 in
 private theorem p57 : Good weight ⟨44,12,1664574,12113080⟩ := join_good p53 p55
 
+set_option maxRecDepth 30000 in
 private theorem p58 : Good weight ⟨44,13,1625470,18647410⟩ := join_good p54 p56
 
+set_option maxRecDepth 30000 in
 private theorem p59 : Good weight ⟨45,12,12101030,14158305⟩ := move_good p0 45
 
+set_option maxRecDepth 30000 in
 private theorem p60 : Good weight ⟨45,13,11968630,22417136⟩ := move_good p57 45
 
+set_option maxRecDepth 30000 in
 private theorem p61 : Good weight ⟨45,12,1664574,14158305⟩ := join_good p57 p59
 
+set_option maxRecDepth 30000 in
 private theorem p62 : Good weight ⟨45,13,1625470,22417136⟩ := join_good p58 p60
 
+set_option maxRecDepth 30000 in
 private theorem p63 : Good weight ⟨46,12,12860465,14917740⟩ := move_good p0 46
 
+set_option maxRecDepth 30000 in
 private theorem p64 : Good weight ⟨46,13,12728065,25221796⟩ := move_good p61 46
 
+set_option maxRecDepth 30000 in
 private theorem p65 : Good weight ⟨46,12,1664574,14917740⟩ := join_good p61 p63
 
+set_option maxRecDepth 30000 in
 private theorem p66 : Good weight ⟨46,13,1625470,25221796⟩ := join_good p62 p64
 
+set_option maxRecDepth 30000 in
 private theorem p67 : Good weight ⟨47,12,13255551,15312826⟩ := move_good p0 47
 
+set_option maxRecDepth 30000 in
 private theorem p68 : Good weight ⟨47,13,13123151,26376317⟩ := move_good p65 47
 
+set_option maxRecDepth 30000 in
 private theorem p69 : Good weight ⟨47,12,1664574,15312826⟩ := join_good p65 p67
 
+set_option maxRecDepth 30000 in
 private theorem p70 : Good weight ⟨47,13,1625470,26376317⟩ := join_good p66 p68
 
+set_option maxRecDepth 30000 in
 private theorem p71 : Good weight ⟨48,12,14077372,16134647⟩ := move_good p0 48
 
+set_option maxRecDepth 30000 in
 private theorem p72 : Good weight ⟨48,13,13944972,27593224⟩ := move_good p69 48
 
+set_option maxRecDepth 30000 in
 private theorem p73 : Good weight ⟨48,11,1796974,56131326⟩ := FourthSuffixBank.Cert.stage48 (11,1796974,56131326) (by decide +kernel)
 
+set_option maxRecDepth 30000 in
 private theorem p74 : Good weight ⟨48,11,1796974,56131326⟩ := join_good p0 p73
 
+set_option maxRecDepth 30000 in
 private theorem p75 : Good weight ⟨48,12,1664574,16134647⟩ := join_good p69 p71
 
+set_option maxRecDepth 30000 in
 private theorem p76 : Good weight ⟨48,13,1625470,27593224⟩ := join_good p70 p72
 
+set_option maxRecDepth 30000 in
 private theorem p77 : Good weight ⟨49,12,15392010,69726362⟩ := move_good p74 49
 
+set_option maxRecDepth 30000 in
 private theorem p78 : Good weight ⟨49,13,15259610,29729683⟩ := move_good p75 49
 
+set_option maxRecDepth 30000 in
 private theorem p79 : Good weight ⟨49,12,1664574,69726362⟩ := join_good p75 p77
 
+set_option maxRecDepth 30000 in
 private theorem p80 : Good weight ⟨49,13,1625470,29729683⟩ := join_good p76 p78
 
+set_option maxRecDepth 30000 in
 private theorem p81 : Good weight ⟨50,12,15852818,70187170⟩ := move_good p74 50
 
+set_option maxRecDepth 30000 in
 private theorem p82 : Good weight ⟨50,13,15720418,83782206⟩ := move_good p79 50
 
+set_option maxRecDepth 30000 in
 private theorem p83 : Good weight ⟨50,12,1664574,70187170⟩ := join_good p79 p81
 
+set_option maxRecDepth 30000 in
 private theorem p84 : Good weight ⟨50,13,1625470,83782206⟩ := join_good p80 p82
 
+set_option maxRecDepth 30000 in
 private theorem p85 : Good weight ⟨51,12,18334999,72669351⟩ := move_good p74 51
 
+set_option maxRecDepth 30000 in
 private theorem p86 : Good weight ⟨51,13,18202599,86725195⟩ := move_good p83 51
 
+set_option maxRecDepth 30000 in
 private theorem p87 : Good weight ⟨51,12,1664574,72669351⟩ := join_good p83 p85
 
+set_option maxRecDepth 30000 in
 private theorem p88 : Good weight ⟨51,13,1625470,86725195⟩ := join_good p84 p86
 
+set_option maxRecDepth 30000 in
 private theorem p89 : Good weight ⟨52,12,19973934,74308286⟩ := move_good p74 52
 
+set_option maxRecDepth 30000 in
 private theorem p90 : Good weight ⟨52,13,19841534,90846311⟩ := move_good p87 52
 
+set_option maxRecDepth 30000 in
 private theorem p91 : Good weight ⟨52,12,1664574,74308286⟩ := join_good p87 p89
 
+set_option maxRecDepth 30000 in
 private theorem p92 : Good weight ⟨52,13,1625470,90846311⟩ := join_good p88 p90
 
+set_option maxRecDepth 30000 in
 private theorem p93 : Good weight ⟨53,12,21731768,76066120⟩ := move_good p74 53
 
+set_option maxRecDepth 30000 in
 private theorem p94 : Good weight ⟨53,13,21599368,94243080⟩ := move_good p91 53
 
+set_option maxRecDepth 30000 in
 private theorem p95 : Good weight ⟨53,12,1664574,76066120⟩ := join_good p91 p93
 
+set_option maxRecDepth 30000 in
 private theorem p96 : Good weight ⟨53,13,1625470,94243080⟩ := join_good p92 p94
 
+set_option maxRecDepth 30000 in
 private theorem p97 : Good weight ⟨54,12,23614117,77948469⟩ := move_good p74 54
 
+set_option maxRecDepth 30000 in
 private theorem p98 : Good weight ⟨54,13,23481717,97883263⟩ := move_good p95 54
 
+set_option maxRecDepth 30000 in
 private theorem p99 : Good weight ⟨54,12,1664574,77948469⟩ := join_good p95 p97
 
+set_option maxRecDepth 30000 in
 private theorem p100 : Good weight ⟨54,13,1625470,97883263⟩ := join_good p96 p98
 
+set_option maxRecDepth 30000 in
 private theorem p101 : Good weight ⟨55,12,24270226,78604578⟩ := move_good p74 55
 
+set_option maxRecDepth 30000 in
 private theorem p102 : Good weight ⟨55,13,24137826,100421721⟩ := move_good p99 55
 
+set_option maxRecDepth 30000 in
 private theorem p103 : Good weight ⟨55,12,1664574,78604578⟩ := join_good p99 p101
 
+set_option maxRecDepth 30000 in
 private theorem p104 : Good weight ⟨55,13,1625470,100421721⟩ := join_good p100 p102
 
+set_option maxRecDepth 30000 in
 private theorem p105 : Good weight ⟨56,12,26327555,80661907⟩ := move_good p74 56
 
+set_option maxRecDepth 30000 in
 private theorem p106 : Good weight ⟨56,13,26195155,103135159⟩ := move_good p103 56
 
+set_option maxRecDepth 30000 in
 private theorem p107 : Good weight ⟨56,12,1664574,80661907⟩ := join_good p103 p105
 
+set_option maxRecDepth 30000 in
 private theorem p108 : Good weight ⟨56,13,1625470,103135159⟩ := join_good p104 p106
 
+set_option maxRecDepth 30000 in
 private theorem p109 : Good weight ⟨57,12,27775472,82109824⟩ := move_good p74 57
 
+set_option maxRecDepth 30000 in
 private theorem p110 : Good weight ⟨57,13,27643072,106640405⟩ := move_good p107 57
 
+set_option maxRecDepth 30000 in
 private theorem p111 : Good weight ⟨57,12,1664574,82109824⟩ := join_good p107 p109
 
+set_option maxRecDepth 30000 in
 private theorem p112 : Good weight ⟨57,13,1625470,106640405⟩ := join_good p108 p110
 
+set_option maxRecDepth 30000 in
 private theorem p113 : Good weight ⟨58,12,28523007,82857359⟩ := move_good p74 58
 
+set_option maxRecDepth 30000 in
 private theorem p114 : Good weight ⟨58,13,28390607,108835857⟩ := move_good p111 58
 
+set_option maxRecDepth 30000 in
 private theorem p115 : Good weight ⟨58,12,1664574,82857359⟩ := join_good p111 p113
 
+set_option maxRecDepth 30000 in
 private theorem p116 : Good weight ⟨58,13,1625470,108835857⟩ := join_good p112 p114
 
+set_option maxRecDepth 30000 in
 private theorem p117 : Good weight ⟨59,12,32505519,86839871⟩ := move_good p74 59
 
+set_option maxRecDepth 30000 in
 private theorem p118 : Good weight ⟨59,13,32373119,113565904⟩ := move_good p115 59
 
+set_option maxRecDepth 30000 in
 private theorem p119 : Good weight ⟨59,12,1664574,86839871⟩ := join_good p115 p117
 
+set_option maxRecDepth 30000 in
 private theorem p120 : Good weight ⟨59,13,1625470,113565904⟩ := join_good p116 p118
 
+set_option maxRecDepth 30000 in
 private theorem p121 : Good weight ⟨60,12,38808949,93143301⟩ := move_good p74 60
 
+set_option maxRecDepth 30000 in
 private theorem p122 : Good weight ⟨60,13,38676549,123851846⟩ := move_good p119 60
 
+set_option maxRecDepth 30000 in
 private theorem p123 : Good weight ⟨60,12,1664574,93143301⟩ := join_good p119 p121
 
+set_option maxRecDepth 30000 in
 private theorem p124 : Good weight ⟨60,13,1625470,123851846⟩ := join_good p120 p122
 
+set_option maxRecDepth 30000 in
 private theorem p125 : Good weight ⟨61,12,40775940,95110292⟩ := move_good p74 61
 
+set_option maxRecDepth 30000 in
 private theorem p126 : Good weight ⟨61,13,40643540,132122267⟩ := move_good p123 61
 
+set_option maxRecDepth 30000 in
 private theorem p127 : Good weight ⟨61,12,1664574,95110292⟩ := join_good p123 p125
 
+set_option maxRecDepth 30000 in
 private theorem p128 : Good weight ⟨61,13,1625470,132122267⟩ := join_good p124 p126
 
+set_option maxRecDepth 30000 in
 private theorem p129 : Good weight ⟨62,12,41788328,96122680⟩ := move_good p74 62
 
+set_option maxRecDepth 30000 in
 private theorem p130 : Good weight ⟨62,13,41655928,135101646⟩ := move_good p127 62
 
+set_option maxRecDepth 30000 in
 private theorem p131 : Good weight ⟨62,12,1664574,96122680⟩ := join_good p127 p129
 
+set_option maxRecDepth 30000 in
 private theorem p132 : Good weight ⟨62,13,1625470,135101646⟩ := join_good p128 p130
 
+set_option maxRecDepth 30000 in
 private theorem p133 : Good weight ⟨63,12,43872137,98206489⟩ := move_good p74 63
 
+set_option maxRecDepth 30000 in
 private theorem p134 : Good weight ⟨63,13,43739737,138197843⟩ := move_good p131 63
 
+set_option maxRecDepth 30000 in
 private theorem p135 : Good weight ⟨63,10,2094317,185392425⟩ := FourthSuffixBank.Cert.stage63 (10,2094317,185392425) (by decide +kernel)
 
+set_option maxRecDepth 30000 in
 private theorem p136 : Good weight ⟨63,12,1664574,98206489⟩ := join_good p131 p133
 
+set_option maxRecDepth 30000 in
 private theorem p137 : Good weight ⟨63,13,1625470,138197843⟩ := join_good p132 p134
 
+set_option maxRecDepth 30000 in
 private theorem p138 : Good weight ⟨64,11,52109370,235407478⟩ := move_good p135 64
 
+set_option maxRecDepth 30000 in
 private theorem p139 : Good weight ⟨64,12,51812027,106146379⟩ := move_good p74 64
 
+set_option maxRecDepth 30000 in
 private theorem p140 : Good weight ⟨64,13,51679627,148221542⟩ := move_good p136 64
 
+set_option maxRecDepth 30000 in
 private theorem p141 : Good weight ⟨64,9,4125174,166658874⟩ := FourthSuffixBank.Cert.stage64 (9,4125174,166658874) (by decide +kernel)
 
+set_option maxRecDepth 30000 in
 private theorem p142 : Good weight ⟨64,11,1796974,235407478⟩ := join_good p74 p138
 
+set_option maxRecDepth 30000 in
 private theorem p143 : Good weight ⟨64,12,1664574,106146379⟩ := join_good p136 p139
 
+set_option maxRecDepth 30000 in
 private theorem p144 : Good weight ⟨64,13,1625470,148221542⟩ := join_good p137 p140
 
+set_option maxRecDepth 30000 in
 private theorem p145 : Good weight ⟨65,10,57866498,220400198⟩ := move_good p141 65
 
+set_option maxRecDepth 30000 in
 private theorem p146 : Good weight ⟨65,11,55835641,239133749⟩ := move_good p135 65
 
+set_option maxRecDepth 30000 in
 private theorem p147 : Good weight ⟨65,12,55538298,289148802⟩ := move_good p142 65
 
+set_option maxRecDepth 30000 in
 private theorem p148 : Good weight ⟨65,13,55405898,159887703⟩ := move_good p143 65
 
+set_option maxRecDepth 30000 in
 private theorem p149 : Good weight ⟨65,10,2094317,220400198⟩ := join_good p135 p145
 
+set_option maxRecDepth 30000 in
 private theorem p150 : Good weight ⟨65,11,1796974,239133749⟩ := join_good p142 p146
 
+set_option maxRecDepth 30000 in
 private theorem p151 : Good weight ⟨65,12,1664574,289148802⟩ := join_good p143 p147
 
+set_option maxRecDepth 30000 in
 private theorem p152 : Good weight ⟨65,13,1625470,159887703⟩ := join_good p144 p148
 
+set_option maxRecDepth 30000 in
 private theorem p153 : Good weight ⟨66,10,64534871,227068571⟩ := move_good p141 66
 
+set_option maxRecDepth 30000 in
 private theorem p154 : Good weight ⟨66,11,62504014,280809895⟩ := move_good p149 66
 
+set_option maxRecDepth 30000 in
 private theorem p155 : Good weight ⟨66,12,62206671,299543446⟩ := move_good p150 66
 
+set_option maxRecDepth 30000 in
 private theorem p156 : Good weight ⟨66,13,62074271,349558499⟩ := move_good p151 66
 
+set_option maxRecDepth 30000 in
 private theorem p157 : Good weight ⟨66,10,2094317,227068571⟩ := join_good p149 p153
 
+set_option maxRecDepth 30000 in
 private theorem p158 : Good weight ⟨66,11,1796974,280809895⟩ := join_good p150 p154
 
+set_option maxRecDepth 30000 in
 private theorem p159 : Good weight ⟨66,12,1664574,299543446⟩ := join_good p151 p155
 
+set_option maxRecDepth 30000 in
 private theorem p160 : Good weight ⟨66,13,1625470,349558499⟩ := join_good p152 p156
 
+set_option maxRecDepth 30000 in
 private theorem p161 : Good weight ⟨67,10,65939689,228473389⟩ := move_good p141 67
 
+set_option maxRecDepth 30000 in
 private theorem p162 : Good weight ⟨67,11,63908832,288883086⟩ := move_good p157 67
 
+set_option maxRecDepth 30000 in
 private theorem p163 : Good weight ⟨67,12,63611489,342624410⟩ := move_good p158 67
 
+set_option maxRecDepth 30000 in
 private theorem p164 : Good weight ⟨67,13,63479089,361357961⟩ := move_good p159 67
 
+set_option maxRecDepth 30000 in
 private theorem p165 : Good weight ⟨67,10,2094317,228473389⟩ := join_good p157 p161
 
+set_option maxRecDepth 30000 in
 private theorem p166 : Good weight ⟨67,11,1796974,288883086⟩ := join_good p158 p162
 
+set_option maxRecDepth 30000 in
 private theorem p167 : Good weight ⟨67,12,1664574,342624410⟩ := join_good p159 p163
 
+set_option maxRecDepth 30000 in
 private theorem p168 : Good weight ⟨67,13,1625470,361357961⟩ := join_good p160 p164
 
+set_option maxRecDepth 30000 in
 private theorem p169 : Good weight ⟨68,10,68822686,231356386⟩ := move_good p141 68
 
+set_option maxRecDepth 30000 in
 private theorem p170 : Good weight ⟨68,11,66791829,293170901⟩ := move_good p165 68
 
+set_option maxRecDepth 30000 in
 private theorem p171 : Good weight ⟨68,12,66494486,353580598⟩ := move_good p166 68
 
+set_option maxRecDepth 30000 in
 private theorem p172 : Good weight ⟨68,13,66362086,407321922⟩ := move_good p167 68
 
+set_option maxRecDepth 30000 in
 private theorem p173 : Good weight ⟨68,8,15976560,161551146⟩ := FourthSuffixBank.Cert.stage68 (8,15976560,161551146) (by decide +kernel)
 
+set_option maxRecDepth 30000 in
 private theorem p174 : Good weight ⟨68,10,2094317,231356386⟩ := join_good p165 p169
 
+set_option maxRecDepth 30000 in
 private theorem p175 : Good weight ⟨68,11,1796974,293170901⟩ := join_good p166 p170
 
+set_option maxRecDepth 30000 in
 private theorem p176 : Good weight ⟨68,12,1664574,353580598⟩ := join_good p167 p171
 
+set_option maxRecDepth 30000 in
 private theorem p177 : Good weight ⟨68,13,1625470,407321922⟩ := join_good p168 p172
 
+set_option maxRecDepth 30000 in
 private theorem p178 : Good weight ⟨69,9,85186194,230760780⟩ := move_good p173 69
 
+set_option maxRecDepth 30000 in
 private theorem p179 : Good weight ⟨69,10,73334808,235868508⟩ := move_good p141 69
 
+set_option maxRecDepth 30000 in
 private theorem p180 : Good weight ⟨69,11,71303951,300566020⟩ := move_good p174 69
 
+set_option maxRecDepth 30000 in
 private theorem p181 : Good weight ⟨69,12,71006608,362380535⟩ := move_good p175 69
 
+set_option maxRecDepth 30000 in
 private theorem p182 : Good weight ⟨69,13,70874208,422790232⟩ := move_good p176 69
 
+set_option maxRecDepth 30000 in
 private theorem p183 : Good weight ⟨69,9,4125174,230760780⟩ := join_good p141 p178
 
+set_option maxRecDepth 30000 in
 private theorem p184 : Good weight ⟨69,10,2094317,235868508⟩ := join_good p174 p179
 
+set_option maxRecDepth 30000 in
 private theorem p185 : Good weight ⟨69,11,1796974,300566020⟩ := join_good p175 p180
 
+set_option maxRecDepth 30000 in
 private theorem p186 : Good weight ⟨69,12,1664574,362380535⟩ := join_good p176 p181
 
+set_option maxRecDepth 30000 in
 private theorem p187 : Good weight ⟨69,13,1625470,422790232⟩ := join_good p177 p182
 
+set_option maxRecDepth 30000 in
 private theorem p188 : Good weight ⟨70,9,91564588,237139174⟩ := move_good p173 70
 
+set_option maxRecDepth 30000 in
 private theorem p189 : Good weight ⟨70,10,79713202,306348808⟩ := move_good p183 70
 
+set_option maxRecDepth 30000 in
 private theorem p190 : Good weight ⟨70,11,77682345,311456536⟩ := move_good p184 70
 
+set_option maxRecDepth 30000 in
 private theorem p191 : Good weight ⟨70,12,77385002,376154048⟩ := move_good p185 70
 
+set_option maxRecDepth 30000 in
 private theorem p192 : Good weight ⟨70,13,77252602,437968563⟩ := move_good p186 70
 
+set_option maxRecDepth 30000 in
 private theorem p193 : Good weight ⟨70,9,4125174,237139174⟩ := join_good p183 p188
 
+set_option maxRecDepth 30000 in
 private theorem p194 : Good weight ⟨70,10,2094317,306348808⟩ := join_good p184 p189
 
+set_option maxRecDepth 30000 in
 private theorem p195 : Good weight ⟨70,11,1796974,311456536⟩ := join_good p185 p190
 
+set_option maxRecDepth 30000 in
 private theorem p196 : Good weight ⟨70,12,1664574,376154048⟩ := join_good p186 p191
 
+set_option maxRecDepth 30000 in
 private theorem p197 : Good weight ⟨70,13,1625470,437968563⟩ := join_good p187 p192
 
+set_option maxRecDepth 30000 in
 private theorem p198 : Good weight ⟨71,9,96630221,242204807⟩ := move_good p173 71
 
+set_option maxRecDepth 30000 in
 private theorem p199 : Good weight ⟨71,10,84778835,317792835⟩ := move_good p193 71
 
+set_option maxRecDepth 30000 in
 private theorem p200 : Good weight ⟨71,11,82747978,387002469⟩ := move_good p194 71
 
+set_option maxRecDepth 30000 in
 private theorem p201 : Good weight ⟨71,12,82450635,392110197⟩ := move_good p195 71
 
+set_option maxRecDepth 30000 in
 private theorem p202 : Good weight ⟨71,13,82318235,456807709⟩ := move_good p196 71
 
+set_option maxRecDepth 30000 in
 private theorem p203 : Good weight ⟨71,9,4125174,242204807⟩ := join_good p193 p198
 
+set_option maxRecDepth 30000 in
 private theorem p204 : Good weight ⟨71,10,2094317,317792835⟩ := join_good p194 p199
 
+set_option maxRecDepth 30000 in
 private theorem p205 : Good weight ⟨71,11,1796974,387002469⟩ := join_good p195 p200
 
+set_option maxRecDepth 30000 in
 private theorem p206 : Good weight ⟨71,12,1664574,392110197⟩ := join_good p196 p201
 
+set_option maxRecDepth 30000 in
 private theorem p207 : Good weight ⟨71,13,1625470,456807709⟩ := join_good p197 p202
 
+set_option maxRecDepth 30000 in
 private theorem p208 : Good weight ⟨72,9,101946297,247520883⟩ := move_good p173 72
 
+set_option maxRecDepth 30000 in
 private theorem p209 : Good weight ⟨72,10,90094911,328174544⟩ := move_good p203 72
 
+set_option maxRecDepth 30000 in
 private theorem p210 : Good weight ⟨72,11,88064054,403762572⟩ := move_good p204 72
 
+set_option maxRecDepth 30000 in
 private theorem p211 : Good weight ⟨72,12,87766711,472972206⟩ := move_good p205 72
 
+set_option maxRecDepth 30000 in
 private theorem p212 : Good weight ⟨72,13,87634311,478079934⟩ := move_good p206 72
 
+set_option maxRecDepth 30000 in
 private theorem p213 : Good weight ⟨72,9,4125174,247520883⟩ := join_good p203 p208
 
+set_option maxRecDepth 30000 in
 private theorem p214 : Good weight ⟨72,10,2094317,328174544⟩ := join_good p204 p209
 
+set_option maxRecDepth 30000 in
 private theorem p215 : Good weight ⟨72,11,1796974,403762572⟩ := join_good p205 p210
 
+set_option maxRecDepth 30000 in
 private theorem p216 : Good weight ⟨72,12,1664574,472972206⟩ := join_good p206 p211
 
+set_option maxRecDepth 30000 in
 private theorem p217 : Good weight ⟨72,13,1625470,478079934⟩ := join_good p207 p212
 
+set_option maxRecDepth 30000 in
 private theorem p218 : Good weight ⟨73,9,105633488,251208074⟩ := move_good p173 73
 
+set_option maxRecDepth 30000 in
 private theorem p219 : Good weight ⟨73,10,93782102,337177811⟩ := move_good p213 73
 
+set_option maxRecDepth 30000 in
 private theorem p220 : Good weight ⟨73,11,91751245,417831472⟩ := move_good p214 73
 
+set_option maxRecDepth 30000 in
 private theorem p221 : Good weight ⟨73,12,91453902,493419500⟩ := move_good p215 73
 
+set_option maxRecDepth 30000 in
 private theorem p222 : Good weight ⟨73,13,91321502,562629134⟩ := move_good p216 73
 
+set_option maxRecDepth 30000 in
 private theorem p223 : Good weight ⟨73,9,4125174,251208074⟩ := join_good p213 p218
 
+set_option maxRecDepth 30000 in
 private theorem p224 : Good weight ⟨73,10,2094317,337177811⟩ := join_good p214 p219
 
+set_option maxRecDepth 30000 in
 private theorem p225 : Good weight ⟨73,11,1796974,417831472⟩ := join_good p215 p220
 
+set_option maxRecDepth 30000 in
 private theorem p226 : Good weight ⟨73,12,1664574,493419500⟩ := join_good p216 p221
 
+set_option maxRecDepth 30000 in
 private theorem p227 : Good weight ⟨73,13,1625470,562629134⟩ := join_good p217 p222
 
+set_option maxRecDepth 30000 in
 private theorem p228 : Good weight ⟨74,9,111385081,256959667⟩ := move_good p173 74
 
+set_option maxRecDepth 30000 in
 private theorem p229 : Good weight ⟨74,10,99533695,346616595⟩ := move_good p223 74
 
+set_option maxRecDepth 30000 in
 private theorem p230 : Good weight ⟨74,11,97502838,432586332⟩ := move_good p224 74
 
+set_option maxRecDepth 30000 in
 private theorem p231 : Good weight ⟨74,12,97205495,513239993⟩ := move_good p225 74
 
+set_option maxRecDepth 30000 in
 private theorem p232 : Good weight ⟨74,13,97073095,588828021⟩ := move_good p226 74
 
+set_option maxRecDepth 30000 in
 private theorem p233 : Good weight ⟨74,9,4125174,256959667⟩ := join_good p223 p228
 
+set_option maxRecDepth 30000 in
 private theorem p234 : Good weight ⟨74,10,2094317,346616595⟩ := join_good p224 p229
 
+set_option maxRecDepth 30000 in
 private theorem p235 : Good weight ⟨74,11,1796974,432586332⟩ := join_good p225 p230
 
+set_option maxRecDepth 30000 in
 private theorem p236 : Good weight ⟨74,12,1664574,513239993⟩ := join_good p226 p231
 
+set_option maxRecDepth 30000 in
 private theorem p237 : Good weight ⟨74,13,1625470,588828021⟩ := join_good p227 p232
 
+set_option maxRecDepth 30000 in
 private theorem p238 : Good weight ⟨75,9,119479047,265053633⟩ := move_good p173 75
 
+set_option maxRecDepth 30000 in
 private theorem p239 : Good weight ⟨75,10,107627661,360462154⟩ := move_good p233 75
 
+set_option maxRecDepth 30000 in
 private theorem p240 : Good weight ⟨75,11,105596804,450119082⟩ := move_good p234 75
 
+set_option maxRecDepth 30000 in
 private theorem p241 : Good weight ⟨75,12,105299461,536088819⟩ := move_good p235 75
 
+set_option maxRecDepth 30000 in
 private theorem p242 : Good weight ⟨75,13,105167061,616742480⟩ := move_good p236 75
 
+set_option maxRecDepth 30000 in
 private theorem p243 : Good weight ⟨75,9,4125174,265053633⟩ := join_good p233 p238
 
+set_option maxRecDepth 30000 in
 private theorem p244 : Good weight ⟨75,10,2094317,360462154⟩ := join_good p234 p239
 
+set_option maxRecDepth 30000 in
 private theorem p245 : Good weight ⟨75,11,1796974,450119082⟩ := join_good p235 p240
 
+set_option maxRecDepth 30000 in
 private theorem p246 : Good weight ⟨75,12,1664574,536088819⟩ := join_good p236 p241
 
+set_option maxRecDepth 30000 in
 private theorem p247 : Good weight ⟨75,13,1625470,616742480⟩ := join_good p237 p242
 
+set_option maxRecDepth 30000 in
 private theorem p248 : Good weight ⟨76,9,123713900,269288486⟩ := move_good p173 76
 
+set_option maxRecDepth 30000 in
 private theorem p249 : Good weight ⟨76,10,111862514,372790973⟩ := move_good p243 76
 
+set_option maxRecDepth 30000 in
 private theorem p250 : Good weight ⟨76,11,109831657,468199494⟩ := move_good p244 76
 
+set_option maxRecDepth 30000 in
 private theorem p251 : Good weight ⟨76,12,109534314,557856422⟩ := move_good p245 76
 
+set_option maxRecDepth 30000 in
 private theorem p252 : Good weight ⟨76,13,109401914,643826159⟩ := move_good p246 76
 
+set_option maxRecDepth 30000 in
 private theorem p253 : Good weight ⟨76,9,4125174,269288486⟩ := join_good p243 p248
 
+set_option maxRecDepth 30000 in
 private theorem p254 : Good weight ⟨76,10,2094317,372790973⟩ := join_good p244 p249
 
+set_option maxRecDepth 30000 in
 private theorem p255 : Good weight ⟨76,11,1796974,468199494⟩ := join_good p245 p250
 
+set_option maxRecDepth 30000 in
 private theorem p256 : Good weight ⟨76,12,1664574,557856422⟩ := join_good p246 p251
 
+set_option maxRecDepth 30000 in
 private theorem p257 : Good weight ⟨76,13,1625470,643826159⟩ := join_good p247 p252
 
+set_option maxRecDepth 30000 in
 private theorem p258 : Good weight ⟨77,9,132572114,278146700⟩ := move_good p173 77
 
+set_option maxRecDepth 30000 in
 private theorem p259 : Good weight ⟨77,10,120720728,385884040⟩ := move_good p253 77
 
+set_option maxRecDepth 30000 in
 private theorem p260 : Good weight ⟨77,11,118689871,489386527⟩ := move_good p254 77
 
+set_option maxRecDepth 30000 in
 private theorem p261 : Good weight ⟨77,12,118392528,584795048⟩ := move_good p255 77
 
+set_option maxRecDepth 30000 in
 private theorem p262 : Good weight ⟨77,13,118260128,674451976⟩ := move_good p256 77
 
+set_option maxRecDepth 30000 in
 private theorem p263 : Good weight ⟨77,9,4125174,278146700⟩ := join_good p253 p258
 
+set_option maxRecDepth 30000 in
 private theorem p264 : Good weight ⟨77,10,2094317,385884040⟩ := join_good p254 p259
 
+set_option maxRecDepth 30000 in
 private theorem p265 : Good weight ⟨77,11,1796974,489386527⟩ := join_good p255 p260
 
+set_option maxRecDepth 30000 in
 private theorem p266 : Good weight ⟨77,12,1664574,584795048⟩ := join_good p256 p261
 
+set_option maxRecDepth 30000 in
 private theorem p267 : Good weight ⟨77,13,1625470,674451976⟩ := join_good p257 p262
 
+set_option maxRecDepth 30000 in
 private theorem p268 : Good weight ⟨78,9,144400163,289974749⟩ := move_good p173 78
 
+set_option maxRecDepth 30000 in
 private theorem p269 : Good weight ⟨78,10,132548777,406570303⟩ := move_good p263 78
 
+set_option maxRecDepth 30000 in
 private theorem p270 : Good weight ⟨78,11,130517920,514307643⟩ := move_good p264 78
 
+set_option maxRecDepth 30000 in
 private theorem p271 : Good weight ⟨78,12,130220577,617810130⟩ := move_good p265 78
 
+set_option maxRecDepth 30000 in
 private theorem p272 : Good weight ⟨78,13,130088177,713218651⟩ := move_good p266 78
 
+set_option maxRecDepth 30000 in
 private theorem p273 : Good weight ⟨78,9,4125174,289974749⟩ := join_good p263 p268
 
+set_option maxRecDepth 30000 in
 private theorem p274 : Good weight ⟨78,10,2094317,406570303⟩ := join_good p264 p269
 
+set_option maxRecDepth 30000 in
 private theorem p275 : Good weight ⟨78,11,1796974,514307643⟩ := join_good p265 p270
 
+set_option maxRecDepth 30000 in
 private theorem p276 : Good weight ⟨78,12,1664574,617810130⟩ := join_good p266 p271
 
+set_option maxRecDepth 30000 in
 private theorem p277 : Good weight ⟨78,13,1625470,713218651⟩ := join_good p267 p272
 
+set_option maxRecDepth 30000 in
 private theorem p278 : Good weight ⟨79,9,146869777,292444363⟩ := move_good p173 79
 
+set_option maxRecDepth 30000 in
 private theorem p279 : Good weight ⟨79,10,135018391,420867966⟩ := move_good p273 79
 
+set_option maxRecDepth 30000 in
 private theorem p280 : Good weight ⟨79,11,132987534,537463520⟩ := move_good p274 79
 
+set_option maxRecDepth 30000 in
 private theorem p281 : Good weight ⟨79,12,132690191,645200860⟩ := move_good p275 79
 
+set_option maxRecDepth 30000 in
 private theorem p282 : Good weight ⟨79,13,132557791,748703347⟩ := move_good p276 79
 
+set_option maxRecDepth 30000 in
 private theorem p283 : Good weight ⟨79,9,4125174,292444363⟩ := join_good p273 p278
 
+set_option maxRecDepth 30000 in
 private theorem p284 : Good weight ⟨79,10,2094317,420867966⟩ := join_good p274 p279
 
+set_option maxRecDepth 30000 in
 private theorem p285 : Good weight ⟨79,11,1796974,537463520⟩ := join_good p275 p280
 
+set_option maxRecDepth 30000 in
 private theorem p286 : Good weight ⟨79,12,1664574,645200860⟩ := join_good p276 p281
 
+set_option maxRecDepth 30000 in
 private theorem p287 : Good weight ⟨79,13,1625470,748703347⟩ := join_good p277 p282
 
+set_option maxRecDepth 30000 in
 private theorem p288 : Good weight ⟨80,9,159756348,305330934⟩ := move_good p173 80
 
+set_option maxRecDepth 30000 in
 private theorem p289 : Good weight ⟨80,10,147904962,436224151⟩ := move_good p283 80
 
+set_option maxRecDepth 30000 in
 private theorem p290 : Good weight ⟨80,11,145874105,564647754⟩ := move_good p284 80
 
+set_option maxRecDepth 30000 in
 private theorem p291 : Good weight ⟨80,12,145576762,681243308⟩ := move_good p285 80
 
+set_option maxRecDepth 30000 in
 private theorem p292 : Good weight ⟨80,13,145444362,788980648⟩ := move_good p286 80
 
+set_option maxRecDepth 30000 in
 private theorem p293 : Good weight ⟨80,9,4125174,305330934⟩ := join_good p283 p288
 
+set_option maxRecDepth 30000 in
 private theorem p294 : Good weight ⟨80,10,2094317,436224151⟩ := join_good p284 p289
 
+set_option maxRecDepth 30000 in
 private theorem p295 : Good weight ⟨80,11,1796974,564647754⟩ := join_good p285 p290
 
+set_option maxRecDepth 30000 in
 private theorem p296 : Good weight ⟨80,12,1664574,681243308⟩ := join_good p286 p291
 
+set_option maxRecDepth 30000 in
 private theorem p297 : Good weight ⟨80,13,1625470,788980648⟩ := join_good p287 p292
 
+set_option maxRecDepth 30000 in
 private theorem p298 : Good weight ⟨81,9,162443748,308018334⟩ := move_good p173 81
 
+set_option maxRecDepth 30000 in
 private theorem p299 : Good weight ⟨81,10,150592362,451798122⟩ := move_good p293 81
 
+set_option maxRecDepth 30000 in
 private theorem p300 : Good weight ⟨81,11,148561505,582691339⟩ := move_good p294 81
 
+set_option maxRecDepth 30000 in
 private theorem p301 : Good weight ⟨81,12,148264162,711114942⟩ := move_good p295 81
 
+set_option maxRecDepth 30000 in
 private theorem p302 : Good weight ⟨81,13,148131762,827710496⟩ := move_good p296 81
 
+set_option maxRecDepth 30000 in
 private theorem p303 : Good weight ⟨81,9,4125174,308018334⟩ := join_good p293 p298
 
+set_option maxRecDepth 30000 in
 private theorem p304 : Good weight ⟨81,10,2094317,451798122⟩ := join_good p294 p299
 
+set_option maxRecDepth 30000 in
 private theorem p305 : Good weight ⟨81,11,1796974,582691339⟩ := join_good p295 p300
 
+set_option maxRecDepth 30000 in
 private theorem p306 : Good weight ⟨81,12,1664574,711114942⟩ := join_good p296 p301
 
+set_option maxRecDepth 30000 in
 private theorem p307 : Good weight ⟨81,13,1625470,827710496⟩ := join_good p297 p302
 
+set_option maxRecDepth 30000 in
 private theorem p308 : Good weight ⟨82,9,170732326,316306912⟩ := move_good p173 82
 
+set_option maxRecDepth 30000 in
 private theorem p309 : Good weight ⟨82,10,158880940,462774100⟩ := move_good p303 82
 
+set_option maxRecDepth 30000 in
 private theorem p310 : Good weight ⟨82,11,156850083,606553888⟩ := move_good p304 82
 
+set_option maxRecDepth 30000 in
 private theorem p311 : Good weight ⟨82,12,156552740,737447105⟩ := move_good p305 82
 
+set_option maxRecDepth 30000 in
 private theorem p312 : Good weight ⟨82,13,156420340,865870708⟩ := move_good p306 82
 
+set_option maxRecDepth 30000 in
 private theorem p313 : Good weight ⟨82,9,4125174,316306912⟩ := join_good p303 p308
 
+set_option maxRecDepth 30000 in
 private theorem p314 : Good weight ⟨82,10,2094317,462774100⟩ := join_good p304 p309
 
+set_option maxRecDepth 30000 in
 private theorem p315 : Good weight ⟨82,11,1796974,606553888⟩ := join_good p305 p310
 
+set_option maxRecDepth 30000 in
 private theorem p316 : Good weight ⟨82,12,1664574,737447105⟩ := join_good p306 p311
 
+set_option maxRecDepth 30000 in
 private theorem p317 : Good weight ⟨82,13,1625470,865870708⟩ := join_good p307 p312
 
+set_option maxRecDepth 30000 in
 private theorem p318 : Good weight ⟨83,9,176450185,322024771⟩ := move_good p173 83
 
+set_option maxRecDepth 30000 in
 private theorem p319 : Good weight ⟨83,10,164598799,476780537⟩ := move_good p313 83
 
+set_option maxRecDepth 30000 in
 private theorem p320 : Good weight ⟨83,11,162567942,623247725⟩ := move_good p314 83
 
+set_option maxRecDepth 30000 in
 private theorem p321 : Good weight ⟨83,12,162270599,767027513⟩ := move_good p315 83
 
+set_option maxRecDepth 30000 in
 private theorem p322 : Good weight ⟨83,13,162138199,897920730⟩ := move_good p316 83
 
+set_option maxRecDepth 30000 in
 private theorem p323 : Good weight ⟨83,9,4125174,322024771⟩ := join_good p313 p318
 
+set_option maxRecDepth 30000 in
 private theorem p324 : Good weight ⟨83,10,2094317,476780537⟩ := join_good p314 p319
 
+set_option maxRecDepth 30000 in
 private theorem p325 : Good weight ⟨83,11,1796974,623247725⟩ := join_good p315 p320
 
+set_option maxRecDepth 30000 in
 private theorem p326 : Good weight ⟨83,12,1664574,767027513⟩ := join_good p316 p321
 
+set_option maxRecDepth 30000 in
 private theorem p327 : Good weight ⟨83,13,1625470,897920730⟩ := join_good p317 p322
 
+set_option maxRecDepth 30000 in
 private theorem p328 : Good weight ⟨84,9,185322240,330896826⟩ := move_good p173 84
 
+set_option maxRecDepth 30000 in
 private theorem p329 : Good weight ⟨84,10,173470854,491370451⟩ := move_good p323 84
 
+set_option maxRecDepth 30000 in
 private theorem p330 : Good weight ⟨84,11,171439997,646126217⟩ := move_good p324 84
 
+set_option maxRecDepth 30000 in
 private theorem p331 : Good weight ⟨84,12,171142654,792593405⟩ := move_good p325 84
 
+set_option maxRecDepth 30000 in
 private theorem p332 : Good weight ⟨84,13,171010254,936373193⟩ := move_good p326 84
 
+set_option maxRecDepth 30000 in
 private theorem p333 : Good weight ⟨84,9,4125174,330896826⟩ := join_good p323 p328
 
+set_option maxRecDepth 30000 in
 private theorem p334 : Good weight ⟨84,10,2094317,491370451⟩ := join_good p324 p329
 
+set_option maxRecDepth 30000 in
 private theorem p335 : Good weight ⟨84,11,1796974,646126217⟩ := join_good p325 p330
 
+set_option maxRecDepth 30000 in
 private theorem p336 : Good weight ⟨84,12,1664574,792593405⟩ := join_good p326 p331
 
+set_option maxRecDepth 30000 in
 private theorem p337 : Good weight ⟨84,13,1625470,936373193⟩ := join_good p327 p332
 
+set_option maxRecDepth 30000 in
 private theorem p338 : Good weight ⟨85,9,197717830,343292416⟩ := move_good p173 85
 
+set_option maxRecDepth 30000 in
 private theorem p339 : Good weight ⟨85,10,185866444,512638096⟩ := move_good p333 85
 
+set_option maxRecDepth 30000 in
 private theorem p340 : Good weight ⟨85,11,183835587,673111721⟩ := move_good p334 85
 
+set_option maxRecDepth 30000 in
 private theorem p341 : Good weight ⟨85,12,183538244,827867487⟩ := move_good p335 85
 
+set_option maxRecDepth 30000 in
 private theorem p342 : Good weight ⟨85,13,183405844,974334675⟩ := move_good p336 85
 
+set_option maxRecDepth 30000 in
 private theorem p343 : Good weight ⟨85,9,4125174,343292416⟩ := join_good p333 p338
 
+set_option maxRecDepth 30000 in
 private theorem p344 : Good weight ⟨85,10,2094317,512638096⟩ := join_good p334 p339
 
+set_option maxRecDepth 30000 in
 private theorem p345 : Good weight ⟨85,11,1796974,673111721⟩ := join_good p335 p340
 
+set_option maxRecDepth 30000 in
 private theorem p346 : Good weight ⟨85,12,1664574,827867487⟩ := join_good p336 p341
 
+set_option maxRecDepth 30000 in
 private theorem p347 : Good weight ⟨85,13,1625470,974334675⟩ := join_good p337 p342
 
+set_option maxRecDepth 30000 in
 private theorem p348 : Good weight ⟨86,9,204164791,349739377⟩ := move_good p173 86
 
+set_option maxRecDepth 30000 in
 private theorem p349 : Good weight ⟨86,10,192313405,531480647⟩ := move_good p343 86
 
+set_option maxRecDepth 30000 in
 private theorem p350 : Good weight ⟨86,11,190282548,700826327⟩ := move_good p344 86
 
+set_option maxRecDepth 30000 in
 private theorem p351 : Good weight ⟨86,12,189985205,861299952⟩ := move_good p345 86
 
+set_option maxRecDepth 30000 in
 private theorem p352 : Good weight ⟨86,13,189852805,1016055718⟩ := move_good p346 86
 
+set_option maxRecDepth 30000 in
 private theorem p353 : Good weight ⟨86,9,4125174,349739377⟩ := join_good p343 p348
 
+set_option maxRecDepth 30000 in
 private theorem p354 : Good weight ⟨86,10,2094317,531480647⟩ := join_good p344 p349
 
+set_option maxRecDepth 30000 in
 private theorem p355 : Good weight ⟨86,11,1796974,700826327⟩ := join_good p345 p350
 
+set_option maxRecDepth 30000 in
 private theorem p356 : Good weight ⟨86,12,1664574,861299952⟩ := join_good p346 p351
 
+set_option maxRecDepth 30000 in
 private theorem p357 : Good weight ⟨86,13,1625470,1016055718⟩ := join_good p347 p352
 
+set_option maxRecDepth 30000 in
 private theorem p358 : Good weight ⟨87,9,207451844,353026430⟩ := move_good p173 87
 
+set_option maxRecDepth 30000 in
 private theorem p359 : Good weight ⟨87,10,195600458,541214661⟩ := move_good p353 87
 
+set_option maxRecDepth 30000 in
 private theorem p360 : Good weight ⟨87,11,193569601,722955931⟩ := move_good p354 87
 
+set_option maxRecDepth 30000 in
 private theorem p361 : Good weight ⟨87,12,193272258,892301611⟩ := move_good p355 87
 
+set_option maxRecDepth 30000 in
 private theorem p362 : Good weight ⟨87,13,193139858,1052775236⟩ := move_good p356 87
 
+set_option maxRecDepth 30000 in
 private theorem p363 : Good weight ⟨87,9,4125174,353026430⟩ := join_good p353 p358
 
+set_option maxRecDepth 30000 in
 private theorem p364 : Good weight ⟨87,10,2094317,541214661⟩ := join_good p354 p359
 
+set_option maxRecDepth 30000 in
 private theorem p365 : Good weight ⟨87,11,1796974,722955931⟩ := join_good p355 p360
 
+set_option maxRecDepth 30000 in
 private theorem p366 : Good weight ⟨87,12,1664574,892301611⟩ := join_good p356 p361
 
+set_option maxRecDepth 30000 in
 private theorem p367 : Good weight ⟨87,13,1625470,1052775236⟩ := join_good p357 p362
 
+set_option maxRecDepth 30000 in
 private theorem p368 : Good weight ⟨88,9,214154943,359729529⟩ := move_good p173 88
 
+set_option maxRecDepth 30000 in
 private theorem p369 : Good weight ⟨88,10,202303557,551204813⟩ := move_good p363 88
 
+set_option maxRecDepth 30000 in
 private theorem p370 : Good weight ⟨88,11,200272700,739393044⟩ := move_good p364 88
 
+set_option maxRecDepth 30000 in
 private theorem p371 : Good weight ⟨88,12,199975357,921134314⟩ := move_good p365 88
 
+set_option maxRecDepth 30000 in
 private theorem p372 : Good weight ⟨88,13,199842957,1090479994⟩ := move_good p366 88
 
+set_option maxRecDepth 30000 in
 private theorem p373 : Good weight ⟨88,9,4125174,359729529⟩ := join_good p363 p368
 
+set_option maxRecDepth 30000 in
 private theorem p374 : Good weight ⟨88,10,2094317,551204813⟩ := join_good p364 p369
 
+set_option maxRecDepth 30000 in
 private theorem p375 : Good weight ⟨88,11,1796974,739393044⟩ := join_good p365 p370
 
+set_option maxRecDepth 30000 in
 private theorem p376 : Good weight ⟨88,12,1664574,921134314⟩ := join_good p366 p371
 
+set_option maxRecDepth 30000 in
 private theorem p377 : Good weight ⟨88,13,1625470,1090479994⟩ := join_good p367 p372
 
+set_option maxRecDepth 30000 in
 private theorem p378 : Good weight ⟨89,9,235323112,380897698⟩ := move_good p173 89
 
+set_option maxRecDepth 30000 in
 private theorem p379 : Good weight ⟨89,10,223471726,579076081⟩ := move_good p373 89
 
+set_option maxRecDepth 30000 in
 private theorem p380 : Good weight ⟨89,11,221440869,770551365⟩ := move_good p374 89
 
+set_option maxRecDepth 30000 in
 private theorem p381 : Good weight ⟨89,12,221143526,958739596⟩ := move_good p375 89
 
+set_option maxRecDepth 30000 in
 private theorem p382 : Good weight ⟨89,13,221011126,1140480866⟩ := move_good p376 89
 
+set_option maxRecDepth 30000 in
 private theorem p383 : Good weight ⟨89,9,4125174,380897698⟩ := join_good p373 p378
 
+set_option maxRecDepth 30000 in
 private theorem p384 : Good weight ⟨89,10,2094317,579076081⟩ := join_good p374 p379
 
+set_option maxRecDepth 30000 in
 private theorem p385 : Good weight ⟨89,11,1796974,770551365⟩ := join_good p375 p380
 
+set_option maxRecDepth 30000 in
 private theorem p386 : Good weight ⟨89,12,1664574,958739596⟩ := join_good p376 p381
 
+set_option maxRecDepth 30000 in
 private theorem p387 : Good weight ⟨89,13,1625470,1140480866⟩ := join_good p377 p382
 
+set_option maxRecDepth 30000 in
 private theorem p388 : Good weight ⟨90,9,250347954,395922540⟩ := move_good p173 90
 
+set_option maxRecDepth 30000 in
 private theorem p389 : Good weight ⟨90,10,238496568,615269092⟩ := move_good p383 90
 
+set_option maxRecDepth 30000 in
 private theorem p390 : Good weight ⟨90,11,236465711,813447475⟩ := move_good p384 90
 
+set_option maxRecDepth 30000 in
 private theorem p391 : Good weight ⟨90,12,236168368,1004922759⟩ := move_good p385 90
 
+set_option maxRecDepth 30000 in
 private theorem p392 : Good weight ⟨90,13,236035968,1193110990⟩ := move_good p386 90
 
+set_option maxRecDepth 30000 in
 private theorem p393 : Good weight ⟨90,9,4125174,395922540⟩ := join_good p383 p388
 
+set_option maxRecDepth 30000 in
 private theorem p394 : Good weight ⟨90,10,2094317,615269092⟩ := join_good p384 p389
 
+set_option maxRecDepth 30000 in
 private theorem p395 : Good weight ⟨90,11,1796974,813447475⟩ := join_good p385 p390
 
+set_option maxRecDepth 30000 in
 private theorem p396 : Good weight ⟨90,12,1664574,1004922759⟩ := join_good p386 p391
 
+set_option maxRecDepth 30000 in
 private theorem p397 : Good weight ⟨90,13,1625470,1193110990⟩ := join_good p387 p392
 
+set_option maxRecDepth 30000 in
 private theorem p398 : Good weight ⟨91,9,258143429,403718015⟩ := move_good p173 91
 
+set_option maxRecDepth 30000 in
 private theorem p399 : Good weight ⟨91,10,246292043,638089409⟩ := move_good p393 91
 
+set_option maxRecDepth 30000 in
 private theorem p400 : Good weight ⟨91,11,244261186,857435961⟩ := move_good p394 91
 
+set_option maxRecDepth 30000 in
 private theorem p401 : Good weight ⟨91,12,243963843,1055614344⟩ := move_good p395 91
 
+set_option maxRecDepth 30000 in
 private theorem p402 : Good weight ⟨91,13,243831443,1247089628⟩ := move_good p396 91
 
+set_option maxRecDepth 30000 in
 private theorem p403 : Good weight ⟨91,9,4125174,403718015⟩ := join_good p393 p398
 
+set_option maxRecDepth 30000 in
 private theorem p404 : Good weight ⟨91,10,2094317,638089409⟩ := join_good p394 p399
 
+set_option maxRecDepth 30000 in
 private theorem p405 : Good weight ⟨91,11,1796974,857435961⟩ := join_good p395 p400
 
+set_option maxRecDepth 30000 in
 private theorem p406 : Good weight ⟨91,12,1664574,1055614344⟩ := join_good p396 p401
 
+set_option maxRecDepth 30000 in
 private theorem p407 : Good weight ⟨91,13,1625470,1247089628⟩ := join_good p397 p402
 
+set_option maxRecDepth 30000 in
 private theorem p408 : Good weight ⟨92,9,274316135,419890721⟩ := move_good p173 92
 
+set_option maxRecDepth 30000 in
 private theorem p409 : Good weight ⟨92,10,262464749,662057590⟩ := move_good p403 92
 
+set_option maxRecDepth 30000 in
 private theorem p410 : Good weight ⟨92,11,260433892,896428984⟩ := move_good p404 92
 
+set_option maxRecDepth 30000 in
 private theorem p411 : Good weight ⟨92,12,260136549,1115775536⟩ := move_good p405 92
 
+set_option maxRecDepth 30000 in
 private theorem p412 : Good weight ⟨92,13,260004149,1313953919⟩ := move_good p406 92
 
+set_option maxRecDepth 30000 in
 private theorem p413 : Good weight ⟨92,9,4125174,419890721⟩ := join_good p403 p408
 
+set_option maxRecDepth 30000 in
 private theorem p414 : Good weight ⟨92,10,2094317,662057590⟩ := join_good p404 p409
 
+set_option maxRecDepth 30000 in
 private theorem p415 : Good weight ⟨92,11,1796974,896428984⟩ := join_good p405 p410
 
+set_option maxRecDepth 30000 in
 private theorem p416 : Good weight ⟨92,12,1664574,1115775536⟩ := join_good p406 p411
 
+set_option maxRecDepth 30000 in
 private theorem p417 : Good weight ⟨92,13,1625470,1313953919⟩ := join_good p407 p412
 
+set_option maxRecDepth 30000 in
 private theorem p418 : Good weight ⟨93,9,282699702,428274288⟩ := move_good p173 93
 
+set_option maxRecDepth 30000 in
 private theorem p419 : Good weight ⟨93,10,270848316,686613863⟩ := move_good p413 93
 
+set_option maxRecDepth 30000 in
 private theorem p420 : Good weight ⟨93,11,268817459,928780732⟩ := move_good p414 93
 
+set_option maxRecDepth 30000 in
 private theorem p421 : Good weight ⟨93,12,268520116,1163152126⟩ := move_good p415 93
 
+set_option maxRecDepth 30000 in
 private theorem p422 : Good weight ⟨93,13,268387716,1382498678⟩ := move_good p416 93
 
+set_option maxRecDepth 30000 in
 private theorem p423 : Good weight ⟨93,9,4125174,428274288⟩ := join_good p413 p418
 
+set_option maxRecDepth 30000 in
 private theorem p424 : Good weight ⟨93,10,2094317,686613863⟩ := join_good p414 p419
 
+set_option maxRecDepth 30000 in
 private theorem p425 : Good weight ⟨93,11,1796974,928780732⟩ := join_good p415 p420
 
+set_option maxRecDepth 30000 in
 private theorem p426 : Good weight ⟨93,12,1664574,1163152126⟩ := join_good p416 p421
 
+set_option maxRecDepth 30000 in
 private theorem p427 : Good weight ⟨93,13,1625470,1382498678⟩ := join_good p417 p422
 
+set_option maxRecDepth 30000 in
 private theorem p428 : Good weight ⟨94,9,295655579,441230165⟩ := move_good p173 94
 
+set_option maxRecDepth 30000 in
 private theorem p429 : Good weight ⟨94,10,283804193,707953307⟩ := move_good p423 94
 
+set_option maxRecDepth 30000 in
 private theorem p430 : Good weight ⟨94,11,281773336,966292882⟩ := move_good p424 94
 
+set_option maxRecDepth 30000 in
 private theorem p431 : Good weight ⟨94,12,281475993,1208459751⟩ := move_good p425 94
 
+set_option maxRecDepth 30000 in
 private theorem p432 : Good weight ⟨94,13,281343593,1442831145⟩ := move_good p426 94
 
+set_option maxRecDepth 30000 in
 private theorem p433 : Good weight ⟨94,9,4125174,441230165⟩ := join_good p423 p428
 
+set_option maxRecDepth 30000 in
 private theorem p434 : Good weight ⟨94,10,2094317,707953307⟩ := join_good p424 p429
 
+set_option maxRecDepth 30000 in
 private theorem p435 : Good weight ⟨94,11,1796974,966292882⟩ := join_good p425 p430
 
+set_option maxRecDepth 30000 in
 private theorem p436 : Good weight ⟨94,12,1664574,1208459751⟩ := join_good p426 p431
 
+set_option maxRecDepth 30000 in
 private theorem p437 : Good weight ⟨94,13,1625470,1442831145⟩ := join_good p427 p432
 
+set_option maxRecDepth 30000 in
 private theorem p438 : Good weight ⟨95,9,322977462,468552048⟩ := move_good p173 95
 
+set_option maxRecDepth 30000 in
 private theorem p439 : Good weight ⟨95,10,311126076,748231067⟩ := move_good p433 95
 
+set_option maxRecDepth 30000 in
 private theorem p440 : Good weight ⟨95,11,309095219,1014954209⟩ := move_good p434 95
 
+set_option maxRecDepth 30000 in
 private theorem p441 : Good weight ⟨95,12,308797876,1273293784⟩ := move_good p435 95
 
+set_option maxRecDepth 30000 in
 private theorem p442 : Good weight ⟨95,9,4125174,468552048⟩ := join_good p433 p438
 
+set_option maxRecDepth 30000 in
 private theorem p443 : Good weight ⟨95,10,2094317,748231067⟩ := join_good p434 p439
 
+set_option maxRecDepth 30000 in
 private theorem p444 : Good weight ⟨95,11,1796974,1014954209⟩ := join_good p435 p440
 
+set_option maxRecDepth 30000 in
 private theorem p445 : Good weight ⟨95,12,1664574,1273293784⟩ := join_good p436 p441
 
+set_option maxRecDepth 30000 in
 private theorem p446 : Good weight ⟨96,9,327718701,473293287⟩ := move_good p173 96
 
+set_option maxRecDepth 30000 in
 private theorem p447 : Good weight ⟨96,10,315867315,780294189⟩ := move_good p442 96
 
+set_option maxRecDepth 30000 in
 private theorem p448 : Good weight ⟨96,11,313836458,1059973208⟩ := move_good p443 96
 
+set_option maxRecDepth 30000 in
 private theorem p449 : Good weight ⟨96,12,313539115,1326696350⟩ := move_good p444 96
 
+set_option maxRecDepth 30000 in
 private theorem p450 : Good weight ⟨96,9,4125174,473293287⟩ := join_good p442 p446
 
+set_option maxRecDepth 30000 in
 private theorem p451 : Good weight ⟨96,10,2094317,780294189⟩ := join_good p443 p447
 
+set_option maxRecDepth 30000 in
 private theorem p452 : Good weight ⟨96,11,1796974,1059973208⟩ := join_good p444 p448
 
+set_option maxRecDepth 30000 in
 private theorem p453 : Good weight ⟨96,12,1664574,1326696350⟩ := join_good p445 p449
 
+set_option maxRecDepth 30000 in
 private theorem p454 : Good weight ⟨97,9,372902259,518476845⟩ := move_good p173 97
 
+set_option maxRecDepth 30000 in
 private theorem p455 : Good weight ⟨97,10,361050873,830218986⟩ := move_good p450 97
 
+set_option maxRecDepth 30000 in
 private theorem p456 : Good weight ⟨97,11,359020016,1137219888⟩ := move_good p451 97
 
+set_option maxRecDepth 30000 in
 private theorem p457 : Good weight ⟨97,12,358722673,1416898907⟩ := move_good p452 97
 
+set_option maxRecDepth 30000 in
 private theorem p458 : Good weight ⟨97,9,4125174,518476845⟩ := join_good p450 p454
 
+set_option maxRecDepth 30000 in
 private theorem p459 : Good weight ⟨97,10,2094317,830218986⟩ := join_good p451 p455
 
+set_option maxRecDepth 30000 in
 private theorem p460 : Good weight ⟨97,11,1796974,1137219888⟩ := join_good p452 p456
 
+set_option maxRecDepth 30000 in
 private theorem p461 : Good weight ⟨97,12,1664574,1416898907⟩ := join_good p453 p457
 
+set_option maxRecDepth 30000 in
 private theorem p462 : Good weight ⟨98,9,389001667,534576253⟩ := move_good p173 98
 
+set_option maxRecDepth 30000 in
 private theorem p463 : Good weight ⟨98,10,377150281,891501952⟩ := move_good p458 98
 
+set_option maxRecDepth 30000 in
 private theorem p464 : Good weight ⟨98,11,375119424,1203244093⟩ := move_good p459 98
 
+set_option maxRecDepth 30000 in
 private theorem p465 : Good weight ⟨98,12,374822081,1510244995⟩ := move_good p460 98
 
+set_option maxRecDepth 30000 in
 private theorem p466 : Good weight ⟨98,9,4125174,534576253⟩ := join_good p458 p462
 
+set_option maxRecDepth 30000 in
 private theorem p467 : Good weight ⟨98,10,2094317,891501952⟩ := join_good p459 p463
 
+set_option maxRecDepth 30000 in
 private theorem p468 : Good weight ⟨98,11,1796974,1203244093⟩ := join_good p460 p464
 
+set_option maxRecDepth 30000 in
 private theorem p469 : Good weight ⟨98,12,1664574,1510244995⟩ := join_good p461 p465
 
+set_option maxRecDepth 30000 in
 private theorem p470 : Good weight ⟨99,9,417036735,562611321⟩ := move_good p173 99
 
+set_option maxRecDepth 30000 in
 private theorem p471 : Good weight ⟨99,10,405185349,935636428⟩ := move_good p466 99
 
+set_option maxRecDepth 30000 in
 private theorem p472 : Good weight ⟨99,11,403154492,1292562127⟩ := move_good p467 99
 
+set_option maxRecDepth 30000 in
 private theorem p473 : Good weight ⟨99,9,4125174,562611321⟩ := join_good p466 p470
 
+set_option maxRecDepth 30000 in
 private theorem p474 : Good weight ⟨99,10,2094317,935636428⟩ := join_good p467 p471
 
+set_option maxRecDepth 30000 in
 private theorem p475 : Good weight ⟨99,11,1796974,1292562127⟩ := join_good p468 p472
 
+set_option maxRecDepth 30000 in
 private theorem p476 : Good weight ⟨100,9,434598839,580173425⟩ := move_good p173 100
 
+set_option maxRecDepth 30000 in
 private theorem p477 : Good weight ⟨100,10,422747453,981233600⟩ := move_good p473 100
 
+set_option maxRecDepth 30000 in
 private theorem p478 : Good weight ⟨100,11,420716596,1354258707⟩ := move_good p474 100
 
+set_option maxRecDepth 30000 in
 private theorem p479 : Good weight ⟨100,9,4125174,580173425⟩ := join_good p473 p476
 
+set_option maxRecDepth 30000 in
 private theorem p480 : Good weight ⟨100,10,2094317,981233600⟩ := join_good p474 p477
 
+set_option maxRecDepth 30000 in
 private theorem p481 : Good weight ⟨100,11,1796974,1354258707⟩ := join_good p475 p478
 
+set_option maxRecDepth 30000 in
 private theorem p482 : Good weight ⟨101,9,452731498,598306084⟩ := move_good p173 101
 
+set_option maxRecDepth 30000 in
 private theorem p483 : Good weight ⟨101,10,440880112,1016928363⟩ := move_good p479 101
 
+set_option maxRecDepth 30000 in
 private theorem p484 : Good weight ⟨101,11,438849255,1417988538⟩ := move_good p480 101
 
+set_option maxRecDepth 30000 in
 private theorem p485 : Good weight ⟨101,9,4125174,598306084⟩ := join_good p479 p482
 
+set_option maxRecDepth 30000 in
 private theorem p486 : Good weight ⟨101,10,2094317,1016928363⟩ := join_good p480 p483
 
+set_option maxRecDepth 30000 in
 private theorem p487 : Good weight ⟨101,11,1796974,1417988538⟩ := join_good p481 p484
 
+set_option maxRecDepth 30000 in
 private theorem p488 : Good weight ⟨102,9,458904617,604479203⟩ := move_good p173 102
 
+set_option maxRecDepth 30000 in
 private theorem p489 : Good weight ⟨102,10,447053231,1041234141⟩ := move_good p485 102
 
+set_option maxRecDepth 30000 in
 private theorem p490 : Good weight ⟨102,9,4125174,604479203⟩ := join_good p485 p488
 
+set_option maxRecDepth 30000 in
 private theorem p491 : Good weight ⟨102,10,2094317,1041234141⟩ := join_good p486 p489
 
+set_option maxRecDepth 30000 in
 private theorem p492 : Good weight ⟨103,9,477817056,623391642⟩ := move_good p173 103
 
+set_option maxRecDepth 30000 in
 private theorem p493 : Good weight ⟨103,10,465965670,1066319699⟩ := move_good p490 103
 
+set_option maxRecDepth 30000 in
 private theorem p494 : Good weight ⟨103,9,4125174,623391642⟩ := join_good p490 p492
 
+set_option maxRecDepth 30000 in
 private theorem p495 : Good weight ⟨103,10,2094317,1066319699⟩ := join_good p491 p493
 
+set_option maxRecDepth 30000 in
 private theorem p496 : Good weight ⟨104,9,510675709,656250295⟩ := move_good p173 104
 
+set_option maxRecDepth 30000 in
 private theorem p497 : Good weight ⟨104,10,498824323,1118090791⟩ := move_good p494 104
 
+set_option maxRecDepth 30000 in
 private theorem p498 : Good weight ⟨104,9,4125174,656250295⟩ := join_good p494 p496
 
+set_option maxRecDepth 30000 in
 private theorem p499 : Good weight ⟨104,10,2094317,1118090791⟩ := join_good p495 p497
 
+set_option maxRecDepth 30000 in
 private theorem p500 : Good weight ⟨105,9,531214140,676788726⟩ := move_good p173 105
 
+set_option maxRecDepth 30000 in
 private theorem p501 : Good weight ⟨105,10,519362754,1171487875⟩ := move_good p498 105
 
+set_option maxRecDepth 30000 in
 private theorem p502 : Good weight ⟨105,9,4125174,676788726⟩ := join_good p498 p500
 
+set_option maxRecDepth 30000 in
 private theorem p503 : Good weight ⟨105,10,2094317,1171487875⟩ := join_good p499 p501
 
+set_option maxRecDepth 30000 in
 private theorem p504 : Good weight ⟨106,9,552385550,697960136⟩ := move_good p173 106
 
+set_option maxRecDepth 30000 in
 private theorem p505 : Good weight ⟨106,10,540534164,1213197716⟩ := move_good p502 106
 
+set_option maxRecDepth 30000 in
 private theorem p506 : Good weight ⟨106,9,4125174,697960136⟩ := join_good p502 p504
 
+set_option maxRecDepth 30000 in
 private theorem p507 : Good weight ⟨106,10,2094317,1213197716⟩ := join_good p503 p505
 
+set_option maxRecDepth 30000 in
 private theorem p508 : Good weight ⟨107,9,559585570,705160156⟩ := move_good p173 107
 
+set_option maxRecDepth 30000 in
 private theorem p509 : Good weight ⟨107,10,547734184,1241569146⟩ := move_good p506 107
 
+set_option maxRecDepth 30000 in
 private theorem p510 : Good weight ⟨107,9,4125174,705160156⟩ := join_good p506 p508
 
+set_option maxRecDepth 30000 in
 private theorem p511 : Good weight ⟨107,10,2094317,1241569146⟩ := join_good p507 p509
 
+set_option maxRecDepth 30000 in
 private theorem p512 : Good weight ⟨108,9,581621000,727195586⟩ := move_good p173 108
 
+set_option maxRecDepth 30000 in
 private theorem p513 : Good weight ⟨108,10,569769614,1270804596⟩ := move_good p510 108
 
+set_option maxRecDepth 30000 in
 private theorem p514 : Good weight ⟨108,9,4125174,727195586⟩ := join_good p510 p512
 
+set_option maxRecDepth 30000 in
 private theorem p515 : Good weight ⟨108,10,2094317,1270804596⟩ := join_good p511 p513
 
+set_option maxRecDepth 30000 in
 private theorem p516 : Good weight ⟨109,9,604319649,749894235⟩ := move_good p173 109
 
+set_option maxRecDepth 30000 in
 private theorem p517 : Good weight ⟨109,10,592468263,1315538675⟩ := move_good p514 109
 
+set_option maxRecDepth 30000 in
 private theorem p518 : Good weight ⟨109,9,4125174,749894235⟩ := join_good p514 p516
 
+set_option maxRecDepth 30000 in
 private theorem p519 : Good weight ⟨109,10,2094317,1315538675⟩ := join_good p515 p517
 
+set_option maxRecDepth 30000 in
 private theorem p520 : Good weight ⟨110,9,619827038,765401624⟩ := move_good p173 110
 
+set_option maxRecDepth 30000 in
 private theorem p521 : Good weight ⟨110,10,607975652,1353744713⟩ := move_good p518 110
 
+set_option maxRecDepth 30000 in
 private theorem p522 : Good weight ⟨110,9,4125174,765401624⟩ := join_good p518 p520
 
+set_option maxRecDepth 30000 in
 private theorem p523 : Good weight ⟨110,10,2094317,1353744713⟩ := join_good p519 p521
 
+set_option maxRecDepth 30000 in
 private theorem p524 : Good weight ⟨111,9,627694693,773269279⟩ := move_good p173 111
 
+set_option maxRecDepth 30000 in
 private theorem p525 : Good weight ⟨111,10,615843307,1377119757⟩ := move_good p522 111
 
+set_option maxRecDepth 30000 in
 private theorem p526 : Good weight ⟨111,9,4125174,773269279⟩ := join_good p522 p524
 
+set_option maxRecDepth 30000 in
 private theorem p527 : Good weight ⟨111,10,2094317,1377119757⟩ := join_good p523 p525
 
+set_option maxRecDepth 30000 in
 private theorem p528 : Good weight ⟨112,9,676527318,822101904⟩ := move_good p173 112
 
+set_option maxRecDepth 30000 in
 private theorem p529 : Good weight ⟨112,10,664675932,1433820037⟩ := move_good p526 112
 
+set_option maxRecDepth 30000 in
 private theorem p530 : Good weight ⟨112,9,4125174,822101904⟩ := join_good p526 p528
 
+set_option maxRecDepth 30000 in
 private theorem p531 : Good weight ⟨112,10,2094317,1433820037⟩ := join_good p527 p529
 
+set_option maxRecDepth 30000 in
 private theorem p532 : Good weight ⟨113,9,719406544,864981130⟩ := move_good p173 113
 
+set_option maxRecDepth 30000 in
 private theorem p533 : Good weight ⟨113,9,4125174,864981130⟩ := join_good p530 p532
 
+set_option maxRecDepth 30000 in
 private theorem p534 : Good weight ⟨114,9,728226875,873801461⟩ := move_good p173 114
 
+set_option maxRecDepth 30000 in
 private theorem p535 : Good weight ⟨114,9,4125174,873801461⟩ := join_good p533 p534
 
+set_option maxRecDepth 30000 in
 private theorem p536 : Good weight ⟨115,9,746116122,891690708⟩ := move_good p173 115
 
+set_option maxRecDepth 30000 in
 private theorem p537 : Good weight ⟨115,9,4125174,891690708⟩ := join_good p535 p536
 
+set_option maxRecDepth 30000 in
 private theorem p538 : Good weight ⟨116,9,773579207,919153793⟩ := move_good p173 116
 
+set_option maxRecDepth 30000 in
 private theorem p539 : Good weight ⟨116,9,4125174,919153793⟩ := join_good p537 p538
 
+set_option maxRecDepth 30000 in
 private theorem p540 : Good weight ⟨117,9,801809839,947384425⟩ := move_good p173 117
 
+set_option maxRecDepth 30000 in
 private theorem p541 : Good weight ⟨117,9,4125174,947384425⟩ := join_good p539 p540
 
+set_option maxRecDepth 30000 in
 private theorem p542 : Good weight ⟨118,9,811393061,956967647⟩ := move_good p173 118
 
+set_option maxRecDepth 30000 in
 private theorem p543 : Good weight ⟨118,9,4125174,956967647⟩ := join_good p541 p542
 
+set_option maxRecDepth 30000 in
 private theorem p544 : Good weight ⟨119,9,870746056,1016320642⟩ := move_good p173 119
 
+set_option maxRecDepth 30000 in
 private theorem p545 : Good weight ⟨119,9,4125174,1016320642⟩ := join_good p543 p544
 
+set_option maxRecDepth 30000 in
 private theorem p546 : Good weight ⟨120,9,891249361,1036823947⟩ := move_good p173 120
 
+set_option maxRecDepth 30000 in
 private theorem p547 : Good weight ⟨120,9,4125174,1036823947⟩ := join_good p545 p546
 
+set_option maxRecDepth 30000 in
 private theorem p548 : Good weight ⟨121,9,922693173,1068267759⟩ := move_good p173 121
 
+set_option maxRecDepth 30000 in
 private theorem p549 : Good weight ⟨121,9,4125174,1068267759⟩ := join_good p547 p548
 
+set_option maxRecDepth 30000 in
 private theorem p550 : Good weight ⟨122,9,965926999,1111501585⟩ := move_good p173 122
 
+set_option maxRecDepth 30000 in
 private theorem p551 : Good weight ⟨122,9,4125174,1111501585⟩ := join_good p549 p550
 
+set_option maxRecDepth 30000 in
 private theorem p552 : Good weight ⟨123,9,1022122155,1167696741⟩ := move_good p173 123
 
+set_option maxRecDepth 30000 in
 private theorem p553 : Good weight ⟨123,9,4125174,1167696741⟩ := join_good p551 p552
 
+set_option maxRecDepth 30000 in
 private theorem p554 : Good weight ⟨124,9,1068844009,1214418595⟩ := move_good p173 124
 
+set_option maxRecDepth 30000 in
 private theorem p555 : Good weight ⟨124,9,4125174,1214418595⟩ := join_good p553 p554
 
+set_option maxRecDepth 30000 in
 private theorem p556 : Good weight ⟨125,9,1129512708,1275087294⟩ := move_good p173 125
 
+set_option maxRecDepth 30000 in
 private theorem p557 : Good weight ⟨125,9,4125174,1275087294⟩ := join_good p555 p556
 
+set_option maxRecDepth 30000 in
 private theorem p558 : Good weight ⟨126,9,1179905326,1325479912⟩ := move_good p173 126
 
+set_option maxRecDepth 30000 in
 private theorem p559 : Good weight ⟨126,9,4125174,1325479912⟩ := join_good p557 p558
 
+set_option maxRecDepth 30000 in
 private theorem p560 : Good weight ⟨127,9,1218807683,1364382269⟩ := move_good p173 127
 
+set_option maxRecDepth 30000 in
 private theorem p561 : Good weight ⟨127,9,4125174,1364382269⟩ := join_good p559 p560
 
+set_option maxRecDepth 30000 in
 private theorem p562 : Good weight ⟨128,9,1258677171,1404251757⟩ := move_good p173 128
 
+set_option maxRecDepth 30000 in
 private theorem p563 : Good weight ⟨128,9,4125174,1404251757⟩ := join_good p561 p562
 
+set_option maxRecDepth 30000 in
 private theorem p564 : Good weight ⟨129,9,1285801970,1431376556⟩ := move_good p173 129
 
+set_option maxRecDepth 30000 in
 private theorem p565 : Good weight ⟨129,9,4125174,1431376556⟩ := join_good p563 p564
 
 private theorem primeSums {n k q : ℕ} (hn : n≤140) (found : Reach weight (range n) k q) :
@@ -3351,6 +3917,7 @@ private theorem primeSums {n k q : ℕ} (hn : n≤140) (found : Reach weight (ra
       _ = _ := by rw [Finset.sum_add_distrib, ←Finset.mul_sum, sm]; simp [card]
 
 
+set_option maxRecDepth 30000 in
 theorem coverage : OMA.R_oeis_a121571_R1_H3_R1_H1_R1_H1_R1.H1 := by
   intro k q first last lower upper
   interval_cases k

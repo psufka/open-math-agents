@@ -68,6 +68,57 @@ def output_tail(stream):
     return stream.read().decode("utf-8", errors="replace")
 
 
+def report_compiler_errors(trace, item, head):
+    trace.seek(0)
+    errors = {}
+    current = None
+    in_compiler_output = False
+    location = re.compile(r"OMASubmission_\d+\.lean:(\d+):(\d+): (error(?:\([^)]*\))?:.*)")
+    for raw in trace:
+        text = raw.decode("utf-8", "replace").rstrip()
+        if text.startswith("+ LOG="):
+            in_compiler_output = True
+            text = text[6:].lstrip("'")
+        elif text.startswith("+"):
+            in_compiler_output = False
+            current = None
+        if not in_compiler_output:
+            continue
+        match = location.search(text)
+        if match:
+            key = (int(match[1]),int(match[2]),match[3][:900])
+            if key not in errors:
+                errors[key] = []
+                current = errors[key]
+            else:
+                current = None
+        elif current is not None:
+            if len(current) >= 9 or text.startswith("+") or re.search(r"OMASubmission_\d+\.lean:\d+:\d+:",text):
+                current = None
+            else:
+                current.append(text[:450])
+    for (line,column,message),context in errors.items():
+        detail = {"file":item["file"],"sha256":item["sha256"],"head":head,
+                  "line":line,"column":column,"message":message,"context":context}
+        print("NOE_LEAN_ERROR "+json.dumps(detail,separators=(",",":")),flush=True)
+
+
+def run_checker(item, head, verdict_path, shell_log):
+    cmd = ["tools/check.sh",item["file"],str(verdict_path)]
+    if os.environ.get("NOE_LEAN_DIAGNOSTICS") != "1":
+        return subprocess.run(cmd,stdout=shell_log,stderr=subprocess.STDOUT,check=False)
+    # Keep the same checker and exit code. Bash's separate trace contains the
+    # compiler output before check.sh shortens the diagnostic in verdict.json.
+    with tempfile.TemporaryFile() as trace:
+        fd = trace.fileno()
+        env = dict(os.environ,BASH_XTRACEFD=str(fd))
+        result = subprocess.run(["bash","-x",*cmd],stdout=shell_log,stderr=trace,
+                                env=env,pass_fds=(fd,),check=False)
+        if result.returncode:
+            report_compiler_errors(trace,item,head)
+        return result
+
+
 def check_entry(item, head):
     start = time.monotonic()
     item = item if isinstance(item, dict) else {}
@@ -78,10 +129,7 @@ def check_entry(item, head):
         with tempfile.TemporaryDirectory(prefix="noe-check-") as tmp:
             verdict_path = Path(tmp) / "verdict.json"
             with tempfile.TemporaryFile() as shell_log:
-                process = subprocess.run(
-                    ["tools/check.sh", item["file"], str(verdict_path)],
-                    stdout=shell_log, stderr=subprocess.STDOUT, check=False,
-                )
+                process = run_checker(item, head, verdict_path, shell_log)
                 result["returncode"] = process.returncode
                 result["log"] = output_tail(shell_log)
             try:
