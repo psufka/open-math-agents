@@ -13,58 +13,115 @@ def H3 : Prop := ((range 125829120).filter (fun q => 83886080≤q ∧ (2≤q ∧
 def H4 : Prop := ((range 156659319).filter (fun q => 125829120≤q ∧ (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67))).card=10291
 
 section Proof
-private theorem cut (F : ℕ → Prop) (a b : ℕ) (ab : a≤b) :
-    ((range b).filter F).card = ((range a).filter F).card +
-      ((range b).filter (fun q => a≤q ∧ F q)).card := by
-  classical
-  let lo := (range a).filter F
-  let hi := (range b).filter (fun q => a≤q ∧ F q)
-  have joined : lo ∪ hi = (range b).filter F := by
+private theorem union_card (A B C D T : Finset ℕ) (F : ℕ → Prop)
+    (a b c d : ℕ) (ab : a≤b) (bc : b≤c) (cd : c≤d)
+    (ma : ∀ q, q∈A ↔ q<a ∧ F q)
+    (mb : ∀ q, q∈B ↔ a≤q ∧ q<b ∧ F q)
+    (mc : ∀ q, q∈C ↔ b≤q ∧ q<c ∧ F q)
+    (md : ∀ q, q∈D ↔ c≤q ∧ q<d ∧ F q)
+    (mt : ∀ q, q∈T ↔ q<d ∧ F q) :
+    T.card = A.card+B.card+C.card+D.card := by
+  have mAB (q : ℕ) : q∈A ∪ B ↔ q<b ∧ F q := by
+    simp only [mem_union,ma q,mb q]
+    by_cases h : F q
+    · simp only [h,and_true]
+      omega
+    · simp [h]
+  have mABC (q : ℕ) : q∈(A ∪ B) ∪ C ↔ q<c ∧ F q := by
+    simp only [mem_union,ma q,mb q,mc q]
+    by_cases h : F q
+    · simp only [h,and_true]
+      omega
+    · simp [h]
+  have all : T = ((A ∪ B) ∪ C) ∪ D := by
     apply Finset.ext
     intro q
-    simp only [lo,hi,mem_union,mem_filter,mem_range]
-    by_cases active : F q
-    · simp only [active,and_true]
+    rw [mem_union,mABC,md,mt]
+    by_cases h : F q
+    · simp only [h,and_true]
       omega
-    · simp [active]
-  have sep : Disjoint lo hi := by
-    apply disjoint_left.mpr
-    intro q hl hh
-    have lhs := mem_range.mp (mem_filter.mp hl).1
-    have rhs := (mem_filter.mp hh).2.1
-    omega
-  exact (congrArg card joined).symm.trans (card_union_of_disjoint sep)
+    · simp [h]
+  have dAB : Disjoint A B := disjoint_left.mpr (by
+    intro q h k
+    have lo := ((ma q).mp h).1
+    have hi := ((mb q).mp k).1
+    omega)
+  have dABC : Disjoint (A ∪ B) C := disjoint_left.mpr (by
+    intro q h k
+    have lo := ((mAB q).mp h).1
+    have hi := ((mc q).mp k).1
+    omega)
+  have dABCD : Disjoint ((A ∪ B) ∪ C) D := disjoint_left.mpr (by
+    intro q h k
+    have lo := ((mABC q).mp h).1
+    have hi := ((md q).mp k).1
+    omega)
+  rw [all,card_union_of_disjoint dABCD,card_union_of_disjoint dABC,card_union_of_disjoint dAB]
 
-private theorem combine (F : ℕ → Prop)
-    (a : ((range 41943040).filter (fun q => 0≤q ∧ F q)).card=32059)
-    (b : ((range 83886080).filter (fun q => 41943040≤q ∧ F q)).card=17121)
-    (c : ((range 125829120).filter (fun q => 83886080≤q ∧ F q)).card=14687)
-    (d : ((range 156659319).filter (fun q => 125829120≤q ∧ F q)).card=10291) :
-    ((range 156659319).filter F).card=74158 := by
-  simp only [Nat.zero_le,true_and] at a
-  have t1 := cut F 41943040 83886080 (by decide)
-  have t2 := cut F 83886080 125829120 (by decide)
-  have t3 := cut F 125829120 156659319 (by decide)
-  rw [a,b] at t1
-  rw [t1,c] at t2
-  rw [t2,d] at t3
-  exact t3
+private theorem combine_filters (P Q R S G F : ℕ → Prop)
+    (dP : DecidablePred P) (dQ : DecidablePred Q) (dR : DecidablePred R)
+    (dS : DecidablePred S) (dG : DecidablePred G)
+    (a b c d n U V W X answer : ℕ) (ab : a≤b) (bc : b≤c) (cd : c≤d)
+    (mp : ∀ q, P q ↔ 0≤q ∧ F q)
+    (mq : ∀ q, Q q ↔ a≤q ∧ F q)
+    (mr : ∀ q, R q ↔ b≤q ∧ F q)
+    (ms : ∀ q, S q ↔ c≤q ∧ F q)
+    (mg : ∀ q, (q<n ∧ G q) ↔ q<d ∧ F q)
+    (pu : (@Finset.filter ℕ P dP (range a)).card=U)
+    (qv : (@Finset.filter ℕ Q dQ (range b)).card=V)
+    (rw' : (@Finset.filter ℕ R dR (range c)).card=W)
+    (sx : (@Finset.filter ℕ S dS (range d)).card=X)
+    (total : U+V+W+X=answer) :
+    (@Finset.filter ℕ G dG (range n)).card=answer := by
+  let A := @Finset.filter ℕ P dP (range a)
+  let B := @Finset.filter ℕ Q dQ (range b)
+  let C := @Finset.filter ℕ R dR (range c)
+  let D := @Finset.filter ℕ S dS (range d)
+  let T := @Finset.filter ℕ G dG (range n)
+  have ma (q : ℕ) : q∈A ↔ q<a ∧ F q := by
+    simp only [A,mem_filter,mem_range,mp q,Nat.zero_le,true_and]
+  have mb (q : ℕ) : q∈B ↔ a≤q ∧ q<b ∧ F q := by
+    simp only [B,mem_filter,mem_range,mq q]
+    tauto
+  have mc (q : ℕ) : q∈C ↔ b≤q ∧ q<c ∧ F q := by
+    simp only [C,mem_filter,mem_range,mr q]
+    tauto
+  have md (q : ℕ) : q∈D ↔ c≤q ∧ q<d ∧ F q := by
+    simp only [D,mem_filter,mem_range,ms q]
+    tauto
+  have mt (q : ℕ) : q∈T ↔ q<d ∧ F q := by
+    simpa only [T,mem_filter,mem_range] using mg q
+  have together := union_card A B C D T F a b c d ab bc cd ma mb mc md mt
+  have aCard : A.card=U := pu
+  have bCard : B.card=V := qv
+  have cCard : C.card=W := rw'
+  have dCard : D.card=X := sx
+  rw [aCard,bCard,cCard,dCard] at together
+  exact together.trans total
 
-private theorem restrict (F : ℕ → Prop) (a b : ℕ) (bounds : a≤b) :
-    ((range b).filter (fun q => q<a ∧ F q)).card = ((range a).filter F).card := by
-  classical
-  apply congrArg Finset.card
-  apply Finset.ext
-  intro q
-  simp only [mem_filter,mem_range]
-  constructor
-  · exact fun x => ⟨x.2.1,x.2.2⟩
-  · exact fun x => ⟨lt_of_lt_of_le x.1 bounds,x.1,x.2⟩
+private theorem restrict_target (F : ℕ → Prop) (q d n : ℕ) (bound : d≤n) :
+    (q<n ∧ (q<d ∧ F q)) ↔ q<d ∧ F q :=
+  ⟨fun h => h.2, fun h => ⟨lt_of_lt_of_le h.1 bound,h⟩⟩
 
+
+set_option maxRecDepth 4000 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1.H3 := by
-  intro a b c d
-  let F (q : ℕ) := (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)
-  exact (restrict F 156659319 260055827 (by decide)).trans (combine F a b c d)
-
+  intro u v w x
+  unfold H1 at u
+  unfold H2 at v
+  unfold H3 at w
+  unfold H4 at x
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1.H3
+  exact combine_filters
+    (fun q => 0≤q ∧ (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67))
+    (fun q => 41943040≤q ∧ (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67))
+    (fun q => 83886080≤q ∧ (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67))
+    (fun q => 125829120≤q ∧ (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67))
+    (fun q => q<156659319 ∧ (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67))
+    (fun q => (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67))
+    _ _ _ _ _ 41943040 83886080 125829120 156659319 260055827 32059 17121 14687 10291 74158
+    (by decide) (by decide) (by decide)
+    (fun _ => Iff.rfl) (fun _ => Iff.rfl) (fun _ => Iff.rfl) (fun _ => Iff.rfl)
+    (fun q => restrict_target (fun q => (2≤q ∧ ∃ s ⊆ ((range 764).filter (fun p => 7≤p ∧ p.Prime)), s.card=3 ∧ (∑ p ∈ s,p^4/240)=q-2) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)) q 156659319 260055827 (by decide)) u v w x (by decide)
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1
