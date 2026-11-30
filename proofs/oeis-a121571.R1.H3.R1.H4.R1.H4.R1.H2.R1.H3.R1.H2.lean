@@ -4006,7 +4006,7 @@ private theorem class71 (q : ℕ) (inside : q<292303210) :
   rw [rep_iff bound]
   constructor
   · rintro ⟨e,he,k,hk,t,ht,eq,hit⟩
-    simp only [offsets,Finset.mem_insert,Finset.mem_singleton] at he
+    simp only [FourthRep.offsets,Finset.mem_insert,Finset.mem_singleton] at he
     have shape : (k=55 ∧ t=q) ∨ (69≤k ∧ t≤q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
     rcases shape with ⟨size,index⟩ | ⟨size,below⟩
@@ -4020,7 +4020,8 @@ set_option maxRecDepth 30000 in
 set_option maxHeartbeats 4000000 in
 private theorem high_bit (q : ℕ) (inside : q<292303210) :
     (expanded highWindow).testBit q=true ↔ FourthRep.Reach 55 q := by
-  rw [highWindow, HighBank.final_eq, unpack_pack,
+  change (expanded (merged (unpack HighBank.final) [(55,0)])).testBit q=true ↔ FourthRep.Reach 55 q
+  rw [HighBank.final_eq, unpack_pack,
     run_merged 55 75 292303210 q _ [(55,0)] inside (by decide) (by
       intro k z h
       have e := List.mem_singleton.mp h

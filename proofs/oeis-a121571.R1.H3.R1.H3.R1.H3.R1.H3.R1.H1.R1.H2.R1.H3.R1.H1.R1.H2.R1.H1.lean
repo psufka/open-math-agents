@@ -1,0 +1,1407 @@
+import OMAReductions.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H1_R1_H2_R1
+import Mathlib
+import Mathlib.Tactic.Eval
+
+namespace FourthQuotientCount
+open Finset
+def Reach (w : ℕ → ℕ) (P : Finset ℕ) (k q : ℕ) : Prop :=
+  ∃ s ⊆ P, s.card=k ∧ (∑ i ∈ s, w i)=q
+
+theorem reach_step {w : ℕ → ℕ} {P : Finset ℕ} {p k q : ℕ} (fresh : p ∉ P) :
+    Reach w (insert p P) (k+1) q ↔ Reach w P (k+1) q ∨ (w p ≤ q ∧ Reach w P k (q-w p)) := by
+  constructor
+  · rintro ⟨s,hs,hk,hw⟩
+    by_cases hp : p ∈ s
+    · right
+      have wt := Finset.add_sum_erase s w hp
+      constructor
+      · omega
+      · refine ⟨s.erase p, ?_, ?_, ?_⟩
+        · intro i hi
+          obtain ⟨ne,mem⟩ := Finset.mem_erase.mp hi
+          exact (Finset.mem_insert.mp (hs mem)).resolve_left ne
+        · rw [Finset.card_erase_of_mem hp,hk]; omega
+        · omega
+    · left
+      refine ⟨s, ?_, hk, hw⟩
+      intro i hi
+      rcases Finset.mem_insert.mp (hs hi) with eq | mem
+      · exact (hp (eq ▸ hi)).elim
+      · exact mem
+  · rintro (⟨s,hs,hk,hw⟩ | ⟨le,s,hs,hk,hw⟩)
+    · exact ⟨s, hs.trans (Finset.subset_insert _ _), hk, hw⟩
+    · have no : p ∉ s := fun h => fresh (hs h)
+      refine ⟨insert p s, Finset.insert_subset_insert p hs, ?_, ?_⟩
+      · rw [Finset.card_insert_of_notMem no,hk]
+      · rw [Finset.sum_insert no,hw]; omega
+
+theorem empty_card {w : ℕ → ℕ} {P : Finset ℕ} {q : ℕ} : Reach w P 0 q ↔ q=0 := by
+  constructor
+  · rintro ⟨s,_,hk,hw⟩
+    have hz : s=∅ := Finset.card_eq_zero.mp hk
+    simpa [hz] using hw.symm
+  · rintro rfl
+    exact ⟨∅, by simp, by simp, by simp⟩
+
+end FourthQuotientCount
+
+namespace FourthQuotientCount
+def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
+end FourthQuotientCount
+namespace FourthPaged
+def denseCell (w : ℕ) (old : List ℕ) : ℕ → ℕ
+  | 0 => FourthQuotientCount.lookup old 0
+  | k+1 => FourthQuotientCount.lookup old (k+1) ||| (FourthQuotientCount.lookup old k <<< w)
+
+def denseUp (C w : ℕ) (old : List ℕ) := (List.range (C+1)).map (denseCell w old)
+
+def dense (C : ℕ) : List ℕ → List ℕ
+  | [] => [1]
+  | w::ws => denseUp C w (dense C ws)
+
+end FourthPaged
+namespace FourthPaged
+universe u
+def forceNat {β : Type u} (x : Nat) (cont : Nat → β) : β :=
+  match x with | 0 => cont 0 | n+1 => cont (n+1)
+
+@[simp] theorem forceNat_eq {β : Type u} (x : ℕ) (cont : ℕ → β) : forceNat x cont = cont x := by
+  cases x <;> rfl
+
+
+def strictSum (f : Nat → Nat) : List Nat → Nat → Nat
+  | [], acc => acc
+  | x::xs, acc => forceNat (acc+f x) (fun value => strictSum f xs value)
+
+theorem strictSum_eq (f : ℕ → ℕ) (xs : List ℕ) (acc : ℕ) :
+    strictSum f xs acc = acc+(xs.map f).sum := by
+  induction xs generalizing acc with
+  | nil => simp [strictSum]
+  | cons x xs ih => simp [strictSum,ih,Nat.add_assoc]
+
+
+
+end FourthPaged
+namespace FourthNative
+def sumN (n : Nat) (f : Nat → Nat) : Nat := ((List.range n).map f).sum
+
+def countBits (n x : Nat) : Nat :=
+  let m := ((1 <<< (32*n))-1)/4294967295
+  sumN 32 (fun i => ((x >>> i) &&& m) % 4294967295)
+
+def missing (v l : Nat) := (v % (1 <<< l)) ^^^ ((1 <<< l)-1)
+
+end FourthNative
+namespace FourthWindow
+structure Window where
+  offset : Nat
+  bits : Nat
+
+def empty : Window := ⟨0,0⟩
+def expanded (x : Window) := x.bits <<< x.offset
+
+def trim (x n : Nat) : Nat := if x >>> n = 0 then x else x % (1 <<< n)
+
+def crop (x : Window) (hi : Nat) : Window := ⟨x.offset, trim x.bits (hi-x.offset)⟩
+
+def shift (x : Window) (w : Nat) : Window := ⟨x.offset+w,x.bits⟩
+
+def union (x y : Window) : Window :=
+  if x.bits=0 then y else if y.bits=0 then x else
+  let lo := min x.offset y.offset
+  ⟨lo,(x.bits <<< (x.offset-lo)) ||| (y.bits <<< (y.offset-lo))⟩
+
+def row (xs : List Window) (k : Nat) := xs[k]?.getD empty
+def limit (xs : List Nat) (k : Nat) := xs[k]?.getD 0
+
+def missingCount (w : Window) (n : Nat) :=
+  let l := n-w.offset
+  min n w.offset + FourthNative.countBits ((l+31)/32) (FourthNative.missing w.bits l)
+
+def forceWindows {β : Type} : List Window → List Window → (List Window → β) → β
+  | [], acc, cont => cont acc.reverse
+  | x::xs, acc, cont => FourthPaged.forceNat x.offset (fun lo => FourthPaged.forceNat x.bits
+      (fun bits => forceWindows xs (⟨lo,bits⟩::acc) cont))
+
+@[simp] theorem expand_empty : expanded empty = 0 := rfl
+@[simp] theorem expand_shift (x : Window) (w : ℕ) : expanded (shift x w) = expanded x <<< w := by
+  simp [expanded,shift,Nat.shiftLeft_add]
+
+@[simp] theorem expand_union (x y : Window) : expanded (union x y) = expanded x ||| expanded y := by
+  by_cases zeroX : x.bits=0
+  · simp [union,zeroX,expanded]
+  by_cases zeroY : y.bits=0
+  · simp [union,zeroX,zeroY,expanded]
+  simp only [union,zeroX,zeroY,if_false,expanded,Nat.shiftLeft_or_distrib,← Nat.shiftLeft_add]
+  have a : x.offset - min x.offset y.offset + min x.offset y.offset = x.offset := Nat.sub_add_cancel (min_le_left ..)
+  have b : y.offset - min x.offset y.offset + min x.offset y.offset = y.offset := Nat.sub_add_cancel (min_le_right ..)
+  rw [a,b]
+
+theorem trim_bit (x n q : ℕ) (h : q < n) : (trim x n).testBit q = x.testBit q := by
+  unfold trim
+  split
+  · rfl
+  · simp [Nat.one_shiftLeft,Nat.testBit_mod_two_pow,h]
+
+theorem forceWindows_eq {β : Type} (xs acc : List Window) (cont : List Window → β) :
+    forceWindows xs acc cont = cont (acc.reverse++xs) := by
+  induction xs generalizing acc with
+  | nil => simp [forceWindows]
+  | cons x xs ih => simp [forceWindows,ih,List.append_assoc]
+
+end FourthWindow
+namespace FourthPop
+
+def recMask : ℕ → ℕ
+  | 0 => 0
+  | n+1 => 4294967296 * recMask n + 1
+
+def digitCount : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | n+1, x => digitCount n (x >>> 32) + if x.testBit 0 then 1 else 0
+
+def fastMask (n : ℕ) : ℕ := ((1 <<< (32*n))-1) / 4294967295
+
+theorem recMask_id (n : ℕ) : 4294967295 * recMask n + 1 = 4294967296 ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [recMask, pow_succ, ← ih]; omega
+
+theorem fastMask_eq (n : ℕ) : fastMask n = recMask n := by
+  have p : (2:ℕ)^(32*n) = 4294967296^n := by rw [pow_mul]; rfl
+  rw [fastMask,Nat.shiftLeft_eq,one_mul,p,← recMask_id]
+  omega
+
+theorem digitCount_le (n x : ℕ) : digitCount n x ≤ n := by
+  induction n generalizing x with
+  | zero => simp [digitCount]
+  | succ n ih => have bound := ih (x>>>32); rw [digitCount]; split <;> omega
+
+set_option maxRecDepth 3000 in
+theorem column (n x : ℕ) (lim : n < 4294967295) :
+    (x &&& recMask n) % 4294967295 = digitCount n x := by
+  induction n generalizing x with
+  | zero => simp [digitCount,recMask]
+  | succ n ih =>
+    let q := (x >>> 32) &&& recMask n
+    let d := if x.testBit 0 then 1 else 0
+    have mod0 : (x &&& recMask (n+1))%2^32 = d := by
+      rw [Nat.and_mod_two_pow]
+      have h : recMask (n+1) % 2^32 = 1 := by rw [recMask]; change (4294967296*recMask n+1)%4294967296=1; omega
+      rw [h,Nat.and_one_is_mod]
+      dsimp [d]; rw [Nat.testBit_zero]; split <;> simp_all
+    have div0 : (x &&& recMask (n+1))/2^32 = q := by
+      rw [Nat.and_div_two_pow]
+      have h : recMask (n+1) / 2^32 = recMask n := by rw [recMask]; change (4294967296*recMask n+1)/4294967296=recMask n; omega
+      rw [h,← Nat.shiftRight_eq_div_pow]
+    have decomp := Nat.div_add_mod (x &&& recMask (n+1)) (2^32)
+    rw [mod0,div0] at decomp
+    have equiv : (x &&& recMask (n+1)) % 4294967295 = (q+d)%4294967295 := by
+      have repr : (x &&& recMask (n+1)) = q+d+4294967295*q := by omega
+      rw [repr,Nat.add_mul_mod_self_left]
+    have iq : q%4294967295 = digitCount n (x>>>32) := ih _ (by omega)
+    have dl : d ≤ 1 := by dsimp [d]; split <;> omega
+    have dsmall : d%4294967295 = d := Nat.mod_eq_of_lt (by omega)
+    have val := digitCount_le n (x>>>32)
+    rw [equiv,Nat.add_mod,iq,dsmall,Nat.mod_eq_of_lt (by omega)]
+    rfl
+
+def fastCount (n x : ℕ) : ℕ :=
+  let mask := fastMask n
+  ∑ i ∈ Finset.range 32, ((x >>> i) &&& mask) % 4294967295
+
+theorem digitSum (n x : ℕ) :
+    ∑ i ∈ Finset.range 32, digitCount n (x >>> i) =
+    ∑ j ∈ Finset.range (32*n), (if x.testBit j then 1 else 0 : ℕ) := by
+  induction n generalizing x with
+  | zero => simp [digitCount]
+  | succ n ih =>
+    have s (i : ℕ) : (x>>>i)>>>32 = (x>>>32)>>>i := by rw [← Nat.shiftRight_add,← Nat.shiftRight_add,Nat.add_comm i 32]
+    simp only [digitCount,s,Finset.sum_add_distrib, Nat.testBit_shiftRight,Nat.add_zero,ih]
+    have size : 32*(n+1)=32+32*n := by omega
+    rw [size, Finset.sum_range_add, Nat.add_comm]
+
+theorem fastCount_spec (n x : ℕ) (lim : n < 4294967295) :
+    fastCount n x = ∑ q ∈ Finset.range (32*n), (if x.testBit q then 1 else 0 : ℕ) := by
+  simp only [fastCount,fastMask_eq,column n _ lim]
+  exact digitSum n x
+
+end FourthPop
+namespace FourthAssembly
+open Finset
+def missing (v len : ℕ) : ℕ := (v % (1 <<< len)) ^^^ ((1 <<< len)-1)
+
+theorem bit_missing (v len i : ℕ) : (missing v len).testBit i =
+    (decide (i<len) && !(v.testBit i)) := by
+  simp only [missing,Nat.one_shiftLeft,Nat.testBit_xor,Nat.testBit_mod_two_pow,Nat.testBit_two_pow_sub_one]
+  by_cases h : i<len <;> cases v.testBit i <;> simp [h]
+
+theorem missing_count (v l n : ℕ) (enough : l ≤ 32*n) (small:n<4294967295) :
+    FourthPop.fastCount n (missing v l) = ((range l).filter (fun i => v.testBit i=false)).card := by
+  rw [FourthPop.fastCount_spec n _ small]
+  calc
+    _ = ∑ i ∈ range l, (if (missing v l).testBit i then 1 else 0 : ℕ) := by
+      symm
+      apply Finset.sum_subset (range_mono enough)
+      intro i _ notMember
+      have hi : ¬i<l := by simpa using notMember
+      simp [bit_missing,hi]
+    _ = ∑ i ∈ range l, (if v.testBit i=false then 1 else 0 : ℕ) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      cases h : v.testBit i <;> simp [bit_missing,mem_range.mp hi,h]
+    _ = _ := by simp
+
+end FourthAssembly
+namespace FourthNative
+theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ i ∈ Finset.range n, f i := by
+  unfold sumN
+  induction n with
+  | zero => simp
+  | succ n ih => simp [List.range_succ,Finset.sum_range_succ,ih]
+
+theorem bits_eq (n x : ℕ) : countBits n x=FourthPop.fastCount n x := by
+  simp [countBits,FourthPop.fastCount,FourthPop.fastMask,sumN_eq]
+
+end FourthNative
+namespace FourthWinFast
+def pop (len x : Nat) :=
+  FourthPaged.forceNat (FourthNative.missing x len) (fun holes =>
+    FourthPaged.forceNat (((1 <<< (32*((len+31)/32)))-1)/4294967295) (fun mask =>
+      FourthPaged.strictSum (fun i => ((holes >>> i) &&& mask) % 4294967295) (List.range 32) 0))
+
+theorem pop_eq (l x : ℕ) : pop l x = FourthNative.countBits ((l+31)/32) (FourthNative.missing x l) := by
+  simp [pop,FourthNative.countBits,FourthNative.sumN,FourthPaged.strictSum_eq]
+
+end FourthWinFast
+namespace FourthWindow
+open Finset
+theorem missing_eq (x : Window) (n : ℕ) (small : (n+31)/32 < 4294967295) :
+    missingCount x n = ∑ q ∈ range n, (if (expanded x).testBit q = false then 1 else 0 : ℕ) := by
+  rw [missingCount,FourthNative.bits_eq]
+  change min n x.offset + FourthPop.fastCount ((n-x.offset+31)/32) (FourthAssembly.missing x.bits (n-x.offset)) = _
+  rw [FourthAssembly.missing_count _ _ _ (by omega) (by omega)]
+  by_cases h : x.offset ≤ n
+  · rw [min_eq_right h]
+    have splitLen : n = x.offset + (n-x.offset) := by omega
+    conv_rhs => rw [splitLen, Finset.sum_range_add]
+    have left : (∑ q ∈ range x.offset, (if (expanded x).testBit q = false then 1 else 0 : ℕ)) = x.offset := by
+      calc
+        _ = ∑ _q ∈ range x.offset, (1:ℕ) := by
+          apply sum_congr rfl
+          intro q hq
+          have lo : ¬ x.offset ≤ q := by simpa using mem_range.mp hq
+          simp [expanded,Nat.testBit_shiftLeft,lo]
+        _ = _ := by simp
+    rw [left]
+    simp [expanded,Nat.testBit_shiftLeft]
+  · have h' : n ≤ x.offset := by omega
+    rw [min_eq_left h',Nat.sub_eq_zero_of_le h']
+    simp only [range_zero,filter_empty,card_empty,Nat.add_zero]
+    symm
+    calc
+      _ = ∑ _q ∈ range n, (1:ℕ) := by
+        apply sum_congr rfl
+        intro q hq
+        have v := mem_range.mp hq
+        have lo : ¬ x.offset ≤ q := by omega
+        simp [expanded,Nat.testBit_shiftLeft,lo]
+      _ = _ := by simp
+
+end FourthWindow
+namespace FourthWindow
+open Finset
+def missingSum (x n : ℕ) := ∑ q ∈ range n, (if x.testBit q=false then 1 else 0 : ℕ)
+
+end FourthWindow
+namespace FourthWindowCheckpoint
+open FourthWindow
+abbrev Saved := List (Nat × Nat)
+def pack (rows : List Window) : Saved := rows.map fun a => (a.offset,a.bits)
+def unpack (rows : Saved) : List Window := rows.map fun a => ⟨a.1,a.2⟩
+def seed : Saved := [(0,1)]
+
+@[simp] theorem unpack_pack (xs : List Window) : unpack (pack xs) = xs := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => cases a; simp only [pack,unpack,List.map_cons,List.cons.injEq,true_and] at ih ⊢; exact ih
+
+end FourthWindowCheckpoint
+namespace SixBand
+open Finset FourthWindow FourthWindowCheckpoint FourthQuotientCount
+
+private def clip (win : Window) (lo hi : ℕ) : Window :=
+  let start := max lo win.offset
+  ⟨start,FourthWindow.trim (win.bits >>> (start-win.offset)) (hi-start)⟩
+
+private theorem clip_bit (win : Window) {lo hi q : ℕ} (inside : lo≤q) (under : q<hi) :
+    (expanded (clip win lo hi)).testBit q = (expanded win).testBit q := by
+  by_cases here : win.offset≤q
+  · have reach : max lo win.offset≤q := max_le inside here
+    have small : q-max lo win.offset < hi-max lo win.offset := by omega
+    simp only [clip,expanded,Nat.testBit_shiftLeft,decide_eq_true reach,decide_eq_true here,
+      Bool.true_and,FourthWindow.trim_bit _ _ _ small,Nat.testBit_shiftRight]
+    rw [show (max lo win.offset-win.offset)+(q-max lo win.offset)=q-win.offset by omega]
+  · have outside : ¬ max lo win.offset≤q := by omega
+    simp [clip,expanded,Nat.testBit_shiftLeft,here,outside]
+
+structure Step where
+  weight : ℕ
+  lo : List ℕ
+  hi : List ℕ
+
+private def next (s : Saved) (t : Step) : ℕ → Window
+  | 0 => clip (row (unpack s) 0) (limit t.lo 0) (limit t.hi 0)
+  | i+1 =>
+    union (clip (row (unpack s) (i+1)) (limit t.lo (i+1)) (limit t.hi (i+1)))
+      (clip (shift (row (unpack s) i) t.weight) (limit t.lo (i+1)) (limit t.hi (i+1)))
+
+private def runOne (s : Saved) (t : Step) : Saved :=
+  forceWindows ((List.range 7).map (next s t)) [] pack
+
+def run : Saved → List Step → Saved
+  | s, [] => s
+  | s, t::ts => run (runOne s t) ts
+
+private theorem at_row (s : Saved) (t : Step) (k : ℕ) (hk : k≤6) :
+    row (unpack (runOne s t)) k = next s t k := by
+  unfold runOne
+  rw [forceWindows_eq]
+  simp only [List.reverse_nil,List.nil_append,unpack_pack,row,List.getElem?_map,
+    List.getElem?_range (show k<7 by omega),Option.map_some,Option.getD_some]
+
+def Exact (ws lo hi : List ℕ) (s : Saved) : Prop :=
+  ∀ k≤6, ∀ q, limit lo k≤q → q<limit hi k →
+    (expanded (row (unpack s) k)).testBit q = (lookup (FourthPaged.dense 6 ws) k).testBit q
+
+private def fitsOne (lo hi : List ℕ) (t : Step) : Bool :=
+  (List.range 7).all fun i => decide (
+    (limit t.lo i < limit t.hi i → limit lo i ≤ limit t.lo i ∧ limit t.hi i ≤ limit hi i) ∧
+    (i<6 → limit t.lo (i+1) < limit t.hi (i+1) → t.weight < limit t.hi (i+1) →
+      limit lo i ≤ limit t.lo (i+1)-t.weight ∧ limit t.hi (i+1)-t.weight ≤ limit hi i))
+
+def fits (lo hi : List ℕ) : List Step → Bool
+  | [] => true
+  | t::ts => fitsOne lo hi t && fits t.lo t.hi ts
+
+private def weights : List Step → List ℕ
+  | [] => []
+  | t::ts => weights ts ++ [t.weight]
+
+private def lastLo (lo : List ℕ) : List Step → List ℕ
+  | [] => lo
+  | t::ts => lastLo t.lo ts
+
+private def lastHi (hi : List ℕ) : List Step → List ℕ
+  | [] => hi
+  | t::ts => lastHi t.hi ts
+
+private theorem dense_step (c w : ℕ) (ws : List ℕ) (k : ℕ) (h : k≤c) :
+    lookup (FourthPaged.dense c (w::ws)) k = FourthPaged.denseCell w (FourthPaged.dense c ws) k := by
+  simp [FourthPaged.dense,FourthPaged.denseUp,lookup,List.getElem?_range (show k<c+1 by omega)]
+
+private theorem one (ws lo hi : List ℕ) (s : Saved) (t : Step)
+    (legal : fitsOne lo hi t=true) (old : Exact ws lo hi s) :
+    Exact (t.weight::ws) t.lo t.hi (runOne s t) := by
+  intro k hk q lower upper
+  have demand (i : ℕ) (iBound : i≤6) :=
+    of_decide_eq_true (List.all_eq_true.mp legal i (List.mem_range.mpr (by omega)))
+  have current := (demand k hk).1 (lt_of_le_of_lt lower upper)
+  have same := old k hk q (current.1.trans lower) (lt_of_lt_of_le upper current.2)
+  rw [at_row _ _ _ hk,dense_step 6 _ _ _ hk]
+  cases k with
+  | zero =>
+    rw [next,FourthPaged.denseCell,clip_bit _ lower upper,same]
+  | succ k =>
+    simp only [next,FourthPaged.denseCell,expand_union,Nat.testBit_lor,clip_bit _ lower upper,
+      same,expand_shift,Nat.testBit_shiftLeft]
+    by_cases shiftOK : t.weight≤q
+    · have prev := (demand k (by omega)).2 (by omega) (lt_of_le_of_lt lower upper) (by omega)
+      have prevLow : limit lo k≤q-t.weight := le_trans prev.1 (Nat.sub_le_sub_right lower _)
+      have prevHigh : q-t.weight<limit hi k :=
+        lt_of_lt_of_le (by omega : q-t.weight<limit t.hi (k+1)-t.weight) prev.2
+      rw [old k (by omega) (q-t.weight) prevLow prevHigh]
+    · simp [shiftOK]
+
+theorem run_exact (steps : List Step) (ws lo hi : List ℕ) (s : Saved)
+    (legal : fits lo hi steps=true) (old : Exact ws lo hi s) :
+    Exact (weights steps++ws) (lastLo lo steps) (lastHi hi steps) (run s steps) := by
+  induction steps generalizing ws lo hi s with
+  | nil => simpa only [weights,List.nil_append,lastLo,lastHi,run] using old
+  | cons t ts ih =>
+    have both := Bool.and_eq_true_iff.mp legal
+    have updated := one ws lo hi s t both.1 old
+    simpa only [weights,List.append_assoc,List.singleton_append,lastLo,lastHi,run] using
+      ih (t.weight::ws) t.lo t.hi (runOne s t) both.2 updated
+
+theorem init (lo hi : List ℕ) : Exact [] lo hi seed := by
+  intro k hk q h w
+  cases k with
+  | zero => simp [seed,row,unpack,expanded,lookup,FourthPaged.dense]
+  | succ k => simp [seed,row,unpack,expanded,empty,lookup,FourthPaged.dense]
+
+private def around (load : ℕ → Window) (t : Step) : ℕ → Window
+  | 0 => clip (load 0) (limit t.lo 0) (limit t.hi 0)
+  | i+1 =>
+    union (clip (load (i+1)) (limit t.lo (i+1)) (limit t.hi (i+1)))
+      (clip (shift (load i) t.weight) (limit t.lo (i+1)) (limit t.hi (i+1)))
+
+private def rankAfter (s : Saved) : List Step → ℕ → Window
+  | [], k => row (unpack s) k
+  | t::ts, k => around (fun i => rankAfter s ts i) t k
+
+private theorem rank_append (s : Saved) (ts : List Step) (t : Step) (k : ℕ) (hk : k≤6) :
+    rankAfter s (ts++[t]) k = rankAfter (runOne s t) ts k := by
+  induction ts generalizing k with
+  | nil =>
+    simp only [List.nil_append, rankAfter, at_row _ _ _ hk] <;> cases k <;> rfl
+  | cons head rest ih =>
+    cases k with
+    | zero => simp only [List.cons_append, rankAfter, around, ih 0 hk]
+    | succ k =>
+      have prev : k≤6 := by omega
+      simp only [List.cons_append, rankAfter, around, ih (k+1) hk, ih k prev]
+
+private theorem rank_match (s : Saved) (ts : List Step) (k : ℕ) (hk : k≤6) :
+    rankAfter s ts.reverse k = row (unpack (run s ts)) k := by
+  induction ts generalizing s with
+  | nil => rfl
+  | cons t ts ih =>
+    rw [List.reverse_cons, rank_append s ts.reverse t k hk, run]
+    exact ih (runOne s t)
+
+private def rankPair (w : Window) : ℕ × ℕ := (w.offset, w.bits)
+
+private theorem unpack_pair (w : Window) : (⟨(rankPair w).1,(rankPair w).2⟩ : Window) = w := by
+  cases w
+  rfl
+
+private theorem transfer_rows {s t : Saved} {ws lo hi : List ℕ}
+    (same : ∀ k≤6, row (unpack s) k = row (unpack t) k)
+    (sound : Exact ws lo hi t) : Exact ws lo hi s := by
+  intro k hk q lower upper
+  rw [same k hk]
+  exact sound k hk q lower upper
+
+end SixBand
+
+
+
+def localWeights : List ℕ := [130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]
+
+
+namespace SixBand
+open FourthWindow FourthWindowCheckpoint FourthQuotientCount
+private def seedLo : List ℕ := [0,0,0,0,0,0,130023424]
+private def seedHi : List ℕ := [134215481,134216647,134217190,134217538,134217657,134217718,134217728]
+private theorem good0 : Exact [] seedLo seedHi seed := init _ _
+
+private def group1 : List Step := [⟨10,[0,0,0,0,0,0,130023424],[134212544,134215491,134216657,134217200,134217548,134217667,134217728]⟩,⟨61,[0,0,0,0,0,0,130023424],[134208757,134212605,134215552,134216718,134217261,134217609,134217728]⟩,⟨119,[0,0,0,0,0,0,130023424],[134201067,134208876,134212724,134215671,134216837,134217380,134217728]⟩]
+private def lo1 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi1 : List ℕ := [134201067,134208876,134212724,134215671,134216837,134217380,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state1 : Saved := eval% run seed group1
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge1 : run seed group1 = state1 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good1 : Exact [119,61,10] lo1 hi1 state1 := by
+  have fit : fits seedLo seedHi group1=true := by decide +kernel
+  have exactRun := run_exact group1 [] seedLo seedHi seed fit good0
+  rw [edge1] at exactRun
+  exact exactRun
+
+private def group2 : List Step := [⟨348,[0,0,0,0,0,0,130023424],[134189641,134201415,134209224,134213072,134216019,134217185,134217728]⟩,⟨543,[0,0,0,0,0,0,130023424],[134175939,134190184,134201958,134209767,134213615,134216562,134217728]⟩,⟨1166,[0,0,0,0,0,0,130023424],[134156773,134177105,134191350,134203124,134210933,134214781,134217728]⟩,⟨2947,[0,0,0,0,0,0,130023424],[134126843,134159720,134180052,134194297,134206071,134213880,134217728]⟩,⟨3848,[0,0,0,0,0,0,130023424],[134080202,134130691,134163568,134183900,134198145,134209919,134217728]⟩,⟨7809,[0,0,0,0,0,0,130023424],[134030320,134088011,134138500,134171377,134191709,134205954,134217728]⟩,⟨11774,[0,0,0,0,0,0,130023424],[133958131,134042094,134099785,134150274,134183151,134203483,134217728]⟩,⟨14245,[0,0,0,0,0,0,130023424],[133866494,133972376,134056339,134114030,134164519,134197396,134217728]⟩,⟨20332,[0,0,0,0,0,0,130023424],[133768500,133886826,133992708,134076671,134134362,134184851,134217728]⟩,⟨32877,[0,0,0,0,0,0,130023424],[133639085,133801377,133919703,134025585,134109548,134167239,134217728]⟩]
+private def lo2 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi2 : List ℕ := [133639085,133801377,133919703,134025585,134109548,134167239,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state2 : Saved := eval% run state1 group2
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge2 : run state1 group2 = state2 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good2 : Exact [32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo2 hi2 state2 := by
+  have fit : fits lo1 hi1 group2=true := by decide +kernel
+  have exactRun := run_exact group2 [119,61,10] lo1 hi1 state1 fit good1
+  rw [edge2] at exactRun
+  exact exactRun
+
+private def group3 : List Step := [⟨50489,[0,0,0,0,0,0,130023424],[133491831,133689574,133851866,133970192,134076074,134160037,134217728]⟩,⟨57691,[0,0,0,0,0,0,130023424],[133288096,133549522,133747265,133909557,134027883,134133765,134217728]⟩,⟨83963,[0,0,0,0,0,0,130023424],[133003187,133372059,133633485,133831228,133993520,134111846,134217728]⟩,⟨105882,[0,0,0,0,0,0,130023424],[132675484,133109069,133477941,133739367,133937110,134099402,134217728]⟩,⟨118326,[0,0,0,0,0,0,130023424],[132324848,132793810,133227395,133596267,133857693,134055436,134217728]⟩,⟨162292,[0,0,0,0,0,0,130023424],[131940975,132487140,132956102,133389687,133758559,134019985,134217728]⟩,⟨197743,[0,0,0,0,0,0,130023424],[131550559,132138718,132684883,133153845,133587430,133956302,134217728]⟩,⟨261426,[0,0,0,0,0,0,130023424],[131132621,131811985,132400144,132946309,133415271,133848856,134217728]⟩,⟨368872,[0,0,0,0,0,0,130023424],[130417557,131501493,132180857,132769016,133315181,133784143,134217728]⟩,⟨433585,[0,0,0,0,0,0,130023424],[129624059,130851142,131935078,132614442,133202601,133748766,134217728]⟩]
+private def lo3 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi3 : List ℕ := [129624059,130851142,131935078,132614442,133202601,133748766,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state3 : Saved := eval% run state2 group3
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge3 : run state2 group3 = state3 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good3 : Exact [433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo3 hi3 state3 := by
+  have fit : fits lo2 hi2 group3=true := by decide +kernel
+  have exactRun := run_exact group3 [32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo2 hi2 state2 fit good2
+  rw [edge3] at exactRun
+  exact exactRun
+
+private def group4 : List Step := [⟨468962,[0,0,0,0,0,0,130023424],[128625207,130093021,131320104,132404040,133083404,133671563,134217728]⟩,⟨546165,[0,0,0,0,0,0,130023424],[127615951,129171372,130639186,131866269,132950205,133629569,134217728]⟩,⟨588159,[0,0,0,0,0,0,130023424],[126150425,128204110,129759531,131227345,132454428,133538364,134217728]⟩,⟨679364,[0,0,0,0,0,0,130023424],[124663599,126829789,128883474,130438895,131906709,133133792,134217728]⟩,⟨1083936,[0,0,0,0,0,0,130023424],[123215980,125747535,127913725,129967410,131522831,132990645,134217728]⟩,⟨1227083,[0,0,0,0,0,0,130023424],[121501764,124443063,126974618,129140808,131194493,132749914,134217728]⟩,⟨1467814,[0,0,0,0,0,0,130023424],[119728760,122969578,125910877,128442432,130608622,132662307,134217728]⟩,⟨1555421,[0,0,0,0,0,0,130023424],[117551910,121284181,124524999,127466298,129997853,132164043,134217728]⟩,⟨2053685,[0,0,0,0,0,0,130023424],[115327988,119605595,123337866,126578684,129519983,132051538,134217728]⟩,⟨2166190,[0,0,0,0,0,0,130023424],[113022165,117494178,121771785,125504056,128744874,131686173,134217728]⟩]
+private def lo4 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi4 : List ℕ := [113022165,117494178,121771785,125504056,128744874,131686173,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state4 : Saved := eval% run state3 group4
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge4 : run state3 group4 = state4 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good4 : Exact [2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo4 hi4 state4 := by
+  have fit : fits lo3 hi3 group4=true := by decide +kernel
+  have exactRun := run_exact group4 [433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo3 hi3 state3 fit good3
+  rw [edge4] at exactRun
+  exact exactRun
+
+private def group5 : List Step := [⟨2531555,[0,0,0,0,0,0,130023424],[110008456,115553720,120025733,124303340,128035611,131276429,134217728]⟩,⟨2941299,[0,0,0,0,0,0,130023424],[107168555,112949755,118495019,122967032,127244639,130976910,134217728]⟩,⟨3240818,[0,0,0,0,0,0,130023424],[104133796,110409373,116190573,121735837,126207850,130485457,134217728]⟩,⟨3732271,[0,0,0,0,0,0,130023424],[101331737,107866067,114141644,119922844,125468108,129940121,134217728]⟩,⟨4277607,[0,0,0,0,0,0,130023424],[97350513,105609344,112143674,118419251,124200451,129745715,134217728]⟩,⟨4472013,[0,0,0,0,0,0,130023424],[91518470,101822526,110081357,116615687,122891264,128672464,134217728]⟩]
+private def lo5 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi5 : List ℕ := [91518470,101822526,110081357,116615687,122891264,128672464,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state5 : Saved := eval% run state4 group5
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge5 : run state4 group5 = state5 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good5 : Exact [4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo5 hi5 state5 := by
+  have fit : fits lo4 hi4 group5=true := by decide +kernel
+  have exactRun := run_exact group5 [2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo4 hi4 state4 fit good4
+  rw [edge5] at exactRun
+  exact exactRun
+
+private def group6 : List Step := [⟨5545264,[0,0,0,0,0,0,130023424],[86000243,97063734,107367790,115626621,122160951,128436528,134217728]⟩,⟨5781200,[0,0,0,0,0,0,130023424],[80322866,91781443,102844934,113148990,121407821,127942151,134217728]⟩,⟨6275577,[0,0,0,0,0,0,130023424],[74318045,86598443,98057020,109120511,119424567,127683398,134217728]⟩]
+private def lo6 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi6 : List ℕ := [74318045,86598443,98057020,109120511,119424567,127683398,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state6 : Saved := eval% run state5 group6
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge6 : run state5 group6 = state6 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good6 : Exact [6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo6 hi6 state6 := by
+  have fit : fits lo5 hi5 group6=true := by decide +kernel
+  have exactRun := run_exact group6 [4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo5 hi5 state5 fit good5
+  rw [edge6] at exactRun
+  exact exactRun
+
+private def group7 : List Step := [⟨6534330,[0,0,0,0,0,0,130023424],[67257339,80852375,93132773,104591350,115654841,125958897,134217728]⟩,⟨8258831,[0,0,0,0,0,0,130023424],[61460326,75516170,89111206,101391604,112850181,123913672,134217728]⟩,⟨10304056,[0,0,0,0,0,0,130023424],[55226357,71764382,85820226,99415262,111695660,123154237,134217728]⟩]
+private def lo7 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi7 : List ℕ := [55226357,71764382,85820226,99415262,111695660,123154237,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step7Rank0 : ℕ × ℕ := eval% rankPair (rankAfter state6 group7.reverse 0)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step7Rank0Eq : rankPair (rankAfter state6 group7.reverse 0) = step7Rank0 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step7Rank1 : ℕ × ℕ := eval% rankPair (rankAfter state6 group7.reverse 1)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step7Rank1Eq : rankPair (rankAfter state6 group7.reverse 1) = step7Rank1 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step7Rank2 : ℕ × ℕ := eval% rankPair (rankAfter state6 group7.reverse 2)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step7Rank2Eq : rankPair (rankAfter state6 group7.reverse 2) = step7Rank2 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step7Rank3 : ℕ × ℕ := eval% rankPair (rankAfter state6 group7.reverse 3)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step7Rank3Eq : rankPair (rankAfter state6 group7.reverse 3) = step7Rank3 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step7Rank4 : ℕ × ℕ := eval% rankPair (rankAfter state6 group7.reverse 4)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step7Rank4Eq : rankPair (rankAfter state6 group7.reverse 4) = step7Rank4 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step7Rank5 : ℕ × ℕ := eval% rankPair (rankAfter state6 group7.reverse 5)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step7Rank5Eq : rankPair (rankAfter state6 group7.reverse 5) = step7Rank5 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step7Rank6 : ℕ × ℕ := eval% rankPair (rankAfter state6 group7.reverse 6)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step7Rank6Eq : rankPair (rankAfter state6 group7.reverse 6) = step7Rank6 := by decide +kernel
+private def state7 : Saved := [step7Rank0,step7Rank1,step7Rank2,step7Rank3,step7Rank4,step7Rank5,step7Rank6]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem rows7 (k : ℕ) (hk : k ≤ 6) :
+    row (unpack state7) k = row (unpack (run state6 group7)) k := by
+  have point : row (unpack state7) k = rankAfter state6 group7.reverse k := by
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · change (⟨step7Rank0.1,step7Rank0.2⟩ : Window) = rankAfter state6 group7.reverse 0
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step7Rank0Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step7Rank1.1,step7Rank1.2⟩ : Window) = rankAfter state6 group7.reverse 1
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step7Rank1Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step7Rank2.1,step7Rank2.2⟩ : Window) = rankAfter state6 group7.reverse 2
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step7Rank2Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step7Rank3.1,step7Rank3.2⟩ : Window) = rankAfter state6 group7.reverse 3
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step7Rank3Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step7Rank4.1,step7Rank4.2⟩ : Window) = rankAfter state6 group7.reverse 4
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step7Rank4Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step7Rank5.1,step7Rank5.2⟩ : Window) = rankAfter state6 group7.reverse 5
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step7Rank5Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step7Rank6.1,step7Rank6.2⟩ : Window) = rankAfter state6 group7.reverse 6
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step7Rank6Eq.symm).trans
+        (unpack_pair _)
+  exact point.trans (rank_match state6 group7 k hk)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good7 : Exact [10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo7 hi7 state7 := by
+  have fit : fits lo6 hi6 group7=true := by decide +kernel
+  have exactRun := run_exact group7 [6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo6 hi6 state6 fit good6
+  exact transfer_rows rows7 exactRun
+
+private def group8 : List Step := [⟨11063491,[0,0,0,0,0,0,130023424],[48112888,66289848,82827873,96883717,110478753,122759151,134217728]⟩,⟨11458577,[0,0,0,0,0,0,130023424],[39636671,59571465,77748425,94286450,108342294,121937330,134217728]⟩,⟨12280398,[0,0,0,0,0,0,130023424],[30099926,51917069,71851863,90028823,106566848,120622692,134217728]⟩]
+private def lo8 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi8 : List ℕ := [30099926,51917069,71851863,90028823,106566848,120622692,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step8Rank0 : ℕ × ℕ := eval% rankPair (rankAfter state7 group8.reverse 0)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step8Rank0Eq : rankPair (rankAfter state7 group8.reverse 0) = step8Rank0 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step8Rank1 : ℕ × ℕ := eval% rankPair (rankAfter state7 group8.reverse 1)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step8Rank1Eq : rankPair (rankAfter state7 group8.reverse 1) = step8Rank1 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step8Rank2 : ℕ × ℕ := eval% rankPair (rankAfter state7 group8.reverse 2)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step8Rank2Eq : rankPair (rankAfter state7 group8.reverse 2) = step8Rank2 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step8Rank3 : ℕ × ℕ := eval% rankPair (rankAfter state7 group8.reverse 3)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step8Rank3Eq : rankPair (rankAfter state7 group8.reverse 3) = step8Rank3 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step8Rank4 : ℕ × ℕ := eval% rankPair (rankAfter state7 group8.reverse 4)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step8Rank4Eq : rankPair (rankAfter state7 group8.reverse 4) = step8Rank4 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step8Rank5 : ℕ × ℕ := eval% rankPair (rankAfter state7 group8.reverse 5)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step8Rank5Eq : rankPair (rankAfter state7 group8.reverse 5) = step8Rank5 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step8Rank6 : ℕ × ℕ := eval% rankPair (rankAfter state7 group8.reverse 6)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step8Rank6Eq : rankPair (rankAfter state7 group8.reverse 6) = step8Rank6 := by decide +kernel
+private def state8 : Saved := [step8Rank0,step8Rank1,step8Rank2,step8Rank3,step8Rank4,step8Rank5,step8Rank6]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem rows8 (k : ℕ) (hk : k ≤ 6) :
+    row (unpack state8) k = row (unpack (run state7 group8)) k := by
+  have point : row (unpack state8) k = rankAfter state7 group8.reverse k := by
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · change (⟨step8Rank0.1,step8Rank0.2⟩ : Window) = rankAfter state7 group8.reverse 0
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step8Rank0Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step8Rank1.1,step8Rank1.2⟩ : Window) = rankAfter state7 group8.reverse 1
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step8Rank1Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step8Rank2.1,step8Rank2.2⟩ : Window) = rankAfter state7 group8.reverse 2
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step8Rank2Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step8Rank3.1,step8Rank3.2⟩ : Window) = rankAfter state7 group8.reverse 3
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step8Rank3Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step8Rank4.1,step8Rank4.2⟩ : Window) = rankAfter state7 group8.reverse 4
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step8Rank4Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step8Rank5.1,step8Rank5.2⟩ : Window) = rankAfter state7 group8.reverse 5
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step8Rank5Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step8Rank6.1,step8Rank6.2⟩ : Window) = rankAfter state7 group8.reverse 6
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step8Rank6Eq.symm).trans
+        (unpack_pair _)
+  exact point.trans (rank_match state7 group8 k hk)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good8 : Exact [12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo8 hi8 state8 := by
+  have fit : fits lo7 hi7 group8=true := by decide +kernel
+  have exactRun := run_exact group8 [10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo7 hi7 state7 fit good7
+  exact transfer_rows rows8 exactRun
+
+private def group9 : List Step := [⟨13595036,[0,0,0,0,0,0,130023424],[21221710,43694962,65512105,85446899,103623859,120161884,134217728]⟩,⟨14055844,[0,0,0,0,0,0,130023424],[10746973,35277554,57750806,79567949,99502743,117679703,134217728]⟩,⟨16538025,[0,0,0,0,0,0,130023424],[1306500,27284998,51815579,74288831,96105974,116040768,134217728]⟩]
+private def lo9 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi9 : List ℕ := [1306500,27284998,51815579,74288831,96105974,116040768,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step9Rank0 : ℕ × ℕ := eval% rankPair (rankAfter state8 group9.reverse 0)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step9Rank0Eq : rankPair (rankAfter state8 group9.reverse 0) = step9Rank0 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step9Rank1 : ℕ × ℕ := eval% rankPair (rankAfter state8 group9.reverse 1)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step9Rank1Eq : rankPair (rankAfter state8 group9.reverse 1) = step9Rank1 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step9Rank2 : ℕ × ℕ := eval% rankPair (rankAfter state8 group9.reverse 2)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step9Rank2Eq : rankPair (rankAfter state8 group9.reverse 2) = step9Rank2 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step9Rank3 : ℕ × ℕ := eval% rankPair (rankAfter state8 group9.reverse 3)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step9Rank3Eq : rankPair (rankAfter state8 group9.reverse 3) = step9Rank3 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step9Rank4 : ℕ × ℕ := eval% rankPair (rankAfter state8 group9.reverse 4)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step9Rank4Eq : rankPair (rankAfter state8 group9.reverse 4) = step9Rank4 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step9Rank5 : ℕ × ℕ := eval% rankPair (rankAfter state8 group9.reverse 5)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step9Rank5Eq : rankPair (rankAfter state8 group9.reverse 5) = step9Rank5 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step9Rank6 : ℕ × ℕ := eval% rankPair (rankAfter state8 group9.reverse 6)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step9Rank6Eq : rankPair (rankAfter state8 group9.reverse 6) = step9Rank6 := by decide +kernel
+private def state9 : Saved := [step9Rank0,step9Rank1,step9Rank2,step9Rank3,step9Rank4,step9Rank5,step9Rank6]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem rows9 (k : ℕ) (hk : k ≤ 6) :
+    row (unpack state9) k = row (unpack (run state8 group9)) k := by
+  have point : row (unpack state9) k = rankAfter state8 group9.reverse k := by
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · change (⟨step9Rank0.1,step9Rank0.2⟩ : Window) = rankAfter state8 group9.reverse 0
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step9Rank0Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step9Rank1.1,step9Rank1.2⟩ : Window) = rankAfter state8 group9.reverse 1
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step9Rank1Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step9Rank2.1,step9Rank2.2⟩ : Window) = rankAfter state8 group9.reverse 2
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step9Rank2Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step9Rank3.1,step9Rank3.2⟩ : Window) = rankAfter state8 group9.reverse 3
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step9Rank3Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step9Rank4.1,step9Rank4.2⟩ : Window) = rankAfter state8 group9.reverse 4
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step9Rank4Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step9Rank5.1,step9Rank5.2⟩ : Window) = rankAfter state8 group9.reverse 5
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step9Rank5Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step9Rank6.1,step9Rank6.2⟩ : Window) = rankAfter state8 group9.reverse 6
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step9Rank6Eq.symm).trans
+        (unpack_pair _)
+  exact point.trans (rank_match state8 group9 k hk)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good9 : Exact [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo9 hi9 state9 := by
+  have fit : fits lo8 hi8 group9=true := by decide +kernel
+  have exactRun := run_exact group9 [12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo8 hi8 state8 fit good8
+  exact transfer_rows rows9 exactRun
+
+private def group10 : List Step := [⟨18176960,[0,0,0,0,0,0,130023424],[0,19483460,45461958,69992539,92465791,114282934,134217728]⟩,⟨19934794,[0,0,0,0,0,0,130023424],[0,12692221,39418254,65396752,89927333,112400585,134217728]⟩,⟨21817143,[0,0,0,0,0,0,130023424],[0,3800819,34509364,61235397,87213895,111744476,134217728]⟩]
+private def lo10 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi10 : List ℕ := [0,3800819,34509364,61235397,87213895,111744476,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step10Rank0 : ℕ × ℕ := eval% rankPair (rankAfter state9 group10.reverse 0)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step10Rank0Eq : rankPair (rankAfter state9 group10.reverse 0) = step10Rank0 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step10Rank1 : ℕ × ℕ := eval% rankPair (rankAfter state9 group10.reverse 1)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step10Rank1Eq : rankPair (rankAfter state9 group10.reverse 1) = step10Rank1 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step10Rank2 : ℕ × ℕ := eval% rankPair (rankAfter state9 group10.reverse 2)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step10Rank2Eq : rankPair (rankAfter state9 group10.reverse 2) = step10Rank2 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step10Rank3 : ℕ × ℕ := eval% rankPair (rankAfter state9 group10.reverse 3)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step10Rank3Eq : rankPair (rankAfter state9 group10.reverse 3) = step10Rank3 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step10Rank4 : ℕ × ℕ := eval% rankPair (rankAfter state9 group10.reverse 4)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step10Rank4Eq : rankPair (rankAfter state9 group10.reverse 4) = step10Rank4 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step10Rank5 : ℕ × ℕ := eval% rankPair (rankAfter state9 group10.reverse 5)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step10Rank5Eq : rankPair (rankAfter state9 group10.reverse 5) = step10Rank5 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step10Rank6 : ℕ × ℕ := eval% rankPair (rankAfter state9 group10.reverse 6)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step10Rank6Eq : rankPair (rankAfter state9 group10.reverse 6) = step10Rank6 := by decide +kernel
+private def state10 : Saved := [step10Rank0,step10Rank1,step10Rank2,step10Rank3,step10Rank4,step10Rank5,step10Rank6]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem rows10 (k : ℕ) (hk : k ≤ 6) :
+    row (unpack state10) k = row (unpack (run state9 group10)) k := by
+  have point : row (unpack state10) k = rankAfter state9 group10.reverse k := by
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · change (⟨step10Rank0.1,step10Rank0.2⟩ : Window) = rankAfter state9 group10.reverse 0
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step10Rank0Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step10Rank1.1,step10Rank1.2⟩ : Window) = rankAfter state9 group10.reverse 1
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step10Rank1Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step10Rank2.1,step10Rank2.2⟩ : Window) = rankAfter state9 group10.reverse 2
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step10Rank2Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step10Rank3.1,step10Rank3.2⟩ : Window) = rankAfter state9 group10.reverse 3
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step10Rank3Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step10Rank4.1,step10Rank4.2⟩ : Window) = rankAfter state9 group10.reverse 4
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step10Rank4Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step10Rank5.1,step10Rank5.2⟩ : Window) = rankAfter state9 group10.reverse 5
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step10Rank5Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step10Rank6.1,step10Rank6.2⟩ : Window) = rankAfter state9 group10.reverse 6
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step10Rank6Eq.symm).trans
+        (unpack_pair _)
+  exact point.trans (rank_match state9 group10 k hk)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good10 : Exact [21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo10 hi10 state10 := by
+  have fit : fits lo9 hi9 group10=true := by decide +kernel
+  have exactRun := run_exact group10 [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo9 hi9 state9 fit good9
+  exact transfer_rows rows10 exactRun
+
+private def group11 : List Step := [⟨22473252,[0,0,0,0,0,0,130023424],[0,0,26274071,56982616,83708649,109687147,134217728]⟩,⟨24530581,[0,0,0,0,0,0,130023424],[0,0,13792677,50804652,81513197,108239230,134217728]⟩,⟨25978498,[0,0,0,0,0,0,130023424],[0,0,792209,39771175,76783150,107491695,134217728]⟩]
+private def lo11 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi11 : List ℕ := [0,0,792209,39771175,76783150,107491695,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step11Rank0 : ℕ × ℕ := eval% rankPair (rankAfter state10 group11.reverse 0)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step11Rank0Eq : rankPair (rankAfter state10 group11.reverse 0) = step11Rank0 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step11Rank1 : ℕ × ℕ := eval% rankPair (rankAfter state10 group11.reverse 1)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step11Rank1Eq : rankPair (rankAfter state10 group11.reverse 1) = step11Rank1 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step11Rank2 : ℕ × ℕ := eval% rankPair (rankAfter state10 group11.reverse 2)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step11Rank2Eq : rankPair (rankAfter state10 group11.reverse 2) = step11Rank2 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step11Rank3 : ℕ × ℕ := eval% rankPair (rankAfter state10 group11.reverse 3)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step11Rank3Eq : rankPair (rankAfter state10 group11.reverse 3) = step11Rank3 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step11Rank4 : ℕ × ℕ := eval% rankPair (rankAfter state10 group11.reverse 4)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step11Rank4Eq : rankPair (rankAfter state10 group11.reverse 4) = step11Rank4 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step11Rank5 : ℕ × ℕ := eval% rankPair (rankAfter state10 group11.reverse 5)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step11Rank5Eq : rankPair (rankAfter state10 group11.reverse 5) = step11Rank5 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step11Rank6 : ℕ × ℕ := eval% rankPair (rankAfter state10 group11.reverse 6)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step11Rank6Eq : rankPair (rankAfter state10 group11.reverse 6) = step11Rank6 := by decide +kernel
+private def state11 : Saved := [step11Rank0,step11Rank1,step11Rank2,step11Rank3,step11Rank4,step11Rank5,step11Rank6]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem rows11 (k : ℕ) (hk : k ≤ 6) :
+    row (unpack state11) k = row (unpack (run state10 group11)) k := by
+  have point : row (unpack state11) k = rankAfter state10 group11.reverse k := by
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · change (⟨step11Rank0.1,step11Rank0.2⟩ : Window) = rankAfter state10 group11.reverse 0
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step11Rank0Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step11Rank1.1,step11Rank1.2⟩ : Window) = rankAfter state10 group11.reverse 1
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step11Rank1Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step11Rank2.1,step11Rank2.2⟩ : Window) = rankAfter state10 group11.reverse 2
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step11Rank2Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step11Rank3.1,step11Rank3.2⟩ : Window) = rankAfter state10 group11.reverse 3
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step11Rank3Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step11Rank4.1,step11Rank4.2⟩ : Window) = rankAfter state10 group11.reverse 4
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step11Rank4Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step11Rank5.1,step11Rank5.2⟩ : Window) = rankAfter state10 group11.reverse 5
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step11Rank5Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step11Rank6.1,step11Rank6.2⟩ : Window) = rankAfter state10 group11.reverse 6
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step11Rank6Eq.symm).trans
+        (unpack_pair _)
+  exact point.trans (rank_match state10 group11 k hk)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good11 : Exact [25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo11 hi11 state11 := by
+  have fit : fits lo10 hi10 group11=true := by decide +kernel
+  have exactRun := run_exact group11 [21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo10 hi10 state10 fit good10
+  exact transfer_rows rows11 exactRun
+
+private def group12 : List Step := [⟨26726033,[0,0,0,0,0,0,130023424],[0,0,0,27518242,66497208,103509183,134217728]⟩,⟨30708545,[0,0,0,0,0,0,130023424],[0,0,0,18235433,58226787,97205753,134217728]⟩,⟨37011975,[0,0,0,0,0,0,130023424],[0,0,0,13172245,55247408,95238762,134217728]⟩]
+private def lo12 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi12 : List ℕ := [0,0,0,13172245,55247408,95238762,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step12Rank0 : ℕ × ℕ := eval% rankPair (rankAfter state11 group12.reverse 0)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step12Rank0Eq : rankPair (rankAfter state11 group12.reverse 0) = step12Rank0 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step12Rank1 : ℕ × ℕ := eval% rankPair (rankAfter state11 group12.reverse 1)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step12Rank1Eq : rankPair (rankAfter state11 group12.reverse 1) = step12Rank1 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step12Rank2 : ℕ × ℕ := eval% rankPair (rankAfter state11 group12.reverse 2)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step12Rank2Eq : rankPair (rankAfter state11 group12.reverse 2) = step12Rank2 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step12Rank3 : ℕ × ℕ := eval% rankPair (rankAfter state11 group12.reverse 3)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step12Rank3Eq : rankPair (rankAfter state11 group12.reverse 3) = step12Rank3 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step12Rank4 : ℕ × ℕ := eval% rankPair (rankAfter state11 group12.reverse 4)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step12Rank4Eq : rankPair (rankAfter state11 group12.reverse 4) = step12Rank4 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step12Rank5 : ℕ × ℕ := eval% rankPair (rankAfter state11 group12.reverse 5)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step12Rank5Eq : rankPair (rankAfter state11 group12.reverse 5) = step12Rank5 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step12Rank6 : ℕ × ℕ := eval% rankPair (rankAfter state11 group12.reverse 6)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step12Rank6Eq : rankPair (rankAfter state11 group12.reverse 6) = step12Rank6 := by decide +kernel
+private def state12 : Saved := [step12Rank0,step12Rank1,step12Rank2,step12Rank3,step12Rank4,step12Rank5,step12Rank6]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem rows12 (k : ℕ) (hk : k ≤ 6) :
+    row (unpack state12) k = row (unpack (run state11 group12)) k := by
+  have point : row (unpack state12) k = rankAfter state11 group12.reverse k := by
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · change (⟨step12Rank0.1,step12Rank0.2⟩ : Window) = rankAfter state11 group12.reverse 0
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step12Rank0Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step12Rank1.1,step12Rank1.2⟩ : Window) = rankAfter state11 group12.reverse 1
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step12Rank1Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step12Rank2.1,step12Rank2.2⟩ : Window) = rankAfter state11 group12.reverse 2
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step12Rank2Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step12Rank3.1,step12Rank3.2⟩ : Window) = rankAfter state11 group12.reverse 3
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step12Rank3Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step12Rank4.1,step12Rank4.2⟩ : Window) = rankAfter state11 group12.reverse 4
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step12Rank4Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step12Rank5.1,step12Rank5.2⟩ : Window) = rankAfter state11 group12.reverse 5
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step12Rank5Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step12Rank6.1,step12Rank6.2⟩ : Window) = rankAfter state11 group12.reverse 6
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step12Rank6Eq.symm).trans
+        (unpack_pair _)
+  exact point.trans (rank_match state11 group12 k hk)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good12 : Exact [37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo12 hi12 state12 := by
+  have fit : fits lo11 hi11 group12=true := by decide +kernel
+  have exactRun := run_exact group12 [25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo11 hi11 state11 fit good11
+  exact transfer_rows rows12 exactRun
+
+private def group13 : List Step := [⟨38978966,[0,0,0,0,0,0,130023424],[0,0,0,2136158,52151211,94226374,134217728]⟩,⟨39991354,[0,0,0,0,0,0,130023424],[0,0,0,0,42127512,92142565,134217728]⟩,⟨42075163,[0,0,0,0,0,0,130023424],[0,0,0,0,30461351,84202675,134217728]⟩]
+private def lo13 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi13 : List ℕ := [0,0,0,0,30461351,84202675,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step13Rank0 : ℕ × ℕ := eval% rankPair (rankAfter state12 group13.reverse 0)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step13Rank0Eq : rankPair (rankAfter state12 group13.reverse 0) = step13Rank0 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step13Rank1 : ℕ × ℕ := eval% rankPair (rankAfter state12 group13.reverse 1)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step13Rank1Eq : rankPair (rankAfter state12 group13.reverse 1) = step13Rank1 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step13Rank2 : ℕ × ℕ := eval% rankPair (rankAfter state12 group13.reverse 2)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step13Rank2Eq : rankPair (rankAfter state12 group13.reverse 2) = step13Rank2 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step13Rank3 : ℕ × ℕ := eval% rankPair (rankAfter state12 group13.reverse 3)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step13Rank3Eq : rankPair (rankAfter state12 group13.reverse 3) = step13Rank3 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step13Rank4 : ℕ × ℕ := eval% rankPair (rankAfter state12 group13.reverse 4)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step13Rank4Eq : rankPair (rankAfter state12 group13.reverse 4) = step13Rank4 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step13Rank5 : ℕ × ℕ := eval% rankPair (rankAfter state12 group13.reverse 5)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step13Rank5Eq : rankPair (rankAfter state12 group13.reverse 5) = step13Rank5 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def step13Rank6 : ℕ × ℕ := eval% rankPair (rankAfter state12 group13.reverse 6)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem step13Rank6Eq : rankPair (rankAfter state12 group13.reverse 6) = step13Rank6 := by decide +kernel
+private def state13 : Saved := [step13Rank0,step13Rank1,step13Rank2,step13Rank3,step13Rank4,step13Rank5,step13Rank6]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem rows13 (k : ℕ) (hk : k ≤ 6) :
+    row (unpack state13) k = row (unpack (run state12 group13)) k := by
+  have point : row (unpack state13) k = rankAfter state12 group13.reverse k := by
+    have ranks : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 := by omega
+    rcases ranks with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · change (⟨step13Rank0.1,step13Rank0.2⟩ : Window) = rankAfter state12 group13.reverse 0
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step13Rank0Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step13Rank1.1,step13Rank1.2⟩ : Window) = rankAfter state12 group13.reverse 1
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step13Rank1Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step13Rank2.1,step13Rank2.2⟩ : Window) = rankAfter state12 group13.reverse 2
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step13Rank2Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step13Rank3.1,step13Rank3.2⟩ : Window) = rankAfter state12 group13.reverse 3
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step13Rank3Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step13Rank4.1,step13Rank4.2⟩ : Window) = rankAfter state12 group13.reverse 4
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step13Rank4Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step13Rank5.1,step13Rank5.2⟩ : Window) = rankAfter state12 group13.reverse 5
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step13Rank5Eq.symm).trans
+        (unpack_pair _)
+    · change (⟨step13Rank6.1,step13Rank6.2⟩ : Window) = rankAfter state12 group13.reverse 6
+      exact (congrArg (fun xy : ℕ × ℕ => (⟨xy.1,xy.2⟩ : Window)) step13Rank6Eq.symm).trans
+        (unpack_pair _)
+  exact point.trans (rank_match state12 group13 k hk)
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good13 : Exact [42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo13 hi13 state13 := by
+  have fit : fits lo12 hi12 group13=true := by decide +kernel
+  have exactRun := run_exact group13 [37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo12 hi12 state12 fit good12
+  exact transfer_rows rows13 exactRun
+
+private def group14 : List Step := [⟨50015053,[0,0,0,0,0,0,130023424],[0,0,0,0,20066707,80476404,134217728]⟩,⟨53741324,[0,0,0,0,0,0,130023424],[0,0,0,0,11993516,73808031,134217728]⟩,⟨60409697,[0,0,0,0,0,0,130023424],[0,0,0,0,7705701,72403213,134217728]⟩]
+private def lo14 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi14 : List ℕ := [0,0,0,0,7705701,72403213,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state14 : Saved := eval% run state13 group14
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge14 : run state13 group14 = state14 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good14 : Exact [60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo14 hi14 state14 := by
+  have fit : fits lo13 hi13 group14=true := by decide +kernel
+  have exactRun := run_exact group14 [42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo13 hi13 state13 fit good13
+  rw [edge14] at exactRun
+  exact exactRun
+
+private def group15 : List Step := [⟨61814515,[0,0,0,0,0,0,130023424],[0,0,0,0,310582,69520216,134217728]⟩,⟨64697512,[0,0,0,0,0,0,130023424],[0,0,0,0,0,65008094,134217728]⟩,⟨69209634,[0,0,0,0,0,0,130023424],[0,0,0,0,0,58629700,134217728]⟩,⟨75588028,[0,0,0,0,0,0,130023424],[0,0,0,0,0,53564067,134217728]⟩]
+private def lo15 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi15 : List ℕ := [0,0,0,0,0,53564067,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state15 : Saved := eval% run state14 group15
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge15 : run state14 group15 = state15 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good15 : Exact [75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo15 hi15 state15 := by
+  have fit : fits lo14 hi14 group15=true := by decide +kernel
+  have exactRun := run_exact group15 [60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo14 hi14 state14 fit good14
+  rw [edge15] at exactRun
+  exact exactRun
+
+private def group16 : List Step := [⟨80653661,[0,0,0,0,0,0,130023424],[0,0,0,0,0,48247991,134217728]⟩,⟨85969737,[0,0,0,0,0,0,130023424],[0,0,0,0,0,44560800,134217728]⟩,⟨89656928,[0,0,0,0,0,0,130023424],[0,0,0,0,0,38809207,134217728]⟩,⟨95408521,[0,0,0,0,0,0,130023424],[0,0,0,0,0,30715241,134217728]⟩,⟨103502487,[0,0,0,0,0,0,130023424],[0,0,0,0,0,26480388,134217728]⟩,⟨107737340,[0,0,0,0,0,0,130023424],[0,0,0,0,0,17622174,134217728]⟩,⟨116595554,[0,0,0,0,0,0,130023424],[0,0,0,0,0,5794125,134217728]⟩,⟨128423603,[0,0,0,0,0,0,130023424],[0,0,0,0,0,3324511,134217728]⟩,⟨130893217,[0,0,0,0,0,0,130023424],[0,0,0,0,0,0,134217728]⟩]
+private def lo16 : List ℕ := [0,0,0,0,0,0,130023424]
+private def hi16 : List ℕ := [0,0,0,0,0,0,134217728]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def state16 : Saved := eval% run state15 group16
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem edge16 : run state15 group16 = state16 := by decide +kernel
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem good16 : Exact localWeights lo16 hi16 state16 := by
+  have fit : fits lo15 hi15 group16=true := by decide +kernel
+  have exactRun := run_exact group16 [75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo15 hi15 state15 fit good15
+  rw [edge16] at exactRun
+  exact exactRun
+
+abbrev terminal : Window := row (unpack state16) 6
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+theorem bounds (q : ℕ) (lo : 130023424≤q) (hi : q<134217728) :
+    (expanded terminal).testBit q = (lookup (FourthPaged.dense 6 localWeights) 6).testBit q :=
+  good16 6 (by decide) q lo hi
+
+end SixBand
+
+
+namespace R151Relation
+open Finset FourthQuotientCount FourthWindow
+open scoped Classical
+
+private def slice (v offset start width : ℕ) : ℕ :=
+  if offset ≤ start then trim (v >>> (start-offset)) width
+  else if width < offset-start then 0
+  else trim ((trim v width) <<< (offset-start)) width
+
+private theorem sevenWindowSlice_bit (v offset start width q : ℕ) (hq : q < width) :
+    (slice v offset start width).testBit q = (v <<< offset).testBit (start+q) := by
+  unfold slice
+  by_cases before : offset ≤ start
+  · simp only [if_pos before,trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
+    have reaches : offset ≤ start+q := by omega
+    simp [reaches, show start-offset+q=start+q-offset by omega]
+  · simp only [if_neg before]
+    by_cases reach : offset-start ≤ q
+    · have within : ¬ width < offset-start := by omega
+      have later : offset ≤ start+q := by omega
+      simp only [if_neg within,trim_bit _ _ _ hq,Nat.testBit_shiftLeft]
+      have beforeEnd : start+q-offset<width := by omega
+      simp [reach,later, show q-(offset-start)=start+q-offset by omega,trim_bit _ _ _ beforeEnd]
+    · have earlier : ¬ offset ≤ start+q := by omega
+      by_cases far : width < offset-start
+      · simp [far, Nat.testBit_shiftLeft, earlier]
+      · simp [far,trim_bit _ _ _ hq,Nat.testBit_shiftLeft,reach,earlier]
+
+
+theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
+    FourthWinFast.pop len v = missingSum v len := by
+  calc
+    _ = missingCount (⟨0,v⟩ : Window) len := by
+      rw [FourthWinFast.pop_eq]
+      simp [missingCount]
+    _ = missingSum (expanded (⟨0,v⟩ : Window)) len := FourthWindow.missing_eq _ _ small
+    _ = _ := by simp [expanded]
+
+
+
+
+private theorem dense_at (k : ℕ) (h : k≤6) (w : ℕ) (ws : List ℕ) :
+    lookup (FourthPaged.dense 6 (w::ws)) k =
+      FourthPaged.denseCell w (FourthPaged.dense 6 ws) k := by
+  simp [FourthPaged.dense,FourthPaged.denseUp,lookup,List.getElem?_range (show k<7 by omega)]
+
+private theorem dense_reach (f : ℕ → ℕ) (ps : List ℕ) (nd : ps.Nodup)
+    (k q : ℕ) (within : k≤6) :
+    (lookup (FourthPaged.dense 6 (ps.map f)) k).testBit q=true ↔ Reach f ps.toFinset k q := by
+  revert nd k q
+  induction ps with
+  | nil =>
+    intro _nd k q within
+    cases k with
+    | zero =>
+      rw [empty_card]
+      simp [FourthPaged.dense,lookup,Nat.testBit_one_eq_true_iff_self_eq_zero]
+    | succ j =>
+      constructor
+      · simp [FourthPaged.dense,lookup]
+      · rintro ⟨s, sub, card, _⟩
+        have empty : s=∅ := Finset.subset_empty.mp (by simpa using sub)
+        simp [empty] at card
+  | cons p ps ih =>
+    intro nd k q within
+    have nd' := List.nodup_cons.mp nd
+    have fresh : p∉ps.toFinset := by simpa using nd'.1
+    rw [List.map_cons,dense_at _ within,List.toFinset_cons]
+    cases k with
+    | zero =>
+      simpa only [FourthPaged.denseCell,empty_card] using ih nd'.2 0 q within
+    | succ j =>
+      rw [reach_step fresh]
+      simp only [FourthPaged.denseCell,Nat.testBit_lor,Nat.testBit_shiftLeft,Bool.or_eq_true,
+        Bool.and_eq_true,decide_eq_true_eq,ih nd'.2 (j+1) q within,
+        ih nd'.2 j (q-f p) (by omega : j≤6)]
+
+private def offsetWeight (p : ℕ) : ℕ := p^4 / 240
+private def selectedPrimes : List ℕ := [421,419,409,401,397,389,383,379,373,367,359,353,349,347,337,331,317,313,311,307,293,283,281,277,271,269,263,257,251,241,239,233,229,227,223,211,199,197,193,191,181,179,173,167,163,157,151,149,139,137,131,127,113,109,107,103,101,97,89,83,79,73,71,67,61,59,53,47,43,41,37,31,29,23,19,17,13,11,7]
+private def checkedPrimes : selectedPrimes.toFinset=(range 424).filter (fun p => 7≤p ∧ p.Prime) :=
+  by decide +kernel
+private def primesNodup : selectedPrimes.Nodup := by decide +kernel
+private def checkedWeights : selectedPrimes.map offsetWeight = [130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] := by decide +kernel
+
+private theorem selected_reach (q : ℕ) :
+    (lookup (FourthPaged.dense 6 localWeights) 6).testBit q=true ↔
+      ∃ s : Finset ℕ, s ⊆ (range 424).filter (fun p => 7≤p ∧ p.Prime) ∧
+        s.card=6 ∧ (∑ p ∈ s, p^4 / 240)=q := by
+  have h := dense_reach offsetWeight selectedPrimes primesNodup 6 q (le_refl _)
+  have weightsMatch : selectedPrimes.map offsetWeight = localWeights := checkedWeights
+  rw [weightsMatch,checkedPrimes] at h
+  exact h
+
+private theorem page_tally (P : ℕ → Prop) (v : Window) (start width total : ℕ)
+    (point : ∀ q<width, P (start+q) ↔ (expanded v).testBit (start+q)=true)
+    (small : (width+31)/32<4294967295)
+    (numeric : FourthWinFast.pop width (slice v.bits v.offset start width)=total) :
+    ((range width).filter (fun q => ¬P (start+q))).card=total := by
+  rw [Finset.card_filter,← numeric,pop_eq_sum _ _ small]
+  unfold missingSum
+  apply sum_congr rfl
+  intro q hq
+  have h := mem_range.mp hq
+  have bit := sevenWindowSlice_bit v.bits v.offset start width q h
+  change (slice v.bits v.offset start width).testBit q=(expanded v).testBit (start+q) at bit
+  rw [bit]
+  cases b : (expanded v).testBit (start+q)
+  · have absent : ¬P (start+q) := fun h' => by simpa [b] using (point q h).mp h'
+    simp [b,absent]
+  · have present := (point q h).mpr b
+    simp [b,present]
+
+end R151Relation
+
+namespace R151Relation
+open Finset FourthWindow FourthQuotientCount
+open scoped Classical
+
+private theorem restrict_pool (localCut globalCut cap q : ℕ)
+    (smaller : localCut≤globalCut) (guard : cap≤localCut^4/240) (inside : q<cap) :
+    (∃ s : Finset ℕ, s ⊆ (range globalCut).filter (fun p => 7≤p ∧ p.Prime) ∧
+      s.card=6 ∧ (∑ p ∈ s, p^4/240)=q) ↔
+    (∃ s : Finset ℕ, s ⊆ (range localCut).filter (fun p => 7≤p ∧ p.Prime) ∧
+      s.card=6 ∧ (∑ p ∈ s, p^4/240)=q) := by
+  constructor
+  · rintro ⟨s,sub,card,total⟩
+    refine ⟨s,?_,card,total⟩
+    intro p hp
+    have prime := (mem_filter.mp (sub hp)).2
+    have small : p<localCut := by
+      by_contra! big
+      have size : localCut^4/240 ≤ p^4/240 :=
+        Nat.div_le_div_right (Nat.pow_le_pow_left big 4)
+      have part := Finset.single_le_sum (s:=s) (f:=fun n : ℕ => n^4/240)
+        (fun i _ => Nat.zero_le _) hp
+      rw [total] at part
+      omega
+    exact mem_filter.mpr ⟨mem_range.mpr small,prime⟩
+  · rintro ⟨s,sub,card,total⟩
+    refine ⟨s,?_,card,total⟩
+    intro p hp
+    obtain ⟨inRange,prime⟩ := mem_filter.mp (sub hp)
+    exact mem_filter.mpr ⟨mem_range.mpr ((mem_range.mp inRange).trans_le smaller),prime⟩
+
+private abbrev terminal := SixBand.terminal
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private def popChecked :
+    FourthWinFast.pop 4194304 (slice terminal.bits terminal.offset 130023424 4194304)=1224052 := by decide +kernel
+
+private theorem at_point (q : ℕ) (lower : (130023424 : ℕ)≤q) (upper : q<(134217728 : ℕ)) :
+    (fun q : ℕ => ∃ s : Finset ℕ, s ⊆ (range 537).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=6 ∧ (∑ p ∈ s, p^4/240)=q) q ↔ (expanded terminal).testBit q=true := by
+  have membership := restrict_pool 424 537 134217728 q (by decide) (by decide) upper
+  have same := SixBand.bounds q lower upper
+  have bitIff : (lookup (FourthPaged.dense 6 localWeights) 6).testBit q=true ↔
+      (expanded terminal).testBit q=true :=
+    ⟨fun yes => same.trans yes,fun yes => same.symm.trans yes⟩
+  exact membership.trans ((selected_reach q).symm.trans bitIff)
+
+set_option maxRecDepth 8000 in
+theorem result : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H1_R1_H2_R1.H1 := by
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H1_R1_H2_R1.H1
+  have count := page_tally (fun q : ℕ => ∃ s : Finset ℕ, s ⊆ (range 537).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=6 ∧ (∑ p ∈ s, p^4/240)=q) terminal 130023424 4194304 1224052
+    (fun q h => at_point (130023424+q) (by omega) (by omega)) (by decide) popChecked
+  refine (congrArg Finset.card ?_).trans count
+  ext q
+  simp only [Finset.mem_filter] <;> rfl
+
+end R151Relation
+
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H1_R1_H2_R1.H1 := R151Relation.result
