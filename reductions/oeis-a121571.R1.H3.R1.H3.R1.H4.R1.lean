@@ -94,19 +94,19 @@ private theorem normalized_row (bound residue n : ℕ) (P : ℕ → Prop)
     have upper := fits q small
     exact ⟨by omega, upper, by omega, fun h => missing ((low q small).mp h)⟩
 
-private theorem shift_two (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
-    ((range (n+2)).filter (fun q => ¬ (2 ≤ q ∧ P (q-2)))).card =
+private theorem shift_two (P Q : ℕ → Prop) (n : ℕ)
+    (shape : ∀ q, Q q ↔ 2 ≤ q ∧ P (q-2)) :
+    ((range (n+2)).filter (fun q => ¬ Q q)).card =
       2+((range n).filter (fun q => ¬ P q)).card := by
   simp only [Finset.card_filter]
   rw [Nat.add_comm n 2, Finset.sum_range_add]
-  have first :
-      (∑ q ∈ range 2, (if ¬ (2 ≤ q ∧ P (q-2)) then 1 else 0 : ℕ)) = 2 := by
+  have first : (∑ q ∈ range 2, (if ¬ Q q then 1 else 0 : ℕ)) = 2 := by
     calc
       _ = ∑ q ∈ range 2, (1 : ℕ) := by
         apply Finset.sum_congr rfl
         intro q hq
         have small := mem_range.mp hq
-        simp [show ¬ 2 ≤ q by omega]
+        simp [shape q, show ¬ 2 ≤ q by omega]
       _ = 2 := by simp
   rw [first]
   apply congrArg (fun x : ℕ => 2+x)
@@ -114,7 +114,19 @@ private theorem shift_two (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
   intro q _
   have lower : 2 ≤ 2+q := by omega
   have shift : 2+q-2=q := by omega
-  simp [lower,shift]
+  simp [shape (2+q),lower,shift]
+
+private theorem normalized_shifted_row (bound residue n expected : ℕ) (P Q : ℕ → Prop)
+    (positive : 0 < residue)
+    (fits : ∀ q < n+2, 240*q+residue ≤ bound)
+    (low : ∀ q < n+2, Rep (240*q+residue) ↔ Q q)
+    (tail : ∀ q, n+2 ≤ q → 240*q+residue ≤ bound → Rep (240*q+residue))
+    (shape : ∀ q, Q q ↔ 2 ≤ q ∧ P (q-2))
+    (tally : ((range n).filter (fun q => ¬ P q)).card = expected) :
+    ((range (bound/240+1)).filter (fun q =>
+      240*q+residue ≤ bound ∧ 0 < 240*q+residue ∧ ¬ Rep (240*q+residue))).card = 2+expected :=
+  (normalized_row bound residue (n+2) Q positive fits low tail).trans
+    ((shift_two P Q n shape).trans (congrArg (fun x : ℕ => 2+x) tally))
 
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1.H4 := by
   intro low count central late
@@ -140,11 +152,10 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1.H4 
     simpa only [restored] using rep153 (q-2) (covered (q-2) (by omega) (by omega))
   have row89 := normalized_row 340250525752 89 15976560 P
     (by decide) fits89 low.1 tail89
-  have row153 := normalized_row 340250525752 153 (15976560+2) (fun q => 2 ≤ q ∧ P (q-2))
-    (by decide) fits153 low.2 tail153
   have tally : ((range 15976560).filter (fun q => ¬ P q)).card = 749106 := count
-  have shifted := (shift_two P 15976560).trans (congrArg (fun n : ℕ => 2+n) tally)
-  exact ⟨row89.trans tally, row153.trans shifted⟩
+  have row153 := normalized_shifted_row 340250525752 153 15976560 749106 P
+    (fun q => 2 ≤ q ∧ P (q-2)) (by decide) fits153 low.2 tail153 (fun _ => Iff.rfl) tally
+  exact ⟨row89.trans tally, row153⟩
 
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H4_R1

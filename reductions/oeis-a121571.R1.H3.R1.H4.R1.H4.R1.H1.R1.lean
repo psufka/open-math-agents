@@ -33,23 +33,52 @@ private theorem filter_cut (F : ℕ → Prop) (a b : ℕ) (ab : a≤b) :
     omega
   exact (congrArg card join).symm.trans (card_union_of_disjoint sep)
 
-private theorem combine (F : ℕ → Prop)
-    (u : ((range 67108864).filter (fun q => 0≤q ∧ F q)).card=31631304)
-    (v : ((range 134217728).filter (fun q => 67108864≤q ∧ F q)).card=21894346)
-    (w : ((range 209715200).filter (fun q => 134217728≤q ∧ F q)).card=19388537)
-    (x : ((range 349593503).filter (fun q => 209715200≤q ∧ F q)).card=20168743) :
-    ((range 349593503).filter F).card=93082930 := by
+private theorem combine (F : ℕ → Prop) (a b c d U V W X : ℕ)
+    (ab : a≤b) (bc : b≤c) (cd : c≤d)
+    (u : ((range a).filter (fun q => 0≤q ∧ F q)).card=U)
+    (v : ((range b).filter (fun q => a≤q ∧ F q)).card=V)
+    (w : ((range c).filter (fun q => b≤q ∧ F q)).card=W)
+    (x : ((range d).filter (fun q => c≤q ∧ F q)).card=X) :
+    ((range d).filter F).card=U+V+W+X := by
   simp only [Nat.zero_le,true_and] at u
-  have e1 := filter_cut F 67108864 134217728 (by decide)
-  have e2 := filter_cut F 134217728 209715200 (by decide)
-  have e3 := filter_cut F 209715200 349593503 (by decide)
+  have e1 := filter_cut F a b ab
+  have e2 := filter_cut F b c bc
+  have e3 := filter_cut F c d cd
   rw [u,v] at e1
   rw [e1,w] at e2
   rw [e2,x] at e3
   exact e3
 
+private theorem filter_membership (a : ℕ) (P Q : ℕ → Prop)
+    [DecidablePred P] [DecidablePred Q] (h : ∀ q, P q ↔ Q q) :
+    ((range a).filter P).card=((range a).filter Q).card := by
+  apply congrArg Finset.card
+  ext q
+  simp only [Finset.mem_filter,h q]
+
+set_option maxRecDepth 4000 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1.H1 := by
   intro u v w x
-  exact combine (fun q => 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) u v w x
+  unfold H1 at u
+  unfold H2 at v
+  unfold H3 at w
+  unfold H4 at x
+  let F (q : ℕ) : Prop := 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)
+  have u' : ((range 67108864).filter (fun q => 0≤q ∧ F q)).card=31631304 :=
+    (filter_membership 67108864 (fun q => 0≤q ∧ F q)
+      (fun q => 0≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) (fun _ => Iff.rfl)).trans u
+  have v' : ((range 134217728).filter (fun q => 67108864≤q ∧ F q)).card=21894346 :=
+    (filter_membership 134217728 (fun q => 67108864≤q ∧ F q)
+      (fun q => 67108864≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) (fun _ => Iff.rfl)).trans v
+  have w' : ((range 209715200).filter (fun q => 134217728≤q ∧ F q)).card=19388537 :=
+    (filter_membership 209715200 (fun q => 134217728≤q ∧ F q)
+      (fun q => 134217728≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) (fun _ => Iff.rfl)).trans w
+  have x' : ((range 349593503).filter (fun q => 209715200≤q ∧ F q)).card=20168743 :=
+    (filter_membership 349593503 (fun q => 209715200≤q ∧ F q)
+      (fun q => 209715200≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) (fun _ => Iff.rfl)).trans x
+  have total := combine F 67108864 134217728 209715200 349593503 31631304 21894346 19388537 20168743 (by decide) (by decide) (by decide) u' v' w' x'
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1.H1
+  exact (filter_membership 349593503 (fun q => 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) F (fun _ => Iff.rfl)).trans
+    (total.trans (show 31631304+21894346+19388537+20168743=93082930 by decide))
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1
