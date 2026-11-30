@@ -4049,7 +4049,7 @@ private theorem witness10 : OMA.S_oeis_a121571.Rep (240*919952435+81) := by
     by change 919952435≤1417710523; decide,by decide,witness⟩
 
 private theorem patchSound (i : ℕ) (found : i ∈ patch) : OMA.S_oeis_a121571.Rep (240*(919197456+i)+81) := by
-  simp only [patch, List.mem_cons, List.mem_singleton] at found
+  simp only [patch, List.mem_cons, List.not_mem_nil, or_false] at found
   rcases found with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact witness0
   · exact witness1
