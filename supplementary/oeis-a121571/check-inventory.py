@@ -192,7 +192,7 @@ def main():
     except (ValueError, OSError) as exc:
         failure = str(exc)
     isolated = group in manifest["repair"]["isolated"]
-    require(not isolated or len(items) <= 8, "Grouped isolated shard exceeds its row limit")
+    require(not isolated or len(items) == 1, "Hard source assigned to a shared shard")
     memory = ISOLATED_MEMORY if isolated else NORMAL_MEMORY
     deadline = time.monotonic() + SHARD_SECONDS
     failures = 0
