@@ -1476,7 +1476,11 @@ private theorem count : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R
   have p0 := page4
   have p1 := tally_join exchange 176160768 8388608 8388608
     184549376 16777216 7399347 6906714 14306061 rfl rfl rfl p0 page5
-  exact p1
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1.H1
+  refine (congrArg Finset.card ?_).trans p1
+  apply Finset.ext
+  intro q
+  simp only [Finset.mem_filter, Finset.mem_range] <;> rfl
 
 end R81Clip
 
