@@ -65,6 +65,7 @@ theorem empty_card {w : ℕ → ℕ} {P : Finset ℕ} {q : ℕ} : Reach w P 0 q 
     exact ⟨∅, by simp, by simp, by simp⟩
 
 end FourthQuotientCount
+
 namespace FourthQuotientCount
 open Finset
 
@@ -161,569 +162,6 @@ theorem fullMask_sound {v lo hi : ℕ} (check : fullMask v lo hi = true) :
   simpa [Nat.testBit_mod_two_pow,Nat.testBit_shiftRight,Nat.testBit_two_pow_sub_one,lt,eq] using bit
 
 end FourthQuotientCount
-
-
-namespace FourthPop
-
-def recMask : ℕ → ℕ
-  | 0 => 0
-  | n+1 => 4294967296 * recMask n + 1
-
-def digitCount : ℕ → ℕ → ℕ
-  | 0, _ => 0
-  | n+1, x => digitCount n (x >>> 32) + if x.testBit 0 then 1 else 0
-
-def fastMask (n : ℕ) : ℕ := ((1 <<< (32*n))-1) / 4294967295
-
-theorem recMask_id (n : ℕ) : 4294967295 * recMask n + 1 = 4294967296 ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [recMask, pow_succ, ← ih]; omega
-
-theorem fastMask_eq (n : ℕ) : fastMask n = recMask n := by
-  have p : (2:ℕ)^(32*n) = 4294967296^n := by rw [pow_mul]; rfl
-  rw [fastMask,Nat.shiftLeft_eq,one_mul,p,← recMask_id]
-  omega
-
-theorem digitCount_le (n x : ℕ) : digitCount n x ≤ n := by
-  induction n generalizing x with
-  | zero => simp [digitCount]
-  | succ n ih => have bound := ih (x>>>32); rw [digitCount]; split <;> omega
-
-set_option maxRecDepth 3000 in
-theorem column (n x : ℕ) (lim : n < 4294967295) :
-    (x &&& recMask n) % 4294967295 = digitCount n x := by
-  induction n generalizing x with
-  | zero => simp [digitCount,recMask]
-  | succ n ih =>
-    let q := (x >>> 32) &&& recMask n
-    let d := if x.testBit 0 then 1 else 0
-    have mod0 : (x &&& recMask (n+1))%2^32 = d := by
-      rw [Nat.and_mod_two_pow]
-      have h : recMask (n+1) % 2^32 = 1 := by rw [recMask]; change (4294967296*recMask n+1)%4294967296=1; omega
-      rw [h,Nat.and_one_is_mod]
-      dsimp [d]; rw [Nat.testBit_zero]; split <;> simp_all
-    have div0 : (x &&& recMask (n+1))/2^32 = q := by
-      rw [Nat.and_div_two_pow]
-      have h : recMask (n+1) / 2^32 = recMask n := by rw [recMask]; change (4294967296*recMask n+1)/4294967296=recMask n; omega
-      rw [h,← Nat.shiftRight_eq_div_pow]
-    have decomp := Nat.div_add_mod (x &&& recMask (n+1)) (2^32)
-    rw [mod0,div0] at decomp
-    have equiv : (x &&& recMask (n+1)) % 4294967295 = (q+d)%4294967295 := by
-      have repr : (x &&& recMask (n+1)) = q+d+4294967295*q := by omega
-      rw [repr,Nat.add_mul_mod_self_left]
-    have iq : q%4294967295 = digitCount n (x>>>32) := ih _ (by omega)
-    have dl : d ≤ 1 := by dsimp [d]; split <;> omega
-    have dsmall : d%4294967295 = d := Nat.mod_eq_of_lt (by omega)
-    have val := digitCount_le n (x>>>32)
-    rw [equiv,Nat.add_mod,iq,dsmall,Nat.mod_eq_of_lt (by omega)]
-    rfl
-
-def fastCount (n x : ℕ) : ℕ :=
-  let mask := fastMask n
-  ∑ i ∈ Finset.range 32, ((x >>> i) &&& mask) % 4294967295
-
-theorem digitSum (n x : ℕ) :
-    ∑ i ∈ Finset.range 32, digitCount n (x >>> i) =
-    ∑ j ∈ Finset.range (32*n), (if x.testBit j then 1 else 0 : ℕ) := by
-  induction n generalizing x with
-  | zero => simp [digitCount]
-  | succ n ih =>
-    have s (i : ℕ) : (x>>>i)>>>32 = (x>>>32)>>>i := by rw [← Nat.shiftRight_add,← Nat.shiftRight_add,Nat.add_comm i 32]
-    simp only [digitCount,s,Finset.sum_add_distrib, Nat.testBit_shiftRight,Nat.add_zero,ih]
-    have size : 32*(n+1)=32+32*n := by omega
-    rw [size, Finset.sum_range_add, Nat.add_comm]
-
-theorem fastCount_spec (n x : ℕ) (lim : n < 4294967295) :
-    fastCount n x = ∑ q ∈ Finset.range (32*n), (if x.testBit q then 1 else 0 : ℕ) := by
-  simp only [fastCount,fastMask_eq,column n _ lim]
-  exact digitSum n x
-
-end FourthPop
-
-
-namespace FourthAssembly
-open Finset
-
-def missing (v len : ℕ) : ℕ := (v % (1 <<< len)) ^^^ ((1 <<< len)-1)
-
-theorem bit_missing (v len i : ℕ) : (missing v len).testBit i =
-    (decide (i<len) && !(v.testBit i)) := by
-  simp only [missing,Nat.one_shiftLeft,Nat.testBit_xor,Nat.testBit_mod_two_pow,Nat.testBit_two_pow_sub_one]
-  by_cases h : i<len <;> cases v.testBit i <;> simp [h]
-
-theorem missing_count (v l n : ℕ) (enough : l ≤ 32*n) (small:n<4294967295) :
-    FourthPop.fastCount n (missing v l) = ((range l).filter (fun i => v.testBit i=false)).card := by
-  rw [FourthPop.fastCount_spec n _ small]
-  calc
-    _ = ∑ i ∈ range l, (if (missing v l).testBit i then 1 else 0 : ℕ) := by
-      symm
-      apply Finset.sum_subset (range_mono enough)
-      intro i _ notMember
-      have hi : ¬i<l := by simpa using notMember
-      simp [bit_missing,hi]
-    _ = ∑ i ∈ range l, (if v.testBit i=false then 1 else 0 : ℕ) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      cases h : v.testBit i <;> simp [bit_missing,mem_range.mp hi,h]
-    _ = _ := by simp
-
-
-end FourthAssembly
-namespace FourthNative
-
-def sumN (n : Nat) (f : Nat → Nat) : Nat := ((List.range n).map f).sum
-
-def countBits (n x : Nat) : Nat :=
-  let m := ((1 <<< (32*n))-1)/4294967295
-  sumN 32 (fun i => ((x >>> i) &&& m) % 4294967295)
-
-def missing (v l : Nat) := (v % (1 <<< l)) ^^^ ((1 <<< l)-1)
-
-
-theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ i ∈ Finset.range n, f i := by
-  unfold sumN
-  induction n with
-  | zero => simp
-  | succ n ih => simp [List.range_succ,Finset.sum_range_succ,ih]
-
-theorem bits_eq (n x : ℕ) : countBits n x=FourthPop.fastCount n x := by
-  simp [countBits,FourthPop.fastCount,FourthPop.fastMask,sumN_eq]
-
-
-end FourthNative
-namespace FourthPaged
-
-universe u
-
-def forceNat {β : Type u} (x : Nat) (cont : Nat → β) : β :=
-  match x with | 0 => cont 0 | n+1 => cont (n+1)
-
-
-def strictSum (f : Nat → Nat) : List Nat → Nat → Nat
-  | [], acc => acc
-  | x::xs, acc => forceNat (acc+f x) (fun value => strictSum f xs value)
-
-
-@[simp] theorem forceNat_eq {β : Type u} (x : ℕ) (cont : ℕ → β) : forceNat x cont = cont x := by
-  cases x <;> rfl
-
-
-
-theorem strictSum_eq (f : ℕ → ℕ) (xs : List ℕ) (acc : ℕ) :
-    strictSum f xs acc = acc+(xs.map f).sum := by
-  induction xs generalizing acc with
-  | nil => simp [strictSum]
-  | cons x xs ih => simp [strictSum,ih,Nat.add_assoc]
-
-
-
-
-def denseCell (w : ℕ) (old : List ℕ) : ℕ → ℕ
-  | 0 => FourthQuotientCount.lookup old 0
-  | k+1 => FourthQuotientCount.lookup old (k+1) ||| (FourthQuotientCount.lookup old k <<< w)
-
-def denseUp (C w : ℕ) (old : List ℕ) := (List.range (C+1)).map (denseCell w old)
-
-def dense (C : ℕ) : List ℕ → List ℕ
-  | [] => [1]
-  | w::ws => denseUp C w (dense C ws)
-
-
-def limited (C H : ℕ) : List ℕ → List ℕ
-  | [] => [1]
-  | w::ws => FourthQuotientCount.advance C H w (limited C H ws)
-
-theorem dense_limited (C H : ℕ) (ws : List ℕ) (k q : ℕ) (hk:k ≤ C) (hq:q ≤ H) :
-    (FourthQuotientCount.lookup (dense C ws) k).testBit q =
-    (FourthQuotientCount.lookup (limited C H ws) k).testBit q := by
-  induction ws generalizing k q with
-  | nil => rfl
-  | cons w ws ih =>
-    have index : k < C+1 := by omega
-    have pgVal : FourthQuotientCount.lookup (dense C (w::ws)) k = denseCell w (dense C ws) k := by
-      simp [dense,denseUp,FourthQuotientCount.lookup,List.getElem?_range index]
-    have dVal : FourthQuotientCount.lookup (limited C H (w::ws)) k = FourthQuotientCount.newCell H w (limited C H ws) k := by
-      simp [limited,FourthQuotientCount.advance,FourthQuotientCount.lookup,List.getElem?_range index]
-    rw [pgVal,dVal]
-    cases k with
-    | zero => exact ih 0 q (by omega) hq
-    | succ k =>
-      change (FourthQuotientCount.lookup (dense C ws) (k+1) ||| (FourthQuotientCount.lookup (dense C ws) k <<< w)).testBit q = _
-      have same := ih (k+1) q hk hq
-      by_cases good : w ≤ H
-      · simp only [FourthQuotientCount.newCell,if_pos good,Nat.testBit_lor,Nat.testBit_shiftLeft,same]
-        by_cases le : w ≤ q
-        · have below : q-w  ≤  H-w := by omega
-          rw [FourthQuotientCount.trim_bit _ _ _ below,ih k (q-w) (by omega) (by omega)]
-        · simp [le]
-      · have below : ¬ w ≤ q := by omega
-        simp [FourthQuotientCount.newCell,good,Nat.testBit_shiftLeft,below,same]
-
-
-end FourthPaged
-
-
-namespace FourthWindow
-
-structure Window where
-  offset : Nat
-  bits : Nat
-
-def empty : Window := ⟨0,0⟩
-def expanded (x : Window) := x.bits <<< x.offset
-
-def trim (x n : Nat) : Nat := if x >>> n = 0 then x else x % (1 <<< n)
-
-def crop (x : Window) (hi : Nat) : Window := ⟨x.offset, trim x.bits (hi-x.offset)⟩
-
-def shift (x : Window) (w : Nat) : Window := ⟨x.offset+w,x.bits⟩
-
-def union (x y : Window) : Window :=
-  if x.bits=0 then y else if y.bits=0 then x else
-  let lo := min x.offset y.offset
-  ⟨lo,(x.bits <<< (x.offset-lo)) ||| (y.bits <<< (y.offset-lo))⟩
-
-def row (xs : List Window) (k : Nat) := xs[k]?.getD empty
-def limit (xs : List Nat) (k : Nat) := xs[k]?.getD 0
-
-def before (C w : Nat) (after : List Nat) :=
-  (List.range (C+1)).map fun k => max (limit after k) (limit after (k+1)-w)
-
-def next (w : Nat) (old : List Window) (after : List Nat) : Nat → Window
-  | 0 => crop (row old 0) (limit after 0)
-  | k+1 =>
-    let hi := limit after (k+1)
-    union (crop (row old (k+1)) hi) (crop (shift (row old k) w) hi)
-
-def run (C : Nat) : List Nat → List Nat → List Window
-  | [], _ => [⟨0,1⟩]
-  | w::ws, after =>
-    let old := run C ws (before C w after)
-    (List.range (C+1)).map (next w old after)
-
-def need (n k : Nat) : List (Nat × Nat) → Nat
-  | [] => 0
-  | (j,z)::xs => if j=k then max (n-z) (need n k xs) else need n k xs
-
-def needs (n C : Nat) (opts : List (Nat × Nat)) := (List.range (C+1)).map fun k => need n k opts
-
-def merged (pg : List Window) : List (Nat × Nat) → Window
-  | [] => empty
-  | (k,z)::xs => union (shift (row pg k) z) (merged pg xs)
-
-def missingCount (w : Window) (n : Nat) :=
-  let l := n-w.offset
-  min n w.offset + FourthNative.countBits ((l+31)/32) (FourthNative.missing w.bits l)
-
-def count (n C : Nat) (ws : List Nat) (opts : List (Nat × Nat)) :=
-  let pg := run C ws (needs n C opts)
-  missingCount (merged pg opts) n
-
-def forceNats {β : Type} : List Nat → List Nat → (List Nat → β) → β
-  | [], acc, cont => cont acc.reverse
-  | x::xs, acc, cont => FourthPaged.forceNat x (fun v => forceNats xs (v::acc) cont)
-
-def forceWindows {β : Type} : List Window → List Window → (List Window → β) → β
-  | [], acc, cont => cont acc.reverse
-  | x::xs, acc, cont => FourthPaged.forceNat x.offset (fun lo => FourthPaged.forceNat x.bits
-      (fun bits => forceWindows xs (⟨lo,bits⟩::acc) cont))
-
-def strictRun {β : Type} (C : Nat) : List Nat → List Nat → (List Window → β) → β
-  | [], _, cont => cont [⟨0,1⟩]
-  | w::ws, after, cont =>
-    forceNats (before C w after) [] (fun prev => strictRun C ws prev (fun old =>
-      forceWindows ((List.range (C+1)).map (next w old after)) [] cont))
-
-def strictCount (n C : Nat) (ws : List Nat) (opts : List (Nat × Nat)) :=
-  forceNats (needs n C opts) [] (fun after => strictRun C ws after
-    (fun pg => forceWindows [merged pg opts] [] (fun xs => missingCount (row xs 0) n)))
-
-def picks (r : Nat) : List (Nat × Nat) → List (Nat × Nat)
-  | [] => []
-  | (k,e)::xs =>
-    if (k+e)%240 = r then (k,(k+e)/240)::picks r xs else picks r xs
-
-def lower (infty : Nat) (xs : List Nat) (k : Nat) := xs[k]?.getD infty
-
-def lowerNext (infty C w : Nat) (xs : List Nat) := (List.range (C+1)).map fun k =>
-  match k with
-  | 0 => lower infty xs 0
-  | i+1 => min (lower infty xs (i+1)) (lower infty xs i + w)
-
-def lowers (infty C : Nat) : List Nat → List Nat
-  | [] => [0]
-  | w::ws => lowerNext infty C w (lowers infty C ws)
-
-end FourthWindow
-
-
-namespace FourthWindow
-
-@[simp] theorem expand_empty : expanded empty = 0 := rfl
-@[simp] theorem expand_shift (x : Window) (w : ℕ) : expanded (shift x w) = expanded x <<< w := by
-  simp [expanded,shift,Nat.shiftLeft_add]
-
-@[simp] theorem expand_union (x y : Window) : expanded (union x y) = expanded x ||| expanded y := by
-  by_cases zeroX : x.bits=0
-  · simp [union,zeroX,expanded]
-  by_cases zeroY : y.bits=0
-  · simp [union,zeroX,zeroY,expanded]
-  simp only [union,zeroX,zeroY,if_false,expanded,Nat.shiftLeft_or_distrib,← Nat.shiftLeft_add]
-  have a : x.offset - min x.offset y.offset + min x.offset y.offset = x.offset := Nat.sub_add_cancel (min_le_left ..)
-  have b : y.offset - min x.offset y.offset + min x.offset y.offset = y.offset := Nat.sub_add_cancel (min_le_right ..)
-  rw [a,b]
-
-theorem trim_bit (x n q : ℕ) (h : q < n) : (trim x n).testBit q = x.testBit q := by
-  unfold trim
-  split
-  · rfl
-  · simp [Nat.one_shiftLeft,Nat.testBit_mod_two_pow,h]
-
-theorem crop_bit (x : Window) (n q : ℕ) (h : q < n) : (expanded (crop x n)).testBit q = (expanded x).testBit q := by
-  simp only [expanded,crop,Nat.testBit_shiftLeft]
-  by_cases b : x.offset ≤ q
-  · simp [b, trim_bit x.bits (n-x.offset) (q-x.offset) (by omega)]
-  · simp [b]
-
-theorem before_get (c w : ℕ) (after : List ℕ) (k : ℕ) (hk : k ≤ c) :
-    limit (before c w after) k = max (limit after k) (limit after (k+1)-w) := by
-  have h : k < c+1 := by omega
-  simp [limit,before,List.getElem?_range h]
-
-theorem run_correct (c d : ℕ) (ws : List ℕ) (after : List ℕ) (k q : ℕ)
-    (cd : c ≤ d) (hk : k ≤ c) (hq : q < limit after k) :
-    (expanded (row (run c ws after) k)).testBit q = (FourthQuotientCount.lookup (FourthPaged.dense d ws) k).testBit q := by
-  induction ws generalizing after k q with
-  | nil => cases k <;> simp [run, FourthPaged.dense, row, FourthQuotientCount.lookup,expanded,empty]
-  | cons w ws ih =>
-    have h1 : k < c+1 := by omega
-    have h2 : k < d+1 := by omega
-    have old := ih (before c w after) k q hk (by rw [before_get _ _ _ _ hk]; omega)
-    simp only [run,row,List.getElem?_map,List.getElem?_range h1,Option.map_some,Option.getD_some,
-      FourthPaged.dense,FourthPaged.denseUp,FourthQuotientCount.lookup,List.getElem?_range h2]
-    cases k with
-    | zero =>
-      change (expanded (crop _ _)).testBit q = _
-      rw [crop_bit _ _ _ hq]
-      exact old
-    | succ k =>
-      rw [next,expand_union, Nat.testBit_lor, crop_bit _ _ _ hq, crop_bit _ _ _ hq, expand_shift]
-      change _ = (FourthQuotientCount.lookup (FourthPaged.dense d ws) (k+1) ||| FourthQuotientCount.lookup (FourthPaged.dense d ws) k <<< w).testBit q
-      rw [Nat.testBit_lor,old,Nat.testBit_shiftLeft,Nat.testBit_shiftLeft]
-      by_cases bound : w ≤ q
-      · have hk' : k ≤ c := by omega
-        have hq' : q-w < limit (before c w after) k := by rw [before_get _ _ _ _ hk'];omega
-        simp [bound,ih _ k (q-w) hk' hq']
-      · simp [bound]
-
-end FourthWindow
-
-
-namespace FourthWindow
-
-theorem forceNats_eq {β : Type} (xs acc : List ℕ) (cont : List ℕ → β) :
-    forceNats xs acc cont = cont (acc.reverse++xs) := by
-  induction xs generalizing acc with
-  | nil => simp [forceNats]
-  | cons x xs ih => simp [forceNats,ih,List.append_assoc]
-
-theorem forceWindows_eq {β : Type} (xs acc : List Window) (cont : List Window → β) :
-    forceWindows xs acc cont = cont (acc.reverse++xs) := by
-  induction xs generalizing acc with
-  | nil => simp [forceWindows]
-  | cons x xs ih => simp [forceWindows,ih,List.append_assoc]
-
-theorem strictRun_eq {β : Type} (C : ℕ) (ws : List ℕ) (after : List ℕ) (cont : List Window → β) :
-    strictRun C ws after cont = cont (run C ws after) := by
-  induction ws generalizing after cont with
-  | nil => rfl
-  | cons w ws ih => simp [strictRun,run,forceNats_eq,forceWindows_eq,ih]
-
-theorem strictCount_eq (n c : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) :
-    strictCount n c ws opts = count n c ws opts := by
-  simp [strictCount,count,forceNats_eq,strictRun_eq,forceWindows_eq,row]
-
-end FourthWindow
-
-
-namespace FourthWinFast
-open FourthWindow
-
-def crop {β : Type} (w : Window) (n : Nat) (ret : Window → β) : β :=
-  match w with
-  | ⟨lo,x⟩ =>
-    if n ≤ lo then ret ⟨lo,0⟩ else
-    let width := n-lo
-    if x >>> width = 0 then ret ⟨lo,x⟩ else
-    FourthPaged.forceNat (x &&& ((1 <<< width)-1)) (fun v => ret ⟨lo,v⟩)
-
-def unite {β : Type} (a b : Window) (ret : Window → β) : β :=
-  match a,b with
-  | ⟨s,x⟩,⟨t,y⟩ =>
-    if x=0 then ret ⟨t,y⟩ else if y=0 then ret ⟨s,x⟩ else
-    if s ≤ t then FourthPaged.forceNat (x ||| (y <<< (t-s))) (fun z => ret ⟨s,z⟩)
-    else FourthPaged.forceNat ((x <<< (s-t)) ||| y) (fun z => ret ⟨t,z⟩)
-
-def cell {β : Type} (w : Nat) (old : List Window) (after : List Nat) : Nat → (Window → β) → β
-  | 0, ret => crop (row old 0) (limit after 0) ret
-  | k+1, ret =>
-    let hi := limit after (k+1)
-    crop (row old (k+1)) hi (fun x => crop (shift (row old k) w) hi (fun y => unite x y ret))
-
-def build {β : Type} (w : Nat) (old : List Window) (after : List Nat) : List Nat → List Window → (List Window → β) → β
-  | [], acc, ret => ret acc.reverse
-  | i::is, acc, ret => cell w old after i (fun a => build w old after is (a::acc) ret)
-
-def table {β : Type} (C : Nat) : List Nat → List Nat → (List Window → β) → β
-  | [], _, ret => ret [⟨0,1⟩]
-  | w::ws, after, ret => forceNats (before C w after) [] (fun prev => table C ws prev (fun old => build w old after (List.range (C+1)) [] ret))
-
-def pop (len x : Nat) :=
-  FourthPaged.forceNat (FourthNative.missing x len) (fun holes =>
-    FourthPaged.forceNat (((1 <<< (32*((len+31)/32)))-1)/4294967295) (fun mask =>
-      FourthPaged.strictSum (fun i => ((holes >>> i) &&& mask) % 4294967295) (List.range 32) 0))
-
-def count (n C : Nat) (ws : List Nat) (opts : List (Nat × Nat)) :=
-  forceNats (needs n C opts) [] (fun after => table C ws after (fun pg =>
-    forceWindows [merged pg opts] [] (fun xs =>
-      let a := row xs 0
-      min n a.offset + pop (n-a.offset) a.bits)))
-
-end FourthWinFast
-
-
-namespace FourthWinFast
-open FourthWindow
-
-theorem trim_zero (x : ℕ) : trim x 0 = 0 := by
-  by_cases h : x=0 <;> simp [trim,h,Nat.mod_one]
-
-@[simp] theorem crop_eq {β : Type} (a : Window) (n : ℕ) (ret : Window → β) : crop a n ret = ret (FourthWindow.crop a n) := by
-  obtain ⟨lo,x⟩ := a
-  by_cases h : n ≤ lo
-  · simp [crop,FourthWindow.crop,h,Nat.sub_eq_zero_of_le h,trim_zero]
-  · by_cases t : x >>> (n-lo) = 0
-    · simp [crop,FourthWindow.crop,trim,h,t]
-    · simp [crop,FourthWindow.crop,trim,h,t,Nat.one_shiftLeft,Nat.and_two_pow_sub_one_eq_mod]
-
-@[simp] theorem unite_eq {β : Type} (a b : Window) (ret : Window → β) : unite a b ret = ret (union a b) := by
-  obtain ⟨s,x⟩ := a; obtain ⟨t,y⟩ := b
-  by_cases l : x=0
-  · simp [unite,union,l]
-  by_cases r : y=0
-  · simp [unite,union,l,r]
-  by_cases eq : s ≤ t
-  · simp [unite,union,l,r,eq,min_eq_left eq]
-  · simp [unite,union,l,r,eq,min_eq_right (by omega : t ≤ s)]
-
-@[simp] theorem cell_eq {β : Type} (w : ℕ) (old : List Window) (after : List ℕ) (k : ℕ) (ret : Window → β) :
-    cell w old after k ret = ret (next w old after k) := by
-  cases k <;> simp [cell,next]
-
-theorem build_eq {β : Type} (w : ℕ) (old : List Window) (after : List ℕ) (inds : List ℕ) (acc : List Window) (ret : List Window → β) :
-    build w old after inds acc ret = ret (acc.reverse ++ inds.map (next w old after)) := by
-  induction inds generalizing acc with
-  | nil => simp [build]
-  | cons i is ih => simp [build,ih,List.append_assoc]
-
-theorem table_eq {β : Type} (c : ℕ) (ws after : List ℕ) (ret : List Window → β) :
-    table c ws after ret = ret (run c ws after) := by
-  induction ws generalizing after ret with
-  | nil => rfl
-  | cons w ws ih => simp [table,run,forceNats_eq,ih,build_eq]
-
-theorem pop_eq (l x : ℕ) : pop l x = FourthNative.countBits ((l+31)/32) (FourthNative.missing x l) := by
-  simp [pop,FourthNative.countBits,FourthNative.sumN,FourthPaged.strictSum_eq]
-
-theorem count_eq (n c : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) : count n c ws opts = FourthWindow.strictCount n c ws opts := by
-  simp [count,FourthWindow.strictCount_eq,FourthWindow.count,forceNats_eq,table_eq,forceWindows_eq,row,pop_eq,missingCount]
-
-end FourthWinFast
-
-namespace FourthWindow
-open Finset
-
-def rawMerge (v : ℕ → ℕ) : List (ℕ × ℕ) → ℕ
-  | [] => 0
-  | (k,z)::xs => (v k <<< z) ||| rawMerge v xs
-
-theorem need_member (n k z : ℕ) (opts : List (ℕ × ℕ)) (mem : (k,z) ∈ opts) : n-z ≤ need n k opts := by
-  induction opts with
-  | nil => simp at mem
-  | cons o os ih =>
-    obtain ⟨j,e⟩ := o
-    simp only [List.mem_cons,Prod.mk.injEq] at mem
-    rcases mem with ⟨rfl,rfl⟩ | mem
-    · simp [need]
-    · by_cases h : j=k <;> simp [need,h,ih mem]
-
-theorem need_get (n c k : ℕ) (opts : List (ℕ × ℕ)) (hc : k ≤ c) : limit (needs n c opts) k = need n k opts := by
-  have h : k < c+1 := by omega
-  simp [limit,needs,List.getElem?_range h]
-
-theorem merged_bit (pg : List Window) (v : ℕ → ℕ) (opts : List (ℕ × ℕ)) (n q : ℕ) (bound : q < n)
-    (ok : ∀ k z, (k,z) ∈ opts → ∀ t, t < n-z → (expanded (row pg k)).testBit t = (v k).testBit t) :
-    (expanded (merged pg opts)).testBit q = (rawMerge v opts).testBit q := by
-  induction opts with
-  | nil => simp [merged,rawMerge]
-  | cons o os ih =>
-    obtain ⟨k,z⟩ := o
-    have tail := ih (fun a b hab => ok a b (List.mem_cons_of_mem _ hab))
-    simp only [merged,rawMerge,expand_union,expand_shift,Nat.testBit_lor,Nat.testBit_shiftLeft,tail]
-    by_cases inside : z ≤ q
-    · have lt : q-z < n-z := by omega
-      simp [inside,ok k z (by simp) (q-z) lt]
-    · simp [inside]
-
-theorem run_merged (c d n q : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) (bound : q < n) (cd : c ≤ d)
-    (ks : ∀ k z, (k,z) ∈ opts → k ≤ c) :
-    (expanded (merged (run c ws (needs n c opts)) opts)).testBit q =
-      (rawMerge (FourthQuotientCount.lookup (FourthPaged.dense d ws)) opts).testBit q := by
-  apply merged_bit _ _ _ n q bound
-  intro k z mem t ht
-  have hk := ks k z mem
-  apply run_correct _ _ _ _ _ _ cd hk
-  rw [need_get _ _ _ _ hk]
-  exact lt_of_lt_of_le ht (need_member n k z opts mem)
-
-
-theorem missing_eq (x : Window) (n : ℕ) (small : (n+31)/32 < 4294967295) :
-    missingCount x n = ∑ q ∈ range n, (if (expanded x).testBit q = false then 1 else 0 : ℕ) := by
-  rw [missingCount,FourthNative.bits_eq]
-  change min n x.offset + FourthPop.fastCount ((n-x.offset+31)/32) (FourthAssembly.missing x.bits (n-x.offset)) = _
-  rw [FourthAssembly.missing_count _ _ _ (by omega) (by omega)]
-  by_cases h : x.offset ≤ n
-  · rw [min_eq_right h]
-    have splitLen : n = x.offset + (n-x.offset) := by omega
-    conv_rhs => rw [splitLen, Finset.sum_range_add]
-    have left : (∑ q ∈ range x.offset, (if (expanded x).testBit q = false then 1 else 0 : ℕ)) = x.offset := by
-      calc
-        _ = ∑ _q ∈ range x.offset, (1:ℕ) := by
-          apply sum_congr rfl
-          intro q hq
-          have lo : ¬ x.offset ≤ q := by simpa using mem_range.mp hq
-          simp [expanded,Nat.testBit_shiftLeft,lo]
-        _ = _ := by simp
-    rw [left]
-    simp [expanded,Nat.testBit_shiftLeft]
-  · have h' : n ≤ x.offset := by omega
-    rw [min_eq_left h',Nat.sub_eq_zero_of_le h']
-    simp only [range_zero,filter_empty,card_empty,Nat.add_zero]
-    symm
-    calc
-      _ = ∑ _q ∈ range n, (1:ℕ) := by
-        apply sum_congr rfl
-        intro q hq
-        have v := mem_range.mp hq
-        have lo : ¬ x.offset ≤ q := by omega
-        simp [expanded,Nat.testBit_shiftLeft,lo]
-      _ = _ := by simp
-
-
-end FourthWindow
-
-
 
 namespace FourthRep
 open Finset
@@ -942,8 +380,8 @@ end FourthRep
 
 namespace FourthRep
 open Finset
-theorem front384 : (∑ i ∈ range 384, countVal i)=73 ∧ (∑ i ∈ range 384, powVal i)=287236481353 := by
-  change (∑ i ∈ range (368+16), countVal i)=73 ∧ (∑ i ∈ range (368+16), powVal i)=287236481353
+theorem front384 : (∑ i ∈ range 384, countVal i)=85 ∧ (∑ i ∈ range 384, powVal i)=287236481353 := by
+  change (∑ i ∈ range (368+16), countVal i)=85 ∧ (∑ i ∈ range (368+16), powVal i)=287236481353
   rw [sum_range_add,sum_range_add,front368.1,front368.2,chunk368.1,chunk368.2]
   decide
 
@@ -1097,9 +535,8 @@ theorem rep_iff {m : ℕ} (leB : m ≤ B) : BRep m ↔
 
 end FourthRep
 
-
 namespace FourthQuotientCount.DAG.Audit.Data
-def primes : Array ℕ := #[7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823]
+def primes : Array ℕ := #[7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,85,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823]
 def atPrime (i : ℕ) := primes[i]?.getD 0
 def weight (i : ℕ) := (atPrime i)^4/240
 end FourthQuotientCount.DAG.Audit.Data
@@ -1161,7 +598,7 @@ theorem b352 {p : ℕ} (lo : 352 ≤ p) (hi : p < 384) (large : 7 ≤ p) (prime 
   covers (b:=352) (len:=32) [67,68,69,70,71,72] (by decide +kernel) lo hi large prime
 
 theorem b384 {p : ℕ} (lo : 384 ≤ p) (hi : p < 416) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
-  covers (b:=384) (len:=32) [73,74,75,76] (by decide +kernel) lo hi large prime
+  covers (b:=384) (len:=32) [85,74,75,76] (by decide +kernel) lo hi large prime
 
 theorem b416 {p : ℕ} (lo : 416 ≤ p) (hi : p < 448) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
   covers (b:=416) (len:=32) [77,78,79,80,81,82] (by decide +kernel) lo hi large prime
@@ -1401,75 +838,6 @@ theorem index_iff (k q : ℕ) :
 
 end Index81
 
-
-
-
-namespace FourthWindowCheckpoint
-open FourthWindow
-
-abbrev Saved := List (Nat × Nat)
-def pack (rows : List Window) : Saved := rows.map fun a => (a.offset,a.bits)
-def unpack (rows : Saved) : List Window := rows.map fun a => ⟨a.1,a.2⟩
-def seed : Saved := [(0,1)]
-
-def fronts (c : Nat) : List Nat → List Nat → List Nat
-  | [], after => after
-  | w::ws, after => fronts c ws (before c w after)
-
-def runFrom (c : Nat) (old : List Window) : List Nat → List Nat → List Window
-  | [], _ => old
-  | w::ws, after => (List.range (c+1)).map (next w (runFrom c old ws (before c w after)) after)
-
-def strictFrom {β : Type} (c : Nat) (old : List Window) : List Nat → List Nat → (List Window → β) → β
-  | [], _, ret => ret old
-  | w::ws, after, ret => forceNats (before c w after) [] (fun pre => strictFrom c old ws pre (fun tbl =>
-      FourthWinFast.build w tbl after (List.range (c+1)) [] ret))
-
-def advance (c : Nat) (old : Saved) (ws after : List Nat) : Saved :=
-  strictFrom c (unpack old) ws after pack
-
-def finish (n : Nat) (s : Saved) (opts : List (Nat × Nat)) : Nat :=
-  FourthWindow.forceWindows [merged (unpack s) opts] [] (fun out =>
-    let a := row out 0
-    min n a.offset + FourthWinFast.pop (n-a.offset) a.bits)
-
-end FourthWindowCheckpoint
-
-
-namespace FourthWindowCheckpoint
-open FourthWindow
-
-@[simp] theorem unpack_pack (xs : List Window) : unpack (pack xs) = xs := by
-  induction xs with
-  | nil => rfl
-  | cons a xs ih => cases a; simp only [pack,unpack,List.map_cons,List.cons.injEq,true_and] at ih ⊢; exact ih
-
-theorem strictFrom_eq {β : Type} (c : ℕ) (old : List Window) (ws after : List ℕ) (ret : List Window → β) :
-    strictFrom c old ws after ret = ret (runFrom c old ws after) := by
-  induction ws generalizing after ret with
-  | nil => rfl
-  | cons w ws ih => simp [strictFrom,runFrom,forceNats_eq,ih,FourthWinFast.build_eq]
-
-theorem append_run (c : ℕ) (more prev after : List ℕ) :
-    run c (more ++ prev) after = runFrom c (run c prev (fronts c more after)) more after := by
-  induction more generalizing after with
-  | nil => rfl
-  | cons w more ih => simp only [List.cons_append,run,runFrom,fronts,ih]
-
-theorem join (c : ℕ) (prev more before after : List ℕ) (old : Saved)
-    (prior : old = pack (run c prev before)) (bounds : fronts c more after = before) :
-    advance c old more after = pack (run c (more ++ prev) after) := by
-  rw [advance,strictFrom_eq,prior,unpack_pack,append_run,bounds]
-
-theorem complete (n c : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) (s : Saved)
-    (last : s = pack (run c ws (needs n c opts))) :
-    FourthWindow.strictCount n c ws opts = finish n s opts := by
-  rw [last,strictCount_eq]
-  simp [finish,unpack_pack,forceWindows_eq,FourthWinFast.pop_eq,count,row,missingCount]
-
-end FourthWindowCheckpoint
-
-
 namespace FourthExchange
 open Finset FourthQuotientCount
 
@@ -1529,7 +897,6 @@ theorem reach_iff_swaps (w : ℕ → ℕ) (v : ℕ) (L H : Finset ℕ) (sep : Di
 
 end FourthExchange
 
-
 namespace FourthExchange.Limits
 open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
 
@@ -1587,619 +954,6 @@ theorem row70 : checkBounds 70 9 1417710523=true := by decide +kernel
 theorem row71 : checkBounds 71 8 1417710523=true := by decide +kernel
 theorem row72 : checkBounds 72 7 1417710523=true := by decide +kernel
 end FourthExchange.Limits
-
-
-namespace FourthExchange.Balanced
-open Finset FourthQuotientCount
-
-/-- An omitted low prime advances an index which initially equals the cap
-minus the number of selected high primes. Equal counts end at the cap. -/
-def Mix (down up : ℕ → ℕ) (P H : Finset ℕ) (c j q : ℕ) : Prop :=
-  ∃ a ⊆ P, ∃ b ⊆ H, b.card ≤ c ∧ c+a.card=j+b.card ∧
-    (∑ i ∈ a, down i)+(∑ i ∈ b, up i)=q
-
-theorem initial {down up : ℕ → ℕ} {H : Finset ℕ} {c j q : ℕ} (le : j ≤ c) :
-    Mix down up ∅ H c j q ↔ Reach up H (c-j) q := by
-  constructor
-  · rintro ⟨a,sub,b,bh,_,balance,wt⟩
-    have ha : a=∅ := subset_empty.mp sub
-    subst a
-    simp only [card_empty,add_zero,sum_empty,zero_add] at balance wt
-    exact ⟨b,bh,by omega,wt⟩
-  · rintro ⟨b,bh,size,wt⟩
-    exact ⟨∅,by simp,b,bh,by omega,by simp;omega,by simpa using wt⟩
-
-theorem zero {down up : ℕ → ℕ} {P H : Finset ℕ} {c q : ℕ} :
-    Mix down up P H c 0 q ↔ Reach up H c q := by
-  constructor
-  · rintro ⟨a,_,b,bh,le,balance,wt⟩
-    have ha : a=∅ := card_eq_zero.mp (by omega)
-    subst a
-    simp only [card_empty,add_zero,zero_add,sum_empty] at balance wt
-    exact ⟨b,bh,balance.symm,wt⟩
-  · rintro ⟨b,bh,size,wt⟩
-    exact ⟨∅,empty_subset _,b,bh,by omega,by simpa using size.symm,by simpa using wt⟩
-
-theorem step {down up : ℕ → ℕ} {P H : Finset ℕ} {p c j q : ℕ} (fresh : p ∉ P) :
-    Mix down up (insert p P) H c (j+1) q ↔
-       Mix down up P H c (j+1) q ∨ (down p ≤ q ∧ Mix down up P H c j (q-down p)) := by
-  constructor
-  · rintro ⟨a,sub,b,bh,cap,size,wt⟩
-    by_cases used : p ∈ a
-    · have cost := add_sum_erase a down used
-      have card := card_erase_of_mem used
-      have positive : 0 < a.card := card_pos.mpr ⟨p,used⟩
-      right
-      refine ⟨by omega,a.erase p,?_,b,bh,cap,by omega,by omega⟩
-      intro i hi
-      obtain ⟨different,member⟩ := mem_erase.mp hi
-      exact (mem_insert.mp (sub member)).resolve_left different
-    · left
-      refine ⟨a,?_,b,bh,cap,size,wt⟩
-      intro i hi
-      exact (mem_insert.mp (sub hi)).resolve_left (fun eq => used (eq ▸ hi))
-  · rintro (⟨a,sub,b,bh,le,card,wt⟩ | ⟨cost,a,sub,b,bh,le,card,wt⟩)
-    · exact ⟨a,sub.trans (subset_insert _ _),b,bh,le,card,wt⟩
-    · have absent : p ∉ a := fun h => fresh (sub h)
-      refine ⟨insert p a,insert_subset_insert p sub,b,bh,le,?_,?_⟩
-      · rw [card_insert_of_notMem absent];omega
-      · rw [sum_insert absent];omega
-
-def Exact (down up : ℕ → ℕ) (P H : Finset ℕ) (c d : ℕ) (rows : List ℕ) : Prop :=
-  ∀ j q, j ≤ c → q ≤ d → ((lookup rows j).testBit q=true ↔ Mix down up P H c j q)
-
-def reverseRows (c : ℕ) (rows : List ℕ) := (List.range (c+1)).map (fun j => lookup rows (c-j))
-
-theorem start {down up : ℕ → ℕ} {H : Finset ℕ} {c d : ℕ} {hi : List ℕ}
-    (prev : ExactRows up H c d hi) : Exact down up ∅ H c d (reverseRows c hi) := by
-  intro j q jBound qBound
-  have idx : j < c+1 := by omega
-  have get : lookup (reverseRows c hi) j=lookup hi (c-j) := by
-    simp [reverseRows,lookup,List.getElem?_range idx]
-  rw [get,prev _ q (by omega) qBound,initial jBound]
-
-theorem one_step {down up : ℕ → ℕ} {P H : Finset ℕ} {c d p : ℕ} {old : List ℕ}
-    (prev : Exact down up P H c d old) (fresh : p ∉ P) :
-    Exact down up (insert p P) H c d (advance c d (down p) old) := by
-  intro j q cardBound qBound
-  have idx : j < c+1 := by omega
-  have get : lookup (advance c d (down p) old) j=newCell d (down p) old j := by
-    simp [advance,lookup,List.getElem?_range idx]
-  rw [get]
-  cases j with
-  | zero =>
-    change ((lookup old 0).testBit q=true ↔ _)
-    rw [prev 0 q (Nat.zero_le _) qBound,zero,zero]
-  | succ j =>
-    rw [step fresh]
-    by_cases fits : down p ≤ d
-    · simp only [newCell,if_pos fits,Nat.testBit_lor,Bool.or_eq_true,Nat.testBit_shiftLeft,
-        Bool.and_eq_true,decide_eq_true_eq]
-      rw [prev (j+1) q cardBound qBound]
-      by_cases reached : down p ≤ q
-      · rw [trim_bit _ _ _ (show q-down p ≤ d-down p by omega),prev j (q-down p) (by omega) (by omega)]
-      · simp [reached]
-    · have under : ¬ down p ≤ q := by omega
-      simp [newCell,fits,under,prev (j+1) q cardBound qBound]
-
-def runRows (w : ℕ → ℕ) (c d : ℕ) (startRows : List ℕ) : List ℕ → List ℕ
-  | [] => startRows
-  | p::ps => strictRows (runRows w c d startRows ps) (advance c d (w p))
-
-theorem high_exact (w : ℕ → ℕ) (c d : ℕ) (ps : List ℕ) (nd : ps.Nodup) :
-    ExactRows w ps.toFinset c d (runRows w c d [1] ps) := by
-  induction ps with
-  | nil => simpa [runRows] using start_exact w c d
-  | cons p tail ih =>
-    rw [runRows,strictRows_eq,List.toFinset_cons]
-    apply advance_exact (ih (List.nodup_cons.mp nd).2)
-    simpa using (List.nodup_cons.mp nd).1
-
-theorem low_exact (down up : ℕ → ℕ) (H : Finset ℕ) (c d : ℕ) (hi ps : List ℕ)
-    (nd : ps.Nodup) (good : ExactRows up H c d hi) :
-    Exact down up ps.toFinset H c d (runRows down c d (reverseRows c hi) ps) := by
-  induction ps with
-  | nil => simpa [runRows] using (start (down:=down) good)
-  | cons p tail ih =>
-    rw [runRows,strictRows_eq,List.toFinset_cons]
-    apply one_step (ih (List.nodup_cons.mp nd).2)
-    simpa using (List.nodup_cons.mp nd).1
-
-def highList (k : ℕ) := (List.range 132).filter (fun j => decide (k ≤ j))
-
-theorem high_set (k : ℕ) : (highList k).toFinset=Limits.high k := by
-  ext i
-  simp [highList,Limits.high,Limits.low]
-
-def bitmap (k c cap : ℕ) : ℕ :=
-  let d := cap-Limits.initial k
-  let highs := runRows (Limits.up k) c d [1] (highList k)
-  lookup (runRows (Limits.down k) c d (reverseRows c highs) (List.range k)) c
-
-theorem evaluated (k c cap q : ℕ) (checked : Limits.checkBounds k c cap=true) (bound : q ≤ cap) :
-    FourthQuotientCount.Reach FourthQuotientCount.DAG.Audit.Data.weight (range 132) k q ↔
-    Limits.initial k ≤ q ∧ (bitmap k c cap).testBit (q-Limits.initial k)=true := by
-  let d := cap-Limits.initial k
-  let hi := runRows (Limits.up k) c d [1] (highList k)
-  have hgood : ExactRows (Limits.up k) (Limits.high k) c d hi := by
-    rw [← high_set]
-    exact high_exact _ _ _ _ (List.nodup_range.filter _)
-  have good := low_exact (Limits.down k) (Limits.up k) (Limits.high k) c d hi (List.range k) List.nodup_range hgood
-  have b := good c (q-Limits.initial k) (le_refl _) (Nat.sub_le_sub_right bound _)
-  change ((bitmap k c cap).testBit (q-Limits.initial k)=true ↔ _) at b
-  simp only [List.toFinset_range] at b
-  rw [Limits.bounded k c cap q checked bound,b]
-  constructor
-  · rintro ⟨a,al,s,sh,same,C,sum⟩
-    exact ⟨by omega,a,al,s,sh,C,by omega,by omega⟩
-  · rintro ⟨lower,a,al,s,sh,C,same,sum⟩
-    exact ⟨a,al,s,sh,by omega,C,by omega⟩
-
-end FourthExchange.Balanced
-
-
-namespace FourthExchange.BalancedWindows
-open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint
-
-def Corr (c d : ℕ) (table : List Window) (dense bounds : List ℕ) :=
-  ∀ j q, j ≤ c → q ≤ d → q < limit bounds j →
-     (expanded (row table j)).testBit q=(lookup dense j).testBit q
-
-theorem step (c d w : ℕ) (tab : List Window) (dense after : List ℕ)
-    (prior : Corr c d tab dense (before c w after)) :
-    Corr c d ((List.range (c+1)).map (next w tab after)) (FourthQuotientCount.advance c d w dense) after := by
-  intro j q cj dq need
-  have ix : j < c+1 := by omega
-  have old := prior j q cj dq (by rw [before_get _ _ _ _ cj];omega)
-  simp only [row,FourthQuotientCount.advance,lookup,List.getElem?_map,List.getElem?_range ix,Option.map_some,
-    Option.getD_some]
-  cases j with
-  | zero =>
-    rw [next,crop_bit _ _ _ need]
-    exact old
-  | succ j =>
-    rw [next,expand_union,Nat.testBit_lor,crop_bit _ _ _ need,crop_bit _ _ _ need,expand_shift]
-    by_cases fits : w ≤ d
-    · simp only [newCell,if_pos fits,Nat.testBit_lor,Nat.testBit_shiftLeft,old]
-      by_cases reaches : w ≤ q
-      · have jr : j ≤ c := by omega
-        have clip : q-w ≤ d-w := by omega
-        have smaller := prior j (q-w) jr (by omega) (by rw [before_get _ _ _ _ jr];omega)
-        rw [FourthQuotientCount.trim_bit _ _ _ clip,smaller]
-      · simp [reaches]
-    · simp [newCell,fits,Nat.testBit_shiftLeft,show ¬w ≤ q by omega,old]
-
-theorem propagate (cost : ℕ → ℕ) (c d : ℕ) (start : List Window) (base : List ℕ) (items after : List ℕ)
-    (prior : Corr c d start base (fronts c (items.map cost) after)) :
-    Corr c d (runFrom c start (items.map cost) after) (Balanced.runRows cost c d base items) after := by
-  induction items generalizing after with
-  | nil => exact prior
-  | cons i rest ih =>
-    rw [List.map_cons,runFrom,Balanced.runRows,strictRows_eq]
-    exact step c d (cost i) _ _ after (ih _ prior)
-
-def reverseTable (c : ℕ) (tab : List Window) := (List.range (c+1)).map (fun i => row tab (c-i))
-def reverseLimits (c : ℕ) (bounds : List ℕ) := (List.range (c+1)).map (fun i => limit bounds (c-i))
-
-theorem reverse (c d : ℕ) (tab : List Window) (dense bounds : List ℕ)
-    (checked : Corr c d tab dense (reverseLimits c bounds)) :
-    Corr c d (reverseTable c tab) (Balanced.reverseRows c dense) bounds := by
-  intro i q lim bound need
-  have ix : i < c+1 := by omega
-  have j : c-i < c+1 := by omega
-  have again : c-(c-i)=i := by omega
-  have same : limit (reverseLimits c bounds) (c-i)=limit bounds i := by
-    simp [limit,reverseLimits,List.getElem?_range j,again]
-  have w := checked (c-i) q (by omega) bound (by rwa [same])
-  simpa [reverseTable,Balanced.reverseRows,row,lookup,List.getElem?_range ix] using w
-
-def lowWeights (k : ℕ) := (List.range k).map (Limits.down k)
-def highWeights (k : ℕ) := (Balanced.highList k).map (Limits.up k)
-def demand (k c cap : ℕ) := needs (cap-Limits.initial k+1) c [(c,0)]
-def highDemand (k c cap : ℕ) := reverseLimits c (fronts c (lowWeights k) (demand k c cap))
-
-def highTable (k c cap : ℕ) := runFrom c [⟨0,1⟩] (highWeights k) (highDemand k c cap)
-def table (k c cap : ℕ) := runFrom c (reverseTable c (highTable k c cap)) (lowWeights k) (demand k c cap)
-
-theorem correlate (k c cap : ℕ) : Corr c (cap-Limits.initial k) (table k c cap)
-    (Balanced.runRows (Limits.down k) c (cap-Limits.initial k)
-      (Balanced.reverseRows c (Balanced.runRows (Limits.up k) c (cap-Limits.initial k) [1] (Balanced.highList k)))
-      (List.range k)) (demand k c cap) := by
-  apply propagate
-  apply reverse
-  apply propagate
-  intro j q _ _ _
-  cases j <;> simp [row,lookup,expanded,empty]
-
-theorem captures (k c cap q : ℕ) (bound : q ≤ cap-Limits.initial k) :
-    (expanded (row (table k c cap) c)).testBit q=(Balanced.bitmap k c cap).testBit q := by
-  apply correlate k c cap c q (le_refl _) bound
-  have ix : c < c+1 := by omega
-  simp [demand,needs,limit,List.getElem?_range ix,need]
-  omega
-
-end FourthExchange.BalancedWindows
-
-
-namespace FourthWindowWitness
-open FourthWindowCheckpoint
-
-abbrev Segment := List Nat × List Nat
-
-inductive Chain (c : Nat) : Saved → List Segment → Saved → Prop
-  | nil (s) : Chain c s [] s
-  | step {a b z : Saved} {w h : List Nat} {tail : List Segment} :
-    advance c a w h = b → Chain c b tail z → Chain c a ((w,h)::tail) z
-
-abbrev Accepted (n c : Nat) (opts : List (Nat × Nat)) (blocks : List Segment) (ans : Nat) : Prop :=
-  ∃ s, Chain c seed blocks s ∧ finish n s opts = ans
-
-theorem extend {c : Nat} {a x y : Saved} {ss : List Segment} {w h : List Nat}
-    (path : Chain c a ss x) (edge : advance c x w h=y) : Chain c a (ss++[(w,h)]) y := by
-  induction path with
-  | nil s => exact Chain.step edge (Chain.nil _)
-  | step first rest ih => exact Chain.step first (ih edge)
-
-end FourthWindowWitness
-
-
-namespace FourthExchange.Numeric
-open FourthWindow FourthWindowCheckpoint FourthWindowWitness
-
-abbrev reverseSaved (c : Nat) (s : Saved) : Saved :=
-  (List.range (c+1)).map (fun j => s[c-j]?.getD (0,0))
-
-abbrev finishMixed (small bigSwaps baseline n : Nat) (lo hi : Saved) :=
-  let final := union (row (unpack lo) small) (shift (row (unpack hi) bigSwaps) baseline)
-  let width := n-final.offset
-  min n final.offset + FourthWinFast.pop width final.bits
-
-abbrev Accepted (small bigSwaps baseline n ans : Nat)
-    (addHigh omitLow normal : List Segment) : Prop :=
-  ∃ hi down lo, Chain bigSwaps seed addHigh hi ∧
-    Chain bigSwaps (reverseSaved bigSwaps hi) omitLow down ∧
-    Chain small seed normal lo ∧ finishMixed small bigSwaps baseline n lo down=ans
-
-end FourthExchange.Numeric
-
-namespace FourthWindowWitness
-open FourthWindowCheckpoint FourthWindow
-def weights : List Segment → List ℕ
-  | [] => []
-  | (w,_)::rest => weights rest ++ w
-
-def compatible (c : ℕ) : List ℕ → List Segment → List ℕ → Bool
-  | now, [], final => decide (now=final)
-  | now,(w,nxt)::rest,final => decide (fronts c w nxt=now) && compatible c nxt rest final
-
-end FourthWindowWitness
-
-namespace FourthExchange.Numeric
-open FourthWindow FourthWindowCheckpoint FourthWindowWitness
-
-theorem append_from (c : ℕ) (base : List Window) (more prev after : List ℕ) :
-    runFrom c base (more ++ prev) after=runFrom c (runFrom c base prev (fronts c more after)) more after := by
-  induction more generalizing after with
-  | nil => rfl
-  | cons w ws ih => simp only [List.cons_append,runFrom,fronts,ih]
-
-theorem checked_from {c : ℕ} {a z : Saved} {ss : List Segment} (chain : Chain c a ss z)
-    (base : List Window) (prev before final : List ℕ) (prior : a=pack (runFrom c base prev before))
-    (ok : compatible c before ss final=true) :
-    z=pack (runFrom c base (FourthWindowWitness.weights ss ++ prev) final) := by
-  induction chain generalizing prev before with
-  | nil s =>
-    simp only [compatible,decide_eq_true_eq] at ok
-    simpa [FourthWindowWitness.weights,← ok] using prior
-  | @step a b z w h tail edge rest ih =>
-    have guard := Bool.and_eq_true_iff.mp ok
-    have rangeEq : fronts c w h=before := of_decide_eq_true guard.1
-    have bv : b=pack (runFrom c base (w++prev) h) := by
-      rw [← edge,FourthWindowCheckpoint.advance,strictFrom_eq,prior,unpack_pack,append_from,rangeEq]
-    simpa [FourthWindowWitness.weights,List.append_assoc] using ih (w++prev) h bv guard.2
-
-theorem reverse_pack (c : ℕ) (xs : List Window) : reverseSaved c (pack xs)=pack (BalancedWindows.reverseTable c xs) := by
-  unfold reverseSaved pack BalancedWindows.reverseTable
-  rw [List.map_map]
-  apply List.map_congr_left
-  intro i _
-  simp only [List.getElem?_map,Function.comp_apply,row]
-  cases xs[c-i]? with
-  | none => rfl
-  | some w => cases w; rfl
-
-end FourthExchange.Numeric
-
-namespace FourthExchange.PureReverse
-open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint FourthWindowWitness
-open FourthExchange.Numeric
-
-def lowIds (k : ℕ) := (List.range k).reverse
-def highIds (k : ℕ) := (Balanced.highList k).reverse
-def lowWs (k : ℕ) := (lowIds k).map (Limits.down k)
-def highWs (k : ℕ) := (highIds k).map (Limits.up k)
-def lastNeed (k c cap : ℕ) := BalancedWindows.demand k c cap
-def firstNeed (k c cap : ℕ) := BalancedWindows.reverseLimits c (fronts c (highWs k) (lastNeed k c cap))
-def firstTable (k c cap : ℕ) := runFrom c [⟨0,1⟩] (lowWs k) (firstNeed k c cap)
-def finalTable (k c cap : ℕ) := runFrom c (BalancedWindows.reverseTable c (firstTable k c cap)) (highWs k) (lastNeed k c cap)
-
-def denseRows (k c cap : ℕ) :=
-  let d := cap-Limits.initial k
-  let lows := Balanced.runRows (Limits.down k) c d [1] (lowIds k)
-  Balanced.runRows (Limits.up k) c d (Balanced.reverseRows c lows) (highIds k)
-
-theorem dense_bit (k c cap q : ℕ) (check : Limits.checkBounds k c cap=true) (bound : q≤cap) :
-    FourthRep.Reach k q ↔ Limits.initial k≤q ∧ (lookup (denseRows k c cap) c).testBit (q-Limits.initial k)=true := by
-  let d := cap-Limits.initial k
-  let lows := Balanced.runRows (Limits.down k) c d [1] (lowIds k)
-  have ok : ExactRows (Limits.down k) (Limits.low k) c d lows := by
-    have good := Balanced.high_exact (Limits.down k) c d (lowIds k) (List.nodup_reverse.mpr List.nodup_range)
-    simpa only [lowIds,List.toFinset_reverse,List.toFinset_range,Limits.low,lows] using good
-  have good := Balanced.low_exact (Limits.up k) (Limits.down k) (Limits.low k) c d lows (highIds k)
-    (List.nodup_reverse.mpr (List.nodup_range.filter _)) ok
-  have row := good c (q-Limits.initial k) (le_refl c) (Nat.sub_le_sub_right bound _)
-  change ((lookup (denseRows k c cap) c).testBit (q-Limits.initial k)=true ↔ _) at row
-  rw [highIds,List.toFinset_reverse,Balanced.high_set] at row
-  rw [Index81.index_iff,Limits.bounded k c cap q check bound,row]
-  constructor
-  · rintro ⟨a,al,b,bh,card,small,wt⟩
-    exact ⟨by omega,b,bh,a,al,by omega,by omega,by omega⟩
-  · rintro ⟨lo,b,bh,a,al,small,card,wt⟩
-    exact ⟨a,al,b,bh,by omega,by omega,by omega⟩
-
-theorem corresponds (k c cap : ℕ) :
-    BalancedWindows.Corr c (cap-Limits.initial k) (finalTable k c cap) (denseRows k c cap) (lastNeed k c cap) := by
-  apply BalancedWindows.propagate
-  apply BalancedWindows.reverse
-  apply BalancedWindows.propagate
-  intro j q _ _ _
-  cases j <;> simp [row,lookup,expanded,empty]
-
-def upper (k c cap : ℕ) := shift (row (finalTable k c cap) c) (Limits.initial k)
-
-theorem upper_bit (k c cap q : ℕ) (check : Limits.checkBounds k c cap=true) (bound : q≤cap) :
-    (expanded (upper k c cap)).testBit q=true ↔ FourthRep.Reach k q := by
-  have need : q-Limits.initial k < limit (lastNeed k c cap) c := by
-    simp [lastNeed,BalancedWindows.demand,needs,limit,need]
-    omega
-  have same := corresponds k c cap c (q-Limits.initial k) (le_refl _) (Nat.sub_le_sub_right bound _) need
-  rw [upper,expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq,same,dense_bit k c cap q check bound]
-
-end FourthExchange.PureReverse
-
-namespace FourthExchange.PureReverse
-open Finset FourthWindow FourthWindowCheckpoint FourthWindowWitness FourthExchange.Numeric
-
-/-- A suffix of outside primes whose costs exceed the whole requested width
-cannot alter a bit in the final row. -/
-theorem heavy_rows (c width j q : ℕ) (ws : List ℕ) (old : List Window) (after : List ℕ)
-    (large : ∀ w∈ws, width≤w) (card_ok : j≤c) (in_request : q<width) (need : q<limit after j) :
-    (expanded (row (runFrom c old ws after) j)).testBit q=(expanded (row old j)).testBit q := by
-  induction ws generalizing j after with
-  | nil => rfl
-  | cons w ws ih =>
-    have wq : ¬w≤q := by have := large w (by simp);omega
-    have rest : ∀ v∈ws, width≤v := fun v hv => large v (List.mem_cons_of_mem _ hv)
-    have prev : q<limit (before c w after) j := by rw [before_get _ _ _ _ card_ok];omega
-    have eq := ih j (before c w after) rest card_ok prev
-    have index : j<c+1 := by omega
-    change (expanded (row ((List.range (c+1)).map (next w (runFrom c old ws (before c w after)) after)) j)).testBit q=_
-    simp only [row,List.getElem?_map,List.getElem?_range index,Option.map_some,Option.getD_some]
-    cases j with
-    | zero => rw [next,crop_bit _ _ _ need];exact eq
-    | succ j =>
-      rw [next,expand_union,Nat.testBit_lor,crop_bit _ _ _ need,crop_bit _ _ _ need,expand_shift,Nat.testBit_shiftLeft]
-      simp only [decide_eq_false wq,Bool.false_and,Bool.or_false]
-      exact eq
-
-theorem heavy_missing (n c j width base : ℕ) (ws : List ℕ) (old : List Window) (after : List ℕ)
-    (large : ∀ w∈ws, width≤w) (card_ok : j≤c) (covers : n≤base+width) (need : width≤limit after j)
-    (small : (n+31)/32<4294967295) :
-    missingCount (shift (row (runFrom c old ws after) j) base) n=missingCount (shift (row old j) base) n := by
-  rw [missing_eq _ _ small,missing_eq _ _ small]
-  apply sum_congr rfl
-  intro q hq
-  have under := mem_range.mp hq
-  simp only [expand_shift,Nat.testBit_shiftLeft]
-  by_cases active : base≤q
-  · rw [heavy_rows c width j (q-base) ws old after large card_ok (by omega) (by omega)]
-  · simp [active]
-
-theorem table_with_heavy (k c cap : ℕ) (ls hs : List Segment) (heavy lstart hstart : List ℕ)
-    (lowShape : FourthWindowWitness.weights ls=lowWs k)
-    (highShape : highWs k=heavy++FourthWindowWitness.weights hs)
-    (lowGood : compatible c lstart ls (firstNeed k c cap)=true)
-    (highGood : compatible c hstart hs (fronts c heavy (lastNeed k c cap))=true)
-    (lo hi : Saved) (ltrace : Chain c seed ls lo) (htrace : Chain c (reverseSaved c lo) hs hi) :
-    finalTable k c cap=runFrom c (unpack hi) heavy (lastNeed k c cap) := by
-  have l := checked_from ltrace [⟨0,1⟩] [] lstart _ (by rfl) lowGood
-  rw [List.append_nil,lowShape] at l
-  have h := checked_from htrace (BalancedWindows.reverseTable c (firstTable k c cap))
-    [] hstart _ (by rw [l,reverse_pack];rfl) highGood
-  rw [List.append_nil] at h
-  rw [finalTable,highShape,Numeric.append_from,h,unpack_pack]
-
-end FourthExchange.PureReverse
-
-namespace FourthSwapNumeral.R81
-open FourthWindowWitness
-abbrev firstStart : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW1 : List Nat := [53153165,53195159,53272362,53307739,53372452,53479898,53543581,53579032,53622998,53635442,53657361,53683633,53690835,53708447,53720992,53727079,53729550,53733515,53737476,53738377,53740158,53740781,53740976,53741205,53741263,53741314]
-abbrev firstH1 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW2 : List Nat := [52514241,52657388,53061960]
-abbrev firstH2 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW3 : List Nat := [51687639,52185903,52273510]
-abbrev firstH3 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW4 : List Nat := [50800025,51209769,51575134]
-abbrev firstH4 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW5 : List Nat := [49463717,50009053,50500506]
-abbrev firstH5 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW6 : List Nat := [47960124,48196060,49269311]
-abbrev firstH6 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW7 : List Nat := [47465747]
-abbrev firstH7 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW8 : List Nat := [47206994]
-abbrev firstH8 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW9 : List Nat := [45482493]
-abbrev firstH9 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW10 : List Nat := [43437268]
-abbrev firstH10 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW11 : List Nat := [42677833]
-abbrev firstH11 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW12 : List Nat := [42282747]
-abbrev firstH12 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW13 : List Nat := [41460926]
-abbrev firstH13 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW14 : List Nat := [40146288]
-abbrev firstH14 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW15 : List Nat := [39685480]
-abbrev firstH15 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW16 : List Nat := [37203299]
-abbrev firstH16 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW17 : List Nat := [35564364]
-abbrev firstH17 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW18 : List Nat := [33806530]
-abbrev firstH18 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW19 : List Nat := [31924181]
-abbrev firstH19 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW20 : List Nat := [31268072]
-abbrev firstH20 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW21 : List Nat := [29210743]
-abbrev firstH21 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW22 : List Nat := [27762826]
-abbrev firstH22 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW23 : List Nat := [27015291]
-abbrev firstH23 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW24 : List Nat := [23032779]
-abbrev firstH24 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW25 : List Nat := [16729349]
-abbrev firstH25 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW26 : List Nat := [14762358]
-abbrev firstH26 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW27 : List Nat := [13749970]
-abbrev firstH27 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW28 : List Nat := [11666161]
-abbrev firstH28 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW29 : List Nat := [3726271]
-abbrev firstH29 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstW30 : List Nat := [0]
-abbrev firstH30 : List Nat := [367999712,361331339,353258148,342301960,326833650,304986946,278074609,245846196,209930592,168263395]
-abbrev firstSteps : List Segment := [(firstW1,firstH1),(firstW2,firstH2),(firstW3,firstH3),(firstW4,firstH4),(firstW5,firstH5),(firstW6,firstH6),(firstW7,firstH7),(firstW8,firstH8),(firstW9,firstH9),(firstW10,firstH10),(firstW11,firstH11),(firstW12,firstH12),(firstW13,firstH13),(firstW14,firstH14),(firstW15,firstH15),(firstW16,firstH16),(firstW17,firstH17),(firstW18,firstH18),(firstW19,firstH19),(firstW20,firstH20),(firstW21,firstH21),(firstW22,firstH22),(firstW23,firstH23),(firstW24,firstH24),(firstW25,firstH25),(firstW26,firstH26),(firstW27,firstH27),(firstW28,firstH28),(firstW29,firstH29),(firstW30,firstH30)]
-abbrev secondStart : List Nat := [168263395,209930592,245846196,278074609,304986946,326833650,342301960,353258148,361331339,367999712]
-abbrev secondW1 : List Nat := [6668373]
-abbrev secondH1 : List Nat := [125170605,174931768,216598965,252514569,284742982,311655319,333502023,348970333,359926521,367999712]
-abbrev secondW2 : List Nat := [8073191]
-abbrev secondH2 : List Nat := [79247780,133243796,183004959,224672156,260587760,292816173,319728510,341575214,357043524,367999712]
-abbrev secondW3 : List Nat := [10956188]
-abbrev secondH3 : List Nat := [27349738,90203968,144199984,193961147,235628344,271543948,303772361,330684698,352531402,367999712]
-abbrev secondW4 : List Nat := [15468310]
-abbrev secondH4 : List Nat := [0,42818048,105672278,159668294,209429457,251096654,287012258,319240671,346153008,367999712]
-abbrev secondW5 : List Nat := [21846704]
-abbrev secondH5 : List Nat := [0,0,64664752,127518982,181514998,231276161,272943358,308858962,341087375,367999712]
-abbrev secondW6 : List Nat := [26912337]
-abbrev secondH6 : List Nat := [0,0,16894810,91577089,154431319,208427335,258188498,299855695,335771299,367999712]
-abbrev secondW7 : List Nat := [32228413]
-abbrev secondH7 : List Nat := [0,0,0,49123223,123805502,186659732,240655748,290416911,332084108,367999712]
-abbrev secondW8 : List Nat := [35915604]
-abbrev secondH8 : List Nat := [0,0,0,7886934,85038827,159721106,222575336,276571352,326332515,367999712]
-abbrev secondW9 : List Nat := [41667197]
-abbrev secondH9 : List Nat := [0,0,0,0,49554131,126706024,201388303,264242533,318238549,367999712]
-abbrev secondW10 : List Nat := [49761163]
-abbrev secondH10 : List Nat := [0,0,0,0,9276830,99315294,176467187,251149466,314003696,367999712]
-abbrev secondW11 : List Nat := [53996016]
-abbrev secondH11 : List Nat := [0,0,0,0,0,63272846,153311310,230463203,305145482,367999712]
-abbrev secondW12 : List Nat := [62854230]
-abbrev secondH12 : List Nat := [0,0,0,0,0,33401212,126127076,216165540,293317433,367999712]
-abbrev secondW13 : List Nat := [74682279]
-abbrev secondH13 : List Nat := [0,0,0,0,0,7069049,108083491,200809355,290847819,367999712]
-abbrev secondW14 : List Nat := [77151893]
-abbrev secondH14 : List Nat := [0,0,0,0,0,0,84220942,185235384,277961248,367999712]
-abbrev secondW15 : List Nat := [90038464]
-abbrev secondH15 : List Nat := [0,0,0,0,0,0,67527105,174259406,275273848,367999712]
-abbrev secondW16 : List Nat := [92725864]
-abbrev secondH16 : List Nat := [0,0,0,0,0,0,44648613,160252969,266985270,367999712]
-abbrev secondW17 : List Nat := [101014442]
-abbrev secondH17 : List Nat := [0,0,0,0,0,0,17663109,145663055,261267411,367999712]
-abbrev secondW18 : List Nat := [106732301]
-abbrev secondH18 : List Nat := [0,0,0,0,0,0,0,124395410,252395356,367999712]
-abbrev secondW19 : List Nat := [115604356]
-abbrev secondH19 : List Nat := [0,0,0,0,0,0,0,105552859,239999766,367999712]
-abbrev secondW20 : List Nat := [127999946]
-abbrev secondH20 : List Nat := [0,0,0,0,0,0,0,95818845,233552805,367999712]
-abbrev secondW21 : List Nat := [134446907]
-abbrev secondH21 : List Nat := [0,0,0,0,0,0,0,85828693,230265752,367999712]
-abbrev secondW22 : List Nat := [137733960]
-abbrev secondH22 : List Nat := [0,0,0,0,0,0,0,57957425,223562653,367999712]
-abbrev secondW23 : List Nat := [144437059]
-abbrev secondH23 : List Nat := [0,0,0,0,0,0,0,21764414,202394484,367999712]
-abbrev secondW24 : List Nat := [165605228]
-abbrev secondH24 : List Nat := [0,0,0,0,0,0,0,0,187369642,367999712]
-abbrev secondW25 : List Nat := [180630070]
-abbrev secondH25 : List Nat := [0,0,0,0,0,0,0,0,179574167,367999712]
-abbrev secondW26 : List Nat := [188425545]
-abbrev secondH26 : List Nat := [0,0,0,0,0,0,0,0,163401461,367999712]
-abbrev secondW27 : List Nat := [204598251]
-abbrev secondH27 : List Nat := [0,0,0,0,0,0,0,0,155017894,367999712]
-abbrev secondW28 : List Nat := [212981818]
-abbrev secondH28 : List Nat := [0,0,0,0,0,0,0,0,142062017,367999712]
-abbrev secondW29 : List Nat := [225937695]
-abbrev secondH29 : List Nat := [0,0,0,0,0,0,0,0,114740134,367999712]
-abbrev secondW30 : List Nat := [253259578]
-abbrev secondH30 : List Nat := [0,0,0,0,0,0,0,0,109998895,367999712]
-abbrev secondW31 : List Nat := [258000817]
-abbrev secondH31 : List Nat := [0,0,0,0,0,0,0,0,64815337,367999712]
-abbrev secondW32 : List Nat := [303184375]
-abbrev secondH32 : List Nat := [0,0,0,0,0,0,0,0,48715929,367999712]
-abbrev secondW33 : List Nat := [319283783]
-abbrev secondH33 : List Nat := [0,0,0,0,0,0,0,0,20680861,367999712]
-abbrev secondW34 : List Nat := [347318851]
-abbrev secondH34 : List Nat := [0,0,0,0,0,0,0,0,3118757,367999712]
-abbrev secondW35 : List Nat := [364880955]
-abbrev secondH35 : List Nat := [0,0,0,0,0,0,0,0,0,367999712]
-abbrev secondW36 : List Nat := [1343680062,1314530161,1271663376,1216084086,1188959287,1149089799,1110187442,1059794824,999126125,952404271,896209115,852975289,821531477,801028172,741675177,732091955,703861323,676398238,658508991,649688660,606809434,557976809,550109154,534601765,511903116,489867686,482667666,461496256,440957825,408099172,389186733,383013614]
-abbrev secondH36 : List Nat := [0,0,0,0,0,0,0,0,0,367999712]
-abbrev secondSteps : List Segment := [(secondW1,secondH1),(secondW2,secondH2),(secondW3,secondH3),(secondW4,secondH4),(secondW5,secondH5),(secondW6,secondH6),(secondW7,secondH7),(secondW8,secondH8),(secondW9,secondH9),(secondW10,secondH10),(secondW11,secondH11),(secondW12,secondH12),(secondW13,secondH13),(secondW14,secondH14),(secondW15,secondH15),(secondW16,secondH16),(secondW17,secondH17),(secondW18,secondH18),(secondW19,secondH19),(secondW20,secondH20),(secondW21,secondH21),(secondW22,secondH22),(secondW23,secondH23),(secondW24,secondH24),(secondW25,secondH25),(secondW26,secondH26),(secondW27,secondH27),(secondW28,secondH28),(secondW29,secondH29),(secondW30,secondH30),(secondW31,secondH31),(secondW32,secondH32),(secondW33,secondH33),(secondW34,secondH34),(secondW35,secondH35),(secondW36,secondH36)]
-end FourthSwapNumeral.R81
-
-namespace FourthWindow
-open Finset
-def missingSum (x n : ℕ) := ∑ q ∈ range n, (if x.testBit q=false then 1 else 0 : ℕ)
-end FourthWindow
-
-namespace SevenCount.Tally
-open Finset FourthWindow
-
-def slice (v start len : ℕ) := (v >>> start) &&& ((1 <<< len)-1)
-
-theorem slice_bit (v start len i : ℕ) (hi : i<len) :
-    (slice v start len).testBit i = v.testBit (start+i) := by
-  simp [slice,Nat.one_shiftLeft,Nat.testBit_shiftRight,hi]
-
-theorem add_slice (v start len : ℕ) :
-    missingSum v (start+len) = missingSum v start + missingSum (slice v start len) len := by
-  unfold missingSum
-  rw [sum_range_add]
-  congr 1
-  apply sum_congr rfl
-  intro j hj
-  rw [slice_bit _ _ _ _ (mem_range.mp hj)]
-
-theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
-    FourthWinFast.pop len v = missingSum v len := by
-  calc
-    _ = missingCount (⟨0,v⟩ : Window) len := by
-      rw [FourthWinFast.pop_eq]
-      simp [missingCount]
-    _ = missingSum (expanded (⟨0,v⟩ : Window)) len := FourthWindow.missing_eq _ _ small
-    _ = _ := by simp [expanded]
-
-theorem extend {v start len a b : ℕ} (prev : missingSum v start=a)
-    (ok : FourthWinFast.pop len (slice v start len)=b) (small : (len+31)/32<4294967295) :
-    missingSum v (start+len)=a+b := by
-  rw [add_slice,prev,←pop_eq_sum _ _ small,ok]
-end SevenCount.Tally
-
-
 namespace WitnessLedger
 open Finset FourthQuotientCount
 open FourthExchange
@@ -2212,7 +966,7 @@ private structure Row where
 private def cut (xs : List ℕ) (mask : ℕ) := xs.filter (fun i => mask.testBit i)
 
 private def lowIds := List.range 65
-private def highIds := List.range 132 |>.filter (fun i => decide (65≤i))
+private def highIds : List ℕ := (List.range 85).filter (fun i => decide (65 ≤ i))
 
 private theorem lowNodup : lowIds.Nodup := List.nodup_range
 private theorem highNodup : highIds.Nodup := List.nodup_range.filter _
@@ -2226,28 +980,28 @@ private theorem high_subset (bits : ℕ) : (cut highIds bits).toFinset ⊆ Limit
   intro i hi
   have within := (List.mem_filter.mp (List.mem_toFinset.mp hi)).1
   have limits := List.mem_filter.mp within
-  exact mem_sdiff.mpr ⟨mem_range.mpr (List.mem_range.mp limits.1),
+  exact mem_sdiff.mpr ⟨mem_range.mpr ((List.mem_range.mp limits.1).trans_le (by decide)),
       fun h => (Nat.not_lt_of_ge (of_decide_eq_true limits.2)) (mem_range.mp h)⟩
 
 private def valid (r : Row) : Bool :=
   let a := cut lowIds r.omitted
   let b := cut highIds r.added
-  decide (906614544+r.offset < 907663120 ∧ a.length=b.length ∧ b.length≤8 ∧
-    906614544+r.offset = 608818960+(a.map (Limits.down 65)).sum+(b.map (Limits.up 65)).sum)
+  decide (903533850+r.offset < 904210366 ∧ a.length=b.length ∧ b.length≤8 ∧
+    903533850+r.offset = 608818960+(a.map (Limits.down 65)).sum+(b.map (Limits.up 65)).sum)
 
 private theorem row_sound (r : Row) (check : valid r=true) :
-    OMA.S_oeis_a121571.Rep (240*(906614544+r.offset)+81) := by
-  let q := 906614544+r.offset
+    OMA.S_oeis_a121571.Rep (240*(903533850+r.offset)+81) := by
+  let q := 903533850+r.offset
   let a := cut lowIds r.omitted
   let b := cut highIds r.added
-  have fields : q < 907663120 ∧ a.length=b.length ∧ b.length≤8 ∧
+  have fields : q < 904210366 ∧ a.length=b.length ∧ b.length≤8 ∧
     q=608818960+(a.map (Limits.down 65)).sum+(b.map (Limits.up 65)).sum :=
     of_decide_eq_true check
   obtain ⟨before,eq,rank,cost⟩ := fields
   have chain : FourthRep.Reach 65 q := by
     apply (Index81.index_iff 65 q).mpr
-    have ok : Limits.checkBounds 65 8 907663119 = true := by decide +kernel
-    apply (Limits.bounded 65 8 907663119 q ok (by omega)).mpr
+    have ok : Limits.checkBounds 65 8 904210365 = true := by decide +kernel
+    apply (Limits.bounded 65 8 904210365 q ok (by omega)).mpr
     have nA : a.Nodup := lowNodup.filter _
     have nB : b.Nodup := highNodup.filter _
     have origin : Limits.initial 65=608818960 := by decide +kernel
@@ -2261,64 +1015,274 @@ private theorem row_sound (r : Row) (check : valid r=true) :
   exact (FourthRep.rep_iff within).mpr ⟨16,by decide,65,by decide,q,
     by change q≤1417710523; omega,by omega,chain⟩
 
-private def batch0 : List Row := [⟨1039620,9015995348025472,78140407896233660645376⟩,⟨1038667,1127016598347776,151632236285892514283520⟩,⟨1036447,4611687139413852160,154140993479917013303296⟩,⟨1032287,38280596836843552,304777105585829211799552⟩,⟨1030067,432345564227600392,304297490239912763457536⟩,⟨1017739,36028934592135169,302932431178458256637952⟩,⟨1016349,576462952400420868,80944312995437512491008⟩,⟨1013904,76561193967288320,81018099971732350697472⟩,⟨1011445,288230444873286656,152038064655514124419072⟩,⟨1008080,2287533941587970,78287981848823337058304⟩,⟨1006635,18447043140872306816,189632529077734190612480⟩,⟨1003700,18447095917566754816,38885736507379734806528⟩,⟨1001263,18447025551370616832,340379321648088646418432⟩,⟨1000882,1153484454568656960,57885882903300572971008⟩,⟨997710,72127962783416320,303596513965111800496128⟩,⟨996706,4611686293305313280,153845845574737660477440⟩,⟨989335,19671731968448397312,61575231718042483294208⟩,⟨987877,23058570833920262144,380740797681365145354240⟩,⟨984120,44530355142656,40509049985866175348736⟩,⟨982937,9512165362997657600,47629493198318062272512⟩,⟨979543,144255925583085568,152628360465872830070784⟩,⟨979153,23058993042627231748,153993419527327336890368⟩,⟨962227,172872957952,75963692095535933554688⟩,⟨956627,4647855552934707329,38848843019232315703296⟩,⟨945447,4947802358016,76037479071830771761152⟩,⟨941818,9024791507902464,303006218154753094844416⟩,⟨932616,35205846925440,39180884412559087632384⟩,⟨930356,144115192370831488,78103514408086241542144⟩,⟨930175,9232379253557825536,38775056042937477496832⟩,⟨929261,604731395276800,303596513965111800496128⟩,⟨926428,17867063951365,39143990924411668529152⟩,⟨925218,2251836320972800,39402245341443602251776⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch0OK : batch0.all valid=true := by decide +kernel
-private def batch1 : List Row := [⟨923035,18446744082433705984,95074518955899029028864⟩,⟨918670,2314850208501997568,95664814766257734680576⟩,⟨916643,72057663025840384,47445025757580966756352⟩,⟨913645,35192962023968,76074372559978190864384⟩,⟨912308,9224502334808129600,321785003621789418389504⟩,⟨909021,2323857957478990336,306068377670988880412672⟩,⟨905563,2305843013508661260,57000439187762514493440⟩,⟨903473,864708720641179652,170890637098845286170624⟩,⟨894571,2324367581126656,77402538133285278580736⟩,⟨892473,70373039145104,76074372559978190864384⟩,⟨885856,4503642577043460,39586712782180697767936⟩,⟨885465,216172782114310144,81608395782091056349184⟩,⟨884864,13979173243362213889,81829756710975570968576⟩,⟨880382,18014948266360832,42833339739153578852352⟩,⟨879049,351843720892420,76959816275516249341952⟩,⟨878172,4436701216772,39070203948116830322688⟩,⟨875316,13835058059577147392,344880327202073777012736⟩,⟨874116,4503633989238784,39402245341443602251776⟩,⟨863586,28823037615171182848,158863359962786658516992⟩,⟨863534,9011597301252162,42833339739153578852352⟩,⟨860492,9007371054481408,47408132269433547653120⟩,⟨856582,18447307023662975232,96845406386975145984000⟩,⟨852852,563224864890880,302489709320689227399168⟩,⟨848477,162129597322756096,79394786493245910155264⟩,⟨837638,19608672778108010752,42058576488057777684480⟩,⟨835791,9223389629042917888,305847016742104365793280⟩,⟨832867,9007542860513280,151890490702924448006144⟩,⟨832357,74309531290566688,307175182315411453509632⟩,⟨829637,36029346774778000,302932431178458256637952⟩,⟨825636,18014432869228608,39586712782180697767936⟩,⟨823748,580964386290532354,79689934398425262981120⟩,⟨822116,18014535948435496,47334345293138709446656⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch1OK : batch1.all valid=true := by decide +kernel
-private def batch2 : List Row := [⟨816218,285883760640000,40472156497718756245504⟩,⟨810375,1196268651020816,302747963737721161121792⟩,⟨807881,4609152743702528,303744087917701476909056⟩,⟨802294,9223372045446283264,81608395782091056349184⟩,⟨799568,10376328725834760200,41062452308077461897216⟩,⟨799119,18446761665895600129,189116020243670323167232⟩,⟨797778,648519445852979202,312893672978261414510592⟩,⟨797654,1126458252722176,40472156497718756245504⟩,⟨791694,36029349459132416,78251088360675917955072⟩,⟨791306,2305844109262225408,85445318549422643085312⟩,⟨790917,1152921513196781712,152665253954020249174016⟩,⟨788394,144115205255726336,77107390228105925754880⟩,⟨787409,2269392033286144,78103514408086241542144⟩,⟨781374,281749888172040,38811949531084896600064⟩,⟨780334,4611686036144259072,44936268563556467736576⟩,⟨772641,281477124326400,38738162554790058393600⟩,⟨764282,4611686155866603522,152923508371052182896640⟩,⟨760442,18446884811197911296,114074665351819867193344⟩,⟨759246,612489550396129536,305478081860630174760960⟩,⟨753749,720575940379279880,312303377167902708858880⟩,⟨748898,6917669767277969408,43202274620627769884672⟩,⟨744335,9223372054034663424,307322756268001129922560⟩,⟨743542,2305983746702053408,113558156517755999748096⟩,⟨734662,9007336693760008,40509049985866175348736⟩,⟨728848,153122387331129344,81497715317648799039488⟩,⟨728542,19743780766526734336,79726827886572682084352⟩,⟨728072,4538706690048,38701269066642639290368⟩,⟨727840,844424930148480,151816703726629609799680⟩,⟨719777,140737488421184,76037479071830771761152⟩,⟨718454,40532534085287952,43977037871723571052544⟩,⟨716281,18464758472353316864,103928956111279613804544⟩,⟨709972,9007216971497472,78029727431791403335680⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch2OK : batch2.all valid=true := by decide +kernel
-private def batch3 : List Row := [⟨708573,72075186358190112,80612271602110740561920⟩,⟨708483,27670116119158458368,48035321567939672408064⟩,⟨705847,74309393985835008,44899375075409048633344⟩,⟨704255,18141941858313,38738162554790058393600⟩,⟨702488,18031990695559176,80464697649521064148992⟩,⟨698564,598168685249536,77070496739958506651648⟩,⟨686643,576460763049230336,47887747615349995995136⟩,⟨684280,72130161805377536,80907419507290093387776⟩,⟨681792,38280596899823616,304777105585829211799552⟩,⟨681402,1747396655495249920,43276061596922608091136⟩,⟨680670,33619992,38184760232578771845120⟩,⟨678908,13519594975134208,48551830402003539853312⟩,⟨678885,27670133704897871872,42058576488057777684480⟩,⟨673282,38280734271602689,303854768382143734218752⟩,⟨672302,4611686293305557024,44936268563556467736576⟩,⟨663802,18482772939448254528,40398369521423918039040⟩,⟨661647,18446770461988618368,96956086851417403293696⟩,⟨661501,2449958197826453504,306068377670988880412672⟩,⟨660786,70647984160768,38811949531084896600064⟩,⟨660708,207232172288,75963692095535933554688⟩,⟨649097,18053980928081928,85223957620538128465920⟩,⟨647435,4620693234895552512,158273064152427952865280⟩,⟨645293,288230513590927364,78287981848823337058304⟩,⟨645163,144189954874933248,79136532076213976432640⟩,⟨639843,54606145481867520,321305388275872970047488⟩,⟨639248,1189513251579236352,340674469553267999244288⟩,⟨635929,288230651046396416,47592599710170643169280⟩,⟨635813,4503634054218240,39402245341443602251776⟩,⟨635435,18734974449878040608,340895830482152513863680⟩,⟨635240,288267759547056256,304924679538418888212480⟩,⟨633359,73183768822677505,153845845574737660477440⟩,⟨626242,2250562867200,76037479071830771761152⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch3OK : batch3.all valid=true := by decide +kernel
-private def batch4 : List Row := [⟨623761,3494793311107940608,43866357407281313742848⟩,⟨621682,1407374883620864,39697393246622955077632⟩,⟨619697,4683743612465446913,312414057632344966168576⟩,⟨618868,4503608754176256,76922922787368830238720⟩,⟨613997,9223407221226865680,321305388275872970047488⟩,⟨611946,18527808867004841984,152702147442167668277248⟩,⟨611480,2308094809027379840,57996563367742830280704⟩,⟨604239,4756082698664017920,76996709763663668445184⟩,⟨596849,653021963148591104,322596660361032638660608⟩,⟨595721,306244775734968320,51982924799713516453888⟩,⟨592549,612630286810742800,170743063146255609757696⟩,⟨591862,1170935903118426120,312118909727165613342720⟩,⟨591121,72202729572794624,156022561375435387568128⟩,⟨584388,288793326105661440,304813999073976630902784⟩,⟨582121,144185556820066560,303596513965111800496128⟩,⟨578677,10376297939524911104,349492013220501164916736⟩,⟨572556,8933531975937,76037479071830771761152⟩,⟨563972,4504149399961664,39586712782180697767936⟩,⟨562958,18016597801205760,42870233227300997955584⟩,⟨558076,9323858637094912,153845845574737660477440⟩,⟨557540,18735255925374846976,39992541151802307903488⟩,⟨557308,18451810623290474498,39660499758475535974400⟩,⟨554254,292874713267441664,61427657765452806881280⟩,⟨544812,9223407221226897409,321305388275872970047488⟩,⟨541865,1125899915231256,151373981868860580560896⟩,⟨534738,140807281577984,40250795568834241626112⟩,⟨531746,38956695552,38479908137758124670976⟩,⟨527660,72059793077964800,77181177204400763961344⟩,⟨521217,4688247212092952576,76627774882189477412864⟩,⟨520485,1236950597633,38553695114052962877440⟩,⟨514132,2309220709001330688,162036199943464701394944⟩,⟨513204,288239172244733964,80649165090258159665152⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch4OK : batch4.all valid=true := by decide +kernel
-private def batch5 : List Row := [⟨510428,18594940648947968,57111119652204771803136⟩,⟨508566,18014415691464704,151632236285892514283520⟩,⟨507345,576461370778714116,156059454863582806671360⟩,⟨506686,9007203549718528,76922922787368830238720⟩,⟨504789,6917581804736086016,41173132772519719206912⟩,⟨494532,18446744073743106576,82678306938366210342912⟩,⟨492583,306385512149680129,38332334185168448258048⟩,⟨486560,633318697664640,42722659274711321542656⟩,⟨483232,105554190008324,76922922787368830238720⟩,⟨482559,18446763869213818880,96956086851417403293696⟩,⟨482235,9367522409302720516,227891076286607800664064⟩,⟨474262,9234631035939979328,42907126715448417058816⟩,⟨473311,5630049291075584,47887747615349995995136⟩,⟨472852,9011599448735808,39697393246622955077632⟩,⟨465501,4647714888460795904,96956086851417403293696⟩,⟨459700,144678138029342736,47850854127202576891904⟩,⟨459371,578712552119205896,49732422022720951156736⟩,⟨458894,36591746989293568,303190685595490190360576⟩,⟨449391,4613937818509510656,154805076266570557161472⟩,⟨444495,9223372045444726800,113558156517755999748096⟩,⟨436964,20752589282214936578,41505174165846491136000⟩,⟨435509,2305843284091674624,78656916730297528090624⟩,⟨432483,18446744078004519488,170115873847749485002752⟩,⟨430878,76561193665315328,48441149937561282543616⟩,⟨429836,18014407118290944,151632236285892514283520⟩,⟨426822,18593111061599093792,78398662313265594368000⟩,⟨426490,144115205264244736,80390910673226225942528⟩,⟨424979,4512395720917056,302747963737721161121792⟩,⟨417204,2882303761550671874,118132949048035968548864⟩,⟨413277,68857888776,38295440697021029154816⟩,⟨408807,281492156841985,39180884412559087632384⟩,⟨406076,288230380446683144,40804197891045528174592⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch5OK : batch5.all valid=true := by decide +kernel
-private def batch6 : List Row := [⟨406064,72198331526283780,78361768825118175264768⟩,⟨397955,9223372043297226756,79394786493245910155264⟩,⟨396732,2305843284091731976,307064501850969196199936⟩,⟨392778,40532397720076290,48441149937561282543616⟩,⟨392499,1152939096797086208,79247212540656233742336⟩,⟨391127,297237575406469121,305035360002861145522176⟩,⟨390554,11277690766098432,305256720931745660141568⟩,⟨379668,18590859261919627264,322449086408442962247680⟩,⟨379001,252764529623040000,151964277679219286212608⟩,⟨377958,5773614739468847104,43460529037659703607296⟩,⟨377776,18446744073845899264,160892501810894709194752⟩,⟨375720,13835058338817114112,77513218597727535890432⟩,⟨372116,1407374883619328,42870233227300997955584⟩,⟨371072,72092778412114432,152517680001430572761088⟩,⟨362498,36046389205008401,303043111642900513947648⟩,⟨358396,36169534507329536,152074958143661543522304⟩,⟨354198,1153554823388332032,38332334185168448258048⟩,⟨344474,281509338546192,151373981868860580560896⟩,⟨344012,292733976383062016,49658635046426112950272⟩,⟨338320,1130297970139136,76480200929599800999936⟩,⟨337888,5629637107384320,78583129754002689884160⟩,⟨333849,108086391056892033,57332480581089286422528⟩,⟨324078,4504974019002368,39697393246622955077632⟩,⟨321766,756604741693210624,379006803738436447502336⟩,⟨321096,40611561483534336,312303377167902708858880⟩,⟨319495,18467010272166936832,39881860687360050593792⟩,⟨317703,211108380016648,42722659274711321542656⟩,⟨316520,150870587516911624,170374128264781418725376⟩,⟨313749,18465321422206140416,39734286734770374180864⟩,⟨313608,5332261958806700036,43460529037659703607296⟩,⟨311583,288230376152760326,78140407896233660645376⟩,⟨310501,4611686036177682432,44936268563556467736576⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch6OK : batch6.all valid=true := by decide +kernel
-private def batch7 : List Row := [⟨309890,6052837899722817664,49695528534573532053504⟩,⟨309158,4611694814520418560,48551830402003539853312⟩,⟨307016,9259400833873743874,314074264598978825814016⟩,⟨306704,4507997707444224,302711070249573742018560⟩,⟨299662,18446748471756063745,189005339779228065857536⟩,⟨292119,2305845209310691360,85445318549422643085312⟩,⟨291275,145135536965632,76332626977010124587008⟩,⟨290686,633323000954880,151816703726629609799680⟩,⟨288622,1152991873351548960,81534608805796218142720⟩,⟨276818,141287244173320,40250795568834241626112⟩,⟨271657,18482775069751803904,165577974805616935305216⟩,⟨268080,72127962916327424,153587591157705726754816⟩,⟨265792,38315781204738049,304149916287323087044608⟩,⟨265156,1126174860247040,40361476033276498935808⟩,⟨248333,1153062242229420160,154104099991769594200064⟩,⟨245908,18446744144576520192,59066474524017984274432⟩,⟨245630,3458764522411526144,39365351853296183148544⟩,⟨244021,2305851805307248640,81018099971732350697472⟩,⟨243301,4629700416936902658,87511353885678112866304⟩,⟨237833,18049585045831680,47592599710170643169280⟩,⟨234256,9227919616947257344,67293722380892444295168⟩,⟨227161,18449558823476920832,76996709763663668445184⟩,⟨226862,576460752597024768,80649165090258159665152⟩,⟨218538,18590859270375342208,227300780476249095012352⟩,⟨197700,1161928703861850120,45452777397620335181824⟩,⟨196673,9225623838815944960,86773484122729730801664⟩,⟨193684,10376293541461753984,172661524529921403125760⟩,⟨193076,4573968505782272,151927384191071867109376⟩,⟨191580,2305913377957871682,113521263029608580644864⟩,⟨190758,162129586585355264,43977037871723571052544⟩,⟨181024,9147953922967552,152074958143661543522304⟩,⟨178275,18016735005245440,303006218154753094844416⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch7OK : batch7.all valid=true := by decide +kernel
-private def batch8 : List Row := [⟨175079,9259409629966761985,323518997564718116241408⟩,⟨167228,4537632980992,76037479071830771761152⟩,⟨166069,19599947053293142016,207931699198854065815552⟩,⟨164680,18590894446157529088,323777251981750049964032⟩,⟨163095,2305843284167098368,41615854630288748445696⟩,⟨152429,4683813981477928960,118206736024330806755328⟩,⟨149155,576601489791780868,43977037871723571052544⟩,⟨144631,283673999966304,302489709320689227399168⟩,⟨144286,18590859266080374816,115107683019947602083840⟩,⟨144088,9367487224947417088,97103660804007079706624⟩,⟨143725,23346660468288653344,87585140861972951072768⟩,⟨129945,1153202980120430592,156280815792467321290752⟩,⟨126250,10394307939973201922,48182895520529348820992⟩,⟨125671,9223372105607811072,85740466454601995911168⟩,⟨125133,18734978848444776448,39771180222917793284096⟩,⟨122520,18014535948444160,40509049985866175348736⟩,⟨122390,9223389629040820289,113779517446640514367488⟩,⟨116644,580542139467264,39402245341443602251776⟩,⟨102982,18521053467561165313,40951771843635204587520⟩,⟨102734,34378612737,38258547208873610051584⟩,⟨102704,18590859261818978304,163216791564182112698368⟩,⟨99956,72057611217803264,77070496739958506651648⟩,⟨96818,68721590336,38258547208873610051584⟩,⟨96761,4629700416941064320,156723537650236350529536⟩,⟨94578,9223512911849193472,340231747695498970005504⟩,⟨89319,2305843026393596032,153698271622147984064512⟩,⟨86550,18014948336599040,42833339739153578852352⟩,⟨85370,4504700212756480,302711070249573742018560⟩,⟨83732,292733975779082312,311786868333838841413632⟩,⟨80780,19599665582611628032,315217962731548818014208⟩,⟨80362,38280596833698816,57000439187762514493440⟩,⟨78111,36591746972385808,78361768825118175264768⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch8OK : batch8.all valid=true := by decide +kernel
-private def batch9 : List Row := [⟨74604,146366987889541153,307064501850969196199936⟩,⟨68478,9223688696203575298,340453108624383484624896⟩,⟨67803,4755818798689288200,314184945063421083123712⟩,⟨66710,1729382256927047684,118096055559888549445632⟩,⟨65124,36596145018896448,152739040930315087380480⟩,⟨63826,18446744108069290560,160929395299042128297984⟩,⟨60561,18590863660100485120,39660499758475535974400⟩,⟨60041,35201686175752,38701269066642639290368⟩,⟨40286,144115196682571776,78103514408086241542144⟩,⟨35629,292733975795892224,156207028816172483084288⟩,⟨34252,2882585237567602688,47481919245728385859584⟩,⟨30767,4611826755915874368,57885882903300572971008⟩,⟨29311,9007336702083076,39586712782180697767936⟩,⟨29077,2305844108725338116,80944312995437512491008⟩,⟨24511,18446746272749584392,87400673421235855556608⟩,⟨14702,4644371475988480,56779078258877999874048⟩,⟨10537,18591140737030555648,43017807179890674368512⟩,⟨9395,35734136293376,39180884412559087632384⟩,⟨3774,144150372447944714,152517680001430572761088⟩,⟨2723,9223383032105271296,157166259508005379768320⟩]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem batch9OK : batch9.all valid=true := by decide +kernel
+private theorem allAppendOK {α : Type} (check : α → Bool) (left right : List α)
+    (l : left.all check=true) (r : right.all check=true) :
+    (left ++ right).all check=true := by
+  simp only [List.all_append,l,r,Bool.and_self]
 
-private def rows : List Row := batch0 ++ batch1 ++ batch2 ++ batch3 ++ batch4 ++ batch5 ++ batch6 ++ batch7 ++ batch8 ++ batch9
+private def chunk0 : List Row := [⟨676126,4612253366427320344,3947603231773844045824⟩,⟨673311,4611721205483962368,5570916710260284588032⟩,⟨671319,2306546696664121344,4058283696216101355520⟩,⟨669604,1152922612710637568,2029141848108050677760⟩,⟨666038,288267209791242242,3209733468825461981184⟩,⟨665596,9223376434901291026,2287396265139984400384⟩,⟨661104,578290339652050944,39217777900706506735616⟩,⟨660734,2449958199445422592,6382573449503504859136⟩,⟨660006,37436189082386944,3357307421415138394112⟩,⟨658816,1157429502280859652,4021390208068682252288⟩,⟨656706,9223374785633862656,3467987885857395703808⟩,⟨653989,292735152600121344,3947603231773844045824⟩,⟨653964,11276591254601792,5275768805080931762176⟩,⟨646271,576487140599283712,9998135287950576975872⟩,⟨636571,289356310957260800,2176715800697727090688⟩,⟨635207,9223381417063352320,10440857145719606214656⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk0OK : chunk0.all valid=true := by decide +kernel
+
+private def chunk1 : List Row := [⟨634526,9225905313792655368,12506892481975075995648⟩,⟨633864,162138657556267024,3467987885857395703808⟩,⟨633751,38281765063819264,2176715800697727090688⟩,⟨631307,291608076144869376,10440857145719606214656⟩,⟨631110,146376058860470784,3357307421415138394112⟩,⟨628230,29975976712098414592,8743756690938327465984⟩,⟨627914,18446744357210947648,5718490662849961000960⟩,⟨619306,4611697013543666432,2287396265139984400384⟩,⟨618347,2305843836129116160,3209733468825461981184⟩,⟨617605,18447308123711471624,11104939932373150072832⟩,⟨616483,9227875636549263392,19738016158869220229120⟩,⟨614263,180143995834335232,9998135287950576975872⟩,⟨613872,324259175320256544,3357307421415138394112⟩,⟨612114,1153277746374377472,19738016158869220229120⟩,⟨611574,2305843086531502080,2914585563646109155328⟩,⟨608317,73184597751365664,5275768805080931762176⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk1OK : chunk1.all valid=true := by decide +kernel
+
+private def chunk2 : List Row := [⟨607372,288793875861020672,5275768805080931762176⟩,⟨607297,73464971068981248,3800029279184167632896⟩,⟨605212,9223372037194514440,2176715800697727090688⟩,⟨604671,9223389663467667520,5792277639144799207424⟩,⟨603556,578712552117116948,2250502776992565297152⟩,⟨601381,2305879293097411588,5570916710260284588032⟩,⟨597358,2305844108750487584,2914585563646109155328⟩,⟨593760,9223723880575664176,11104939932373150072832⟩,⟨592060,18446744082316267776,5570916710260284588032⟩,⟨584781,289356310418292770,5275768805080931762176⟩,⟨583322,1153484454560401664,3209733468825461981184⟩,⟨580953,720575940412834306,19442868253689867403264⟩,⟨580641,9571523664805888,2914585563646109155328⟩,⟨578483,9224502335915425792,19885590111458896642048⟩,⟨575326,108649341144530976,4021390208068682252288⟩,⟨573184,2310386191259664386,12211744576795723169792⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk2OK : chunk2.all valid=true := by decide +kernel
+
+private def chunk3 : List Row := [⟨573117,18734974449861296194,39365351853296183148544⟩,⟨570324,78813268390445056,4242751136953196871680⟩,⟨568141,4611695914032087040,9998135287950576975872⟩,⟨566838,1153062242145533956,2176715800697727090688⟩,⟨566593,2323928051345784832,11326300861257664692224⟩,⟨565262,306244774661194824,3209733468825461981184⟩,⟨564396,4611721202799493249,3209733468825461981184⟩,⟨562376,9223372036858978820,5275768805080931762176⟩,⟨561862,18024313441484800,1733993942928697851904⟩,⟨560315,1154047408808661000,3357307421415138394112⟩,⟨559373,4612811937728692224,5792277639144799207424⟩,⟨559210,4611686843132411904,3209733468825461981184⟩,⟨558594,9223374373316988929,3431094397709976600576⟩,⟨554507,18446814442455302656,4021390208068682252288⟩,⟨553546,324259173170680960,2250502776992565297152⟩,⟨551237,2305845208241184768,2914585563646109155328⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk3OK : chunk3.all valid=true := by decide +kernel
+
+private def chunk4 : List Row := [⟨550353,7320552712699904,3431094397709976600576⟩,⟨548748,76561193812099072,2029141848108050677760⟩,⟨547715,1152939165512892544,3209733468825461981184⟩,⟨542540,2306968909121716228,5570916710260284588032⟩,⟨541825,24769797950541825,3431094397709976600576⟩,⟨539984,18446744075928338560,5570916710260284588032⟩,⟨538107,576496074114482688,2176715800697727090688⟩,⟨535700,9223372588825182240,3800029279184167632896⟩,⟨533716,18455768866224079104,11584555278289598414848⟩,⟨532255,4611721219979616256,9998135287950576975872⟩,⟨528485,2323857547343167488,6382573449503504859136⟩,⟨523330,153122400215498760,3209733468825461981184⟩,⟨522038,595601051323727872,19959377087753734848512⟩,⟨520382,220676381741686784,6603934378388019478528⟩,⟨519611,18446752869802578436,3467987885857395703808⟩,⟨519430,612630286945026048,38627482090347801083904⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk4OK : chunk4.all valid=true := by decide +kernel
+
+private def chunk5 : List Row := [⟨516856,720575944707803136,6308786473208666652672⟩,⟨516635,1153484454560793632,3209733468825461981184⟩,⟨515289,1224979098650050560,5829171127292218310656⟩,⟨512192,580964626808705026,5718490662849961000960⟩,⟨508041,306262372215947264,10440857145719606214656⟩,⟨507105,1154047404518998016,9998135287950576975872⟩,⟨506816,72096077481771008,5275768805080931762176⟩,⟨505905,4616189618121867528,10293283193129929801728⟩,⟨505813,2449967027742310432,7784525999105430781952⟩,⟨503456,9223372054035234848,3209733468825461981184⟩,⟨502022,9223373136374808578,9998135287950576975872⟩,⟨500822,148618787703422984,2914585563646109155328⟩,⟨500407,720575940446388257,19442868253689867403264⟩,⟨498967,148653972075323456,3357307421415138394112⟩,⟨497993,2305843284664123392,2914585563646109155328⟩,⟨497914,648659083829711104,19885590111458896642048⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk5OK : chunk5.all valid=true := by decide +kernel
+
+private def chunk6 : List Row := [⟨497473,2305913379032662024,3209733468825461981184⟩,⟨497401,76565591711810176,2176715800697727090688⟩,⟨492604,4611694814520705040,5275768805080931762176⟩,⟨491799,612490099078209538,4058283696216101355520⟩,⟨491023,4611721205081194496,9998135287950576975872⟩,⟨490469,577868127723855872,38332334185168448258048⟩,⟨490203,585538320310738944,19738016158869220229120⟩,⟨487239,145241105229677568,2914585563646109155328⟩,⟨486110,297248570522763264,4058283696216101355520⟩,⟨486049,2305878743341858817,2287396265139984400384⟩,⟨485773,578712552117248004,2250502776992565297152⟩,⟨484794,585467960148230148,5718490662849961000960⟩,⟨484550,90074192644423680,9998135287950576975872⟩,⟨483947,324259725073975296,3947603231773844045824⟩,⟨483380,144115806555373568,1143698132569992200192⟩,⟨483271,9223407221228965896,5718490662849961000960⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk6OK : chunk6.all valid=true := by decide +kernel
+
+private def chunk7 : List Row := [⟨482717,1153062242095726656,605754181892474255966208⟩,⟨481990,9223442405867390984,10293283193129929801728⟩,⟨481805,18446761665896653056,5792277639144799207424⟩,⟨479208,216172782116406272,3209733468825461981184⟩,⟨478518,18446753144747589636,4058283696216101355520⟩,⟨478490,9223442405867391104,10293283193129929801728⟩,⟨478402,9223372863635980292,3467987885857395703808⟩,⟨477944,2449958231649550338,10514644122014444421120⟩,⟨476114,577023779574644736,3357307421415138394112⟩,⟨475277,18446744246045114384,10293283193129929801728⟩,⟨467818,4611687684874699776,9998135287950576975872⟩,⟨465438,78830585667125248,7563165070220916162560⟩,⟨465401,432345564229665026,3357307421415138394112⟩,⟨462051,612489824208715776,6308786473208666652672⟩,⟨462004,4648277765533990920,6862188795419953201152⟩,⟨461864,9224497936761619465,6308786473208666652672⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk7OK : chunk7.all valid=true := by decide +kernel
+
+private def chunk8 : List Row := [⟨459772,612507141510594560,11031152956078311866368⟩,⟨458146,1153062267866054656,5570916710260284588032⟩,⟨456291,1155175507739279360,5829171127292218310656⟩,⟨454310,578713651632996352,5718490662849961000960⟩,⟨452791,9223372174427948033,2250502776992565297152⟩,⟨450767,289637820023177216,5829171127292218310656⟩,⟨450423,324259174244417616,2287396265139984400384⟩,⟨449594,146371523509223424,2287396265139984400384⟩,⟨443974,42784213640413184,4021390208068682252288⟩,⟨437932,72130299244316672,2029141848108050677760⟩,⟨437841,4683743621056303104,6419466937650923962368⟩,⟨436203,24283409190783025152,13466123173807972679680⟩,⟨434342,18192519397376000,2176715800697727090688⟩,⟨433460,4611826755953496064,2250502776992565297152⟩,⟨432379,2323857407727370753,3947603231773844045824⟩,⟨431325,7881303642865696,2287396265139984400384⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk8OK : chunk8.all valid=true := by decide +kernel
+
+private def chunk9 : List Row := [⟨428752,9223407221268807684,3467987885857395703808⟩,⟨427120,146366988459966468,2914585563646109155328⟩,⟨424900,2341872905777840160,6419466937650923962368⟩,⟨423549,576505282525396992,3467987885857395703808⟩,⟨416977,72233533212459008,3209733468825461981184⟩,⟨415101,288239601741463552,5275768805080931762176⟩,⟨412660,6359082674384535552,6899082283567372304384⟩,⟨412381,10415123896205312,3357307421415138394112⟩,⟨412252,576478378849241088,5275768805080931762176⟩,⟨411919,1153484454560859136,3209733468825461981184⟩,⟨406376,865254078408720384,12322425041237980479488⟩,⟨405809,109212290964783136,10440857145719606214656⟩,⟨405355,4611721202799747328,3209733468825461981184⟩,⟨403677,18448995873523630112,4316538113248035078144⟩,⟨399971,2305983763882446848,2250502776992565297152⟩,⟨399365,13838440153116311552,4390325089542873284608⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk9OK : chunk9.all valid=true := by decide +kernel
+
+private def chunk10 : List Row := [⟨399047,306244809037742080,5570916710260284588032⟩,⟨390620,289365073225318408,5570916710260284588032⟩,⟨390508,4611687117939540098,2029141848108050677760⟩,⟨388519,12826533213727887360,22910856139547263107072⟩,⟨387935,649653042374770688,12617572946417333305344⟩,⟨386541,4611968592982835204,6161212520618990239744⟩,⟨383835,576495938839774208,5275768805080931762176⟩,⟨382240,163255486762713088,10440857145719606214656⟩,⟨382172,74318207124570112,2250502776992565297152⟩,⟨380421,162235139768713216,11031152956078311866368⟩,⟨373661,290482450843308048,3209733468825461981184⟩,⟨373417,432345581709426688,3467987885857395703808⟩,⟨372472,45053588459945984,2287396265139984400384⟩,⟨367446,292733975779090952,5275768805080931762176⟩,⟨366849,9223372041284092928,3209733468825461981184⟩,⟨366550,9223372039006486784,2176715800697727090688⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk10OK : chunk10.all valid=true := by decide +kernel
+
+private def chunk11 : List Row := [⟨365716,18446744348587991104,3800029279184167632896⟩,⟨365471,576465425227850752,2029141848108050677760⟩,⟨363931,54043195528447112,2914585563646109155328⟩,⟨362504,36209119073402880,9998135287950576975872⟩,⟨362260,2449958201593430016,6382573449503504859136⟩,⟨353589,2306405976883857408,3800029279184167632896⟩,⟨353193,4755801206520546304,6382573449503504859136⟩,⟨350117,1152991877645992128,2176715800697727090688⟩,⟨347788,9223390195976503304,38332334185168448258048⟩,⟨346257,144708924354854912,4021390208068682252288⟩,⟨346204,1170936452874240064,10440857145719606214656⟩,⟨344119,24769799024283648,6161212520618990239744⟩,⟨342252,36380709459394560,3209733468825461981184⟩,⟨334902,2306405961316698112,9998135287950576975872⟩,⟨334242,18446884811466347520,4058283696216101355520⟩,⟨332526,2317102016872316928,7895206463547688091648⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk11OK : chunk11.all valid=true := by decide +kernel
+
+private def chunk12 : List Row := [⟨332311,2305860876294946816,2250502776992565297152⟩,⟨331995,1154047408809705476,3357307421415138394112⟩,⟨331227,72343741939318784,5275768805080931762176⟩,⟨330799,42784196462116872,3947603231773844045824⟩,⟨329551,6345571874998583808,4537899042132549697536⟩,⟨329122,297519189969600512,11031152956078311866368⟩,⟨325600,1152941295884304384,9998135287950576975872⟩,⟨323026,360287970265268224,3357307421415138394112⟩,⟨320338,578149602432122896,38332334185168448258048⟩,⟨319867,36047488850862080,1733993942928697851904⟩,⟨319851,180706937732595712,38332334185168448258048⟩,⟨319108,594475152960454657,5718490662849961000960⟩,⟨317521,4612811987120816129,3947603231773844045824⟩,⟨317436,2314850758224510977,7341804141336401543168⟩,⟨316916,45035996811231232,2029141848108050677760⟩,⟨316767,2305856203957207040,2287396265139984400384⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk12OK : chunk12.all valid=true := by decide +kernel
+
+private def chunk13 : List Row := [⟨315249,20284890021363712,2287396265139984400384⟩,⟨313686,4629700966963216384,10551537610161863524352⟩,⟨313288,324260272685449216,5718490662849961000960⟩,⟨312594,6825776791945216,2176715800697727090688⟩,⟨307943,324259173439119368,9998135287950576975872⟩,⟨307032,18446796850268217344,11104939932373150072832⟩,⟨306923,612524733728063488,12064170624206046756864⟩,⟨305937,4611826756049994752,2250502776992565297152⟩,⟨304540,162129588200144896,2176715800697727090688⟩,⟨303825,1155331634094931972,38775056042937477496832⟩,⟨303122,2449958197289550114,6308786473208666652672⟩,⟨302211,4611756395895717896,5570916710260284588032⟩,⟨301687,288248518101975040,2914585563646109155328⟩,⟨301246,289356312565907456,2176715800697727090688⟩,⟨299226,18446761668051730432,6308786473208666652672⟩,⟨298879,37159094989094928,2029141848108050677760⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk13OK : chunk13.all valid=true := by decide +kernel
+
+private def chunk14 : List Row := [⟨298164,18446815550555815936,4353431601395454181376⟩,⟨297852,4620693220366483584,10440857145719606214656⟩,⟨295632,576636682753804288,10293283193129929801728⟩,⟨293887,289497016231264256,3947603231773844045824⟩,⟨291992,1153071042516746240,3467987885857395703808⟩,⟨290287,612489585863163904,10440857145719606214656⟩,⟨287363,18446744073910886432,2250502776992565297152⟩,⟨287159,72638153357787136,3209733468825461981184⟩,⟨286360,6773403943960576,5570916710260284588032⟩,⟨285232,6764195543515136,2914585563646109155328⟩,⟨284280,180144534850895873,2287396265139984400384⟩,⟨282426,4611756421816516608,3800029279184167632896⟩,⟨281930,2323857442083962944,5829171127292218310656⟩,⟨281120,18446884845559742465,6382573449503504859136⟩,⟨280331,18446744080185557008,3800029279184167632896⟩,⟨279288,1161928703861620745,3431094397709976600576⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk14OK : chunk14.all valid=true := by decide +kernel
+
+private def chunk15 : List Row := [⟨274522,150026162586779664,11141833420520569176064⟩,⟨272923,1171217378101430272,19885590111458896642048⟩,⟨272346,2305886990215741440,3431094397709976600576⟩,⟨271673,2454461796921114656,12580679458269914202112⟩,⟨270590,76561193799647234,2914585563646109155328⟩,⟨270115,37753381007130624,10551537610161863524352⟩,⟨267344,2377900603522154504,7341804141336401543168⟩,⟨267058,18446744076125732872,5570916710260284588032⟩,⟨266086,594475151618342912,3467987885857395703808⟩,⟨265055,108086528781058048,9998135287950576975872⟩,⟨263376,720576112312188928,4316538113248035078144⟩,⟨262849,4611686037754746880,2914585563646109155328⟩,⟨261547,2305844113020821504,2029141848108050677760⟩,⟨260503,9223446803645464593,10883579003488635453440⟩,⟨254366,9223372174344323072,2250502776992565297152⟩,⟨253370,9223376434905481736,2287396265139984400384⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk15OK : chunk15.all valid=true := by decide +kernel
+
+private def chunk16 : List Row := [⟨251136,18446744349392764936,3431094397709976600576⟩,⟨249225,9223372041418244128,3209733468825461981184⟩,⟨247821,19023204834602975232,19343772344525899691982848⟩,⟨245856,4611686293338849440,2914585563646109155328⟩,⟨244359,40818269669556480,5792277639144799207424⟩,⟨243907,1153066915019620608,6161212520618990239744⟩,⟨240603,7494288847107260417,4648579506574807007232⟩,⟨240552,1153484463150207104,2250502776992565297152⟩,⟨239804,580964351930810504,2287396265139984400384⟩,⟨238726,18446744074783522816,2250502776992565297152⟩,⟨238148,292735075290972161,9998135287950576975872⟩,⟨237849,576812604614279168,19442868253689867403264⟩,⟨237056,2306405960240857220,2250502776992565297152⟩,⟨235394,27672368185255921672,5866064615439637413888⟩,⟨234829,1152934699285348352,2250502776992565297152⟩,⟨233014,144818875526021128,3209733468825461981184⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk16OK : chunk16.all valid=true := by decide +kernel
+
+private def chunk17 : List Row := [⟨232777,54043229921739008,5275768805080931762176⟩,⟨229829,2305843032836014208,2914585563646109155328⟩,⟨228991,2305860687299092480,2287396265139984400384⟩,⟨227716,324259173172773124,2250502776992565297152⟩,⟨227319,9223385231128592384,4021390208068682252288⟩,⟨226650,74379762595790913,2250502776992565297152⟩,⟨224429,9223372586610595328,2250502776992565297152⟩,⟨222552,22519097648484480,2029141848108050677760⟩,⟨221971,1154047406665375744,3357307421415138394112⟩,⟨221461,108649341010445312,19442868253689867403264⟩,⟨219285,4611826764506759168,5570916710260284588032⟩,⟨218750,576531258553794560,3209733468825461981184⟩,⟨218102,18446884811197907461,5829171127292218310656⟩,⟨214297,9223517172389707904,38332334185168448258048⟩,⟨212257,9223372182884189184,2287396265139984400384⟩,⟨212182,4620693218286108674,5829171127292218310656⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk17OK : chunk17.all valid=true := by decide +kernel
+
+private def chunk18 : List Row := [⟨210700,9227875706275397632,38627482090347801083904⟩,⟨206936,306281058679128064,6419466937650923962368⟩,⟨204114,9052279232528384,2914585563646109155328⟩,⟨203644,76569990295191554,2250502776992565297152⟩,⟨202476,10952754293767176196,5866064615439637413888⟩,⟨201632,4647723611539636228,7563165070220916162560⟩,⟨199394,2305983746836791808,3209733468825461981184⟩,⟨199338,9223375335389954048,6161212520618990239744⟩,⟨199031,54043198750720000,5275768805080931762176⟩,⟨198171,2314850758224330752,10440857145719606214656⟩,⟨197378,4611756387171569682,3209733468825461981184⟩,⟨195118,46161896181596162,3947603231773844045824⟩,⟨194255,578713655923704320,3947603231773844045824⟩,⟨192595,9232524371644383296,11658342254584436621312⟩,⟨191463,9223376434901319686,9998135287950576975872⟩,⟨182065,18446744073986572288,2250502776992565297152⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk18OK : chunk18.all valid=true := by decide +kernel
+
+private def chunk19 : List Row := [⟨181453,2305983746970517512,3209733468825461981184⟩,⟨180348,4611687667695093760,3209733468825461981184⟩,⟨179584,9225632632761483330,7600058558368335265792⟩,⟨179284,27030943613059136,3357307421415138394112⟩,⟨178553,290482177043335168,5275768805080931762176⟩,⟨177645,2449958197289590786,6308786473208666652672⟩,⟨173548,9367487224931156048,4464112065837711491072⟩,⟨172681,162177965096960000,7563165070220916162560⟩,⟨171702,1153494350173306880,10440857145719606214656⟩,⟨164578,148689293886357568,3467987885857395703808⟩,⟨163667,577595998059626496,10440857145719606214656⟩,⟨163425,2305843082496638976,2914585563646109155328⟩,⟨161118,297238125162271232,3357307421415138394112⟩,⟨159753,4611826764506202240,2287396265139984400384⟩,⟨158095,10376293541461897216,39476032317738440458240⟩,⟨156249,36169534507323536,1143698132569992200192⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk19OK : chunk19.all valid=true := by decide +kernel
+
+private def chunk20 : List Row := [⟨155086,5188147870376657408,8005886927989945401344⟩,⟨154039,4611826773095612440,5570916710260284588032⟩,⟨151550,76596378037453824,2287396265139984400384⟩,⟨145743,2305847407545417856,2029141848108050677760⟩,⟨145532,289356825814370368,2176715800697727090688⟩,⟨145164,18446748473098240002,10293283193129929801728⟩,⟨144903,580964377700597761,3467987885857395703808⟩,⟨143204,2305843628762791936,5275768805080931762176⟩,⟨142112,2305860601404096512,5275768805080931762176⟩,⟨141792,9223372036873650216,5275768805080931762176⟩,⟨139632,4611703644973203457,2250502776992565297152⟩,⟨138891,2306968909120610312,9998135287950576975872⟩,⟨134849,10376293545756884992,20881714291439212429312⟩,⟨134006,6794981859655682,2250502776992565297152⟩,⟨132874,4620693226280452224,6308786473208666652672⟩,⟨132562,360292505675137024,10440857145719606214656⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk20OK : chunk20.all valid=true := by decide +kernel
+
+private def chunk21 : List Row := [⟨132341,9227877835506451456,7600058558368335265792⟩,⟨132098,2305843286306209792,2914585563646109155328⟩,⟨131796,144172362814717952,2250502776992565297152⟩,⟨130845,577305177233561600,5792277639144799207424⟩,⟨128091,149744687610070048,3947603231773844045824⟩,⟨126924,18455755671279239184,11436981325699922001920⟩,⟨124497,2323857545162391568,6308786473208666652672⟩,⟨123414,9223372320322682896,2287396265139984400384⟩,⟨120756,23346801205777006728,4537899042132549697536⟩,⟨120532,1154047956417052672,3947603231773844045824⟩,⟨120369,148618925142180872,5275768805080931762176⟩,⟨119523,37156930310897664,5275768805080931762176⟩,⟨116979,288863695394570240,3357307421415138394112⟩,⟨116944,9223373136634863616,2287396265139984400384⟩,⟨115867,40567581018947616,2250502776992565297152⟩,⟨112331,36046531006038016,1733993942928697851904⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk21OK : chunk21.all valid=true := by decide +kernel
+
+private def chunk22 : List Row := [⟨110462,4611703748052402177,9998135287950576975872⟩,⟨109322,612489549323444228,5718490662849961000960⟩,⟨109146,360292368236151298,3947603231773844045824⟩,⟨108665,9223372054043561984,3209733468825461981184⟩,⟨106388,1153484457244884992,9998135287950576975872⟩,⟨105452,9227877835505404416,20328311969227925880832⟩,⟨104807,576742227586318336,2176715800697727090688⟩,⟨104729,146437360929210368,3800029279184167632896⟩,⟨104080,54053091133096448,3431094397709976600576⟩,⟨102437,1152930369419345944,5275768805080931762176⟩,⟨101686,9224497938913296896,38332334185168448258048⟩,⟨100228,2377900603452948484,7341804141336401543168⟩,⟨99489,306244791874618368,9998135287950576975872⟩,⟨98239,15762599241056256,5718490662849961000960⟩,⟨93376,9241386435364259073,4316538113248035078144⟩,⟨91645,9223372586881122320,2287396265139984400384⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk22OK : chunk22.all valid=true := by decide +kernel
+
+private def chunk23 : List Row := [⟨91275,288794425620955200,5275768805080931762176⟩,⟨85205,9223372311833346176,2250502776992565297152⟩,⟨84278,1170935920967286784,6308786473208666652672⟩,⟨83578,6794981859663872,2250502776992565297152⟩,⟨83108,2305913515396829188,2250502776992565297152⟩,⟨81874,576742229428144128,2176715800697727090688⟩,⟨79834,289356344778031680,5275768805080931762176⟩,⟨77056,4613937822536041728,6161212520618990239744⟩,⟨74972,288794425618890752,5275768805080931762176⟩,⟨74954,45040394338041856,3209733468825461981184⟩,⟨73055,2305847690728308736,3209733468825461981184⟩,⟨69600,9367768699907342370,8116567392432202711040⟩,⟨69094,2449958197826421312,10883579003488635453440⟩,⟨66659,74873447611629568,4021390208068682252288⟩,⟨66431,18449277349573820416,20771033826996955119616⟩,⟨66285,18446744074263201024,2250502776992565297152⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk23OK : chunk23.all valid=true := by decide +kernel
+
+private def chunk24 : List Row := [⟨62864,108086476956237888,2287396265139984400384⟩,⟨62668,2305913515396833344,2250502776992565297152⟩,⟨62487,1170935903120523904,5718490662849961000960⟩,⟨59692,108086940946931712,2287396265139984400384⟩,⟨59502,146370836180238336,3467987885857395703808⟩,⟨57183,2305913412451828224,2250502776992565297152⟩,⟨55493,1157425241840943104,19442868253689867403264⟩,⟨54596,577058888843526144,19442868253689867403264⟩,⟨54085,4611976358216597508,10440857145719606214656⟩,⟨53705,162270375613300736,10440857145719606214656⟩,⟨53373,3659174697271328,2029141848108050677760⟩,⟨53263,2306968910194411520,3357307421415138394112⟩,⟨52039,306244792931581952,3357307421415138394112⟩,⟨51369,1441152980270187016,38627482090347801083904⟩,⟨51114,20301657606717440,9998135287950576975872⟩,⟨50026,2341871814830997504,4058283696216101355520⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk24OK : chunk24.all valid=true := by decide +kernel
+
+private def chunk25 : List Row := [⟨47449,2306968909397360768,3357307421415138394112⟩,⟨40894,2306405961381707904,9998135287950576975872⟩,⟨39803,11329368349474824,2176715800697727090688⟩,⟨37051,289497022145232896,3467987885857395703808⟩,⟨35882,45035996552626176,2029141848108050677760⟩,⟨34777,1153062243187818496,3209733468825461981184⟩,⟨34137,1153255756141694976,4353431601395454181376⟩,⟨33723,581034720809713664,4242751136953196871680⟩,⟨31129,576531224128913408,2250502776992565297152⟩,⟨30717,9223372037274222592,2176715800697727090688⟩,⟨30578,4620763869894148096,12322425041237980479488⟩,⟨29395,2305879568243752960,3467987885857395703808⟩,⟨28301,10701115664589914112,13392336197513134473216⟩,⟨27195,9223407221226872912,3431094397709976600576⟩,⟨26743,144167981813858816,5275768805080931762176⟩,⟨26720,4616189618063147521,6161212520618990239744⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk25OK : chunk25.all valid=true := by decide +kernel
+
+private def chunk26 : List Row := [⟨26039,4611967570713510016,5718490662849961000960⟩,⟨24516,148618787770337312,2914585563646109155328⟩,⟨23828,9223373308165095552,3947603231773844045824⟩,⟨22581,2305844113022517248,2029141848108050677760⟩,⟨22265,2305843352811606016,2029141848108050677760⟩,⟨21667,2307039346585239552,10551537610161863524352⟩,⟨21007,4611686293372536832,2914585563646109155328⟩,⟨19603,38844646297698312,3467987885857395703808⟩,⟨19545,4611967494477840456,2287396265139984400384⟩,⟨17325,288371681112621056,2176715800697727090688⟩,⟨13517,11259102684512256,2029141848108050677760⟩,⟨12814,9223372105574252648,3209733468825461981184⟩,⟨12775,613615449229230209,12211744576795723169792⟩,⟨9213,9223372107721740304,2250502776992565297152⟩,⟨7604,2306969185072185348,3467987885857395703808⟩,⟨6411,289426644802863112,3800029279184167632896⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk26OK : chunk26.all valid=true := by decide +kernel
+
+private def chunk27 : List Row := [⟨6302,108121712870031360,4021390208068682252288⟩,⟨5747,9225632633835225089,76111266048125609967616⟩,⟨4653,2305843352811610112,2029141848108050677760⟩,⟨4461,4616189618063151136,6161212520618990239744⟩,⟨3889,2305878469537693696,2287396265139984400384⟩,⟨3677,2902848136282112,3357307421415138394112⟩,⟨2313,72233653337587712,3209733468825461981184⟩,⟨63,4611687135119934464,5275768805080931762176⟩,⟨0,216172782155726912,3209733468825461981184⟩]
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+private theorem chunk27OK : chunk27.all valid=true := by decide +kernel
+
+private def suffix27 : List Row := chunk27
+private theorem suffix27OK : suffix27.all valid=true := chunk27OK
+
+private def suffix26 : List Row := chunk26 ++ suffix27
+private theorem suffix26OK : suffix26.all valid=true :=
+  allAppendOK valid chunk26 suffix27 chunk26OK suffix27OK
+
+private def suffix25 : List Row := chunk25 ++ suffix26
+private theorem suffix25OK : suffix25.all valid=true :=
+  allAppendOK valid chunk25 suffix26 chunk25OK suffix26OK
+
+private def suffix24 : List Row := chunk24 ++ suffix25
+private theorem suffix24OK : suffix24.all valid=true :=
+  allAppendOK valid chunk24 suffix25 chunk24OK suffix25OK
+
+private def suffix23 : List Row := chunk23 ++ suffix24
+private theorem suffix23OK : suffix23.all valid=true :=
+  allAppendOK valid chunk23 suffix24 chunk23OK suffix24OK
+
+private def suffix22 : List Row := chunk22 ++ suffix23
+private theorem suffix22OK : suffix22.all valid=true :=
+  allAppendOK valid chunk22 suffix23 chunk22OK suffix23OK
+
+private def suffix21 : List Row := chunk21 ++ suffix22
+private theorem suffix21OK : suffix21.all valid=true :=
+  allAppendOK valid chunk21 suffix22 chunk21OK suffix22OK
+
+private def suffix20 : List Row := chunk20 ++ suffix21
+private theorem suffix20OK : suffix20.all valid=true :=
+  allAppendOK valid chunk20 suffix21 chunk20OK suffix21OK
+
+private def suffix19 : List Row := chunk19 ++ suffix20
+private theorem suffix19OK : suffix19.all valid=true :=
+  allAppendOK valid chunk19 suffix20 chunk19OK suffix20OK
+
+private def suffix18 : List Row := chunk18 ++ suffix19
+private theorem suffix18OK : suffix18.all valid=true :=
+  allAppendOK valid chunk18 suffix19 chunk18OK suffix19OK
+
+private def suffix17 : List Row := chunk17 ++ suffix18
+private theorem suffix17OK : suffix17.all valid=true :=
+  allAppendOK valid chunk17 suffix18 chunk17OK suffix18OK
+
+private def suffix16 : List Row := chunk16 ++ suffix17
+private theorem suffix16OK : suffix16.all valid=true :=
+  allAppendOK valid chunk16 suffix17 chunk16OK suffix17OK
+
+private def suffix15 : List Row := chunk15 ++ suffix16
+private theorem suffix15OK : suffix15.all valid=true :=
+  allAppendOK valid chunk15 suffix16 chunk15OK suffix16OK
+
+private def suffix14 : List Row := chunk14 ++ suffix15
+private theorem suffix14OK : suffix14.all valid=true :=
+  allAppendOK valid chunk14 suffix15 chunk14OK suffix15OK
+
+private def suffix13 : List Row := chunk13 ++ suffix14
+private theorem suffix13OK : suffix13.all valid=true :=
+  allAppendOK valid chunk13 suffix14 chunk13OK suffix14OK
+
+private def suffix12 : List Row := chunk12 ++ suffix13
+private theorem suffix12OK : suffix12.all valid=true :=
+  allAppendOK valid chunk12 suffix13 chunk12OK suffix13OK
+
+private def suffix11 : List Row := chunk11 ++ suffix12
+private theorem suffix11OK : suffix11.all valid=true :=
+  allAppendOK valid chunk11 suffix12 chunk11OK suffix12OK
+
+private def suffix10 : List Row := chunk10 ++ suffix11
+private theorem suffix10OK : suffix10.all valid=true :=
+  allAppendOK valid chunk10 suffix11 chunk10OK suffix11OK
+
+private def suffix9 : List Row := chunk9 ++ suffix10
+private theorem suffix9OK : suffix9.all valid=true :=
+  allAppendOK valid chunk9 suffix10 chunk9OK suffix10OK
+
+private def suffix8 : List Row := chunk8 ++ suffix9
+private theorem suffix8OK : suffix8.all valid=true :=
+  allAppendOK valid chunk8 suffix9 chunk8OK suffix9OK
+
+private def suffix7 : List Row := chunk7 ++ suffix8
+private theorem suffix7OK : suffix7.all valid=true :=
+  allAppendOK valid chunk7 suffix8 chunk7OK suffix8OK
+
+private def suffix6 : List Row := chunk6 ++ suffix7
+private theorem suffix6OK : suffix6.all valid=true :=
+  allAppendOK valid chunk6 suffix7 chunk6OK suffix7OK
+
+private def suffix5 : List Row := chunk5 ++ suffix6
+private theorem suffix5OK : suffix5.all valid=true :=
+  allAppendOK valid chunk5 suffix6 chunk5OK suffix6OK
+
+private def suffix4 : List Row := chunk4 ++ suffix5
+private theorem suffix4OK : suffix4.all valid=true :=
+  allAppendOK valid chunk4 suffix5 chunk4OK suffix5OK
+
+private def suffix3 : List Row := chunk3 ++ suffix4
+private theorem suffix3OK : suffix3.all valid=true :=
+  allAppendOK valid chunk3 suffix4 chunk3OK suffix4OK
+
+private def suffix2 : List Row := chunk2 ++ suffix3
+private theorem suffix2OK : suffix2.all valid=true :=
+  allAppendOK valid chunk2 suffix3 chunk2OK suffix3OK
+
+private def suffix1 : List Row := chunk1 ++ suffix2
+private theorem suffix1OK : suffix1.all valid=true :=
+  allAppendOK valid chunk1 suffix2 chunk1OK suffix2OK
+
+private def suffix0 : List Row := chunk0 ++ suffix1
+private theorem suffix0OK : suffix0.all valid=true :=
+  allAppendOK valid chunk0 suffix1 chunk0OK suffix1OK
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private theorem exactKeys : rows.map Row.offset = (((List.range 308).foldl (fun (z : ℕ × List ℕ) i => let v := z.1 + ((0x77222b082008ac605015b84c6899b1a4a16945bb898502fa31901f61ccb0b643ab424f8d42030d0878af02bac1c5a8fc846a00b507242c4425d0887221a1fac5db053919ae360841522c6106467640c38259230414d41b68b280960a48801a0be21e8c3a4888baa570e6e2db00ff0aa01f421d80330170a2da626f8ae98aa6038214f403e1748030806144ed83d92f261040f06a0a71e0012b0abc92f323a60c6515816b6026407580741f7f0a5621f4c52857700b4293031c06e71ea8ba4449d89b8030c0b7037100172bc60f5109a086b01240b2c0272d5b0cfc217804114c804a633dc03a017a01861d64de689b1103e1f0419e930710060748e249cde08d0319015782e5349a236c6ba17e943100fd8989021801d02fb92710b8337ae2ec07fb192b05b863441d00ad80e8c1314149876950221e74bc38d0005420510f9283b7039672dcb54814903ba947c9901d6b0b5e2f483228412178c05302f39e5f1eae45d8555800c3f5a131c7b901170ab808f5543029b082602d84040e14082885f880310664bf80738b1e01b01f8e98ac484029e0c821c0024f8ad3011a1fa421d026305b8217809c1b823aee0d3012688105c3850a46fc88f004f906dc4bc81160c920b40aae0df9376e04ad042516608062eb413005d8066c981855e8c7c3d56121c2b68631535433288d60159018c05adaea0e6f0486086851a80822ce4d57807c001e1578310801c888729162b4424e0666171006884658db32fdc0a8c22286320a2433041044d2b246215846ce85b001d44759328904508ec57d420d8aa3 >>> (15*i)) &&& 32767); (v,v::z.2)) (0,[])).2) := by decide +kernel
-
-private theorem allOK : rows.all valid=true := by
-  simp only [rows,List.all_append,batch0OK,batch1OK,batch2OK,batch3OK,batch4OK,batch5OK,batch6OK,batch7OK,batch8OK,batch9OK,Bool.and_self]
+private theorem exactKeys : suffix0.map Row.offset = (((List.range 441).foldl (fun (z : ℕ × List ℕ) i => let v := z.1+((0xaff1f206b337b81ba46301720b604a620f8a9d0065e0d97905540aa429601c498c0314b4004f21a00efc2e611888ac061c6de0870cb90ec404b209421d116c87f3edce0e1a91c6f16cc94104e086e315485e010cae9221c51703d45330d887e4080860b0eb80a309a0ff70f049050dd064510254370b2c7311d549671f005b53ae942314306780c0c0b528380dd1508c1940dc3a8048438f017093516684b0067c5a00f3804f06e40484af43250c2022a0428b9411a403d04503d303d025b08dc06d08a82d702e4a250ac801c01601ca1c98345748c94c0094d1600bc08c20b065a1cfc7bd17bc7e8056033d57d179a016c6661d1437210e441e283466022b054766b07542624117020414d569c237071868e39e825e04fa0eb01c07c509205722a4863b01106d769a00f40ec53a2095412b0d080f5181059303d21df0630c0424645fb00d48251d2dcb60a506b4035c13c0c001ac13801ad3708a0e2a001d700402e718cc055082009517b861b06382b648ac38f01b43da15d42cb0afc38f08301b91f9015b0b2c13822b06d11d9c6a92db00cc0c7c4680ee073e07c032a0c544134a7863f09042a110ec1db2b4c11e0f304071a3c20f14584145fe43e422e877715f07ad17641c433a00330bb0436090812b0c6467e08d471703b4b840d184fb063429d22b475509141fe22002170a20edd1fe004b1728eb42c181d6124034c22f803804cc35c0c648d40d7c67c11b24b609904510bf012c0b6c38c40043630f4dbd40e3c0f2240c55519e8736122c41726e56af034c17004146a3111014021c02e53f2834b11b013803740f304b83b72b0848f25ec43b29880e0028c34e27c002310d4dd01d3447402c01e123943a80a1404e0a2466b0bbc5b20b8c4e24bfc6c305c97b60e7c2bc07584d21fe0ada20900121dacd7f07e8983039009235740c402d4aeb02f890f1a6838107fc17c053006e132029e03fc440284599b110cac012444510a0019e288819c022c49f111845207100170aa45f30ac04df04f02560a5057c00e88ac3b802bf009cdea19244a901b422b11180c008f00d415508ca00fc000 >>> (14*i)) &&& 16383); (v,v::z.2)) (0,[])).2) := by decide +kernel
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1_H1_R1.H2 := by
-  intro i listed
+  intro j listed
   rw [← exactKeys] at listed
-  obtain ⟨r,seen,eq⟩ := List.mem_map.mp listed
+  obtain ⟨row,mem,eq⟩ := List.mem_map.mp listed
   rw [← eq]
-  exact row_sound r (List.all_eq_true.mp allOK r seen)
+  exact row_sound row (List.all_eq_true.mp suffix0OK row mem)
 
 end WitnessLedger
 

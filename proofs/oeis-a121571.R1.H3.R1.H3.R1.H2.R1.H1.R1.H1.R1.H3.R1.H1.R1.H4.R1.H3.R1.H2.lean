@@ -380,8 +380,8 @@ end FourthRep
 
 namespace FourthRep
 open Finset
-theorem front384 : (∑ i ∈ range 384, countVal i)=73 ∧ (∑ i ∈ range 384, powVal i)=287236481353 := by
-  change (∑ i ∈ range (368+16), countVal i)=73 ∧ (∑ i ∈ range (368+16), powVal i)=287236481353
+theorem front384 : (∑ i ∈ range 384, countVal i)=76 ∧ (∑ i ∈ range 384, powVal i)=287236481353 := by
+  change (∑ i ∈ range (368+16), countVal i)=76 ∧ (∑ i ∈ range (368+16), powVal i)=287236481353
   rw [sum_range_add,sum_range_add,front368.1,front368.2,chunk368.1,chunk368.2]
   decide
 
@@ -536,7 +536,7 @@ theorem rep_iff {m : ℕ} (leB : m ≤ B) : BRep m ↔
 end FourthRep
 
 namespace FourthQuotientCount.DAG.Audit.Data
-def primes : Array ℕ := #[7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823]
+def primes : Array ℕ := #[7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,76,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823]
 def atPrime (i : ℕ) := primes[i]?.getD 0
 def weight (i : ℕ) := (atPrime i)^4/240
 end FourthQuotientCount.DAG.Audit.Data
@@ -598,7 +598,7 @@ theorem b352 {p : ℕ} (lo : 352 ≤ p) (hi : p < 384) (large : 7 ≤ p) (prime 
   covers (b:=352) (len:=32) [67,68,69,70,71,72] (by decide +kernel) lo hi large prime
 
 theorem b384 {p : ℕ} (lo : 384 ≤ p) (hi : p < 416) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
-  covers (b:=384) (len:=32) [73,74,75,76] (by decide +kernel) lo hi large prime
+  covers (b:=384) (len:=32) [76,74,75,76] (by decide +kernel) lo hi large prime
 
 theorem b416 {p : ℕ} (lo : 416 ≤ p) (hi : p < 448) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
   covers (b:=416) (len:=32) [77,78,79,80,81,82] (by decide +kernel) lo hi large prime
