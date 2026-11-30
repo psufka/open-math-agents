@@ -3,34 +3,14 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r145-split": [
+    "mixed-prefix-partition": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "sha256": "f0261c2d987e7ee3a244567f42e38ddd8f12b876bfeba33b5fd6b755f2621f2c",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.lean",
-        "parent_blob": "a8727771ce8407b678e12064cc5c41a8551d6db1",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1.H1"
-      }
-    ],
-    "r145-known-count": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean",
-        "sha256": "d2598fd81fe06c774134f27c879c8615dab5ea48829e8b93b344cc4394f05a1f",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "708e9674741c013c48676b58219107ffda04c92c",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.H1"
-      }
-    ],
-    "r145-singleton": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.H2.lean",
-        "sha256": "a1b283cb7bbb4000661972a8f59ed4697a990cd6c9ab4c016313151558ef7dfa",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "708e9674741c013c48676b58219107ffda04c92c",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.H2"
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.lean",
+        "sha256": "126f4b0eb2421ffe0c35eca7af5f5ba125b369f76b7fe4a2229b0ea6193ea526",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.lean",
+        "parent_blob": "e626eb32c3af2550ef7cfc6428b66ff4baf88599",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1.H1"
       }
     ]
   },
@@ -58,5 +38,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "lower-r145-independent"
+  "verification_series": "mixed-prefix-partition"
 }
