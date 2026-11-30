@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["lower-partition-2"]
+        group: ["r81-early"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["lower-row-145", "lower-row-146", "lower-row-147", "lower-partition-3", "lower-row-148", "lower-row-149", "lower-row-150", "lower-partition-4", "lower-row-151", "lower-row-152"]
+        group: ["r81-split", "r81-middle", "r81-cover"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
