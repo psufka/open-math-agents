@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-lower-families
+  group: noe-count-family-r146-split
   cancel-in-progress: false
 jobs:
   parent_1:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r145-split"]
+        group: ["r146-split"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r145-known-count", "r145-singleton"]
+        group: ["r146-known-count", "r146-extra-count"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
