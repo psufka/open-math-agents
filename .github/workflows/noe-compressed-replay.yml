@@ -1,4 +1,4 @@
-name: Noe source-only Btrfs compression pilot
+name: Noe full source-only Btrfs replay
 on:
   push:
     branches: [codex/noe-compressed-replay]
@@ -11,7 +11,7 @@ jobs:
   replay:
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 355
     env:
       ELAN_HOME: /mnt/oma-compressed/elan
       OMA_FC: /mnt/oma-compressed/fc
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /supplementary/oeis-a121571/replay_noe_compressed.py
+            /supplementary/oeis-a121571/replay_noe_full.py
             /supplementary/oeis-a121571/storage_report.py
       - name: Fetch the immutable publication and pinned dependencies
         timeout-minutes: 20
@@ -46,6 +46,7 @@ jobs:
           echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
           cd "$OMA_FC"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
+          echo "c8ffc0d59f492007162fe54c68396e4b9f2f305fcf69210a7fbaf0b18fcd8cd9  lake-manifest.json" | sha256sum -c -
           lake exe cache get || lake exe cache get
           df -h /mnt/oma-compressed
       - name: Verify and mount the compressed object store
@@ -62,9 +63,13 @@ jobs:
           if ! grep -qw btrfs /proc/filesystems; then sudo modprobe btrfs; fi
           volume="$RUNNER_TEMP/noe-btrfs"
           mkdir "$volume" "$RUNNER_TEMP/noe-storage"
-          test "$(df -B1 --output=avail /mnt/oma-compressed | tail -1)" -ge 24000000000
+          free=$(df -B1 --output=avail /mnt/oma-compressed | tail -1)
+          test "$free" -ge 49000000000
+          capacity=$((free - 14000000000))
+          truncate_bytes=$((capacity / 4096 * 4096))
+          echo "Post-cache backing free: $free bytes; sparse image ceiling: $truncate_bytes bytes"
           test ! -e "$IMAGE"
-          truncate -s 14000000000 "$IMAGE"
+          truncate -s "$truncate_bytes" "$IMAGE"
           test "$(stat -c %b "$IMAGE")" = 0
           mkfs.btrfs -q --nodiscard --data single --metadata dup "$IMAGE"
           sudo mount -o loop,nodiscard,compress-force=zstd:3 "$IMAGE" "$volume"
@@ -83,13 +88,13 @@ jobs:
           rm "$volume/compression.fixture"
           python3 -I supplementary/oeis-a121571/storage_report.py "$volume" "$IMAGE" \
             "$RUNNER_TEMP/noe-storage/storage-before.json" before
-      - name: Replay three pinned targets from archived sources
-        timeout-minutes: 25
+      - name: Replay all 9,052 pinned modules and audit the original conjecture
+        timeout-minutes: 338
         run: |
           set -euo pipefail
-          python3 -I supplementary/oeis-a121571/replay_noe_compressed.py \
+          python3 -I supplementary/oeis-a121571/replay_noe_full.py \
             "$RUNNER_TEMP/noe-bundle.zip" "$OMA_FC" /mnt/oma-compressed/noe-replay \
-            "$RUNNER_TEMP/noe-btrfs" "$IMAGE" --workers 1 --seconds 1400
+            "$RUNNER_TEMP/noe-btrfs" "$IMAGE" --workers 2 --seconds 20000
       - name: Measure synchronized extent usage
         if: always()
         timeout-minutes: 4
@@ -103,10 +108,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: noe-compressed-replay-${{ github.run_id }}-${{ github.run_attempt }}
+          name: noe-full-replay-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             /mnt/oma-compressed/noe-replay/receipts.jsonl
             /mnt/oma-compressed/noe-replay/logs/axioms.log
+            /mnt/oma-compressed/noe-replay/failure.log
             ${{ runner.temp }}/noe-storage/*.json
             ${{ runner.temp }}/noe-storage/fixture.txt
           if-no-files-found: ignore
