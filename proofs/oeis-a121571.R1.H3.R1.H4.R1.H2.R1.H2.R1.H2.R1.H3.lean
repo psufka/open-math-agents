@@ -611,6 +611,14 @@ theorem detects (hit : ℕ → Bool) (xs : List ℕ) (s : Finset ℕ) (k cap acc
           · exact List.mem_toFinset.mpr inside
         exact ih s k cap acc ord.2 tail card fits found
 
+
+private theorem scan_reassemble (hit : ℕ → Bool) (x : ℕ) (xs : List ℕ) (k cap acc : ℕ)
+    (notZero : k ≠ 0) (enough : ¬ cap < k*x)
+    (omit : scan hit xs k cap acc = false)
+    (take : scan hit xs (k-1) (cap-x) (acc+x) = false) :
+    scan hit (x::xs) k cap acc = false := by
+  rw [scan,if_neg notZero,if_neg enough,omit,take] <;> rfl
+
 def bucketHit (t : Array (List ℕ)) (q : ℕ) : Bool :=
   (t[q % 257]?.getD []).contains q
 
@@ -683,25 +691,56 @@ private theorem floor (u v : Finset ℕ) (j edge ans : ℕ)
 
 private theorem downMem : ∀ i ∈ Limits.low 49, Limits.down 49 i ∈ downCost.toFinset := by decide +kernel
 private theorem upMem : ∀ i ∈ Limits.high 49, Limits.up 49 i ∈ upCost.toFinset := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private theorem weightOrdered : ∀ i∈range 131, weight i < weight (i+1) := by decide +kernel
+
+private theorem weightStrict : StrictMono (fun v : Fin 132 => weight v.val) :=
+  Fin.strictMono_iff_lt_succ.mpr (fun v => weightOrdered v.val (mem_range.mpr v.isLt))
+
 private theorem downUnique : ∀ i ∈ Limits.low 49, ∀ j ∈ Limits.low 49,
-    Limits.down 49 i = Limits.down 49 j → i=j := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 5000000 in
+    Limits.down 49 i = Limits.down 49 j → i=j := by
+  intro i hi j hj same
+  have il : i<49 := mem_range.mp hi
+  have jl : j<49 := mem_range.mp hj
+  let a : Fin 132 := ⟨i, by omega⟩
+  let b : Fin 132 := ⟨j, by omega⟩
+  let pivot : Fin 132 := ⟨48, by decide⟩
+  have ha : a≤pivot := by change i≤48; omega
+  have hb : b≤pivot := by change j≤48; omega
+  have wa : weight i≤weight 48 := weightStrict.monotone ha
+  have wb : weight j≤weight 48 := weightStrict.monotone hb
+  change weight 48-weight i = weight 48-weight j at same
+  have eq : weight i=weight j := by omega
+  exact congrArg Fin.val (weightStrict.injective (show weight a.val=weight b.val from eq))
+
 private theorem upUnique : ∀ i ∈ Limits.high 49, ∀ j ∈ Limits.high 49,
-    Limits.up 49 i = Limits.up 49 j → i=j := by decide +kernel
+    Limits.up 49 i = Limits.up 49 j → i=j := by
+  intro i hi j hj same
+  have il : i<132 := mem_range.mp (mem_sdiff.mp hi).1
+  have jl : j<132 := mem_range.mp (mem_sdiff.mp hj).1
+  have iu : ¬i<49 := fun h => (mem_sdiff.mp hi).2 (mem_range.mpr h)
+  have ju : ¬j<49 := fun h => (mem_sdiff.mp hj).2 (mem_range.mpr h)
+  let a : Fin 132 := ⟨i,il⟩
+  let b : Fin 132 := ⟨j,jl⟩
+  let pivot : Fin 132 := ⟨48,by decide⟩
+  have ha : pivot≤a := by change 48≤i; omega
+  have hb : pivot≤b := by change 48≤j; omega
+  have wa : weight 48≤weight i := weightStrict.monotone ha
+  have wb : weight 48≤weight j := weightStrict.monotone hb
+  change weight i-weight 48 = weight j-weight 48 at same
+  have eq : weight i=weight j := by omega
+  exact congrArg Fin.val (weightStrict.injective (show weight a.val=weight b.val from eq))
 
 private def table1 : Array (List ℕ) := #[[],[],[7456343],[],[],[4583343],[129791],[],[29279504],[],[],[26166723],[],[],[],[],[],[4366961,42544825],[2294000],[11374582,14771351,38698308],[19863293],[],[],[],[],[],[],[15559321],[],[],[],[4573346,49336064,52732833],[],[],[51187238],[],[],[],[],[],[],[22350560,25747329],[16883914],[],[],[19940932],[],[],[],[],[],[23472632,30149235],[15529534],[],[],[49739321],[],[],[61224,8861161],[],[],[],[],[],[],[36940474,40337243],[53900676],[],[],[],[],[33642656],[22024715],[30291892],[],[],[],[],[53244567],[],[19255805],[],[],[3306388,26186070],[],[],[3133944],[],[5928050],[],[],[],[],[45009274],[17253532],[25529961],[],[],[],[],[],[57540859],[38705844],[],[],[],[55215014],[17896302],[],[],[17294668],[],[],[],[6860215,9466195],[],[28229510],[],[13903304,29826253],[10991238],[],[],[],[],[35726465],[],[],[],[],[],[],[],[],[48991786],[],[8018278],[],[],[],[],[42819424],[8011859],[],[],[],[],[12179633],[11020307,55783025,59179794],[],[],[21277180],[],[],[245845],[],[],[],[],[11523524],[],[],[],[],[6778795],[28068419,31465188],[],[],[],[21976495],[],[],[],[],[1897347,3288231],[6508185,15308122],[44740277],[],[],[],[],[],[15819816],[],[],[5330878],[17754773],[],[],[],[36738853],[],[],[],[],[],[9492233],[25702766,43292360],[],[],[1884780],[],[],[],[],[],[],[9024247,16306856],[8836124,47453715],[],[32344687],[],[],[27195695],[7270743],[],[],[],[20468211],[],[46797606],[],[],[210191,600831,61661975],[],[],[],[],[14061982,17458751],[],[19812102],[13132416,30896770],[],[],[],[38562313],[],[],[],[],[33947369],[],[35058125],[51093898],[32258883],[11576809],[],[14800105],[],[],[],[],[],[24108394],[5273379,34402016],[],[],[]]
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkUp1 : scan (rejectedDemand queries 126065450 0 table1) upCost 1 62122783 0 = false := by
+private theorem checkUp1 : scan (rejectedDemand queries 126065450 0 table1) upCost 1 62122783 0 = false := by
   decide +kernel
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkDown1 : scan (bucketHit table1) downCost 1 61661975 0 = false := by
+private theorem checkDown1 : scan (bucketHit table1) downCost 1 61661975 0 = false := by
   decide +kernel
 
 set_option maxRecDepth 30000 in
@@ -726,12 +765,12 @@ private def table2 : Array (List ℕ) := #[[2924660],[14767221,19846312,23243081
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkUp2 : scan (rejectedDemand queries 126065450 1314638 table2) upCost 2 60808145 0 = false := by
+private theorem checkUp2 : scan (rejectedDemand queries 126065450 1314638 table2) upCost 2 60808145 0 = false := by
   decide +kernel
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkDown2 : scan (bucketHit table2) downCost 2 58718986 0 = false := by
+private theorem checkDown2 : scan (bucketHit table2) downCost 2 58718986 0 = false := by
   decide +kernel
 
 set_option maxRecDepth 30000 in
@@ -756,13 +795,855 @@ private def table3 : Array (List ℕ) := #[[5984759,38383207],[3635009,7584071,1
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkUp3 : scan (rejectedDemand queries 126065450 3451097 table3) upCost 3 58671686 0 = false := by
+private theorem checkUp3 : scan (rejectedDemand queries 126065450 3451097 table3) upCost 3 58671686 0 = false := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
+
+set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def checkDown3 : scan (bucketHit table3) downCost 3 54137062 0 = false := by
+private theorem checkDown3chunk0 :
+    scan (bucketHit table3) (downCost.drop 32) 3 54137062 0 = false := by
   decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk1 :
+    scan (bucketHit table3) (downCost.drop 32) 2 40660352 13476710 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk2 :
+    scan (bucketHit table3) (downCost.drop 31) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13476710 :: downCost.drop 32) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13476710 (downCost.drop 32) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk0 checkDown3chunk1
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk3 :
+    scan (bucketHit table3) (downCost.drop 31) 2 40704318 13432744 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk4 :
+    scan (bucketHit table3) (downCost.drop 30) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13432744 :: downCost.drop 31) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13432744 (downCost.drop 31) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk2 checkDown3chunk3
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk5 :
+    scan (bucketHit table3) (downCost.drop 30) 2 40739769 13397293 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk6 :
+    scan (bucketHit table3) (downCost.drop 29) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13397293 :: downCost.drop 30) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13397293 (downCost.drop 30) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk4 checkDown3chunk5
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk7 :
+    scan (bucketHit table3) (downCost.drop 29) 2 40803452 13333610 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk8 :
+    scan (bucketHit table3) (downCost.drop 28) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13333610 :: downCost.drop 29) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13333610 (downCost.drop 29) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk6 checkDown3chunk7
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk9 :
+    scan (bucketHit table3) (downCost.drop 28) 2 40910898 13226164 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk10 :
+    scan (bucketHit table3) (downCost.drop 27) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13226164 :: downCost.drop 28) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13226164 (downCost.drop 28) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk8 checkDown3chunk9
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk11 :
+    scan (bucketHit table3) (downCost.drop 27) 2 40975611 13161451 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk12 :
+    scan (bucketHit table3) (downCost.drop 26) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13161451 :: downCost.drop 27) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13161451 (downCost.drop 27) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk10 checkDown3chunk11
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk13 :
+    scan (bucketHit table3) (downCost.drop 26) 2 41010988 13126074 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk14 :
+    scan (bucketHit table3) (downCost.drop 25) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13126074 :: downCost.drop 26) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13126074 (downCost.drop 26) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk12 checkDown3chunk13
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk15 :
+    scan (bucketHit table3) (downCost.drop 25) 2 41088191 13048871 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk16 :
+    scan (bucketHit table3) (downCost.drop 24) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13048871 :: downCost.drop 25) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13048871 (downCost.drop 25) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk14 checkDown3chunk15
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk17 :
+    scan (bucketHit table3) (downCost.drop 24) 2 41130185 13006877 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk18 :
+    scan (bucketHit table3) (downCost.drop 23) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (13006877 :: downCost.drop 24) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 13006877 (downCost.drop 24) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk16 checkDown3chunk17
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk19 :
+    scan (bucketHit table3) (downCost.drop 23) 2 41221390 12915672 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk20 :
+    scan (bucketHit table3) (downCost.drop 22) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (12915672 :: downCost.drop 23) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 12915672 (downCost.drop 23) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk18 checkDown3chunk19
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk21 :
+    scan (bucketHit table3) (downCost.drop 22) 2 41625962 12511100 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk22 :
+    scan (bucketHit table3) (downCost.drop 21) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (12511100 :: downCost.drop 22) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 12511100 (downCost.drop 22) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk20 checkDown3chunk21
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk23 :
+    scan (bucketHit table3) (downCost.drop 21) 2 41769109 12367953 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk24 :
+    scan (bucketHit table3) (downCost.drop 20) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (12367953 :: downCost.drop 21) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 12367953 (downCost.drop 21) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk22 checkDown3chunk23
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk25 :
+    scan (bucketHit table3) (downCost.drop 20) 2 42009840 12127222 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk26 :
+    scan (bucketHit table3) (downCost.drop 19) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (12127222 :: downCost.drop 20) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 12127222 (downCost.drop 20) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk24 checkDown3chunk25
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk27 :
+    scan (bucketHit table3) (downCost.drop 19) 2 42097447 12039615 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk28 :
+    scan (bucketHit table3) (downCost.drop 18) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (12039615 :: downCost.drop 19) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 12039615 (downCost.drop 19) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk26 checkDown3chunk27
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk29 :
+    scan (bucketHit table3) (downCost.drop 18) 2 42595711 11541351 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk30 :
+    scan (bucketHit table3) (downCost.drop 17) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (11541351 :: downCost.drop 18) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 11541351 (downCost.drop 18) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk28 checkDown3chunk29
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk31 :
+    scan (bucketHit table3) (downCost.drop 17) 2 42708216 11428846 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk32 :
+    scan (bucketHit table3) (downCost.drop 16) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (11428846 :: downCost.drop 17) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 11428846 (downCost.drop 17) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk30 checkDown3chunk31
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk33 :
+    scan (bucketHit table3) (downCost.drop 16) 2 43073581 11063481 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk34 :
+    scan (bucketHit table3) (downCost.drop 15) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (11063481 :: downCost.drop 16) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 11063481 (downCost.drop 16) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk32 checkDown3chunk33
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk35 :
+    scan (bucketHit table3) (downCost.drop 15) 2 43483325 10653737 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk36 :
+    scan (bucketHit table3) (downCost.drop 14) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (10653737 :: downCost.drop 15) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 10653737 (downCost.drop 15) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk34 checkDown3chunk35
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk37 :
+    scan (bucketHit table3) (downCost.drop 14) 2 43782844 10354218 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk38 :
+    scan (bucketHit table3) (downCost.drop 13) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (10354218 :: downCost.drop 14) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 10354218 (downCost.drop 14) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk36 checkDown3chunk37
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk39 :
+    scan (bucketHit table3) (downCost.drop 13) 2 44274297 9862765 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk40 :
+    scan (bucketHit table3) (downCost.drop 12) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (9862765 :: downCost.drop 13) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 9862765 (downCost.drop 13) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk38 checkDown3chunk39
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk41 :
+    scan (bucketHit table3) (downCost.drop 12) 2 44819633 9317429 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk42 :
+    scan (bucketHit table3) (downCost.drop 11) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (9317429 :: downCost.drop 12) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 9317429 (downCost.drop 12) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk40 checkDown3chunk41
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk43 :
+    scan (bucketHit table3) (downCost.drop 11) 2 45014039 9123023 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk44 :
+    scan (bucketHit table3) (downCost.drop 10) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (9123023 :: downCost.drop 11) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 9123023 (downCost.drop 11) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk42 checkDown3chunk43
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk45 :
+    scan (bucketHit table3) (downCost.drop 10) 2 46087290 8049772 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk46 :
+    scan (bucketHit table3) (downCost.drop 9) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (8049772 :: downCost.drop 10) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 8049772 (downCost.drop 10) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk44 checkDown3chunk45
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk47 :
+    scan (bucketHit table3) (downCost.drop 9) 2 46323226 7813836 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk48 :
+    scan (bucketHit table3) (downCost.drop 8) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (7813836 :: downCost.drop 9) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 7813836 (downCost.drop 9) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk46 checkDown3chunk47
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk49 :
+    scan (bucketHit table3) (downCost.drop 8) 2 46817603 7319459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk50 :
+    scan (bucketHit table3) (downCost.drop 7) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (7319459 :: downCost.drop 8) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 7319459 (downCost.drop 8) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk48 checkDown3chunk49
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk51 :
+    scan (bucketHit table3) (downCost.drop 8) 2 47076356 7060706 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk52 :
+    scan (bucketHit table3) (downCost.drop 8) 1 39756897 14380165 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk53 :
+    scan (bucketHit table3) (downCost.drop 7) 2 47076356 7060706 = false := by
+  change scan (bucketHit table3) (7319459 :: downCost.drop 8) 2 47076356 7060706 = false
+  exact scan_reassemble (bucketHit table3) 7319459 (downCost.drop 8) 2 47076356 7060706
+    (by decide) (by decide) checkDown3chunk51 checkDown3chunk52
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk54 :
+    scan (bucketHit table3) (downCost.drop 6) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (7060706 :: downCost.drop 7) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 7060706 (downCost.drop 7) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk50 checkDown3chunk53
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk55 :
+    scan (bucketHit table3) (downCost.drop 8) 2 48800857 5336205 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk56 :
+    scan (bucketHit table3) (downCost.drop 8) 1 41481398 12655664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk57 :
+    scan (bucketHit table3) (downCost.drop 7) 2 48800857 5336205 = false := by
+  change scan (bucketHit table3) (7319459 :: downCost.drop 8) 2 48800857 5336205 = false
+  exact scan_reassemble (bucketHit table3) 7319459 (downCost.drop 8) 2 48800857 5336205
+    (by decide) (by decide) checkDown3chunk55 checkDown3chunk56
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk58 :
+    scan (bucketHit table3) (downCost.drop 7) 1 41740151 12396911 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk59 :
+    scan (bucketHit table3) (downCost.drop 6) 2 48800857 5336205 = false := by
+  change scan (bucketHit table3) (7060706 :: downCost.drop 7) 2 48800857 5336205 = false
+  exact scan_reassemble (bucketHit table3) 7060706 (downCost.drop 7) 2 48800857 5336205
+    (by decide) (by decide) checkDown3chunk57 checkDown3chunk58
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk60 :
+    scan (bucketHit table3) (downCost.drop 5) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (5336205 :: downCost.drop 6) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 5336205 (downCost.drop 6) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk54 checkDown3chunk59
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk61 :
+    scan (bucketHit table3) (downCost.drop 8) 2 50846082 3290980 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk62 :
+    scan (bucketHit table3) (downCost.drop 8) 1 43526623 10610439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk63 :
+    scan (bucketHit table3) (downCost.drop 7) 2 50846082 3290980 = false := by
+  change scan (bucketHit table3) (7319459 :: downCost.drop 8) 2 50846082 3290980 = false
+  exact scan_reassemble (bucketHit table3) 7319459 (downCost.drop 8) 2 50846082 3290980
+    (by decide) (by decide) checkDown3chunk61 checkDown3chunk62
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk64 :
+    scan (bucketHit table3) (downCost.drop 7) 1 43785376 10351686 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk65 :
+    scan (bucketHit table3) (downCost.drop 6) 2 50846082 3290980 = false := by
+  change scan (bucketHit table3) (7060706 :: downCost.drop 7) 2 50846082 3290980 = false
+  exact scan_reassemble (bucketHit table3) 7060706 (downCost.drop 7) 2 50846082 3290980
+    (by decide) (by decide) checkDown3chunk63 checkDown3chunk64
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk66 :
+    scan (bucketHit table3) (downCost.drop 6) 1 45509877 8627185 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk67 :
+    scan (bucketHit table3) (downCost.drop 5) 2 50846082 3290980 = false := by
+  change scan (bucketHit table3) (5336205 :: downCost.drop 6) 2 50846082 3290980 = false
+  exact scan_reassemble (bucketHit table3) 5336205 (downCost.drop 6) 2 50846082 3290980
+    (by decide) (by decide) checkDown3chunk65 checkDown3chunk66
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk68 :
+    scan (bucketHit table3) (downCost.drop 4) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (3290980 :: downCost.drop 5) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 3290980 (downCost.drop 5) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk60 checkDown3chunk67
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk69 :
+    scan (bucketHit table3) (downCost.drop 8) 2 51605517 2531545 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk70 :
+    scan (bucketHit table3) (downCost.drop 8) 1 44286058 9851004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk71 :
+    scan (bucketHit table3) (downCost.drop 7) 2 51605517 2531545 = false := by
+  change scan (bucketHit table3) (7319459 :: downCost.drop 8) 2 51605517 2531545 = false
+  exact scan_reassemble (bucketHit table3) 7319459 (downCost.drop 8) 2 51605517 2531545
+    (by decide) (by decide) checkDown3chunk69 checkDown3chunk70
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk72 :
+    scan (bucketHit table3) (downCost.drop 7) 1 44544811 9592251 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk73 :
+    scan (bucketHit table3) (downCost.drop 6) 2 51605517 2531545 = false := by
+  change scan (bucketHit table3) (7060706 :: downCost.drop 7) 2 51605517 2531545 = false
+  exact scan_reassemble (bucketHit table3) 7060706 (downCost.drop 7) 2 51605517 2531545
+    (by decide) (by decide) checkDown3chunk71 checkDown3chunk72
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk74 :
+    scan (bucketHit table3) (downCost.drop 6) 1 46269312 7867750 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk75 :
+    scan (bucketHit table3) (downCost.drop 5) 2 51605517 2531545 = false := by
+  change scan (bucketHit table3) (5336205 :: downCost.drop 6) 2 51605517 2531545 = false
+  exact scan_reassemble (bucketHit table3) 5336205 (downCost.drop 6) 2 51605517 2531545
+    (by decide) (by decide) checkDown3chunk73 checkDown3chunk74
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk76 :
+    scan (bucketHit table3) (downCost.drop 5) 1 48314537 5822525 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk77 :
+    scan (bucketHit table3) (downCost.drop 4) 2 51605517 2531545 = false := by
+  change scan (bucketHit table3) (3290980 :: downCost.drop 5) 2 51605517 2531545 = false
+  exact scan_reassemble (bucketHit table3) 3290980 (downCost.drop 5) 2 51605517 2531545
+    (by decide) (by decide) checkDown3chunk75 checkDown3chunk76
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk78 :
+    scan (bucketHit table3) (downCost.drop 3) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (2531545 :: downCost.drop 4) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 2531545 (downCost.drop 4) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk68 checkDown3chunk77
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk79 :
+    scan (bucketHit table3) (downCost.drop 8) 2 52000603 2136459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk80 :
+    scan (bucketHit table3) (downCost.drop 8) 1 44681144 9455918 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk81 :
+    scan (bucketHit table3) (downCost.drop 7) 2 52000603 2136459 = false := by
+  change scan (bucketHit table3) (7319459 :: downCost.drop 8) 2 52000603 2136459 = false
+  exact scan_reassemble (bucketHit table3) 7319459 (downCost.drop 8) 2 52000603 2136459
+    (by decide) (by decide) checkDown3chunk79 checkDown3chunk80
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk82 :
+    scan (bucketHit table3) (downCost.drop 7) 1 44939897 9197165 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk83 :
+    scan (bucketHit table3) (downCost.drop 6) 2 52000603 2136459 = false := by
+  change scan (bucketHit table3) (7060706 :: downCost.drop 7) 2 52000603 2136459 = false
+  exact scan_reassemble (bucketHit table3) 7060706 (downCost.drop 7) 2 52000603 2136459
+    (by decide) (by decide) checkDown3chunk81 checkDown3chunk82
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk84 :
+    scan (bucketHit table3) (downCost.drop 6) 1 46664398 7472664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk85 :
+    scan (bucketHit table3) (downCost.drop 5) 2 52000603 2136459 = false := by
+  change scan (bucketHit table3) (5336205 :: downCost.drop 6) 2 52000603 2136459 = false
+  exact scan_reassemble (bucketHit table3) 5336205 (downCost.drop 6) 2 52000603 2136459
+    (by decide) (by decide) checkDown3chunk83 checkDown3chunk84
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk86 :
+    scan (bucketHit table3) (downCost.drop 5) 1 48709623 5427439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk87 :
+    scan (bucketHit table3) (downCost.drop 4) 2 52000603 2136459 = false := by
+  change scan (bucketHit table3) (3290980 :: downCost.drop 5) 2 52000603 2136459 = false
+  exact scan_reassemble (bucketHit table3) 3290980 (downCost.drop 5) 2 52000603 2136459
+    (by decide) (by decide) checkDown3chunk85 checkDown3chunk86
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk88 :
+    scan (bucketHit table3) (downCost.drop 4) 1 49469058 4668004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk89 :
+    scan (bucketHit table3) (downCost.drop 3) 2 52000603 2136459 = false := by
+  change scan (bucketHit table3) (2531545 :: downCost.drop 4) 2 52000603 2136459 = false
+  exact scan_reassemble (bucketHit table3) 2531545 (downCost.drop 4) 2 52000603 2136459
+    (by decide) (by decide) checkDown3chunk87 checkDown3chunk88
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk90 :
+    scan (bucketHit table3) (downCost.drop 2) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (2136459 :: downCost.drop 3) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 2136459 (downCost.drop 3) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk78 checkDown3chunk89
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk91 :
+    scan (bucketHit table3) (downCost.drop 8) 2 52822424 1314638 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk92 :
+    scan (bucketHit table3) (downCost.drop 8) 1 45502965 8634097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk93 :
+    scan (bucketHit table3) (downCost.drop 7) 2 52822424 1314638 = false := by
+  change scan (bucketHit table3) (7319459 :: downCost.drop 8) 2 52822424 1314638 = false
+  exact scan_reassemble (bucketHit table3) 7319459 (downCost.drop 8) 2 52822424 1314638
+    (by decide) (by decide) checkDown3chunk91 checkDown3chunk92
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk94 :
+    scan (bucketHit table3) (downCost.drop 7) 1 45761718 8375344 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk95 :
+    scan (bucketHit table3) (downCost.drop 6) 2 52822424 1314638 = false := by
+  change scan (bucketHit table3) (7060706 :: downCost.drop 7) 2 52822424 1314638 = false
+  exact scan_reassemble (bucketHit table3) 7060706 (downCost.drop 7) 2 52822424 1314638
+    (by decide) (by decide) checkDown3chunk93 checkDown3chunk94
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk96 :
+    scan (bucketHit table3) (downCost.drop 6) 1 47486219 6650843 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk97 :
+    scan (bucketHit table3) (downCost.drop 5) 2 52822424 1314638 = false := by
+  change scan (bucketHit table3) (5336205 :: downCost.drop 6) 2 52822424 1314638 = false
+  exact scan_reassemble (bucketHit table3) 5336205 (downCost.drop 6) 2 52822424 1314638
+    (by decide) (by decide) checkDown3chunk95 checkDown3chunk96
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk98 :
+    scan (bucketHit table3) (downCost.drop 5) 1 49531444 4605618 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk99 :
+    scan (bucketHit table3) (downCost.drop 4) 2 52822424 1314638 = false := by
+  change scan (bucketHit table3) (3290980 :: downCost.drop 5) 2 52822424 1314638 = false
+  exact scan_reassemble (bucketHit table3) 3290980 (downCost.drop 5) 2 52822424 1314638
+    (by decide) (by decide) checkDown3chunk97 checkDown3chunk98
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk100 :
+    scan (bucketHit table3) (downCost.drop 4) 1 50290879 3846183 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk101 :
+    scan (bucketHit table3) (downCost.drop 3) 2 52822424 1314638 = false := by
+  change scan (bucketHit table3) (2531545 :: downCost.drop 4) 2 52822424 1314638 = false
+  exact scan_reassemble (bucketHit table3) 2531545 (downCost.drop 4) 2 52822424 1314638
+    (by decide) (by decide) checkDown3chunk99 checkDown3chunk100
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk102 :
+    scan (bucketHit table3) (downCost.drop 3) 1 50685965 3451097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk103 :
+    scan (bucketHit table3) (downCost.drop 2) 2 52822424 1314638 = false := by
+  change scan (bucketHit table3) (2136459 :: downCost.drop 3) 2 52822424 1314638 = false
+  exact scan_reassemble (bucketHit table3) 2136459 (downCost.drop 3) 2 52822424 1314638
+    (by decide) (by decide) checkDown3chunk101 checkDown3chunk102
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk104 :
+    scan (bucketHit table3) (downCost.drop 1) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (1314638 :: downCost.drop 2) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 1314638 (downCost.drop 2) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk90 checkDown3chunk103
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk105 :
+    scan (bucketHit table3) (downCost.drop 8) 2 54137062 0 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk106 :
+    scan (bucketHit table3) (downCost.drop 8) 1 46817603 7319459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk107 :
+    scan (bucketHit table3) (downCost.drop 7) 2 54137062 0 = false := by
+  change scan (bucketHit table3) (7319459 :: downCost.drop 8) 2 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 7319459 (downCost.drop 8) 2 54137062 0
+    (by decide) (by decide) checkDown3chunk105 checkDown3chunk106
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk108 :
+    scan (bucketHit table3) (downCost.drop 7) 1 47076356 7060706 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk109 :
+    scan (bucketHit table3) (downCost.drop 6) 2 54137062 0 = false := by
+  change scan (bucketHit table3) (7060706 :: downCost.drop 7) 2 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 7060706 (downCost.drop 7) 2 54137062 0
+    (by decide) (by decide) checkDown3chunk107 checkDown3chunk108
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk110 :
+    scan (bucketHit table3) (downCost.drop 6) 1 48800857 5336205 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk111 :
+    scan (bucketHit table3) (downCost.drop 5) 2 54137062 0 = false := by
+  change scan (bucketHit table3) (5336205 :: downCost.drop 6) 2 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 5336205 (downCost.drop 6) 2 54137062 0
+    (by decide) (by decide) checkDown3chunk109 checkDown3chunk110
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk112 :
+    scan (bucketHit table3) (downCost.drop 5) 1 50846082 3290980 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk113 :
+    scan (bucketHit table3) (downCost.drop 4) 2 54137062 0 = false := by
+  change scan (bucketHit table3) (3290980 :: downCost.drop 5) 2 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 3290980 (downCost.drop 5) 2 54137062 0
+    (by decide) (by decide) checkDown3chunk111 checkDown3chunk112
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk114 :
+    scan (bucketHit table3) (downCost.drop 4) 1 51605517 2531545 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk115 :
+    scan (bucketHit table3) (downCost.drop 3) 2 54137062 0 = false := by
+  change scan (bucketHit table3) (2531545 :: downCost.drop 4) 2 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 2531545 (downCost.drop 4) 2 54137062 0
+    (by decide) (by decide) checkDown3chunk113 checkDown3chunk114
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk116 :
+    scan (bucketHit table3) (downCost.drop 3) 1 52000603 2136459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk117 :
+    scan (bucketHit table3) (downCost.drop 2) 2 54137062 0 = false := by
+  change scan (bucketHit table3) (2136459 :: downCost.drop 3) 2 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 2136459 (downCost.drop 3) 2 54137062 0
+    (by decide) (by decide) checkDown3chunk115 checkDown3chunk116
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk118 :
+    scan (bucketHit table3) (downCost.drop 2) 1 52822424 1314638 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3chunk119 :
+    scan (bucketHit table3) (downCost.drop 1) 2 54137062 0 = false := by
+  change scan (bucketHit table3) (1314638 :: downCost.drop 2) 2 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 1314638 (downCost.drop 2) 2 54137062 0
+    (by decide) (by decide) checkDown3chunk117 checkDown3chunk118
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown3 :
+    scan (bucketHit table3) (downCost.drop 0) 3 54137062 0 = false := by
+  change scan (bucketHit table3) (0 :: downCost.drop 1) 3 54137062 0 = false
+  exact scan_reassemble (bucketHit table3) 0 (downCost.drop 1) 3 54137062 0
+    (by decide) (by decide) checkDown3chunk104 checkDown3chunk119
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 5000000 in
@@ -786,13 +1667,4467 @@ private def table4 : Array (List ℕ) := #[[7447860,9085721,12482490,14313615,18
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkUp4 : scan (rejectedDemand queries 126065450 5982642 table4) upCost 4 56140141 0 = false := by
+private theorem checkUp4 : scan (rejectedDemand queries 126065450 5982642 table4) upCost 4 56140141 0 = false := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
+
+set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def checkDown4 : scan (bucketHit table4) downCost 4 47797304 0 = false := by
+private theorem checkDown4chunk0 :
+    scan (bucketHit table4) (downCost.drop 14) 4 47797304 0 = false := by
   decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk1 :
+    scan (bucketHit table4) (downCost.drop 14) 3 37443086 10354218 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk2 :
+    scan (bucketHit table4) (downCost.drop 13) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk0 checkDown4chunk1
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk3 :
+    scan (bucketHit table4) (downCost.drop 15) 3 37934539 9862765 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk4 :
+    scan (bucketHit table4) (downCost.drop 15) 2 27280802 20516502 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk5 :
+    scan (bucketHit table4) (downCost.drop 14) 3 37934539 9862765 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 37934539 9862765 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 37934539 9862765
+    (by decide) (by decide) checkDown4chunk3 checkDown4chunk4
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk6 :
+    scan (bucketHit table4) (downCost.drop 14) 2 27580321 20216983 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk7 :
+    scan (bucketHit table4) (downCost.drop 13) 3 37934539 9862765 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 37934539 9862765 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 37934539 9862765
+    (by decide) (by decide) checkDown4chunk5 checkDown4chunk6
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk8 :
+    scan (bucketHit table4) (downCost.drop 12) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk2 checkDown4chunk7
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk9 :
+    scan (bucketHit table4) (downCost.drop 17) 3 38479875 9317429 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk10 :
+    scan (bucketHit table4) (downCost.drop 17) 2 27051029 20746275 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk11 :
+    scan (bucketHit table4) (downCost.drop 16) 3 38479875 9317429 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 38479875 9317429 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 38479875 9317429
+    (by decide) (by decide) checkDown4chunk9 checkDown4chunk10
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk12 :
+    scan (bucketHit table4) (downCost.drop 16) 2 27416394 20380910 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk13 :
+    scan (bucketHit table4) (downCost.drop 15) 3 38479875 9317429 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 38479875 9317429 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 38479875 9317429
+    (by decide) (by decide) checkDown4chunk11 checkDown4chunk12
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk14 :
+    scan (bucketHit table4) (downCost.drop 15) 2 27826138 19971166 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk15 :
+    scan (bucketHit table4) (downCost.drop 14) 3 38479875 9317429 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 38479875 9317429 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 38479875 9317429
+    (by decide) (by decide) checkDown4chunk13 checkDown4chunk14
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk16 :
+    scan (bucketHit table4) (downCost.drop 14) 2 28125657 19671647 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk17 :
+    scan (bucketHit table4) (downCost.drop 13) 3 38479875 9317429 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 38479875 9317429 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 38479875 9317429
+    (by decide) (by decide) checkDown4chunk15 checkDown4chunk16
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk18 :
+    scan (bucketHit table4) (downCost.drop 13) 2 28617110 19180194 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk19 :
+    scan (bucketHit table4) (downCost.drop 12) 3 38479875 9317429 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 38479875 9317429 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 38479875 9317429
+    (by decide) (by decide) checkDown4chunk17 checkDown4chunk18
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk20 :
+    scan (bucketHit table4) (downCost.drop 11) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk8 checkDown4chunk19
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk21 :
+    scan (bucketHit table4) (downCost.drop 17) 3 38674281 9123023 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk22 :
+    scan (bucketHit table4) (downCost.drop 17) 2 27245435 20551869 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk23 :
+    scan (bucketHit table4) (downCost.drop 16) 3 38674281 9123023 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 38674281 9123023 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 38674281 9123023
+    (by decide) (by decide) checkDown4chunk21 checkDown4chunk22
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk24 :
+    scan (bucketHit table4) (downCost.drop 16) 2 27610800 20186504 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk25 :
+    scan (bucketHit table4) (downCost.drop 15) 3 38674281 9123023 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 38674281 9123023 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 38674281 9123023
+    (by decide) (by decide) checkDown4chunk23 checkDown4chunk24
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk26 :
+    scan (bucketHit table4) (downCost.drop 15) 2 28020544 19776760 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk27 :
+    scan (bucketHit table4) (downCost.drop 14) 3 38674281 9123023 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 38674281 9123023 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 38674281 9123023
+    (by decide) (by decide) checkDown4chunk25 checkDown4chunk26
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk28 :
+    scan (bucketHit table4) (downCost.drop 14) 2 28320063 19477241 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk29 :
+    scan (bucketHit table4) (downCost.drop 13) 3 38674281 9123023 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 38674281 9123023 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 38674281 9123023
+    (by decide) (by decide) checkDown4chunk27 checkDown4chunk28
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk30 :
+    scan (bucketHit table4) (downCost.drop 13) 2 28811516 18985788 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk31 :
+    scan (bucketHit table4) (downCost.drop 12) 3 38674281 9123023 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 38674281 9123023 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 38674281 9123023
+    (by decide) (by decide) checkDown4chunk29 checkDown4chunk30
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk32 :
+    scan (bucketHit table4) (downCost.drop 12) 2 29356852 18440452 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk33 :
+    scan (bucketHit table4) (downCost.drop 11) 3 38674281 9123023 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 38674281 9123023 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 38674281 9123023
+    (by decide) (by decide) checkDown4chunk31 checkDown4chunk32
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk34 :
+    scan (bucketHit table4) (downCost.drop 10) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk20 checkDown4chunk33
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk35 :
+    scan (bucketHit table4) (downCost.drop 21) 3 39747532 8049772 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk36 :
+    scan (bucketHit table4) (downCost.drop 21) 2 27379579 20417725 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk37 :
+    scan (bucketHit table4) (downCost.drop 20) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk35 checkDown4chunk36
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk38 :
+    scan (bucketHit table4) (downCost.drop 20) 2 27620310 20176994 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk39 :
+    scan (bucketHit table4) (downCost.drop 19) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk37 checkDown4chunk38
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk40 :
+    scan (bucketHit table4) (downCost.drop 19) 2 27707917 20089387 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk41 :
+    scan (bucketHit table4) (downCost.drop 18) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk39 checkDown4chunk40
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk42 :
+    scan (bucketHit table4) (downCost.drop 18) 2 28206181 19591123 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk43 :
+    scan (bucketHit table4) (downCost.drop 17) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk41 checkDown4chunk42
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk44 :
+    scan (bucketHit table4) (downCost.drop 17) 2 28318686 19478618 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk45 :
+    scan (bucketHit table4) (downCost.drop 16) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk43 checkDown4chunk44
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk46 :
+    scan (bucketHit table4) (downCost.drop 16) 2 28684051 19113253 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk47 :
+    scan (bucketHit table4) (downCost.drop 15) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk45 checkDown4chunk46
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk48 :
+    scan (bucketHit table4) (downCost.drop 15) 2 29093795 18703509 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk49 :
+    scan (bucketHit table4) (downCost.drop 14) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk47 checkDown4chunk48
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk50 :
+    scan (bucketHit table4) (downCost.drop 14) 2 29393314 18403990 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk51 :
+    scan (bucketHit table4) (downCost.drop 13) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk49 checkDown4chunk50
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk52 :
+    scan (bucketHit table4) (downCost.drop 13) 2 29884767 17912537 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk53 :
+    scan (bucketHit table4) (downCost.drop 12) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk51 checkDown4chunk52
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk54 :
+    scan (bucketHit table4) (downCost.drop 12) 2 30430103 17367201 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk55 :
+    scan (bucketHit table4) (downCost.drop 11) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk53 checkDown4chunk54
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk56 :
+    scan (bucketHit table4) (downCost.drop 11) 2 30624509 17172795 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk57 :
+    scan (bucketHit table4) (downCost.drop 10) 3 39747532 8049772 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 39747532 8049772 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 39747532 8049772
+    (by decide) (by decide) checkDown4chunk55 checkDown4chunk56
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk58 :
+    scan (bucketHit table4) (downCost.drop 9) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk34 checkDown4chunk57
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk59 :
+    scan (bucketHit table4) (downCost.drop 21) 3 39983468 7813836 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk60 :
+    scan (bucketHit table4) (downCost.drop 21) 2 27615515 20181789 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk61 :
+    scan (bucketHit table4) (downCost.drop 20) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk59 checkDown4chunk60
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk62 :
+    scan (bucketHit table4) (downCost.drop 20) 2 27856246 19941058 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk63 :
+    scan (bucketHit table4) (downCost.drop 19) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk61 checkDown4chunk62
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk64 :
+    scan (bucketHit table4) (downCost.drop 19) 2 27943853 19853451 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk65 :
+    scan (bucketHit table4) (downCost.drop 18) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk63 checkDown4chunk64
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk66 :
+    scan (bucketHit table4) (downCost.drop 18) 2 28442117 19355187 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk67 :
+    scan (bucketHit table4) (downCost.drop 17) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk65 checkDown4chunk66
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk68 :
+    scan (bucketHit table4) (downCost.drop 17) 2 28554622 19242682 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk69 :
+    scan (bucketHit table4) (downCost.drop 16) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk67 checkDown4chunk68
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk70 :
+    scan (bucketHit table4) (downCost.drop 16) 2 28919987 18877317 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk71 :
+    scan (bucketHit table4) (downCost.drop 15) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk69 checkDown4chunk70
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk72 :
+    scan (bucketHit table4) (downCost.drop 15) 2 29329731 18467573 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk73 :
+    scan (bucketHit table4) (downCost.drop 14) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk71 checkDown4chunk72
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk74 :
+    scan (bucketHit table4) (downCost.drop 14) 2 29629250 18168054 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk75 :
+    scan (bucketHit table4) (downCost.drop 13) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk73 checkDown4chunk74
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk76 :
+    scan (bucketHit table4) (downCost.drop 13) 2 30120703 17676601 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk77 :
+    scan (bucketHit table4) (downCost.drop 12) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk75 checkDown4chunk76
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk78 :
+    scan (bucketHit table4) (downCost.drop 12) 2 30666039 17131265 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk79 :
+    scan (bucketHit table4) (downCost.drop 11) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk77 checkDown4chunk78
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk80 :
+    scan (bucketHit table4) (downCost.drop 11) 2 30860445 16936859 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk81 :
+    scan (bucketHit table4) (downCost.drop 10) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk79 checkDown4chunk80
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk82 :
+    scan (bucketHit table4) (downCost.drop 10) 2 31933696 15863608 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk83 :
+    scan (bucketHit table4) (downCost.drop 9) 3 39983468 7813836 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 39983468 7813836 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 39983468 7813836
+    (by decide) (by decide) checkDown4chunk81 checkDown4chunk82
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk84 :
+    scan (bucketHit table4) (downCost.drop 8) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk58 checkDown4chunk83
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk85 :
+    scan (bucketHit table4) (downCost.drop 26) 3 40477845 7319459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk86 :
+    scan (bucketHit table4) (downCost.drop 26) 2 27351771 20445533 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk87 :
+    scan (bucketHit table4) (downCost.drop 25) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (13126074 :: downCost.drop 26) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 13126074 (downCost.drop 26) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk85 checkDown4chunk86
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk88 :
+    scan (bucketHit table4) (downCost.drop 25) 2 27428974 20368330 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk89 :
+    scan (bucketHit table4) (downCost.drop 24) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (13048871 :: downCost.drop 25) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 13048871 (downCost.drop 25) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk87 checkDown4chunk88
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk90 :
+    scan (bucketHit table4) (downCost.drop 24) 2 27470968 20326336 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk91 :
+    scan (bucketHit table4) (downCost.drop 23) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (13006877 :: downCost.drop 24) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 13006877 (downCost.drop 24) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk89 checkDown4chunk90
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk92 :
+    scan (bucketHit table4) (downCost.drop 23) 2 27562173 20235131 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk93 :
+    scan (bucketHit table4) (downCost.drop 22) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (12915672 :: downCost.drop 23) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 12915672 (downCost.drop 23) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk91 checkDown4chunk92
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk94 :
+    scan (bucketHit table4) (downCost.drop 22) 2 27966745 19830559 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk95 :
+    scan (bucketHit table4) (downCost.drop 21) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (12511100 :: downCost.drop 22) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 12511100 (downCost.drop 22) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk93 checkDown4chunk94
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk96 :
+    scan (bucketHit table4) (downCost.drop 21) 2 28109892 19687412 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk97 :
+    scan (bucketHit table4) (downCost.drop 20) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk95 checkDown4chunk96
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk98 :
+    scan (bucketHit table4) (downCost.drop 20) 2 28350623 19446681 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk99 :
+    scan (bucketHit table4) (downCost.drop 19) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk97 checkDown4chunk98
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk100 :
+    scan (bucketHit table4) (downCost.drop 19) 2 28438230 19359074 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk101 :
+    scan (bucketHit table4) (downCost.drop 18) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk99 checkDown4chunk100
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk102 :
+    scan (bucketHit table4) (downCost.drop 18) 2 28936494 18860810 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk103 :
+    scan (bucketHit table4) (downCost.drop 17) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk101 checkDown4chunk102
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk104 :
+    scan (bucketHit table4) (downCost.drop 17) 2 29048999 18748305 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk105 :
+    scan (bucketHit table4) (downCost.drop 16) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk103 checkDown4chunk104
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk106 :
+    scan (bucketHit table4) (downCost.drop 16) 2 29414364 18382940 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk107 :
+    scan (bucketHit table4) (downCost.drop 15) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk105 checkDown4chunk106
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk108 :
+    scan (bucketHit table4) (downCost.drop 15) 2 29824108 17973196 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk109 :
+    scan (bucketHit table4) (downCost.drop 14) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk107 checkDown4chunk108
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk110 :
+    scan (bucketHit table4) (downCost.drop 14) 2 30123627 17673677 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk111 :
+    scan (bucketHit table4) (downCost.drop 13) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk109 checkDown4chunk110
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk112 :
+    scan (bucketHit table4) (downCost.drop 13) 2 30615080 17182224 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk113 :
+    scan (bucketHit table4) (downCost.drop 12) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk111 checkDown4chunk112
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk114 :
+    scan (bucketHit table4) (downCost.drop 12) 2 31160416 16636888 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk115 :
+    scan (bucketHit table4) (downCost.drop 11) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk113 checkDown4chunk114
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk116 :
+    scan (bucketHit table4) (downCost.drop 11) 2 31354822 16442482 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk117 :
+    scan (bucketHit table4) (downCost.drop 10) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk115 checkDown4chunk116
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk118 :
+    scan (bucketHit table4) (downCost.drop 10) 2 32428073 15369231 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk119 :
+    scan (bucketHit table4) (downCost.drop 9) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk117 checkDown4chunk118
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk120 :
+    scan (bucketHit table4) (downCost.drop 9) 2 32664009 15133295 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk121 :
+    scan (bucketHit table4) (downCost.drop 8) 3 40477845 7319459 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 3 40477845 7319459 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 3 40477845 7319459
+    (by decide) (by decide) checkDown4chunk119 checkDown4chunk120
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk122 :
+    scan (bucketHit table4) (downCost.drop 7) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk84 checkDown4chunk121
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk123 :
+    scan (bucketHit table4) (downCost.drop 30) 3 40736598 7060706 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk124 :
+    scan (bucketHit table4) (downCost.drop 30) 2 27339305 20457999 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk125 :
+    scan (bucketHit table4) (downCost.drop 29) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (13397293 :: downCost.drop 30) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 13397293 (downCost.drop 30) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk123 checkDown4chunk124
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk126 :
+    scan (bucketHit table4) (downCost.drop 29) 2 27402988 20394316 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk127 :
+    scan (bucketHit table4) (downCost.drop 28) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (13333610 :: downCost.drop 29) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 13333610 (downCost.drop 29) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk125 checkDown4chunk126
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk128 :
+    scan (bucketHit table4) (downCost.drop 28) 2 27510434 20286870 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk129 :
+    scan (bucketHit table4) (downCost.drop 27) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (13226164 :: downCost.drop 28) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 13226164 (downCost.drop 28) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk127 checkDown4chunk128
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk130 :
+    scan (bucketHit table4) (downCost.drop 27) 2 27575147 20222157 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk131 :
+    scan (bucketHit table4) (downCost.drop 26) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (13161451 :: downCost.drop 27) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 13161451 (downCost.drop 27) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk129 checkDown4chunk130
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk132 :
+    scan (bucketHit table4) (downCost.drop 26) 2 27610524 20186780 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk133 :
+    scan (bucketHit table4) (downCost.drop 25) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (13126074 :: downCost.drop 26) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 13126074 (downCost.drop 26) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk131 checkDown4chunk132
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk134 :
+    scan (bucketHit table4) (downCost.drop 25) 2 27687727 20109577 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk135 :
+    scan (bucketHit table4) (downCost.drop 24) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (13048871 :: downCost.drop 25) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 13048871 (downCost.drop 25) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk133 checkDown4chunk134
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk136 :
+    scan (bucketHit table4) (downCost.drop 24) 2 27729721 20067583 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk137 :
+    scan (bucketHit table4) (downCost.drop 23) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (13006877 :: downCost.drop 24) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 13006877 (downCost.drop 24) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk135 checkDown4chunk136
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk138 :
+    scan (bucketHit table4) (downCost.drop 23) 2 27820926 19976378 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk139 :
+    scan (bucketHit table4) (downCost.drop 22) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (12915672 :: downCost.drop 23) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 12915672 (downCost.drop 23) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk137 checkDown4chunk138
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk140 :
+    scan (bucketHit table4) (downCost.drop 22) 2 28225498 19571806 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk141 :
+    scan (bucketHit table4) (downCost.drop 21) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (12511100 :: downCost.drop 22) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 12511100 (downCost.drop 22) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk139 checkDown4chunk140
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk142 :
+    scan (bucketHit table4) (downCost.drop 21) 2 28368645 19428659 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk143 :
+    scan (bucketHit table4) (downCost.drop 20) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk141 checkDown4chunk142
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk144 :
+    scan (bucketHit table4) (downCost.drop 20) 2 28609376 19187928 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk145 :
+    scan (bucketHit table4) (downCost.drop 19) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk143 checkDown4chunk144
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk146 :
+    scan (bucketHit table4) (downCost.drop 19) 2 28696983 19100321 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk147 :
+    scan (bucketHit table4) (downCost.drop 18) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk145 checkDown4chunk146
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk148 :
+    scan (bucketHit table4) (downCost.drop 18) 2 29195247 18602057 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk149 :
+    scan (bucketHit table4) (downCost.drop 17) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk147 checkDown4chunk148
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk150 :
+    scan (bucketHit table4) (downCost.drop 17) 2 29307752 18489552 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk151 :
+    scan (bucketHit table4) (downCost.drop 16) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk149 checkDown4chunk150
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk152 :
+    scan (bucketHit table4) (downCost.drop 16) 2 29673117 18124187 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk153 :
+    scan (bucketHit table4) (downCost.drop 15) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk151 checkDown4chunk152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk154 :
+    scan (bucketHit table4) (downCost.drop 15) 2 30082861 17714443 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk155 :
+    scan (bucketHit table4) (downCost.drop 14) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk153 checkDown4chunk154
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk156 :
+    scan (bucketHit table4) (downCost.drop 14) 2 30382380 17414924 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk157 :
+    scan (bucketHit table4) (downCost.drop 13) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk155 checkDown4chunk156
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk158 :
+    scan (bucketHit table4) (downCost.drop 13) 2 30873833 16923471 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk159 :
+    scan (bucketHit table4) (downCost.drop 12) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk157 checkDown4chunk158
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk160 :
+    scan (bucketHit table4) (downCost.drop 12) 2 31419169 16378135 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk161 :
+    scan (bucketHit table4) (downCost.drop 11) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk159 checkDown4chunk160
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk162 :
+    scan (bucketHit table4) (downCost.drop 11) 2 31613575 16183729 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk163 :
+    scan (bucketHit table4) (downCost.drop 10) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk161 checkDown4chunk162
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk164 :
+    scan (bucketHit table4) (downCost.drop 10) 2 32686826 15110478 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk165 :
+    scan (bucketHit table4) (downCost.drop 9) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk163 checkDown4chunk164
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk166 :
+    scan (bucketHit table4) (downCost.drop 9) 2 32922762 14874542 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk167 :
+    scan (bucketHit table4) (downCost.drop 8) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk165 checkDown4chunk166
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk168 :
+    scan (bucketHit table4) (downCost.drop 8) 2 33417139 14380165 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk169 :
+    scan (bucketHit table4) (downCost.drop 7) 3 40736598 7060706 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 3 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 3 40736598 7060706
+    (by decide) (by decide) checkDown4chunk167 checkDown4chunk168
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk170 :
+    scan (bucketHit table4) (downCost.drop 6) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk122 checkDown4chunk169
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk171 :
+    scan (bucketHit table4) (downCost.drop 32) 3 42461099 5336205 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk172 :
+    scan (bucketHit table4) (downCost.drop 32) 2 28984389 18812915 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk173 :
+    scan (bucketHit table4) (downCost.drop 31) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13476710 :: downCost.drop 32) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13476710 (downCost.drop 32) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk171 checkDown4chunk172
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk174 :
+    scan (bucketHit table4) (downCost.drop 31) 2 29028355 18768949 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk175 :
+    scan (bucketHit table4) (downCost.drop 30) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13432744 :: downCost.drop 31) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13432744 (downCost.drop 31) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk173 checkDown4chunk174
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk176 :
+    scan (bucketHit table4) (downCost.drop 30) 2 29063806 18733498 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk177 :
+    scan (bucketHit table4) (downCost.drop 29) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13397293 :: downCost.drop 30) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13397293 (downCost.drop 30) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk175 checkDown4chunk176
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk178 :
+    scan (bucketHit table4) (downCost.drop 29) 2 29127489 18669815 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk179 :
+    scan (bucketHit table4) (downCost.drop 28) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13333610 :: downCost.drop 29) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13333610 (downCost.drop 29) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk177 checkDown4chunk178
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk180 :
+    scan (bucketHit table4) (downCost.drop 28) 2 29234935 18562369 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk181 :
+    scan (bucketHit table4) (downCost.drop 27) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13226164 :: downCost.drop 28) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13226164 (downCost.drop 28) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk179 checkDown4chunk180
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk182 :
+    scan (bucketHit table4) (downCost.drop 27) 2 29299648 18497656 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk183 :
+    scan (bucketHit table4) (downCost.drop 26) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13161451 :: downCost.drop 27) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13161451 (downCost.drop 27) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk181 checkDown4chunk182
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk184 :
+    scan (bucketHit table4) (downCost.drop 26) 2 29335025 18462279 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk185 :
+    scan (bucketHit table4) (downCost.drop 25) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13126074 :: downCost.drop 26) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13126074 (downCost.drop 26) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk183 checkDown4chunk184
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk186 :
+    scan (bucketHit table4) (downCost.drop 25) 2 29412228 18385076 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk187 :
+    scan (bucketHit table4) (downCost.drop 24) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13048871 :: downCost.drop 25) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13048871 (downCost.drop 25) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk185 checkDown4chunk186
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk188 :
+    scan (bucketHit table4) (downCost.drop 24) 2 29454222 18343082 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk189 :
+    scan (bucketHit table4) (downCost.drop 23) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (13006877 :: downCost.drop 24) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 13006877 (downCost.drop 24) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk187 checkDown4chunk188
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk190 :
+    scan (bucketHit table4) (downCost.drop 23) 2 29545427 18251877 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk191 :
+    scan (bucketHit table4) (downCost.drop 22) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (12915672 :: downCost.drop 23) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 12915672 (downCost.drop 23) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk189 checkDown4chunk190
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk192 :
+    scan (bucketHit table4) (downCost.drop 22) 2 29949999 17847305 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk193 :
+    scan (bucketHit table4) (downCost.drop 21) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (12511100 :: downCost.drop 22) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 12511100 (downCost.drop 22) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk191 checkDown4chunk192
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk194 :
+    scan (bucketHit table4) (downCost.drop 21) 2 30093146 17704158 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk195 :
+    scan (bucketHit table4) (downCost.drop 20) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk193 checkDown4chunk194
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk196 :
+    scan (bucketHit table4) (downCost.drop 20) 2 30333877 17463427 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk197 :
+    scan (bucketHit table4) (downCost.drop 19) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk195 checkDown4chunk196
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk198 :
+    scan (bucketHit table4) (downCost.drop 19) 2 30421484 17375820 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk199 :
+    scan (bucketHit table4) (downCost.drop 18) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk197 checkDown4chunk198
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk200 :
+    scan (bucketHit table4) (downCost.drop 18) 2 30919748 16877556 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk201 :
+    scan (bucketHit table4) (downCost.drop 17) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk199 checkDown4chunk200
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk202 :
+    scan (bucketHit table4) (downCost.drop 17) 2 31032253 16765051 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk203 :
+    scan (bucketHit table4) (downCost.drop 16) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk201 checkDown4chunk202
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk204 :
+    scan (bucketHit table4) (downCost.drop 16) 2 31397618 16399686 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk205 :
+    scan (bucketHit table4) (downCost.drop 15) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk203 checkDown4chunk204
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk206 :
+    scan (bucketHit table4) (downCost.drop 15) 2 31807362 15989942 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk207 :
+    scan (bucketHit table4) (downCost.drop 14) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk205 checkDown4chunk206
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk208 :
+    scan (bucketHit table4) (downCost.drop 14) 2 32106881 15690423 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk209 :
+    scan (bucketHit table4) (downCost.drop 13) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk207 checkDown4chunk208
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk210 :
+    scan (bucketHit table4) (downCost.drop 13) 2 32598334 15198970 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk211 :
+    scan (bucketHit table4) (downCost.drop 12) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk209 checkDown4chunk210
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk212 :
+    scan (bucketHit table4) (downCost.drop 12) 2 33143670 14653634 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk213 :
+    scan (bucketHit table4) (downCost.drop 11) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk211 checkDown4chunk212
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk214 :
+    scan (bucketHit table4) (downCost.drop 11) 2 33338076 14459228 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk215 :
+    scan (bucketHit table4) (downCost.drop 10) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk213 checkDown4chunk214
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk216 :
+    scan (bucketHit table4) (downCost.drop 10) 2 34411327 13385977 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk217 :
+    scan (bucketHit table4) (downCost.drop 9) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk215 checkDown4chunk216
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk218 :
+    scan (bucketHit table4) (downCost.drop 9) 2 34647263 13150041 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk219 :
+    scan (bucketHit table4) (downCost.drop 8) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk217 checkDown4chunk218
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk220 :
+    scan (bucketHit table4) (downCost.drop 8) 2 35141640 12655664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk221 :
+    scan (bucketHit table4) (downCost.drop 7) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk219 checkDown4chunk220
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk222 :
+    scan (bucketHit table4) (downCost.drop 8) 2 35400393 12396911 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk223 :
+    scan (bucketHit table4) (downCost.drop 8) 1 28080934 19716370 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk224 :
+    scan (bucketHit table4) (downCost.drop 7) 2 35400393 12396911 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 35400393 12396911 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 35400393 12396911
+    (by decide) (by decide) checkDown4chunk222 checkDown4chunk223
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk225 :
+    scan (bucketHit table4) (downCost.drop 6) 3 42461099 5336205 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 3 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 3 42461099 5336205
+    (by decide) (by decide) checkDown4chunk221 checkDown4chunk224
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk226 :
+    scan (bucketHit table4) (downCost.drop 5) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk170 checkDown4chunk225
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk227 :
+    scan (bucketHit table4) (downCost.drop 32) 3 44506324 3290980 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk228 :
+    scan (bucketHit table4) (downCost.drop 32) 2 31029614 16767690 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk229 :
+    scan (bucketHit table4) (downCost.drop 31) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13476710 :: downCost.drop 32) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13476710 (downCost.drop 32) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk227 checkDown4chunk228
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk230 :
+    scan (bucketHit table4) (downCost.drop 31) 2 31073580 16723724 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk231 :
+    scan (bucketHit table4) (downCost.drop 30) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13432744 :: downCost.drop 31) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13432744 (downCost.drop 31) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk229 checkDown4chunk230
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk232 :
+    scan (bucketHit table4) (downCost.drop 30) 2 31109031 16688273 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk233 :
+    scan (bucketHit table4) (downCost.drop 29) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13397293 :: downCost.drop 30) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13397293 (downCost.drop 30) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk231 checkDown4chunk232
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk234 :
+    scan (bucketHit table4) (downCost.drop 29) 2 31172714 16624590 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk235 :
+    scan (bucketHit table4) (downCost.drop 28) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13333610 :: downCost.drop 29) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13333610 (downCost.drop 29) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk233 checkDown4chunk234
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk236 :
+    scan (bucketHit table4) (downCost.drop 28) 2 31280160 16517144 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk237 :
+    scan (bucketHit table4) (downCost.drop 27) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13226164 :: downCost.drop 28) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13226164 (downCost.drop 28) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk235 checkDown4chunk236
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk238 :
+    scan (bucketHit table4) (downCost.drop 27) 2 31344873 16452431 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk239 :
+    scan (bucketHit table4) (downCost.drop 26) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13161451 :: downCost.drop 27) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13161451 (downCost.drop 27) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk237 checkDown4chunk238
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk240 :
+    scan (bucketHit table4) (downCost.drop 26) 2 31380250 16417054 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk241 :
+    scan (bucketHit table4) (downCost.drop 25) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13126074 :: downCost.drop 26) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13126074 (downCost.drop 26) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk239 checkDown4chunk240
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk242 :
+    scan (bucketHit table4) (downCost.drop 25) 2 31457453 16339851 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk243 :
+    scan (bucketHit table4) (downCost.drop 24) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13048871 :: downCost.drop 25) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13048871 (downCost.drop 25) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk241 checkDown4chunk242
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk244 :
+    scan (bucketHit table4) (downCost.drop 24) 2 31499447 16297857 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk245 :
+    scan (bucketHit table4) (downCost.drop 23) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (13006877 :: downCost.drop 24) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 13006877 (downCost.drop 24) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk243 checkDown4chunk244
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk246 :
+    scan (bucketHit table4) (downCost.drop 23) 2 31590652 16206652 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk247 :
+    scan (bucketHit table4) (downCost.drop 22) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (12915672 :: downCost.drop 23) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 12915672 (downCost.drop 23) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk245 checkDown4chunk246
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk248 :
+    scan (bucketHit table4) (downCost.drop 22) 2 31995224 15802080 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk249 :
+    scan (bucketHit table4) (downCost.drop 21) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (12511100 :: downCost.drop 22) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 12511100 (downCost.drop 22) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk247 checkDown4chunk248
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk250 :
+    scan (bucketHit table4) (downCost.drop 21) 2 32138371 15658933 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk251 :
+    scan (bucketHit table4) (downCost.drop 20) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk249 checkDown4chunk250
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk252 :
+    scan (bucketHit table4) (downCost.drop 20) 2 32379102 15418202 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk253 :
+    scan (bucketHit table4) (downCost.drop 19) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk251 checkDown4chunk252
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk254 :
+    scan (bucketHit table4) (downCost.drop 19) 2 32466709 15330595 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk255 :
+    scan (bucketHit table4) (downCost.drop 18) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk253 checkDown4chunk254
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk256 :
+    scan (bucketHit table4) (downCost.drop 18) 2 32964973 14832331 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk257 :
+    scan (bucketHit table4) (downCost.drop 17) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk255 checkDown4chunk256
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk258 :
+    scan (bucketHit table4) (downCost.drop 17) 2 33077478 14719826 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk259 :
+    scan (bucketHit table4) (downCost.drop 16) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk257 checkDown4chunk258
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk260 :
+    scan (bucketHit table4) (downCost.drop 16) 2 33442843 14354461 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk261 :
+    scan (bucketHit table4) (downCost.drop 15) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk259 checkDown4chunk260
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk262 :
+    scan (bucketHit table4) (downCost.drop 15) 2 33852587 13944717 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk263 :
+    scan (bucketHit table4) (downCost.drop 14) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk261 checkDown4chunk262
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk264 :
+    scan (bucketHit table4) (downCost.drop 14) 2 34152106 13645198 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk265 :
+    scan (bucketHit table4) (downCost.drop 13) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk263 checkDown4chunk264
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk266 :
+    scan (bucketHit table4) (downCost.drop 13) 2 34643559 13153745 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk267 :
+    scan (bucketHit table4) (downCost.drop 12) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk265 checkDown4chunk266
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk268 :
+    scan (bucketHit table4) (downCost.drop 12) 2 35188895 12608409 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk269 :
+    scan (bucketHit table4) (downCost.drop 11) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk267 checkDown4chunk268
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk270 :
+    scan (bucketHit table4) (downCost.drop 11) 2 35383301 12414003 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk271 :
+    scan (bucketHit table4) (downCost.drop 10) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk269 checkDown4chunk270
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk272 :
+    scan (bucketHit table4) (downCost.drop 10) 2 36456552 11340752 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk273 :
+    scan (bucketHit table4) (downCost.drop 9) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk271 checkDown4chunk272
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk274 :
+    scan (bucketHit table4) (downCost.drop 9) 2 36692488 11104816 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk275 :
+    scan (bucketHit table4) (downCost.drop 8) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk273 checkDown4chunk274
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk276 :
+    scan (bucketHit table4) (downCost.drop 8) 2 37186865 10610439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk277 :
+    scan (bucketHit table4) (downCost.drop 7) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk275 checkDown4chunk276
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk278 :
+    scan (bucketHit table4) (downCost.drop 8) 2 37445618 10351686 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk279 :
+    scan (bucketHit table4) (downCost.drop 8) 1 30126159 17671145 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk280 :
+    scan (bucketHit table4) (downCost.drop 7) 2 37445618 10351686 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 37445618 10351686 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 37445618 10351686
+    (by decide) (by decide) checkDown4chunk278 checkDown4chunk279
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk281 :
+    scan (bucketHit table4) (downCost.drop 6) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk277 checkDown4chunk280
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk282 :
+    scan (bucketHit table4) (downCost.drop 8) 2 39170119 8627185 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk283 :
+    scan (bucketHit table4) (downCost.drop 8) 1 31850660 15946644 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk284 :
+    scan (bucketHit table4) (downCost.drop 7) 2 39170119 8627185 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 39170119 8627185 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 39170119 8627185
+    (by decide) (by decide) checkDown4chunk282 checkDown4chunk283
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk285 :
+    scan (bucketHit table4) (downCost.drop 7) 1 32109413 15687891 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk286 :
+    scan (bucketHit table4) (downCost.drop 6) 2 39170119 8627185 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 39170119 8627185 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 39170119 8627185
+    (by decide) (by decide) checkDown4chunk284 checkDown4chunk285
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk287 :
+    scan (bucketHit table4) (downCost.drop 5) 3 44506324 3290980 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 3 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 3 44506324 3290980
+    (by decide) (by decide) checkDown4chunk281 checkDown4chunk286
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk288 :
+    scan (bucketHit table4) (downCost.drop 4) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk226 checkDown4chunk287
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk289 :
+    scan (bucketHit table4) (downCost.drop 32) 3 45265759 2531545 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk290 :
+    scan (bucketHit table4) (downCost.drop 32) 2 31789049 16008255 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk291 :
+    scan (bucketHit table4) (downCost.drop 31) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13476710 :: downCost.drop 32) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13476710 (downCost.drop 32) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk289 checkDown4chunk290
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk292 :
+    scan (bucketHit table4) (downCost.drop 31) 2 31833015 15964289 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk293 :
+    scan (bucketHit table4) (downCost.drop 30) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13432744 :: downCost.drop 31) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13432744 (downCost.drop 31) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk291 checkDown4chunk292
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk294 :
+    scan (bucketHit table4) (downCost.drop 30) 2 31868466 15928838 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk295 :
+    scan (bucketHit table4) (downCost.drop 29) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13397293 :: downCost.drop 30) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13397293 (downCost.drop 30) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk293 checkDown4chunk294
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk296 :
+    scan (bucketHit table4) (downCost.drop 29) 2 31932149 15865155 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk297 :
+    scan (bucketHit table4) (downCost.drop 28) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13333610 :: downCost.drop 29) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13333610 (downCost.drop 29) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk295 checkDown4chunk296
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk298 :
+    scan (bucketHit table4) (downCost.drop 28) 2 32039595 15757709 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk299 :
+    scan (bucketHit table4) (downCost.drop 27) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13226164 :: downCost.drop 28) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13226164 (downCost.drop 28) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk297 checkDown4chunk298
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk300 :
+    scan (bucketHit table4) (downCost.drop 27) 2 32104308 15692996 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk301 :
+    scan (bucketHit table4) (downCost.drop 26) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13161451 :: downCost.drop 27) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13161451 (downCost.drop 27) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk299 checkDown4chunk300
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk302 :
+    scan (bucketHit table4) (downCost.drop 26) 2 32139685 15657619 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk303 :
+    scan (bucketHit table4) (downCost.drop 25) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13126074 :: downCost.drop 26) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13126074 (downCost.drop 26) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk301 checkDown4chunk302
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk304 :
+    scan (bucketHit table4) (downCost.drop 25) 2 32216888 15580416 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk305 :
+    scan (bucketHit table4) (downCost.drop 24) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13048871 :: downCost.drop 25) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13048871 (downCost.drop 25) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk303 checkDown4chunk304
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk306 :
+    scan (bucketHit table4) (downCost.drop 24) 2 32258882 15538422 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk307 :
+    scan (bucketHit table4) (downCost.drop 23) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (13006877 :: downCost.drop 24) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 13006877 (downCost.drop 24) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk305 checkDown4chunk306
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk308 :
+    scan (bucketHit table4) (downCost.drop 23) 2 32350087 15447217 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk309 :
+    scan (bucketHit table4) (downCost.drop 22) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (12915672 :: downCost.drop 23) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 12915672 (downCost.drop 23) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk307 checkDown4chunk308
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk310 :
+    scan (bucketHit table4) (downCost.drop 22) 2 32754659 15042645 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk311 :
+    scan (bucketHit table4) (downCost.drop 21) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (12511100 :: downCost.drop 22) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 12511100 (downCost.drop 22) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk309 checkDown4chunk310
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk312 :
+    scan (bucketHit table4) (downCost.drop 21) 2 32897806 14899498 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk313 :
+    scan (bucketHit table4) (downCost.drop 20) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk311 checkDown4chunk312
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk314 :
+    scan (bucketHit table4) (downCost.drop 20) 2 33138537 14658767 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk315 :
+    scan (bucketHit table4) (downCost.drop 19) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk313 checkDown4chunk314
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk316 :
+    scan (bucketHit table4) (downCost.drop 19) 2 33226144 14571160 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk317 :
+    scan (bucketHit table4) (downCost.drop 18) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk315 checkDown4chunk316
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk318 :
+    scan (bucketHit table4) (downCost.drop 18) 2 33724408 14072896 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk319 :
+    scan (bucketHit table4) (downCost.drop 17) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk317 checkDown4chunk318
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk320 :
+    scan (bucketHit table4) (downCost.drop 17) 2 33836913 13960391 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk321 :
+    scan (bucketHit table4) (downCost.drop 16) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk319 checkDown4chunk320
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk322 :
+    scan (bucketHit table4) (downCost.drop 16) 2 34202278 13595026 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk323 :
+    scan (bucketHit table4) (downCost.drop 15) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk321 checkDown4chunk322
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk324 :
+    scan (bucketHit table4) (downCost.drop 15) 2 34612022 13185282 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk325 :
+    scan (bucketHit table4) (downCost.drop 14) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk323 checkDown4chunk324
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk326 :
+    scan (bucketHit table4) (downCost.drop 14) 2 34911541 12885763 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk327 :
+    scan (bucketHit table4) (downCost.drop 13) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk325 checkDown4chunk326
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk328 :
+    scan (bucketHit table4) (downCost.drop 13) 2 35402994 12394310 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk329 :
+    scan (bucketHit table4) (downCost.drop 12) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk327 checkDown4chunk328
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk330 :
+    scan (bucketHit table4) (downCost.drop 12) 2 35948330 11848974 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk331 :
+    scan (bucketHit table4) (downCost.drop 11) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk329 checkDown4chunk330
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk332 :
+    scan (bucketHit table4) (downCost.drop 11) 2 36142736 11654568 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk333 :
+    scan (bucketHit table4) (downCost.drop 10) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk331 checkDown4chunk332
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk334 :
+    scan (bucketHit table4) (downCost.drop 10) 2 37215987 10581317 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk335 :
+    scan (bucketHit table4) (downCost.drop 9) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk333 checkDown4chunk334
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk336 :
+    scan (bucketHit table4) (downCost.drop 9) 2 37451923 10345381 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk337 :
+    scan (bucketHit table4) (downCost.drop 8) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk335 checkDown4chunk336
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk338 :
+    scan (bucketHit table4) (downCost.drop 8) 2 37946300 9851004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk339 :
+    scan (bucketHit table4) (downCost.drop 7) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk337 checkDown4chunk338
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk340 :
+    scan (bucketHit table4) (downCost.drop 8) 2 38205053 9592251 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk341 :
+    scan (bucketHit table4) (downCost.drop 8) 1 30885594 16911710 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk342 :
+    scan (bucketHit table4) (downCost.drop 7) 2 38205053 9592251 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 38205053 9592251 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 38205053 9592251
+    (by decide) (by decide) checkDown4chunk340 checkDown4chunk341
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk343 :
+    scan (bucketHit table4) (downCost.drop 6) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk339 checkDown4chunk342
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk344 :
+    scan (bucketHit table4) (downCost.drop 8) 2 39929554 7867750 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk345 :
+    scan (bucketHit table4) (downCost.drop 8) 1 32610095 15187209 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk346 :
+    scan (bucketHit table4) (downCost.drop 7) 2 39929554 7867750 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 39929554 7867750 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 39929554 7867750
+    (by decide) (by decide) checkDown4chunk344 checkDown4chunk345
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk347 :
+    scan (bucketHit table4) (downCost.drop 7) 1 32868848 14928456 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk348 :
+    scan (bucketHit table4) (downCost.drop 6) 2 39929554 7867750 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 39929554 7867750 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 39929554 7867750
+    (by decide) (by decide) checkDown4chunk346 checkDown4chunk347
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk349 :
+    scan (bucketHit table4) (downCost.drop 5) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk343 checkDown4chunk348
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk350 :
+    scan (bucketHit table4) (downCost.drop 8) 2 41974779 5822525 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk351 :
+    scan (bucketHit table4) (downCost.drop 8) 1 34655320 13141984 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk352 :
+    scan (bucketHit table4) (downCost.drop 7) 2 41974779 5822525 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 41974779 5822525 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 41974779 5822525
+    (by decide) (by decide) checkDown4chunk350 checkDown4chunk351
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk353 :
+    scan (bucketHit table4) (downCost.drop 7) 1 34914073 12883231 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk354 :
+    scan (bucketHit table4) (downCost.drop 6) 2 41974779 5822525 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 41974779 5822525 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 41974779 5822525
+    (by decide) (by decide) checkDown4chunk352 checkDown4chunk353
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk355 :
+    scan (bucketHit table4) (downCost.drop 6) 1 36638574 11158730 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk356 :
+    scan (bucketHit table4) (downCost.drop 5) 2 41974779 5822525 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 41974779 5822525 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 41974779 5822525
+    (by decide) (by decide) checkDown4chunk354 checkDown4chunk355
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk357 :
+    scan (bucketHit table4) (downCost.drop 4) 3 45265759 2531545 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 3 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 3 45265759 2531545
+    (by decide) (by decide) checkDown4chunk349 checkDown4chunk356
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk358 :
+    scan (bucketHit table4) (downCost.drop 3) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (2531545 :: downCost.drop 4) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 2531545 (downCost.drop 4) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk288 checkDown4chunk357
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk359 :
+    scan (bucketHit table4) (downCost.drop 32) 3 45660845 2136459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk360 :
+    scan (bucketHit table4) (downCost.drop 32) 2 32184135 15613169 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk361 :
+    scan (bucketHit table4) (downCost.drop 31) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13476710 :: downCost.drop 32) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13476710 (downCost.drop 32) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk359 checkDown4chunk360
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk362 :
+    scan (bucketHit table4) (downCost.drop 31) 2 32228101 15569203 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk363 :
+    scan (bucketHit table4) (downCost.drop 30) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13432744 :: downCost.drop 31) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13432744 (downCost.drop 31) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk361 checkDown4chunk362
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk364 :
+    scan (bucketHit table4) (downCost.drop 30) 2 32263552 15533752 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk365 :
+    scan (bucketHit table4) (downCost.drop 29) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13397293 :: downCost.drop 30) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13397293 (downCost.drop 30) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk363 checkDown4chunk364
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk366 :
+    scan (bucketHit table4) (downCost.drop 29) 2 32327235 15470069 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk367 :
+    scan (bucketHit table4) (downCost.drop 28) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13333610 :: downCost.drop 29) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13333610 (downCost.drop 29) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk365 checkDown4chunk366
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk368 :
+    scan (bucketHit table4) (downCost.drop 28) 2 32434681 15362623 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk369 :
+    scan (bucketHit table4) (downCost.drop 27) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13226164 :: downCost.drop 28) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13226164 (downCost.drop 28) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk367 checkDown4chunk368
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk370 :
+    scan (bucketHit table4) (downCost.drop 27) 2 32499394 15297910 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk371 :
+    scan (bucketHit table4) (downCost.drop 26) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13161451 :: downCost.drop 27) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13161451 (downCost.drop 27) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk369 checkDown4chunk370
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk372 :
+    scan (bucketHit table4) (downCost.drop 26) 2 32534771 15262533 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk373 :
+    scan (bucketHit table4) (downCost.drop 25) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13126074 :: downCost.drop 26) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13126074 (downCost.drop 26) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk371 checkDown4chunk372
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk374 :
+    scan (bucketHit table4) (downCost.drop 25) 2 32611974 15185330 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk375 :
+    scan (bucketHit table4) (downCost.drop 24) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13048871 :: downCost.drop 25) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13048871 (downCost.drop 25) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk373 checkDown4chunk374
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk376 :
+    scan (bucketHit table4) (downCost.drop 24) 2 32653968 15143336 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk377 :
+    scan (bucketHit table4) (downCost.drop 23) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (13006877 :: downCost.drop 24) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 13006877 (downCost.drop 24) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk375 checkDown4chunk376
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk378 :
+    scan (bucketHit table4) (downCost.drop 23) 2 32745173 15052131 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk379 :
+    scan (bucketHit table4) (downCost.drop 22) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (12915672 :: downCost.drop 23) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 12915672 (downCost.drop 23) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk377 checkDown4chunk378
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk380 :
+    scan (bucketHit table4) (downCost.drop 22) 2 33149745 14647559 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk381 :
+    scan (bucketHit table4) (downCost.drop 21) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (12511100 :: downCost.drop 22) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 12511100 (downCost.drop 22) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk379 checkDown4chunk380
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk382 :
+    scan (bucketHit table4) (downCost.drop 21) 2 33292892 14504412 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk383 :
+    scan (bucketHit table4) (downCost.drop 20) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk381 checkDown4chunk382
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk384 :
+    scan (bucketHit table4) (downCost.drop 20) 2 33533623 14263681 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk385 :
+    scan (bucketHit table4) (downCost.drop 19) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk383 checkDown4chunk384
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk386 :
+    scan (bucketHit table4) (downCost.drop 19) 2 33621230 14176074 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk387 :
+    scan (bucketHit table4) (downCost.drop 18) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk385 checkDown4chunk386
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk388 :
+    scan (bucketHit table4) (downCost.drop 18) 2 34119494 13677810 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk389 :
+    scan (bucketHit table4) (downCost.drop 17) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk387 checkDown4chunk388
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk390 :
+    scan (bucketHit table4) (downCost.drop 17) 2 34231999 13565305 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk391 :
+    scan (bucketHit table4) (downCost.drop 16) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk389 checkDown4chunk390
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk392 :
+    scan (bucketHit table4) (downCost.drop 16) 2 34597364 13199940 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk393 :
+    scan (bucketHit table4) (downCost.drop 15) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk391 checkDown4chunk392
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk394 :
+    scan (bucketHit table4) (downCost.drop 15) 2 35007108 12790196 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk395 :
+    scan (bucketHit table4) (downCost.drop 14) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk393 checkDown4chunk394
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk396 :
+    scan (bucketHit table4) (downCost.drop 14) 2 35306627 12490677 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk397 :
+    scan (bucketHit table4) (downCost.drop 13) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk395 checkDown4chunk396
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk398 :
+    scan (bucketHit table4) (downCost.drop 13) 2 35798080 11999224 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk399 :
+    scan (bucketHit table4) (downCost.drop 12) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk397 checkDown4chunk398
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk400 :
+    scan (bucketHit table4) (downCost.drop 12) 2 36343416 11453888 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk401 :
+    scan (bucketHit table4) (downCost.drop 11) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk399 checkDown4chunk400
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk402 :
+    scan (bucketHit table4) (downCost.drop 11) 2 36537822 11259482 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk403 :
+    scan (bucketHit table4) (downCost.drop 10) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk401 checkDown4chunk402
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk404 :
+    scan (bucketHit table4) (downCost.drop 10) 2 37611073 10186231 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk405 :
+    scan (bucketHit table4) (downCost.drop 9) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk403 checkDown4chunk404
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk406 :
+    scan (bucketHit table4) (downCost.drop 9) 2 37847009 9950295 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk407 :
+    scan (bucketHit table4) (downCost.drop 8) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk405 checkDown4chunk406
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk408 :
+    scan (bucketHit table4) (downCost.drop 8) 2 38341386 9455918 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk409 :
+    scan (bucketHit table4) (downCost.drop 7) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk407 checkDown4chunk408
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk410 :
+    scan (bucketHit table4) (downCost.drop 8) 2 38600139 9197165 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk411 :
+    scan (bucketHit table4) (downCost.drop 8) 1 31280680 16516624 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk412 :
+    scan (bucketHit table4) (downCost.drop 7) 2 38600139 9197165 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 38600139 9197165 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 38600139 9197165
+    (by decide) (by decide) checkDown4chunk410 checkDown4chunk411
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk413 :
+    scan (bucketHit table4) (downCost.drop 6) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk409 checkDown4chunk412
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk414 :
+    scan (bucketHit table4) (downCost.drop 8) 2 40324640 7472664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk415 :
+    scan (bucketHit table4) (downCost.drop 8) 1 33005181 14792123 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk416 :
+    scan (bucketHit table4) (downCost.drop 7) 2 40324640 7472664 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 40324640 7472664 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 40324640 7472664
+    (by decide) (by decide) checkDown4chunk414 checkDown4chunk415
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk417 :
+    scan (bucketHit table4) (downCost.drop 7) 1 33263934 14533370 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk418 :
+    scan (bucketHit table4) (downCost.drop 6) 2 40324640 7472664 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 40324640 7472664 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 40324640 7472664
+    (by decide) (by decide) checkDown4chunk416 checkDown4chunk417
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk419 :
+    scan (bucketHit table4) (downCost.drop 5) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk413 checkDown4chunk418
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk420 :
+    scan (bucketHit table4) (downCost.drop 8) 2 42369865 5427439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk421 :
+    scan (bucketHit table4) (downCost.drop 8) 1 35050406 12746898 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk422 :
+    scan (bucketHit table4) (downCost.drop 7) 2 42369865 5427439 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 42369865 5427439 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 42369865 5427439
+    (by decide) (by decide) checkDown4chunk420 checkDown4chunk421
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk423 :
+    scan (bucketHit table4) (downCost.drop 7) 1 35309159 12488145 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk424 :
+    scan (bucketHit table4) (downCost.drop 6) 2 42369865 5427439 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 42369865 5427439 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 42369865 5427439
+    (by decide) (by decide) checkDown4chunk422 checkDown4chunk423
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk425 :
+    scan (bucketHit table4) (downCost.drop 6) 1 37033660 10763644 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk426 :
+    scan (bucketHit table4) (downCost.drop 5) 2 42369865 5427439 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 42369865 5427439 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 42369865 5427439
+    (by decide) (by decide) checkDown4chunk424 checkDown4chunk425
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk427 :
+    scan (bucketHit table4) (downCost.drop 4) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk419 checkDown4chunk426
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk428 :
+    scan (bucketHit table4) (downCost.drop 8) 2 43129300 4668004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk429 :
+    scan (bucketHit table4) (downCost.drop 8) 1 35809841 11987463 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk430 :
+    scan (bucketHit table4) (downCost.drop 7) 2 43129300 4668004 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 43129300 4668004 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 43129300 4668004
+    (by decide) (by decide) checkDown4chunk428 checkDown4chunk429
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk431 :
+    scan (bucketHit table4) (downCost.drop 7) 1 36068594 11728710 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk432 :
+    scan (bucketHit table4) (downCost.drop 6) 2 43129300 4668004 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 43129300 4668004 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 43129300 4668004
+    (by decide) (by decide) checkDown4chunk430 checkDown4chunk431
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk433 :
+    scan (bucketHit table4) (downCost.drop 6) 1 37793095 10004209 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk434 :
+    scan (bucketHit table4) (downCost.drop 5) 2 43129300 4668004 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 43129300 4668004 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 43129300 4668004
+    (by decide) (by decide) checkDown4chunk432 checkDown4chunk433
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk435 :
+    scan (bucketHit table4) (downCost.drop 5) 1 39838320 7958984 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk436 :
+    scan (bucketHit table4) (downCost.drop 4) 2 43129300 4668004 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 2 43129300 4668004 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 2 43129300 4668004
+    (by decide) (by decide) checkDown4chunk434 checkDown4chunk435
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk437 :
+    scan (bucketHit table4) (downCost.drop 3) 3 45660845 2136459 = false := by
+  change scan (bucketHit table4) (2531545 :: downCost.drop 4) 3 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 2531545 (downCost.drop 4) 3 45660845 2136459
+    (by decide) (by decide) checkDown4chunk427 checkDown4chunk436
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk438 :
+    scan (bucketHit table4) (downCost.drop 2) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (2136459 :: downCost.drop 3) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 2136459 (downCost.drop 3) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk358 checkDown4chunk437
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk439 :
+    scan (bucketHit table4) (downCost.drop 32) 3 46482666 1314638 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk440 :
+    scan (bucketHit table4) (downCost.drop 32) 2 33005956 14791348 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk441 :
+    scan (bucketHit table4) (downCost.drop 31) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13476710 :: downCost.drop 32) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13476710 (downCost.drop 32) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk439 checkDown4chunk440
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk442 :
+    scan (bucketHit table4) (downCost.drop 31) 2 33049922 14747382 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk443 :
+    scan (bucketHit table4) (downCost.drop 30) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13432744 :: downCost.drop 31) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13432744 (downCost.drop 31) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk441 checkDown4chunk442
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk444 :
+    scan (bucketHit table4) (downCost.drop 30) 2 33085373 14711931 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk445 :
+    scan (bucketHit table4) (downCost.drop 29) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13397293 :: downCost.drop 30) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13397293 (downCost.drop 30) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk443 checkDown4chunk444
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk446 :
+    scan (bucketHit table4) (downCost.drop 29) 2 33149056 14648248 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk447 :
+    scan (bucketHit table4) (downCost.drop 28) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13333610 :: downCost.drop 29) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13333610 (downCost.drop 29) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk445 checkDown4chunk446
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk448 :
+    scan (bucketHit table4) (downCost.drop 28) 2 33256502 14540802 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk449 :
+    scan (bucketHit table4) (downCost.drop 27) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13226164 :: downCost.drop 28) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13226164 (downCost.drop 28) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk447 checkDown4chunk448
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk450 :
+    scan (bucketHit table4) (downCost.drop 27) 2 33321215 14476089 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk451 :
+    scan (bucketHit table4) (downCost.drop 26) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13161451 :: downCost.drop 27) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13161451 (downCost.drop 27) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk449 checkDown4chunk450
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk452 :
+    scan (bucketHit table4) (downCost.drop 26) 2 33356592 14440712 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk453 :
+    scan (bucketHit table4) (downCost.drop 25) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13126074 :: downCost.drop 26) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13126074 (downCost.drop 26) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk451 checkDown4chunk452
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk454 :
+    scan (bucketHit table4) (downCost.drop 25) 2 33433795 14363509 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk455 :
+    scan (bucketHit table4) (downCost.drop 24) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13048871 :: downCost.drop 25) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13048871 (downCost.drop 25) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk453 checkDown4chunk454
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk456 :
+    scan (bucketHit table4) (downCost.drop 24) 2 33475789 14321515 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk457 :
+    scan (bucketHit table4) (downCost.drop 23) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (13006877 :: downCost.drop 24) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 13006877 (downCost.drop 24) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk455 checkDown4chunk456
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk458 :
+    scan (bucketHit table4) (downCost.drop 23) 2 33566994 14230310 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk459 :
+    scan (bucketHit table4) (downCost.drop 22) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (12915672 :: downCost.drop 23) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 12915672 (downCost.drop 23) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk457 checkDown4chunk458
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk460 :
+    scan (bucketHit table4) (downCost.drop 22) 2 33971566 13825738 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk461 :
+    scan (bucketHit table4) (downCost.drop 21) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (12511100 :: downCost.drop 22) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 12511100 (downCost.drop 22) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk459 checkDown4chunk460
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk462 :
+    scan (bucketHit table4) (downCost.drop 21) 2 34114713 13682591 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk463 :
+    scan (bucketHit table4) (downCost.drop 20) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk461 checkDown4chunk462
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk464 :
+    scan (bucketHit table4) (downCost.drop 20) 2 34355444 13441860 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk465 :
+    scan (bucketHit table4) (downCost.drop 19) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk463 checkDown4chunk464
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk466 :
+    scan (bucketHit table4) (downCost.drop 19) 2 34443051 13354253 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk467 :
+    scan (bucketHit table4) (downCost.drop 18) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk465 checkDown4chunk466
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk468 :
+    scan (bucketHit table4) (downCost.drop 18) 2 34941315 12855989 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk469 :
+    scan (bucketHit table4) (downCost.drop 17) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk467 checkDown4chunk468
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk470 :
+    scan (bucketHit table4) (downCost.drop 17) 2 35053820 12743484 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk471 :
+    scan (bucketHit table4) (downCost.drop 16) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk469 checkDown4chunk470
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk472 :
+    scan (bucketHit table4) (downCost.drop 16) 2 35419185 12378119 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk473 :
+    scan (bucketHit table4) (downCost.drop 15) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk471 checkDown4chunk472
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk474 :
+    scan (bucketHit table4) (downCost.drop 15) 2 35828929 11968375 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk475 :
+    scan (bucketHit table4) (downCost.drop 14) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk473 checkDown4chunk474
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk476 :
+    scan (bucketHit table4) (downCost.drop 14) 2 36128448 11668856 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk477 :
+    scan (bucketHit table4) (downCost.drop 13) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk475 checkDown4chunk476
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk478 :
+    scan (bucketHit table4) (downCost.drop 13) 2 36619901 11177403 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk479 :
+    scan (bucketHit table4) (downCost.drop 12) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk477 checkDown4chunk478
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk480 :
+    scan (bucketHit table4) (downCost.drop 12) 2 37165237 10632067 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk481 :
+    scan (bucketHit table4) (downCost.drop 11) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk479 checkDown4chunk480
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk482 :
+    scan (bucketHit table4) (downCost.drop 11) 2 37359643 10437661 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk483 :
+    scan (bucketHit table4) (downCost.drop 10) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk481 checkDown4chunk482
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk484 :
+    scan (bucketHit table4) (downCost.drop 10) 2 38432894 9364410 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk485 :
+    scan (bucketHit table4) (downCost.drop 9) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk483 checkDown4chunk484
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk486 :
+    scan (bucketHit table4) (downCost.drop 9) 2 38668830 9128474 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk487 :
+    scan (bucketHit table4) (downCost.drop 8) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk485 checkDown4chunk486
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk488 :
+    scan (bucketHit table4) (downCost.drop 8) 2 39163207 8634097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk489 :
+    scan (bucketHit table4) (downCost.drop 7) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk487 checkDown4chunk488
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk490 :
+    scan (bucketHit table4) (downCost.drop 8) 2 39421960 8375344 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk491 :
+    scan (bucketHit table4) (downCost.drop 8) 1 32102501 15694803 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk492 :
+    scan (bucketHit table4) (downCost.drop 7) 2 39421960 8375344 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 39421960 8375344 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 39421960 8375344
+    (by decide) (by decide) checkDown4chunk490 checkDown4chunk491
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk493 :
+    scan (bucketHit table4) (downCost.drop 6) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk489 checkDown4chunk492
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk494 :
+    scan (bucketHit table4) (downCost.drop 8) 2 41146461 6650843 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk495 :
+    scan (bucketHit table4) (downCost.drop 8) 1 33827002 13970302 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk496 :
+    scan (bucketHit table4) (downCost.drop 7) 2 41146461 6650843 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 41146461 6650843 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 41146461 6650843
+    (by decide) (by decide) checkDown4chunk494 checkDown4chunk495
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk497 :
+    scan (bucketHit table4) (downCost.drop 7) 1 34085755 13711549 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk498 :
+    scan (bucketHit table4) (downCost.drop 6) 2 41146461 6650843 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 41146461 6650843 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 41146461 6650843
+    (by decide) (by decide) checkDown4chunk496 checkDown4chunk497
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk499 :
+    scan (bucketHit table4) (downCost.drop 5) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk493 checkDown4chunk498
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk500 :
+    scan (bucketHit table4) (downCost.drop 8) 2 43191686 4605618 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk501 :
+    scan (bucketHit table4) (downCost.drop 8) 1 35872227 11925077 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk502 :
+    scan (bucketHit table4) (downCost.drop 7) 2 43191686 4605618 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 43191686 4605618 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 43191686 4605618
+    (by decide) (by decide) checkDown4chunk500 checkDown4chunk501
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk503 :
+    scan (bucketHit table4) (downCost.drop 7) 1 36130980 11666324 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk504 :
+    scan (bucketHit table4) (downCost.drop 6) 2 43191686 4605618 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 43191686 4605618 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 43191686 4605618
+    (by decide) (by decide) checkDown4chunk502 checkDown4chunk503
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk505 :
+    scan (bucketHit table4) (downCost.drop 6) 1 37855481 9941823 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk506 :
+    scan (bucketHit table4) (downCost.drop 5) 2 43191686 4605618 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 43191686 4605618 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 43191686 4605618
+    (by decide) (by decide) checkDown4chunk504 checkDown4chunk505
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk507 :
+    scan (bucketHit table4) (downCost.drop 4) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk499 checkDown4chunk506
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk508 :
+    scan (bucketHit table4) (downCost.drop 8) 2 43951121 3846183 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk509 :
+    scan (bucketHit table4) (downCost.drop 8) 1 36631662 11165642 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk510 :
+    scan (bucketHit table4) (downCost.drop 7) 2 43951121 3846183 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 43951121 3846183 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 43951121 3846183
+    (by decide) (by decide) checkDown4chunk508 checkDown4chunk509
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk511 :
+    scan (bucketHit table4) (downCost.drop 7) 1 36890415 10906889 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk512 :
+    scan (bucketHit table4) (downCost.drop 6) 2 43951121 3846183 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 43951121 3846183 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 43951121 3846183
+    (by decide) (by decide) checkDown4chunk510 checkDown4chunk511
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk513 :
+    scan (bucketHit table4) (downCost.drop 6) 1 38614916 9182388 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk514 :
+    scan (bucketHit table4) (downCost.drop 5) 2 43951121 3846183 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 43951121 3846183 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 43951121 3846183
+    (by decide) (by decide) checkDown4chunk512 checkDown4chunk513
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk515 :
+    scan (bucketHit table4) (downCost.drop 5) 1 40660141 7137163 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk516 :
+    scan (bucketHit table4) (downCost.drop 4) 2 43951121 3846183 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 2 43951121 3846183 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 2 43951121 3846183
+    (by decide) (by decide) checkDown4chunk514 checkDown4chunk515
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk517 :
+    scan (bucketHit table4) (downCost.drop 3) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (2531545 :: downCost.drop 4) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 2531545 (downCost.drop 4) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk507 checkDown4chunk516
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk518 :
+    scan (bucketHit table4) (downCost.drop 8) 2 44346207 3451097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk519 :
+    scan (bucketHit table4) (downCost.drop 8) 1 37026748 10770556 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk520 :
+    scan (bucketHit table4) (downCost.drop 7) 2 44346207 3451097 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 44346207 3451097 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 44346207 3451097
+    (by decide) (by decide) checkDown4chunk518 checkDown4chunk519
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk521 :
+    scan (bucketHit table4) (downCost.drop 7) 1 37285501 10511803 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk522 :
+    scan (bucketHit table4) (downCost.drop 6) 2 44346207 3451097 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 44346207 3451097 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 44346207 3451097
+    (by decide) (by decide) checkDown4chunk520 checkDown4chunk521
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk523 :
+    scan (bucketHit table4) (downCost.drop 6) 1 39010002 8787302 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk524 :
+    scan (bucketHit table4) (downCost.drop 5) 2 44346207 3451097 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 44346207 3451097 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 44346207 3451097
+    (by decide) (by decide) checkDown4chunk522 checkDown4chunk523
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk525 :
+    scan (bucketHit table4) (downCost.drop 5) 1 41055227 6742077 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk526 :
+    scan (bucketHit table4) (downCost.drop 4) 2 44346207 3451097 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 2 44346207 3451097 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 2 44346207 3451097
+    (by decide) (by decide) checkDown4chunk524 checkDown4chunk525
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk527 :
+    scan (bucketHit table4) (downCost.drop 4) 1 41814662 5982642 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk528 :
+    scan (bucketHit table4) (downCost.drop 3) 2 44346207 3451097 = false := by
+  change scan (bucketHit table4) (2531545 :: downCost.drop 4) 2 44346207 3451097 = false
+  exact scan_reassemble (bucketHit table4) 2531545 (downCost.drop 4) 2 44346207 3451097
+    (by decide) (by decide) checkDown4chunk526 checkDown4chunk527
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk529 :
+    scan (bucketHit table4) (downCost.drop 2) 3 46482666 1314638 = false := by
+  change scan (bucketHit table4) (2136459 :: downCost.drop 3) 3 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 2136459 (downCost.drop 3) 3 46482666 1314638
+    (by decide) (by decide) checkDown4chunk517 checkDown4chunk528
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk530 :
+    scan (bucketHit table4) (downCost.drop 1) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (1314638 :: downCost.drop 2) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 1314638 (downCost.drop 2) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk438 checkDown4chunk529
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk531 :
+    scan (bucketHit table4) (downCost.drop 32) 3 47797304 0 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk532 :
+    scan (bucketHit table4) (downCost.drop 32) 2 34320594 13476710 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk533 :
+    scan (bucketHit table4) (downCost.drop 31) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13476710 :: downCost.drop 32) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13476710 (downCost.drop 32) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk531 checkDown4chunk532
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk534 :
+    scan (bucketHit table4) (downCost.drop 31) 2 34364560 13432744 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk535 :
+    scan (bucketHit table4) (downCost.drop 30) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13432744 :: downCost.drop 31) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13432744 (downCost.drop 31) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk533 checkDown4chunk534
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk536 :
+    scan (bucketHit table4) (downCost.drop 30) 2 34400011 13397293 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk537 :
+    scan (bucketHit table4) (downCost.drop 29) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13397293 :: downCost.drop 30) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13397293 (downCost.drop 30) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk535 checkDown4chunk536
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk538 :
+    scan (bucketHit table4) (downCost.drop 29) 2 34463694 13333610 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk539 :
+    scan (bucketHit table4) (downCost.drop 28) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13333610 :: downCost.drop 29) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13333610 (downCost.drop 29) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk537 checkDown4chunk538
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk540 :
+    scan (bucketHit table4) (downCost.drop 28) 2 34571140 13226164 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk541 :
+    scan (bucketHit table4) (downCost.drop 27) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13226164 :: downCost.drop 28) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13226164 (downCost.drop 28) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk539 checkDown4chunk540
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk542 :
+    scan (bucketHit table4) (downCost.drop 27) 2 34635853 13161451 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk543 :
+    scan (bucketHit table4) (downCost.drop 26) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13161451 :: downCost.drop 27) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13161451 (downCost.drop 27) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk541 checkDown4chunk542
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk544 :
+    scan (bucketHit table4) (downCost.drop 26) 2 34671230 13126074 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk545 :
+    scan (bucketHit table4) (downCost.drop 25) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13126074 :: downCost.drop 26) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13126074 (downCost.drop 26) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk543 checkDown4chunk544
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk546 :
+    scan (bucketHit table4) (downCost.drop 25) 2 34748433 13048871 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk547 :
+    scan (bucketHit table4) (downCost.drop 24) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13048871 :: downCost.drop 25) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13048871 (downCost.drop 25) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk545 checkDown4chunk546
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk548 :
+    scan (bucketHit table4) (downCost.drop 24) 2 34790427 13006877 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk549 :
+    scan (bucketHit table4) (downCost.drop 23) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (13006877 :: downCost.drop 24) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 13006877 (downCost.drop 24) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk547 checkDown4chunk548
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk550 :
+    scan (bucketHit table4) (downCost.drop 23) 2 34881632 12915672 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk551 :
+    scan (bucketHit table4) (downCost.drop 22) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (12915672 :: downCost.drop 23) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 12915672 (downCost.drop 23) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk549 checkDown4chunk550
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk552 :
+    scan (bucketHit table4) (downCost.drop 22) 2 35286204 12511100 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk553 :
+    scan (bucketHit table4) (downCost.drop 21) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (12511100 :: downCost.drop 22) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 12511100 (downCost.drop 22) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk551 checkDown4chunk552
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk554 :
+    scan (bucketHit table4) (downCost.drop 21) 2 35429351 12367953 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk555 :
+    scan (bucketHit table4) (downCost.drop 20) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (12367953 :: downCost.drop 21) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 12367953 (downCost.drop 21) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk553 checkDown4chunk554
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk556 :
+    scan (bucketHit table4) (downCost.drop 20) 2 35670082 12127222 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk557 :
+    scan (bucketHit table4) (downCost.drop 19) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (12127222 :: downCost.drop 20) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 12127222 (downCost.drop 20) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk555 checkDown4chunk556
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk558 :
+    scan (bucketHit table4) (downCost.drop 19) 2 35757689 12039615 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk559 :
+    scan (bucketHit table4) (downCost.drop 18) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (12039615 :: downCost.drop 19) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 12039615 (downCost.drop 19) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk557 checkDown4chunk558
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk560 :
+    scan (bucketHit table4) (downCost.drop 18) 2 36255953 11541351 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk561 :
+    scan (bucketHit table4) (downCost.drop 17) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (11541351 :: downCost.drop 18) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 11541351 (downCost.drop 18) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk559 checkDown4chunk560
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk562 :
+    scan (bucketHit table4) (downCost.drop 17) 2 36368458 11428846 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk563 :
+    scan (bucketHit table4) (downCost.drop 16) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (11428846 :: downCost.drop 17) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 11428846 (downCost.drop 17) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk561 checkDown4chunk562
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk564 :
+    scan (bucketHit table4) (downCost.drop 16) 2 36733823 11063481 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk565 :
+    scan (bucketHit table4) (downCost.drop 15) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (11063481 :: downCost.drop 16) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 11063481 (downCost.drop 16) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk563 checkDown4chunk564
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk566 :
+    scan (bucketHit table4) (downCost.drop 15) 2 37143567 10653737 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk567 :
+    scan (bucketHit table4) (downCost.drop 14) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (10653737 :: downCost.drop 15) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 10653737 (downCost.drop 15) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk565 checkDown4chunk566
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk568 :
+    scan (bucketHit table4) (downCost.drop 14) 2 37443086 10354218 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk569 :
+    scan (bucketHit table4) (downCost.drop 13) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (10354218 :: downCost.drop 14) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 10354218 (downCost.drop 14) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk567 checkDown4chunk568
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk570 :
+    scan (bucketHit table4) (downCost.drop 13) 2 37934539 9862765 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk571 :
+    scan (bucketHit table4) (downCost.drop 12) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (9862765 :: downCost.drop 13) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 9862765 (downCost.drop 13) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk569 checkDown4chunk570
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk572 :
+    scan (bucketHit table4) (downCost.drop 12) 2 38479875 9317429 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk573 :
+    scan (bucketHit table4) (downCost.drop 11) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (9317429 :: downCost.drop 12) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 9317429 (downCost.drop 12) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk571 checkDown4chunk572
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk574 :
+    scan (bucketHit table4) (downCost.drop 11) 2 38674281 9123023 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk575 :
+    scan (bucketHit table4) (downCost.drop 10) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (9123023 :: downCost.drop 11) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 9123023 (downCost.drop 11) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk573 checkDown4chunk574
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk576 :
+    scan (bucketHit table4) (downCost.drop 10) 2 39747532 8049772 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk577 :
+    scan (bucketHit table4) (downCost.drop 9) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (8049772 :: downCost.drop 10) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 8049772 (downCost.drop 10) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk575 checkDown4chunk576
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk578 :
+    scan (bucketHit table4) (downCost.drop 9) 2 39983468 7813836 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk579 :
+    scan (bucketHit table4) (downCost.drop 8) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (7813836 :: downCost.drop 9) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 7813836 (downCost.drop 9) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk577 checkDown4chunk578
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk580 :
+    scan (bucketHit table4) (downCost.drop 8) 2 40477845 7319459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk581 :
+    scan (bucketHit table4) (downCost.drop 7) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk579 checkDown4chunk580
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk582 :
+    scan (bucketHit table4) (downCost.drop 8) 2 40736598 7060706 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk583 :
+    scan (bucketHit table4) (downCost.drop 8) 1 33417139 14380165 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk584 :
+    scan (bucketHit table4) (downCost.drop 7) 2 40736598 7060706 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 40736598 7060706 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 40736598 7060706
+    (by decide) (by decide) checkDown4chunk582 checkDown4chunk583
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk585 :
+    scan (bucketHit table4) (downCost.drop 6) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk581 checkDown4chunk584
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk586 :
+    scan (bucketHit table4) (downCost.drop 8) 2 42461099 5336205 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk587 :
+    scan (bucketHit table4) (downCost.drop 8) 1 35141640 12655664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk588 :
+    scan (bucketHit table4) (downCost.drop 7) 2 42461099 5336205 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 42461099 5336205
+    (by decide) (by decide) checkDown4chunk586 checkDown4chunk587
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk589 :
+    scan (bucketHit table4) (downCost.drop 7) 1 35400393 12396911 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk590 :
+    scan (bucketHit table4) (downCost.drop 6) 2 42461099 5336205 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 42461099 5336205 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 42461099 5336205
+    (by decide) (by decide) checkDown4chunk588 checkDown4chunk589
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk591 :
+    scan (bucketHit table4) (downCost.drop 5) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk585 checkDown4chunk590
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk592 :
+    scan (bucketHit table4) (downCost.drop 8) 2 44506324 3290980 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk593 :
+    scan (bucketHit table4) (downCost.drop 8) 1 37186865 10610439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk594 :
+    scan (bucketHit table4) (downCost.drop 7) 2 44506324 3290980 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 44506324 3290980
+    (by decide) (by decide) checkDown4chunk592 checkDown4chunk593
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk595 :
+    scan (bucketHit table4) (downCost.drop 7) 1 37445618 10351686 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk596 :
+    scan (bucketHit table4) (downCost.drop 6) 2 44506324 3290980 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 44506324 3290980
+    (by decide) (by decide) checkDown4chunk594 checkDown4chunk595
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk597 :
+    scan (bucketHit table4) (downCost.drop 6) 1 39170119 8627185 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk598 :
+    scan (bucketHit table4) (downCost.drop 5) 2 44506324 3290980 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 44506324 3290980 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 44506324 3290980
+    (by decide) (by decide) checkDown4chunk596 checkDown4chunk597
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk599 :
+    scan (bucketHit table4) (downCost.drop 4) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk591 checkDown4chunk598
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk600 :
+    scan (bucketHit table4) (downCost.drop 8) 2 45265759 2531545 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk601 :
+    scan (bucketHit table4) (downCost.drop 8) 1 37946300 9851004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk602 :
+    scan (bucketHit table4) (downCost.drop 7) 2 45265759 2531545 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 45265759 2531545
+    (by decide) (by decide) checkDown4chunk600 checkDown4chunk601
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk603 :
+    scan (bucketHit table4) (downCost.drop 7) 1 38205053 9592251 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk604 :
+    scan (bucketHit table4) (downCost.drop 6) 2 45265759 2531545 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 45265759 2531545
+    (by decide) (by decide) checkDown4chunk602 checkDown4chunk603
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk605 :
+    scan (bucketHit table4) (downCost.drop 6) 1 39929554 7867750 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk606 :
+    scan (bucketHit table4) (downCost.drop 5) 2 45265759 2531545 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 45265759 2531545
+    (by decide) (by decide) checkDown4chunk604 checkDown4chunk605
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk607 :
+    scan (bucketHit table4) (downCost.drop 5) 1 41974779 5822525 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk608 :
+    scan (bucketHit table4) (downCost.drop 4) 2 45265759 2531545 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 2 45265759 2531545 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 2 45265759 2531545
+    (by decide) (by decide) checkDown4chunk606 checkDown4chunk607
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk609 :
+    scan (bucketHit table4) (downCost.drop 3) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (2531545 :: downCost.drop 4) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 2531545 (downCost.drop 4) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk599 checkDown4chunk608
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk610 :
+    scan (bucketHit table4) (downCost.drop 8) 2 45660845 2136459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk611 :
+    scan (bucketHit table4) (downCost.drop 8) 1 38341386 9455918 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk612 :
+    scan (bucketHit table4) (downCost.drop 7) 2 45660845 2136459 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 45660845 2136459
+    (by decide) (by decide) checkDown4chunk610 checkDown4chunk611
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk613 :
+    scan (bucketHit table4) (downCost.drop 7) 1 38600139 9197165 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk614 :
+    scan (bucketHit table4) (downCost.drop 6) 2 45660845 2136459 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 45660845 2136459
+    (by decide) (by decide) checkDown4chunk612 checkDown4chunk613
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk615 :
+    scan (bucketHit table4) (downCost.drop 6) 1 40324640 7472664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk616 :
+    scan (bucketHit table4) (downCost.drop 5) 2 45660845 2136459 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 45660845 2136459
+    (by decide) (by decide) checkDown4chunk614 checkDown4chunk615
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk617 :
+    scan (bucketHit table4) (downCost.drop 5) 1 42369865 5427439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk618 :
+    scan (bucketHit table4) (downCost.drop 4) 2 45660845 2136459 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 2 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 2 45660845 2136459
+    (by decide) (by decide) checkDown4chunk616 checkDown4chunk617
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk619 :
+    scan (bucketHit table4) (downCost.drop 4) 1 43129300 4668004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk620 :
+    scan (bucketHit table4) (downCost.drop 3) 2 45660845 2136459 = false := by
+  change scan (bucketHit table4) (2531545 :: downCost.drop 4) 2 45660845 2136459 = false
+  exact scan_reassemble (bucketHit table4) 2531545 (downCost.drop 4) 2 45660845 2136459
+    (by decide) (by decide) checkDown4chunk618 checkDown4chunk619
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk621 :
+    scan (bucketHit table4) (downCost.drop 2) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (2136459 :: downCost.drop 3) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 2136459 (downCost.drop 3) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk609 checkDown4chunk620
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk622 :
+    scan (bucketHit table4) (downCost.drop 8) 2 46482666 1314638 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk623 :
+    scan (bucketHit table4) (downCost.drop 8) 1 39163207 8634097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk624 :
+    scan (bucketHit table4) (downCost.drop 7) 2 46482666 1314638 = false := by
+  change scan (bucketHit table4) (7319459 :: downCost.drop 8) 2 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 7319459 (downCost.drop 8) 2 46482666 1314638
+    (by decide) (by decide) checkDown4chunk622 checkDown4chunk623
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk625 :
+    scan (bucketHit table4) (downCost.drop 7) 1 39421960 8375344 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk626 :
+    scan (bucketHit table4) (downCost.drop 6) 2 46482666 1314638 = false := by
+  change scan (bucketHit table4) (7060706 :: downCost.drop 7) 2 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 7060706 (downCost.drop 7) 2 46482666 1314638
+    (by decide) (by decide) checkDown4chunk624 checkDown4chunk625
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk627 :
+    scan (bucketHit table4) (downCost.drop 6) 1 41146461 6650843 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk628 :
+    scan (bucketHit table4) (downCost.drop 5) 2 46482666 1314638 = false := by
+  change scan (bucketHit table4) (5336205 :: downCost.drop 6) 2 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 5336205 (downCost.drop 6) 2 46482666 1314638
+    (by decide) (by decide) checkDown4chunk626 checkDown4chunk627
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk629 :
+    scan (bucketHit table4) (downCost.drop 5) 1 43191686 4605618 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk630 :
+    scan (bucketHit table4) (downCost.drop 4) 2 46482666 1314638 = false := by
+  change scan (bucketHit table4) (3290980 :: downCost.drop 5) 2 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 3290980 (downCost.drop 5) 2 46482666 1314638
+    (by decide) (by decide) checkDown4chunk628 checkDown4chunk629
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk631 :
+    scan (bucketHit table4) (downCost.drop 4) 1 43951121 3846183 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk632 :
+    scan (bucketHit table4) (downCost.drop 3) 2 46482666 1314638 = false := by
+  change scan (bucketHit table4) (2531545 :: downCost.drop 4) 2 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 2531545 (downCost.drop 4) 2 46482666 1314638
+    (by decide) (by decide) checkDown4chunk630 checkDown4chunk631
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk633 :
+    scan (bucketHit table4) (downCost.drop 3) 1 44346207 3451097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk634 :
+    scan (bucketHit table4) (downCost.drop 2) 2 46482666 1314638 = false := by
+  change scan (bucketHit table4) (2136459 :: downCost.drop 3) 2 46482666 1314638 = false
+  exact scan_reassemble (bucketHit table4) 2136459 (downCost.drop 3) 2 46482666 1314638
+    (by decide) (by decide) checkDown4chunk632 checkDown4chunk633
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4chunk635 :
+    scan (bucketHit table4) (downCost.drop 1) 3 47797304 0 = false := by
+  change scan (bucketHit table4) (1314638 :: downCost.drop 2) 3 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 1314638 (downCost.drop 2) 3 47797304 0
+    (by decide) (by decide) checkDown4chunk621 checkDown4chunk634
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown4 :
+    scan (bucketHit table4) (downCost.drop 0) 4 47797304 0 = false := by
+  change scan (bucketHit table4) (0 :: downCost.drop 1) 4 47797304 0 = false
+  exact scan_reassemble (bucketHit table4) 0 (downCost.drop 1) 4 47797304 0
+    (by decide) (by decide) checkDown4chunk530 checkDown4chunk635
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 5000000 in
@@ -816,13 +6151,2423 @@ private def table5 : Array (List ℕ) := #[[9787588],[16121868,19518637,19659987
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkUp5 : scan (rejectedDemand queries 126065450 9273622 table5) upCost 5 52849161 0 = false := by
+private theorem checkUp5 : scan (rejectedDemand queries 126065450 9273622 table5) upCost 5 52849161 0 = false := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
+
+set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def checkDown5 : scan (bucketHit table5) downCost 5 39575197 0 = false := by
+private theorem checkDown5chunk0 :
+    scan (bucketHit table5) (downCost.drop 5) 5 39575197 0 = false := by
   decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk1 :
+    scan (bucketHit table5) (downCost.drop 6) 4 36284217 3290980 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk2 :
+    scan (bucketHit table5) (downCost.drop 6) 3 30948012 8627185 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk3 :
+    scan (bucketHit table5) (downCost.drop 5) 4 36284217 3290980 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 4 36284217 3290980 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 4 36284217 3290980
+    (by decide) (by decide) checkDown5chunk1 checkDown5chunk2
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk4 :
+    scan (bucketHit table5) (downCost.drop 4) 5 39575197 0 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 5 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 5 39575197 0
+    (by decide) (by decide) checkDown5chunk0 checkDown5chunk3
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk5 :
+    scan (bucketHit table5) (downCost.drop 6) 4 37043652 2531545 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk6 :
+    scan (bucketHit table5) (downCost.drop 7) 3 31707447 7867750 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk7 :
+    scan (bucketHit table5) (downCost.drop 7) 2 24646741 14928456 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk8 :
+    scan (bucketHit table5) (downCost.drop 6) 3 31707447 7867750 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 31707447 7867750 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 31707447 7867750
+    (by decide) (by decide) checkDown5chunk6 checkDown5chunk7
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk9 :
+    scan (bucketHit table5) (downCost.drop 5) 4 37043652 2531545 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 4 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 4 37043652 2531545
+    (by decide) (by decide) checkDown5chunk5 checkDown5chunk8
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk10 :
+    scan (bucketHit table5) (downCost.drop 9) 3 33752672 5822525 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk11 :
+    scan (bucketHit table5) (downCost.drop 9) 2 25938836 13636361 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk12 :
+    scan (bucketHit table5) (downCost.drop 8) 3 33752672 5822525 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 33752672 5822525 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 33752672 5822525
+    (by decide) (by decide) checkDown5chunk10 checkDown5chunk11
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk13 :
+    scan (bucketHit table5) (downCost.drop 8) 2 26433213 13141984 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk14 :
+    scan (bucketHit table5) (downCost.drop 7) 3 33752672 5822525 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 33752672 5822525 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 33752672 5822525
+    (by decide) (by decide) checkDown5chunk12 checkDown5chunk13
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk15 :
+    scan (bucketHit table5) (downCost.drop 7) 2 26691966 12883231 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk16 :
+    scan (bucketHit table5) (downCost.drop 6) 3 33752672 5822525 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 33752672 5822525 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 33752672 5822525
+    (by decide) (by decide) checkDown5chunk14 checkDown5chunk15
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk17 :
+    scan (bucketHit table5) (downCost.drop 8) 2 28416467 11158730 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk18 :
+    scan (bucketHit table5) (downCost.drop 8) 1 21097008 18478189 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk19 :
+    scan (bucketHit table5) (downCost.drop 7) 2 28416467 11158730 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 28416467 11158730 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 28416467 11158730
+    (by decide) (by decide) checkDown5chunk17 checkDown5chunk18
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk20 :
+    scan (bucketHit table5) (downCost.drop 7) 1 21355761 18219436 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk21 :
+    scan (bucketHit table5) (downCost.drop 6) 2 28416467 11158730 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 28416467 11158730 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 28416467 11158730
+    (by decide) (by decide) checkDown5chunk19 checkDown5chunk20
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk22 :
+    scan (bucketHit table5) (downCost.drop 5) 3 33752672 5822525 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 33752672 5822525 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 33752672 5822525
+    (by decide) (by decide) checkDown5chunk16 checkDown5chunk21
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk23 :
+    scan (bucketHit table5) (downCost.drop 4) 4 37043652 2531545 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 4 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 4 37043652 2531545
+    (by decide) (by decide) checkDown5chunk9 checkDown5chunk22
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk24 :
+    scan (bucketHit table5) (downCost.drop 3) 5 39575197 0 = false := by
+  change scan (bucketHit table5) (2531545 :: downCost.drop 4) 5 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 2531545 (downCost.drop 4) 5 39575197 0
+    (by decide) (by decide) checkDown5chunk4 checkDown5chunk23
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk25 :
+    scan (bucketHit table5) (downCost.drop 6) 4 37438738 2136459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk26 :
+    scan (bucketHit table5) (downCost.drop 7) 3 32102533 7472664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk27 :
+    scan (bucketHit table5) (downCost.drop 7) 2 25041827 14533370 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk28 :
+    scan (bucketHit table5) (downCost.drop 6) 3 32102533 7472664 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 32102533 7472664 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 32102533 7472664
+    (by decide) (by decide) checkDown5chunk26 checkDown5chunk27
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk29 :
+    scan (bucketHit table5) (downCost.drop 5) 4 37438738 2136459 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 4 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 4 37438738 2136459
+    (by decide) (by decide) checkDown5chunk25 checkDown5chunk28
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk30 :
+    scan (bucketHit table5) (downCost.drop 10) 3 34147758 5427439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk31 :
+    scan (bucketHit table5) (downCost.drop 10) 2 26097986 13477211 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk32 :
+    scan (bucketHit table5) (downCost.drop 9) 3 34147758 5427439 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 34147758 5427439 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 34147758 5427439
+    (by decide) (by decide) checkDown5chunk30 checkDown5chunk31
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk33 :
+    scan (bucketHit table5) (downCost.drop 9) 2 26333922 13241275 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk34 :
+    scan (bucketHit table5) (downCost.drop 8) 3 34147758 5427439 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 34147758 5427439 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 34147758 5427439
+    (by decide) (by decide) checkDown5chunk32 checkDown5chunk33
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk35 :
+    scan (bucketHit table5) (downCost.drop 8) 2 26828299 12746898 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk36 :
+    scan (bucketHit table5) (downCost.drop 7) 3 34147758 5427439 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 34147758 5427439 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 34147758 5427439
+    (by decide) (by decide) checkDown5chunk34 checkDown5chunk35
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk37 :
+    scan (bucketHit table5) (downCost.drop 7) 2 27087052 12488145 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk38 :
+    scan (bucketHit table5) (downCost.drop 6) 3 34147758 5427439 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 34147758 5427439 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 34147758 5427439
+    (by decide) (by decide) checkDown5chunk36 checkDown5chunk37
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk39 :
+    scan (bucketHit table5) (downCost.drop 8) 2 28811553 10763644 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk40 :
+    scan (bucketHit table5) (downCost.drop 8) 1 21492094 18083103 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk41 :
+    scan (bucketHit table5) (downCost.drop 7) 2 28811553 10763644 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 28811553 10763644 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 28811553 10763644
+    (by decide) (by decide) checkDown5chunk39 checkDown5chunk40
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk42 :
+    scan (bucketHit table5) (downCost.drop 7) 1 21750847 17824350 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk43 :
+    scan (bucketHit table5) (downCost.drop 6) 2 28811553 10763644 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 28811553 10763644 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 28811553 10763644
+    (by decide) (by decide) checkDown5chunk41 checkDown5chunk42
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk44 :
+    scan (bucketHit table5) (downCost.drop 5) 3 34147758 5427439 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 34147758 5427439 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 34147758 5427439
+    (by decide) (by decide) checkDown5chunk38 checkDown5chunk43
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk45 :
+    scan (bucketHit table5) (downCost.drop 4) 4 37438738 2136459 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 4 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 4 37438738 2136459
+    (by decide) (by decide) checkDown5chunk29 checkDown5chunk44
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk46 :
+    scan (bucketHit table5) (downCost.drop 10) 3 34907193 4668004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk47 :
+    scan (bucketHit table5) (downCost.drop 10) 2 26857421 12717776 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk48 :
+    scan (bucketHit table5) (downCost.drop 9) 3 34907193 4668004 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 34907193 4668004
+    (by decide) (by decide) checkDown5chunk46 checkDown5chunk47
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk49 :
+    scan (bucketHit table5) (downCost.drop 9) 2 27093357 12481840 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk50 :
+    scan (bucketHit table5) (downCost.drop 8) 3 34907193 4668004 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 34907193 4668004
+    (by decide) (by decide) checkDown5chunk48 checkDown5chunk49
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk51 :
+    scan (bucketHit table5) (downCost.drop 8) 2 27587734 11987463 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk52 :
+    scan (bucketHit table5) (downCost.drop 7) 3 34907193 4668004 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 34907193 4668004
+    (by decide) (by decide) checkDown5chunk50 checkDown5chunk51
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk53 :
+    scan (bucketHit table5) (downCost.drop 8) 2 27846487 11728710 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk54 :
+    scan (bucketHit table5) (downCost.drop 8) 1 20527028 19048169 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk55 :
+    scan (bucketHit table5) (downCost.drop 7) 2 27846487 11728710 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 27846487 11728710 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 27846487 11728710
+    (by decide) (by decide) checkDown5chunk53 checkDown5chunk54
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk56 :
+    scan (bucketHit table5) (downCost.drop 6) 3 34907193 4668004 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 34907193 4668004
+    (by decide) (by decide) checkDown5chunk52 checkDown5chunk55
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk57 :
+    scan (bucketHit table5) (downCost.drop 8) 2 29570988 10004209 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk58 :
+    scan (bucketHit table5) (downCost.drop 8) 1 22251529 17323668 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk59 :
+    scan (bucketHit table5) (downCost.drop 7) 2 29570988 10004209 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 29570988 10004209 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 29570988 10004209
+    (by decide) (by decide) checkDown5chunk57 checkDown5chunk58
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk60 :
+    scan (bucketHit table5) (downCost.drop 7) 1 22510282 17064915 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk61 :
+    scan (bucketHit table5) (downCost.drop 6) 2 29570988 10004209 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 29570988 10004209 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 29570988 10004209
+    (by decide) (by decide) checkDown5chunk59 checkDown5chunk60
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk62 :
+    scan (bucketHit table5) (downCost.drop 5) 3 34907193 4668004 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 34907193 4668004
+    (by decide) (by decide) checkDown5chunk56 checkDown5chunk61
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk63 :
+    scan (bucketHit table5) (downCost.drop 8) 2 31616213 7958984 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk64 :
+    scan (bucketHit table5) (downCost.drop 8) 1 24296754 15278443 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk65 :
+    scan (bucketHit table5) (downCost.drop 7) 2 31616213 7958984 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 31616213 7958984 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 31616213 7958984
+    (by decide) (by decide) checkDown5chunk63 checkDown5chunk64
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk66 :
+    scan (bucketHit table5) (downCost.drop 7) 1 24555507 15019690 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk67 :
+    scan (bucketHit table5) (downCost.drop 6) 2 31616213 7958984 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 31616213 7958984 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 31616213 7958984
+    (by decide) (by decide) checkDown5chunk65 checkDown5chunk66
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk68 :
+    scan (bucketHit table5) (downCost.drop 6) 1 26280008 13295189 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk69 :
+    scan (bucketHit table5) (downCost.drop 5) 2 31616213 7958984 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 31616213 7958984 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 31616213 7958984
+    (by decide) (by decide) checkDown5chunk67 checkDown5chunk68
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk70 :
+    scan (bucketHit table5) (downCost.drop 4) 3 34907193 4668004 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 3 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 3 34907193 4668004
+    (by decide) (by decide) checkDown5chunk62 checkDown5chunk69
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk71 :
+    scan (bucketHit table5) (downCost.drop 3) 4 37438738 2136459 = false := by
+  change scan (bucketHit table5) (2531545 :: downCost.drop 4) 4 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 2531545 (downCost.drop 4) 4 37438738 2136459
+    (by decide) (by decide) checkDown5chunk45 checkDown5chunk70
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk72 :
+    scan (bucketHit table5) (downCost.drop 2) 5 39575197 0 = false := by
+  change scan (bucketHit table5) (2136459 :: downCost.drop 3) 5 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 2136459 (downCost.drop 3) 5 39575197 0
+    (by decide) (by decide) checkDown5chunk24 checkDown5chunk71
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk73 :
+    scan (bucketHit table5) (downCost.drop 7) 4 38260559 1314638 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk74 :
+    scan (bucketHit table5) (downCost.drop 7) 3 31199853 8375344 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk75 :
+    scan (bucketHit table5) (downCost.drop 6) 4 38260559 1314638 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 4 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 4 38260559 1314638
+    (by decide) (by decide) checkDown5chunk73 checkDown5chunk74
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk76 :
+    scan (bucketHit table5) (downCost.drop 8) 3 32924354 6650843 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk77 :
+    scan (bucketHit table5) (downCost.drop 8) 2 25604895 13970302 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk78 :
+    scan (bucketHit table5) (downCost.drop 7) 3 32924354 6650843 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 32924354 6650843 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 32924354 6650843
+    (by decide) (by decide) checkDown5chunk76 checkDown5chunk77
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk79 :
+    scan (bucketHit table5) (downCost.drop 7) 2 25863648 13711549 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk80 :
+    scan (bucketHit table5) (downCost.drop 6) 3 32924354 6650843 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 32924354 6650843 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 32924354 6650843
+    (by decide) (by decide) checkDown5chunk78 checkDown5chunk79
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk81 :
+    scan (bucketHit table5) (downCost.drop 5) 4 38260559 1314638 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 4 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 4 38260559 1314638
+    (by decide) (by decide) checkDown5chunk75 checkDown5chunk80
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk82 :
+    scan (bucketHit table5) (downCost.drop 10) 3 34969579 4605618 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk83 :
+    scan (bucketHit table5) (downCost.drop 10) 2 26919807 12655390 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk84 :
+    scan (bucketHit table5) (downCost.drop 9) 3 34969579 4605618 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 34969579 4605618 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 34969579 4605618
+    (by decide) (by decide) checkDown5chunk82 checkDown5chunk83
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk85 :
+    scan (bucketHit table5) (downCost.drop 9) 2 27155743 12419454 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk86 :
+    scan (bucketHit table5) (downCost.drop 8) 3 34969579 4605618 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 34969579 4605618 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 34969579 4605618
+    (by decide) (by decide) checkDown5chunk84 checkDown5chunk85
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk87 :
+    scan (bucketHit table5) (downCost.drop 8) 2 27650120 11925077 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk88 :
+    scan (bucketHit table5) (downCost.drop 7) 3 34969579 4605618 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 34969579 4605618 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 34969579 4605618
+    (by decide) (by decide) checkDown5chunk86 checkDown5chunk87
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk89 :
+    scan (bucketHit table5) (downCost.drop 8) 2 27908873 11666324 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk90 :
+    scan (bucketHit table5) (downCost.drop 8) 1 20589414 18985783 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk91 :
+    scan (bucketHit table5) (downCost.drop 7) 2 27908873 11666324 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 27908873 11666324 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 27908873 11666324
+    (by decide) (by decide) checkDown5chunk89 checkDown5chunk90
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk92 :
+    scan (bucketHit table5) (downCost.drop 6) 3 34969579 4605618 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 34969579 4605618 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 34969579 4605618
+    (by decide) (by decide) checkDown5chunk88 checkDown5chunk91
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk93 :
+    scan (bucketHit table5) (downCost.drop 8) 2 29633374 9941823 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk94 :
+    scan (bucketHit table5) (downCost.drop 8) 1 22313915 17261282 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk95 :
+    scan (bucketHit table5) (downCost.drop 7) 2 29633374 9941823 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 29633374 9941823 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 29633374 9941823
+    (by decide) (by decide) checkDown5chunk93 checkDown5chunk94
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk96 :
+    scan (bucketHit table5) (downCost.drop 7) 1 22572668 17002529 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk97 :
+    scan (bucketHit table5) (downCost.drop 6) 2 29633374 9941823 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 29633374 9941823 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 29633374 9941823
+    (by decide) (by decide) checkDown5chunk95 checkDown5chunk96
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk98 :
+    scan (bucketHit table5) (downCost.drop 5) 3 34969579 4605618 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 34969579 4605618 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 34969579 4605618
+    (by decide) (by decide) checkDown5chunk92 checkDown5chunk97
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk99 :
+    scan (bucketHit table5) (downCost.drop 4) 4 38260559 1314638 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 4 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 4 38260559 1314638
+    (by decide) (by decide) checkDown5chunk81 checkDown5chunk98
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk100 :
+    scan (bucketHit table5) (downCost.drop 12) 3 35729014 3846183 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk101 :
+    scan (bucketHit table5) (downCost.drop 12) 2 26411585 13163612 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk102 :
+    scan (bucketHit table5) (downCost.drop 11) 3 35729014 3846183 = false := by
+  change scan (bucketHit table5) (9317429 :: downCost.drop 12) 3 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 9317429 (downCost.drop 12) 3 35729014 3846183
+    (by decide) (by decide) checkDown5chunk100 checkDown5chunk101
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk103 :
+    scan (bucketHit table5) (downCost.drop 11) 2 26605991 12969206 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk104 :
+    scan (bucketHit table5) (downCost.drop 10) 3 35729014 3846183 = false := by
+  change scan (bucketHit table5) (9123023 :: downCost.drop 11) 3 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 9123023 (downCost.drop 11) 3 35729014 3846183
+    (by decide) (by decide) checkDown5chunk102 checkDown5chunk103
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk105 :
+    scan (bucketHit table5) (downCost.drop 10) 2 27679242 11895955 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk106 :
+    scan (bucketHit table5) (downCost.drop 9) 3 35729014 3846183 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 35729014 3846183
+    (by decide) (by decide) checkDown5chunk104 checkDown5chunk105
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk107 :
+    scan (bucketHit table5) (downCost.drop 9) 2 27915178 11660019 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk108 :
+    scan (bucketHit table5) (downCost.drop 8) 3 35729014 3846183 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 35729014 3846183
+    (by decide) (by decide) checkDown5chunk106 checkDown5chunk107
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk109 :
+    scan (bucketHit table5) (downCost.drop 8) 2 28409555 11165642 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk110 :
+    scan (bucketHit table5) (downCost.drop 7) 3 35729014 3846183 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 35729014 3846183
+    (by decide) (by decide) checkDown5chunk108 checkDown5chunk109
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk111 :
+    scan (bucketHit table5) (downCost.drop 8) 2 28668308 10906889 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk112 :
+    scan (bucketHit table5) (downCost.drop 8) 1 21348849 18226348 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk113 :
+    scan (bucketHit table5) (downCost.drop 7) 2 28668308 10906889 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 28668308 10906889 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 28668308 10906889
+    (by decide) (by decide) checkDown5chunk111 checkDown5chunk112
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk114 :
+    scan (bucketHit table5) (downCost.drop 6) 3 35729014 3846183 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 35729014 3846183
+    (by decide) (by decide) checkDown5chunk110 checkDown5chunk113
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk115 :
+    scan (bucketHit table5) (downCost.drop 8) 2 30392809 9182388 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk116 :
+    scan (bucketHit table5) (downCost.drop 8) 1 23073350 16501847 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk117 :
+    scan (bucketHit table5) (downCost.drop 7) 2 30392809 9182388 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 30392809 9182388 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 30392809 9182388
+    (by decide) (by decide) checkDown5chunk115 checkDown5chunk116
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk118 :
+    scan (bucketHit table5) (downCost.drop 7) 1 23332103 16243094 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk119 :
+    scan (bucketHit table5) (downCost.drop 6) 2 30392809 9182388 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 30392809 9182388 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 30392809 9182388
+    (by decide) (by decide) checkDown5chunk117 checkDown5chunk118
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk120 :
+    scan (bucketHit table5) (downCost.drop 5) 3 35729014 3846183 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 35729014 3846183
+    (by decide) (by decide) checkDown5chunk114 checkDown5chunk119
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk121 :
+    scan (bucketHit table5) (downCost.drop 8) 2 32438034 7137163 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk122 :
+    scan (bucketHit table5) (downCost.drop 8) 1 25118575 14456622 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk123 :
+    scan (bucketHit table5) (downCost.drop 7) 2 32438034 7137163 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 32438034 7137163 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 32438034 7137163
+    (by decide) (by decide) checkDown5chunk121 checkDown5chunk122
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk124 :
+    scan (bucketHit table5) (downCost.drop 7) 1 25377328 14197869 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk125 :
+    scan (bucketHit table5) (downCost.drop 6) 2 32438034 7137163 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 32438034 7137163 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 32438034 7137163
+    (by decide) (by decide) checkDown5chunk123 checkDown5chunk124
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk126 :
+    scan (bucketHit table5) (downCost.drop 6) 1 27101829 12473368 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk127 :
+    scan (bucketHit table5) (downCost.drop 5) 2 32438034 7137163 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 32438034 7137163 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 32438034 7137163
+    (by decide) (by decide) checkDown5chunk125 checkDown5chunk126
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk128 :
+    scan (bucketHit table5) (downCost.drop 4) 3 35729014 3846183 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 3 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 3 35729014 3846183
+    (by decide) (by decide) checkDown5chunk120 checkDown5chunk127
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk129 :
+    scan (bucketHit table5) (downCost.drop 3) 4 38260559 1314638 = false := by
+  change scan (bucketHit table5) (2531545 :: downCost.drop 4) 4 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 2531545 (downCost.drop 4) 4 38260559 1314638
+    (by decide) (by decide) checkDown5chunk99 checkDown5chunk128
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk130 :
+    scan (bucketHit table5) (downCost.drop 12) 3 36124100 3451097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk131 :
+    scan (bucketHit table5) (downCost.drop 12) 2 26806671 12768526 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk132 :
+    scan (bucketHit table5) (downCost.drop 11) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (9317429 :: downCost.drop 12) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 9317429 (downCost.drop 12) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk130 checkDown5chunk131
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk133 :
+    scan (bucketHit table5) (downCost.drop 11) 2 27001077 12574120 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk134 :
+    scan (bucketHit table5) (downCost.drop 10) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (9123023 :: downCost.drop 11) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 9123023 (downCost.drop 11) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk132 checkDown5chunk133
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk135 :
+    scan (bucketHit table5) (downCost.drop 10) 2 28074328 11500869 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk136 :
+    scan (bucketHit table5) (downCost.drop 9) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk134 checkDown5chunk135
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk137 :
+    scan (bucketHit table5) (downCost.drop 9) 2 28310264 11264933 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk138 :
+    scan (bucketHit table5) (downCost.drop 8) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk136 checkDown5chunk137
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk139 :
+    scan (bucketHit table5) (downCost.drop 8) 2 28804641 10770556 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk140 :
+    scan (bucketHit table5) (downCost.drop 7) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk138 checkDown5chunk139
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk141 :
+    scan (bucketHit table5) (downCost.drop 8) 2 29063394 10511803 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk142 :
+    scan (bucketHit table5) (downCost.drop 8) 1 21743935 17831262 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk143 :
+    scan (bucketHit table5) (downCost.drop 7) 2 29063394 10511803 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 29063394 10511803 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 29063394 10511803
+    (by decide) (by decide) checkDown5chunk141 checkDown5chunk142
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk144 :
+    scan (bucketHit table5) (downCost.drop 6) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk140 checkDown5chunk143
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk145 :
+    scan (bucketHit table5) (downCost.drop 8) 2 30787895 8787302 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk146 :
+    scan (bucketHit table5) (downCost.drop 8) 1 23468436 16106761 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk147 :
+    scan (bucketHit table5) (downCost.drop 7) 2 30787895 8787302 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 30787895 8787302 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 30787895 8787302
+    (by decide) (by decide) checkDown5chunk145 checkDown5chunk146
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk148 :
+    scan (bucketHit table5) (downCost.drop 7) 1 23727189 15848008 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk149 :
+    scan (bucketHit table5) (downCost.drop 6) 2 30787895 8787302 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 30787895 8787302 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 30787895 8787302
+    (by decide) (by decide) checkDown5chunk147 checkDown5chunk148
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk150 :
+    scan (bucketHit table5) (downCost.drop 5) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk144 checkDown5chunk149
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk151 :
+    scan (bucketHit table5) (downCost.drop 8) 2 32833120 6742077 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk152 :
+    scan (bucketHit table5) (downCost.drop 8) 1 25513661 14061536 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk153 :
+    scan (bucketHit table5) (downCost.drop 7) 2 32833120 6742077 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 32833120 6742077 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 32833120 6742077
+    (by decide) (by decide) checkDown5chunk151 checkDown5chunk152
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk154 :
+    scan (bucketHit table5) (downCost.drop 7) 1 25772414 13802783 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk155 :
+    scan (bucketHit table5) (downCost.drop 6) 2 32833120 6742077 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 32833120 6742077 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 32833120 6742077
+    (by decide) (by decide) checkDown5chunk153 checkDown5chunk154
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk156 :
+    scan (bucketHit table5) (downCost.drop 6) 1 27496915 12078282 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk157 :
+    scan (bucketHit table5) (downCost.drop 5) 2 32833120 6742077 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 32833120 6742077 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 32833120 6742077
+    (by decide) (by decide) checkDown5chunk155 checkDown5chunk156
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk158 :
+    scan (bucketHit table5) (downCost.drop 4) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk150 checkDown5chunk157
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk159 :
+    scan (bucketHit table5) (downCost.drop 8) 2 33592555 5982642 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk160 :
+    scan (bucketHit table5) (downCost.drop 8) 1 26273096 13302101 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk161 :
+    scan (bucketHit table5) (downCost.drop 7) 2 33592555 5982642 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 33592555 5982642 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 33592555 5982642
+    (by decide) (by decide) checkDown5chunk159 checkDown5chunk160
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk162 :
+    scan (bucketHit table5) (downCost.drop 7) 1 26531849 13043348 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk163 :
+    scan (bucketHit table5) (downCost.drop 6) 2 33592555 5982642 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 33592555 5982642 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 33592555 5982642
+    (by decide) (by decide) checkDown5chunk161 checkDown5chunk162
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk164 :
+    scan (bucketHit table5) (downCost.drop 6) 1 28256350 11318847 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk165 :
+    scan (bucketHit table5) (downCost.drop 5) 2 33592555 5982642 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 33592555 5982642 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 33592555 5982642
+    (by decide) (by decide) checkDown5chunk163 checkDown5chunk164
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk166 :
+    scan (bucketHit table5) (downCost.drop 5) 1 30301575 9273622 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk167 :
+    scan (bucketHit table5) (downCost.drop 4) 2 33592555 5982642 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 2 33592555 5982642 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 2 33592555 5982642
+    (by decide) (by decide) checkDown5chunk165 checkDown5chunk166
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk168 :
+    scan (bucketHit table5) (downCost.drop 3) 3 36124100 3451097 = false := by
+  change scan (bucketHit table5) (2531545 :: downCost.drop 4) 3 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 2531545 (downCost.drop 4) 3 36124100 3451097
+    (by decide) (by decide) checkDown5chunk158 checkDown5chunk167
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk169 :
+    scan (bucketHit table5) (downCost.drop 2) 4 38260559 1314638 = false := by
+  change scan (bucketHit table5) (2136459 :: downCost.drop 3) 4 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 2136459 (downCost.drop 3) 4 38260559 1314638
+    (by decide) (by decide) checkDown5chunk129 checkDown5chunk168
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk170 :
+    scan (bucketHit table5) (downCost.drop 1) 5 39575197 0 = false := by
+  change scan (bucketHit table5) (1314638 :: downCost.drop 2) 5 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 1314638 (downCost.drop 2) 5 39575197 0
+    (by decide) (by decide) checkDown5chunk72 checkDown5chunk169
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk171 :
+    scan (bucketHit table5) (downCost.drop 7) 4 39575197 0 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk172 :
+    scan (bucketHit table5) (downCost.drop 8) 3 32514491 7060706 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk173 :
+    scan (bucketHit table5) (downCost.drop 8) 2 25195032 14380165 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk174 :
+    scan (bucketHit table5) (downCost.drop 7) 3 32514491 7060706 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 32514491 7060706 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 32514491 7060706
+    (by decide) (by decide) checkDown5chunk172 checkDown5chunk173
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk175 :
+    scan (bucketHit table5) (downCost.drop 6) 4 39575197 0 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 4 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 4 39575197 0
+    (by decide) (by decide) checkDown5chunk171 checkDown5chunk174
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk176 :
+    scan (bucketHit table5) (downCost.drop 10) 3 34238992 5336205 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk177 :
+    scan (bucketHit table5) (downCost.drop 10) 2 26189220 13385977 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk178 :
+    scan (bucketHit table5) (downCost.drop 9) 3 34238992 5336205 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 34238992 5336205 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 34238992 5336205
+    (by decide) (by decide) checkDown5chunk176 checkDown5chunk177
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk179 :
+    scan (bucketHit table5) (downCost.drop 9) 2 26425156 13150041 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk180 :
+    scan (bucketHit table5) (downCost.drop 8) 3 34238992 5336205 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 34238992 5336205 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 34238992 5336205
+    (by decide) (by decide) checkDown5chunk178 checkDown5chunk179
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk181 :
+    scan (bucketHit table5) (downCost.drop 8) 2 26919533 12655664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk182 :
+    scan (bucketHit table5) (downCost.drop 7) 3 34238992 5336205 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 34238992 5336205 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 34238992 5336205
+    (by decide) (by decide) checkDown5chunk180 checkDown5chunk181
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk183 :
+    scan (bucketHit table5) (downCost.drop 7) 2 27178286 12396911 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk184 :
+    scan (bucketHit table5) (downCost.drop 6) 3 34238992 5336205 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 34238992 5336205 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 34238992 5336205
+    (by decide) (by decide) checkDown5chunk182 checkDown5chunk183
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk185 :
+    scan (bucketHit table5) (downCost.drop 5) 4 39575197 0 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 4 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 4 39575197 0
+    (by decide) (by decide) checkDown5chunk175 checkDown5chunk184
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk186 :
+    scan (bucketHit table5) (downCost.drop 12) 3 36284217 3290980 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk187 :
+    scan (bucketHit table5) (downCost.drop 12) 2 26966788 12608409 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk188 :
+    scan (bucketHit table5) (downCost.drop 11) 3 36284217 3290980 = false := by
+  change scan (bucketHit table5) (9317429 :: downCost.drop 12) 3 36284217 3290980 = false
+  exact scan_reassemble (bucketHit table5) 9317429 (downCost.drop 12) 3 36284217 3290980
+    (by decide) (by decide) checkDown5chunk186 checkDown5chunk187
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk189 :
+    scan (bucketHit table5) (downCost.drop 11) 2 27161194 12414003 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk190 :
+    scan (bucketHit table5) (downCost.drop 10) 3 36284217 3290980 = false := by
+  change scan (bucketHit table5) (9123023 :: downCost.drop 11) 3 36284217 3290980 = false
+  exact scan_reassemble (bucketHit table5) 9123023 (downCost.drop 11) 3 36284217 3290980
+    (by decide) (by decide) checkDown5chunk188 checkDown5chunk189
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk191 :
+    scan (bucketHit table5) (downCost.drop 10) 2 28234445 11340752 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk192 :
+    scan (bucketHit table5) (downCost.drop 9) 3 36284217 3290980 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 36284217 3290980 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 36284217 3290980
+    (by decide) (by decide) checkDown5chunk190 checkDown5chunk191
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk193 :
+    scan (bucketHit table5) (downCost.drop 9) 2 28470381 11104816 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk194 :
+    scan (bucketHit table5) (downCost.drop 8) 3 36284217 3290980 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 36284217 3290980 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 36284217 3290980
+    (by decide) (by decide) checkDown5chunk192 checkDown5chunk193
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk195 :
+    scan (bucketHit table5) (downCost.drop 8) 2 28964758 10610439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk196 :
+    scan (bucketHit table5) (downCost.drop 7) 3 36284217 3290980 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 36284217 3290980 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 36284217 3290980
+    (by decide) (by decide) checkDown5chunk194 checkDown5chunk195
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk197 :
+    scan (bucketHit table5) (downCost.drop 8) 2 29223511 10351686 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk198 :
+    scan (bucketHit table5) (downCost.drop 8) 1 21904052 17671145 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk199 :
+    scan (bucketHit table5) (downCost.drop 7) 2 29223511 10351686 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 29223511 10351686 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 29223511 10351686
+    (by decide) (by decide) checkDown5chunk197 checkDown5chunk198
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk200 :
+    scan (bucketHit table5) (downCost.drop 6) 3 36284217 3290980 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 36284217 3290980 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 36284217 3290980
+    (by decide) (by decide) checkDown5chunk196 checkDown5chunk199
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk201 :
+    scan (bucketHit table5) (downCost.drop 8) 2 30948012 8627185 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk202 :
+    scan (bucketHit table5) (downCost.drop 8) 1 23628553 15946644 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk203 :
+    scan (bucketHit table5) (downCost.drop 7) 2 30948012 8627185 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 30948012 8627185 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 30948012 8627185
+    (by decide) (by decide) checkDown5chunk201 checkDown5chunk202
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk204 :
+    scan (bucketHit table5) (downCost.drop 7) 1 23887306 15687891 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk205 :
+    scan (bucketHit table5) (downCost.drop 6) 2 30948012 8627185 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 30948012 8627185 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 30948012 8627185
+    (by decide) (by decide) checkDown5chunk203 checkDown5chunk204
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk206 :
+    scan (bucketHit table5) (downCost.drop 5) 3 36284217 3290980 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 36284217 3290980 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 36284217 3290980
+    (by decide) (by decide) checkDown5chunk200 checkDown5chunk205
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk207 :
+    scan (bucketHit table5) (downCost.drop 4) 4 39575197 0 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 4 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 4 39575197 0
+    (by decide) (by decide) checkDown5chunk185 checkDown5chunk206
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk208 :
+    scan (bucketHit table5) (downCost.drop 13) 3 37043652 2531545 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk209 :
+    scan (bucketHit table5) (downCost.drop 13) 2 27180887 12394310 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk210 :
+    scan (bucketHit table5) (downCost.drop 12) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (9862765 :: downCost.drop 13) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 9862765 (downCost.drop 13) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk208 checkDown5chunk209
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk211 :
+    scan (bucketHit table5) (downCost.drop 12) 2 27726223 11848974 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk212 :
+    scan (bucketHit table5) (downCost.drop 11) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (9317429 :: downCost.drop 12) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 9317429 (downCost.drop 12) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk210 checkDown5chunk211
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk213 :
+    scan (bucketHit table5) (downCost.drop 11) 2 27920629 11654568 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk214 :
+    scan (bucketHit table5) (downCost.drop 10) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (9123023 :: downCost.drop 11) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 9123023 (downCost.drop 11) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk212 checkDown5chunk213
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk215 :
+    scan (bucketHit table5) (downCost.drop 10) 2 28993880 10581317 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk216 :
+    scan (bucketHit table5) (downCost.drop 9) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk214 checkDown5chunk215
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk217 :
+    scan (bucketHit table5) (downCost.drop 9) 2 29229816 10345381 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk218 :
+    scan (bucketHit table5) (downCost.drop 8) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk216 checkDown5chunk217
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk219 :
+    scan (bucketHit table5) (downCost.drop 8) 2 29724193 9851004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk220 :
+    scan (bucketHit table5) (downCost.drop 7) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk218 checkDown5chunk219
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk221 :
+    scan (bucketHit table5) (downCost.drop 8) 2 29982946 9592251 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk222 :
+    scan (bucketHit table5) (downCost.drop 8) 1 22663487 16911710 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk223 :
+    scan (bucketHit table5) (downCost.drop 7) 2 29982946 9592251 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 29982946 9592251 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 29982946 9592251
+    (by decide) (by decide) checkDown5chunk221 checkDown5chunk222
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk224 :
+    scan (bucketHit table5) (downCost.drop 6) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk220 checkDown5chunk223
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk225 :
+    scan (bucketHit table5) (downCost.drop 8) 2 31707447 7867750 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk226 :
+    scan (bucketHit table5) (downCost.drop 8) 1 24387988 15187209 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk227 :
+    scan (bucketHit table5) (downCost.drop 7) 2 31707447 7867750 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 31707447 7867750 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 31707447 7867750
+    (by decide) (by decide) checkDown5chunk225 checkDown5chunk226
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk228 :
+    scan (bucketHit table5) (downCost.drop 7) 1 24646741 14928456 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk229 :
+    scan (bucketHit table5) (downCost.drop 6) 2 31707447 7867750 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 31707447 7867750 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 31707447 7867750
+    (by decide) (by decide) checkDown5chunk227 checkDown5chunk228
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk230 :
+    scan (bucketHit table5) (downCost.drop 5) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk224 checkDown5chunk229
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk231 :
+    scan (bucketHit table5) (downCost.drop 8) 2 33752672 5822525 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk232 :
+    scan (bucketHit table5) (downCost.drop 8) 1 26433213 13141984 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk233 :
+    scan (bucketHit table5) (downCost.drop 7) 2 33752672 5822525 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 33752672 5822525 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 33752672 5822525
+    (by decide) (by decide) checkDown5chunk231 checkDown5chunk232
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk234 :
+    scan (bucketHit table5) (downCost.drop 7) 1 26691966 12883231 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk235 :
+    scan (bucketHit table5) (downCost.drop 6) 2 33752672 5822525 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 33752672 5822525 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 33752672 5822525
+    (by decide) (by decide) checkDown5chunk233 checkDown5chunk234
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk236 :
+    scan (bucketHit table5) (downCost.drop 6) 1 28416467 11158730 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk237 :
+    scan (bucketHit table5) (downCost.drop 5) 2 33752672 5822525 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 33752672 5822525 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 33752672 5822525
+    (by decide) (by decide) checkDown5chunk235 checkDown5chunk236
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk238 :
+    scan (bucketHit table5) (downCost.drop 4) 3 37043652 2531545 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 3 37043652 2531545 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 3 37043652 2531545
+    (by decide) (by decide) checkDown5chunk230 checkDown5chunk237
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk239 :
+    scan (bucketHit table5) (downCost.drop 3) 4 39575197 0 = false := by
+  change scan (bucketHit table5) (2531545 :: downCost.drop 4) 4 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 2531545 (downCost.drop 4) 4 39575197 0
+    (by decide) (by decide) checkDown5chunk207 checkDown5chunk238
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk240 :
+    scan (bucketHit table5) (downCost.drop 14) 3 37438738 2136459 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk241 :
+    scan (bucketHit table5) (downCost.drop 14) 2 27084520 12490677 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk242 :
+    scan (bucketHit table5) (downCost.drop 13) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (10354218 :: downCost.drop 14) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 10354218 (downCost.drop 14) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk240 checkDown5chunk241
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk243 :
+    scan (bucketHit table5) (downCost.drop 13) 2 27575973 11999224 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk244 :
+    scan (bucketHit table5) (downCost.drop 12) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (9862765 :: downCost.drop 13) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 9862765 (downCost.drop 13) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk242 checkDown5chunk243
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk245 :
+    scan (bucketHit table5) (downCost.drop 12) 2 28121309 11453888 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk246 :
+    scan (bucketHit table5) (downCost.drop 11) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (9317429 :: downCost.drop 12) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 9317429 (downCost.drop 12) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk244 checkDown5chunk245
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk247 :
+    scan (bucketHit table5) (downCost.drop 11) 2 28315715 11259482 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk248 :
+    scan (bucketHit table5) (downCost.drop 10) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (9123023 :: downCost.drop 11) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 9123023 (downCost.drop 11) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk246 checkDown5chunk247
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk249 :
+    scan (bucketHit table5) (downCost.drop 10) 2 29388966 10186231 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk250 :
+    scan (bucketHit table5) (downCost.drop 9) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk248 checkDown5chunk249
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk251 :
+    scan (bucketHit table5) (downCost.drop 9) 2 29624902 9950295 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk252 :
+    scan (bucketHit table5) (downCost.drop 8) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk250 checkDown5chunk251
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk253 :
+    scan (bucketHit table5) (downCost.drop 8) 2 30119279 9455918 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk254 :
+    scan (bucketHit table5) (downCost.drop 7) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk252 checkDown5chunk253
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk255 :
+    scan (bucketHit table5) (downCost.drop 8) 2 30378032 9197165 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk256 :
+    scan (bucketHit table5) (downCost.drop 8) 1 23058573 16516624 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk257 :
+    scan (bucketHit table5) (downCost.drop 7) 2 30378032 9197165 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 30378032 9197165 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 30378032 9197165
+    (by decide) (by decide) checkDown5chunk255 checkDown5chunk256
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk258 :
+    scan (bucketHit table5) (downCost.drop 6) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk254 checkDown5chunk257
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk259 :
+    scan (bucketHit table5) (downCost.drop 8) 2 32102533 7472664 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk260 :
+    scan (bucketHit table5) (downCost.drop 8) 1 24783074 14792123 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk261 :
+    scan (bucketHit table5) (downCost.drop 7) 2 32102533 7472664 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 32102533 7472664 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 32102533 7472664
+    (by decide) (by decide) checkDown5chunk259 checkDown5chunk260
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk262 :
+    scan (bucketHit table5) (downCost.drop 7) 1 25041827 14533370 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk263 :
+    scan (bucketHit table5) (downCost.drop 6) 2 32102533 7472664 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 32102533 7472664 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 32102533 7472664
+    (by decide) (by decide) checkDown5chunk261 checkDown5chunk262
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk264 :
+    scan (bucketHit table5) (downCost.drop 5) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk258 checkDown5chunk263
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk265 :
+    scan (bucketHit table5) (downCost.drop 8) 2 34147758 5427439 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk266 :
+    scan (bucketHit table5) (downCost.drop 8) 1 26828299 12746898 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk267 :
+    scan (bucketHit table5) (downCost.drop 7) 2 34147758 5427439 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 34147758 5427439 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 34147758 5427439
+    (by decide) (by decide) checkDown5chunk265 checkDown5chunk266
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk268 :
+    scan (bucketHit table5) (downCost.drop 7) 1 27087052 12488145 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk269 :
+    scan (bucketHit table5) (downCost.drop 6) 2 34147758 5427439 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 34147758 5427439 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 34147758 5427439
+    (by decide) (by decide) checkDown5chunk267 checkDown5chunk268
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk270 :
+    scan (bucketHit table5) (downCost.drop 6) 1 28811553 10763644 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk271 :
+    scan (bucketHit table5) (downCost.drop 5) 2 34147758 5427439 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 34147758 5427439 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 34147758 5427439
+    (by decide) (by decide) checkDown5chunk269 checkDown5chunk270
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk272 :
+    scan (bucketHit table5) (downCost.drop 4) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk264 checkDown5chunk271
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk273 :
+    scan (bucketHit table5) (downCost.drop 8) 2 34907193 4668004 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk274 :
+    scan (bucketHit table5) (downCost.drop 8) 1 27587734 11987463 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk275 :
+    scan (bucketHit table5) (downCost.drop 7) 2 34907193 4668004 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 34907193 4668004
+    (by decide) (by decide) checkDown5chunk273 checkDown5chunk274
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk276 :
+    scan (bucketHit table5) (downCost.drop 7) 1 27846487 11728710 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk277 :
+    scan (bucketHit table5) (downCost.drop 6) 2 34907193 4668004 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 34907193 4668004
+    (by decide) (by decide) checkDown5chunk275 checkDown5chunk276
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk278 :
+    scan (bucketHit table5) (downCost.drop 6) 1 29570988 10004209 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk279 :
+    scan (bucketHit table5) (downCost.drop 5) 2 34907193 4668004 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 34907193 4668004
+    (by decide) (by decide) checkDown5chunk277 checkDown5chunk278
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk280 :
+    scan (bucketHit table5) (downCost.drop 5) 1 31616213 7958984 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk281 :
+    scan (bucketHit table5) (downCost.drop 4) 2 34907193 4668004 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 2 34907193 4668004 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 2 34907193 4668004
+    (by decide) (by decide) checkDown5chunk279 checkDown5chunk280
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk282 :
+    scan (bucketHit table5) (downCost.drop 3) 3 37438738 2136459 = false := by
+  change scan (bucketHit table5) (2531545 :: downCost.drop 4) 3 37438738 2136459 = false
+  exact scan_reassemble (bucketHit table5) 2531545 (downCost.drop 4) 3 37438738 2136459
+    (by decide) (by decide) checkDown5chunk272 checkDown5chunk281
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk283 :
+    scan (bucketHit table5) (downCost.drop 2) 4 39575197 0 = false := by
+  change scan (bucketHit table5) (2136459 :: downCost.drop 3) 4 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 2136459 (downCost.drop 3) 4 39575197 0
+    (by decide) (by decide) checkDown5chunk239 checkDown5chunk282
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk284 :
+    scan (bucketHit table5) (downCost.drop 16) 3 38260559 1314638 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk285 :
+    scan (bucketHit table5) (downCost.drop 16) 2 27197078 12378119 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk286 :
+    scan (bucketHit table5) (downCost.drop 15) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (11063481 :: downCost.drop 16) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 11063481 (downCost.drop 16) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk284 checkDown5chunk285
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk287 :
+    scan (bucketHit table5) (downCost.drop 15) 2 27606822 11968375 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk288 :
+    scan (bucketHit table5) (downCost.drop 14) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (10653737 :: downCost.drop 15) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 10653737 (downCost.drop 15) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk286 checkDown5chunk287
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk289 :
+    scan (bucketHit table5) (downCost.drop 14) 2 27906341 11668856 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk290 :
+    scan (bucketHit table5) (downCost.drop 13) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (10354218 :: downCost.drop 14) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 10354218 (downCost.drop 14) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk288 checkDown5chunk289
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk291 :
+    scan (bucketHit table5) (downCost.drop 13) 2 28397794 11177403 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk292 :
+    scan (bucketHit table5) (downCost.drop 12) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (9862765 :: downCost.drop 13) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 9862765 (downCost.drop 13) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk290 checkDown5chunk291
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk293 :
+    scan (bucketHit table5) (downCost.drop 12) 2 28943130 10632067 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk294 :
+    scan (bucketHit table5) (downCost.drop 11) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (9317429 :: downCost.drop 12) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 9317429 (downCost.drop 12) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk292 checkDown5chunk293
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk295 :
+    scan (bucketHit table5) (downCost.drop 11) 2 29137536 10437661 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk296 :
+    scan (bucketHit table5) (downCost.drop 10) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (9123023 :: downCost.drop 11) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 9123023 (downCost.drop 11) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk294 checkDown5chunk295
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk297 :
+    scan (bucketHit table5) (downCost.drop 10) 2 30210787 9364410 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk298 :
+    scan (bucketHit table5) (downCost.drop 9) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (8049772 :: downCost.drop 10) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 8049772 (downCost.drop 10) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk296 checkDown5chunk297
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk299 :
+    scan (bucketHit table5) (downCost.drop 9) 2 30446723 9128474 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk300 :
+    scan (bucketHit table5) (downCost.drop 8) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (7813836 :: downCost.drop 9) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 7813836 (downCost.drop 9) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk298 checkDown5chunk299
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk301 :
+    scan (bucketHit table5) (downCost.drop 8) 2 30941100 8634097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk302 :
+    scan (bucketHit table5) (downCost.drop 7) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk300 checkDown5chunk301
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk303 :
+    scan (bucketHit table5) (downCost.drop 8) 2 31199853 8375344 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk304 :
+    scan (bucketHit table5) (downCost.drop 8) 1 23880394 15694803 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk305 :
+    scan (bucketHit table5) (downCost.drop 7) 2 31199853 8375344 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 31199853 8375344 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 31199853 8375344
+    (by decide) (by decide) checkDown5chunk303 checkDown5chunk304
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk306 :
+    scan (bucketHit table5) (downCost.drop 6) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk302 checkDown5chunk305
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk307 :
+    scan (bucketHit table5) (downCost.drop 8) 2 32924354 6650843 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk308 :
+    scan (bucketHit table5) (downCost.drop 8) 1 25604895 13970302 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk309 :
+    scan (bucketHit table5) (downCost.drop 7) 2 32924354 6650843 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 32924354 6650843 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 32924354 6650843
+    (by decide) (by decide) checkDown5chunk307 checkDown5chunk308
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk310 :
+    scan (bucketHit table5) (downCost.drop 7) 1 25863648 13711549 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk311 :
+    scan (bucketHit table5) (downCost.drop 6) 2 32924354 6650843 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 32924354 6650843 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 32924354 6650843
+    (by decide) (by decide) checkDown5chunk309 checkDown5chunk310
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk312 :
+    scan (bucketHit table5) (downCost.drop 5) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk306 checkDown5chunk311
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk313 :
+    scan (bucketHit table5) (downCost.drop 8) 2 34969579 4605618 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk314 :
+    scan (bucketHit table5) (downCost.drop 8) 1 27650120 11925077 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk315 :
+    scan (bucketHit table5) (downCost.drop 7) 2 34969579 4605618 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 34969579 4605618 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 34969579 4605618
+    (by decide) (by decide) checkDown5chunk313 checkDown5chunk314
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk316 :
+    scan (bucketHit table5) (downCost.drop 7) 1 27908873 11666324 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk317 :
+    scan (bucketHit table5) (downCost.drop 6) 2 34969579 4605618 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 34969579 4605618 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 34969579 4605618
+    (by decide) (by decide) checkDown5chunk315 checkDown5chunk316
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk318 :
+    scan (bucketHit table5) (downCost.drop 6) 1 29633374 9941823 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk319 :
+    scan (bucketHit table5) (downCost.drop 5) 2 34969579 4605618 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 34969579 4605618 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 34969579 4605618
+    (by decide) (by decide) checkDown5chunk317 checkDown5chunk318
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk320 :
+    scan (bucketHit table5) (downCost.drop 4) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk312 checkDown5chunk319
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk321 :
+    scan (bucketHit table5) (downCost.drop 8) 2 35729014 3846183 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk322 :
+    scan (bucketHit table5) (downCost.drop 8) 1 28409555 11165642 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk323 :
+    scan (bucketHit table5) (downCost.drop 7) 2 35729014 3846183 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 35729014 3846183
+    (by decide) (by decide) checkDown5chunk321 checkDown5chunk322
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk324 :
+    scan (bucketHit table5) (downCost.drop 7) 1 28668308 10906889 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk325 :
+    scan (bucketHit table5) (downCost.drop 6) 2 35729014 3846183 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 35729014 3846183
+    (by decide) (by decide) checkDown5chunk323 checkDown5chunk324
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk326 :
+    scan (bucketHit table5) (downCost.drop 6) 1 30392809 9182388 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk327 :
+    scan (bucketHit table5) (downCost.drop 5) 2 35729014 3846183 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 35729014 3846183
+    (by decide) (by decide) checkDown5chunk325 checkDown5chunk326
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk328 :
+    scan (bucketHit table5) (downCost.drop 5) 1 32438034 7137163 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk329 :
+    scan (bucketHit table5) (downCost.drop 4) 2 35729014 3846183 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 2 35729014 3846183 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 2 35729014 3846183
+    (by decide) (by decide) checkDown5chunk327 checkDown5chunk328
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk330 :
+    scan (bucketHit table5) (downCost.drop 3) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (2531545 :: downCost.drop 4) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 2531545 (downCost.drop 4) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk320 checkDown5chunk329
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk331 :
+    scan (bucketHit table5) (downCost.drop 8) 2 36124100 3451097 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk332 :
+    scan (bucketHit table5) (downCost.drop 8) 1 28804641 10770556 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk333 :
+    scan (bucketHit table5) (downCost.drop 7) 2 36124100 3451097 = false := by
+  change scan (bucketHit table5) (7319459 :: downCost.drop 8) 2 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 7319459 (downCost.drop 8) 2 36124100 3451097
+    (by decide) (by decide) checkDown5chunk331 checkDown5chunk332
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk334 :
+    scan (bucketHit table5) (downCost.drop 7) 1 29063394 10511803 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk335 :
+    scan (bucketHit table5) (downCost.drop 6) 2 36124100 3451097 = false := by
+  change scan (bucketHit table5) (7060706 :: downCost.drop 7) 2 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 7060706 (downCost.drop 7) 2 36124100 3451097
+    (by decide) (by decide) checkDown5chunk333 checkDown5chunk334
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk336 :
+    scan (bucketHit table5) (downCost.drop 6) 1 30787895 8787302 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk337 :
+    scan (bucketHit table5) (downCost.drop 5) 2 36124100 3451097 = false := by
+  change scan (bucketHit table5) (5336205 :: downCost.drop 6) 2 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 5336205 (downCost.drop 6) 2 36124100 3451097
+    (by decide) (by decide) checkDown5chunk335 checkDown5chunk336
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk338 :
+    scan (bucketHit table5) (downCost.drop 5) 1 32833120 6742077 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk339 :
+    scan (bucketHit table5) (downCost.drop 4) 2 36124100 3451097 = false := by
+  change scan (bucketHit table5) (3290980 :: downCost.drop 5) 2 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 3290980 (downCost.drop 5) 2 36124100 3451097
+    (by decide) (by decide) checkDown5chunk337 checkDown5chunk338
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk340 :
+    scan (bucketHit table5) (downCost.drop 4) 1 33592555 5982642 = false := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk341 :
+    scan (bucketHit table5) (downCost.drop 3) 2 36124100 3451097 = false := by
+  change scan (bucketHit table5) (2531545 :: downCost.drop 4) 2 36124100 3451097 = false
+  exact scan_reassemble (bucketHit table5) 2531545 (downCost.drop 4) 2 36124100 3451097
+    (by decide) (by decide) checkDown5chunk339 checkDown5chunk340
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk342 :
+    scan (bucketHit table5) (downCost.drop 2) 3 38260559 1314638 = false := by
+  change scan (bucketHit table5) (2136459 :: downCost.drop 3) 3 38260559 1314638 = false
+  exact scan_reassemble (bucketHit table5) 2136459 (downCost.drop 3) 3 38260559 1314638
+    (by decide) (by decide) checkDown5chunk330 checkDown5chunk341
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5chunk343 :
+    scan (bucketHit table5) (downCost.drop 1) 4 39575197 0 = false := by
+  change scan (bucketHit table5) (1314638 :: downCost.drop 2) 4 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 1314638 (downCost.drop 2) 4 39575197 0
+    (by decide) (by decide) checkDown5chunk283 checkDown5chunk342
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checkDown5 :
+    scan (bucketHit table5) (downCost.drop 0) 5 39575197 0 = false := by
+  change scan (bucketHit table5) (0 :: downCost.drop 1) 5 39575197 0 = false
+  exact scan_reassemble (bucketHit table5) 0 (downCost.drop 1) 5 39575197 0
+    (by decide) (by decide) checkDown5chunk170 checkDown5chunk343
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 5000000 in
@@ -846,12 +8591,12 @@ private def table6 : Array (List ℕ) := #[[17458781],[],[],[15913186,20088665],
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkUp6 : scan (rejectedDemand queries 126065450 14609827 table6) upCost 6 47512956 0 = false := by
+private theorem checkUp6 : scan (rejectedDemand queries 126065450 14609827 table6) upCost 6 47512956 0 = false := by
   decide +kernel
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private def checkDown6 : scan (bucketHit table6) downCost 6 30696981 0 = false := by
+private theorem checkDown6 : scan (bucketHit table6) downCost 6 30696981 0 = false := by
   decide +kernel
 
 set_option maxRecDepth 30000 in
