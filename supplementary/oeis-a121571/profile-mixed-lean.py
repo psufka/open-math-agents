@@ -174,7 +174,6 @@ def load_probe_helper(path):
     return module
 
 
-LEAN_LIMIT_MB = 4500
 ANON_LIMIT_BYTES = 5_500_000_000
 AVAILABLE_FLOOR_BYTES = 900_000_000
 LEAN_ERROR = re.compile(r"^(.*?\.lean):(\d+):(\d+): error: (.*)")
@@ -262,7 +261,8 @@ def kernel_oom_pids(started_at, pids):
 def run_direct(fc, command, output, timeout, **context):
     if output.exists() or output.is_symlink():
         raise ValueError(f"diagnostic output is not fresh: {output.name}")
-    emit(event="begin", **context, lean_limit_mb=LEAN_LIMIT_MB if context["phase"] != "prerequisite" else None)
+    emit(event="begin", **context, anon_limit_bytes=ANON_LIMIT_BYTES,
+         available_floor_bytes=AVAILABLE_FLOOR_BYTES)
     start = time.monotonic()
     started_at = int(time.time())
     guard = None
@@ -343,7 +343,10 @@ def run_profile(fc, raw, points, helper):
             path = root/(name+".lean")
             output = root/(name+".olean")
             path.write_bytes(probe_source(lines, checkpoint))
-            command = ["lake", "env", "lean", "-M", str(LEAN_LIMIT_MB), "-R", str(root),
+            # Lean's allocator limit triggers on these imports even when
+            # physical anonymous use is below 300 MB. Apply the same measured
+            # process and host guards used by the prerequisite build.
+            command = ["lake", "env", "lean", "-R", str(root),
                        "-o", str(output), str(path)]
             return run_direct(fc, command, output, 180, sequence=sequence, recheck=recheck,
                               **checkpoint.metadata())
