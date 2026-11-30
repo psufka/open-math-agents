@@ -3316,7 +3316,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S000.state w1 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S000.state w1 h1=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S000.state w1 h1=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3336,7 +3336,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S001.state w2 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S001.state w2 h2=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S001.state w2 h2=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3356,7 +3356,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S002.state w3 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S002.state w3 h3=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S002.state w3 h3=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3376,7 +3376,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S003.state w4 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S003.state w4 h4=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S003.state w4 h4=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3396,7 +3396,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S004.state w5 h5
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S004.state w5 h5=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S004.state w5 h5=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3416,7 +3416,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S005.state w6 h6
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S005.state w6 h6=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S005.state w6 h6=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3436,7 +3436,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S006.state w7 h7
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S006.state w7 h7=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S006.state w7 h7=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3456,7 +3456,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S007.state w8 h8
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S007.state w8 h8=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S007.state w8 h8=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3476,7 +3476,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S008.state w9 h9
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S008.state w9 h9=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S008.state w9 h9=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3496,7 +3496,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S009.state w10 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S009.state w10 h10=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S009.state w10 h10=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3516,7 +3516,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S010.state w11 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S010.state w11 h11=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S010.state w11 h11=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3536,7 +3536,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S011.state w12 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S011.state w12 h12=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S011.state w12 h12=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3556,7 +3556,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S012.state w13 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S012.state w13 h13=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S012.state w13 h13=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3576,7 +3576,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S013.state w14 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S013.state w14 h14=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S013.state w14 h14=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3596,7 +3596,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S014.state w15 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S014.state w15 h15=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S014.state w15 h15=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3616,7 +3616,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S015.state w16 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S015.state w16 h16=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S015.state w16 h16=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3636,7 +3636,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S016.state w17 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S016.state w17 h17=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S016.state w17 h17=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3656,7 +3656,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S017.state w18 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S017.state w18 h18=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S017.state w18 h18=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3676,7 +3676,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S018.state w19 h1
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S018.state w19 h19=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S018.state w19 h19=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3696,7 +3696,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S019.state w20 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S019.state w20 h20=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S019.state w20 h20=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3716,7 +3716,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S020.state w21 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S020.state w21 h21=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S020.state w21 h21=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3736,7 +3736,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S021.state w22 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S021.state w22 h22=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S021.state w22 h22=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3756,7 +3756,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S022.state w23 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S022.state w23 h23=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S022.state w23 h23=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3776,7 +3776,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S023.state w24 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S023.state w24 h24=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S023.state w24 h24=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3796,7 +3796,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S024.state w25 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S024.state w25 h25=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S024.state w25 h25=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3816,7 +3816,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S025.state w26 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S025.state w26 h26=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S025.state w26 h26=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3836,7 +3836,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S026.state w27 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S026.state w27 h27=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S026.state w27 h27=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3856,7 +3856,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S027.state w28 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S027.state w28 h28=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S027.state w28 h28=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3876,7 +3876,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S028.state w29 h2
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S028.state w29 h29=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S028.state w29 h29=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3896,7 +3896,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S029.state w30 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S029.state w30 h30=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S029.state w30 h30=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3916,7 +3916,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S030.state w31 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S030.state w31 h31=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S030.state w31 h31=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3936,7 +3936,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S031.state w32 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S031.state w32 h32=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S031.state w32 h32=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3956,7 +3956,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S032.state w33 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S032.state w33 h33=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S032.state w33 h33=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3976,7 +3976,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S033.state w34 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S033.state w34 h34=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S033.state w34 h34=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -3996,7 +3996,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S034.state w35 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S034.state w35 h35=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S034.state w35 h35=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4016,7 +4016,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S035.state w36 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S035.state w36 h36=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S035.state w36 h36=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4036,7 +4036,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S036.state w37 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S036.state w37 h37=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S036.state w37 h37=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4056,7 +4056,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S037.state w38 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S037.state w38 h38=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S037.state w38 h38=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4076,7 +4076,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S038.state w39 h3
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S038.state w39 h39=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S038.state w39 h39=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4096,7 +4096,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S039.state w40 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S039.state w40 h40=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S039.state w40 h40=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4116,7 +4116,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S040.state w41 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S040.state w41 h41=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S040.state w41 h41=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4136,7 +4136,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S041.state w42 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S041.state w42 h42=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S041.state w42 h42=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4156,7 +4156,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S042.state w43 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S042.state w43 h43=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S042.state w43 h43=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4176,7 +4176,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S043.state w44 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S043.state w44 h44=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S043.state w44 h44=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4196,7 +4196,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S044.state w45 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S044.state w45 h45=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S044.state w45 h45=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4216,7 +4216,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S045.state w46 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S045.state w46 h46=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S045.state w46 h46=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4236,7 +4236,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S046.state w47 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S046.state w47 h47=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S046.state w47 h47=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4256,7 +4256,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S047.state w48 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S047.state w48 h48=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S047.state w48 h48=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4276,7 +4276,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S048.state w49 h4
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S048.state w49 h49=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S048.state w49 h49=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4296,7 +4296,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S049.state w50 h5
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S049.state w50 h50=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S049.state w50 h50=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4316,7 +4316,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S050.state w51 h5
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S050.state w51 h51=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S050.state w51 h51=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4336,7 +4336,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S051.state w52 h5
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S051.state w52 h52=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S051.state w52 h52=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -4356,7 +4356,7 @@ def state : Saved := eval% advance c FourthStreamed.Win066Fine.S052.state w53 h5
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
-private theorem valid : advance c FourthStreamed.Win066Fine.S052.state w53 h53=state := by decide +kernel
+private def valid : advance c FourthStreamed.Win066Fine.S052.state w53 h53=state := by decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in

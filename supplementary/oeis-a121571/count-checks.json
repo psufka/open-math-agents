@@ -3,24 +3,34 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r145-split": [
+    "r146-serial-correction": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "sha256": "040ad5b277e970f2d7042a31a764e27f277708e995d4fd8af2e34a41b1a7358d",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.lean",
-        "parent_blob": "a8727771ce8407b678e12064cc5c41a8551d6db1",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1.H1"
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.lean",
+        "sha256": "13eaf693b7ad15177d4abb9e53942bcf661b2a2464b3ea3d241e058d27761c7f",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.lean",
+        "parent_blob": "21b1a47f2e7db351f0a79bab78311eee68fb053a",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1.H2"
       }
     ],
-    "r145-singleton": [
+    "r147-serial-correction": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.H2.lean",
-        "sha256": "a1b283cb7bbb4000661972a8f59ed4697a990cd6c9ab4c016313151558ef7dfa",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.lean",
+        "sha256": "1ebaa4cbc0970419071d92be813cb140ab16eef80b826056b07bce1a21420464",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.lean",
+        "parent_blob": "6f2379490020b7a52ab493c46699a0620ab0ca1a",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1.H2"
+      }
+    ],
+    "r145-serial-high": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean",
+        "sha256": "4ccca58f8033d04136a50834abb1e54d14883294c0f123124447deb5f5b44a53",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
         "parent_blob": "e3d9a3afd6d2ceb453fd2f6610083d9728c19fef",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.H2"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.H1"
       }
     ]
   },
@@ -48,5 +58,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "lower-r145-bounded-singleton"
+  "verification_series": "lower-three-serial-counts"
 }
