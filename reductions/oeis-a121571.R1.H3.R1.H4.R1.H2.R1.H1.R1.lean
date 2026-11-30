@@ -7,7 +7,7 @@ open scoped Classical
 def H1 : Prop := ((range 193047592).filter (fun q =>
   240*q+64 ≤ 340250525752 ∧ 0 < 240*q+64 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+64))).card=167580749
 
-def H2 : Prop := (∀ q : ℕ, q<193047592 →
+def H2 : Prop := (∀ q < 193047592,
   OMA.S_oeis_a121571.Rep (240*q+145) ↔ q=2 ∨ OMA.S_oeis_a121571.Rep (240*q+64)) ∧
   ¬ OMA.S_oeis_a121571.Rep (240*2+64)
 
