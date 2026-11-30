@@ -1,23 +1,23 @@
 name: Noe count proofs on the contributor fork
 on:
   push:
-    branches: [codex/noe-count-check]
+    branches: [codex/noe-count-retry]
 permissions:
   contents: read
 concurrency:
-  group: noe-count-fork-replay
+  group: noe-count-single-file-retry
   cancel-in-progress: false
 jobs:
   count:
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
-    timeout-minutes: 270
+    timeout-minutes: 65
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
-        group: ["lower-counts-1", "ordinary-prefix-1", "mixed-counts-1", "pure-counts-1", "ordinary-suffix-1", "reductions-1", "lower-counts-2", "ordinary-prefix-2", "mixed-counts-2", "pure-counts-2", "reductions-2", "ordinary-prefix-3", "mixed-counts-3", "reductions-3", "ordinary-prefix-4"]
+        group: ["lower-counts-1-file-2", "mixed-counts-1-file-1", "mixed-counts-1-file-2", "mixed-counts-1-file-3"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -55,4 +55,20 @@ jobs:
       - name: Verify the assigned proofs with Lean
         env:
           NOE_GROUP: ${{ matrix.group }}
-        run: python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+        run: |
+          set -euo pipefail
+          budget=(--property=MemoryAccounting=yes --property=MemoryMax=7000000000 --property=MemorySwapMax=0)
+          identity=(--uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD")
+          if command -v systemd-run >/dev/null && sudo -n systemd-run --quiet --collect --wait --pipe "${budget[@]}" "${identity[@]}" /usr/bin/true; then
+            unit="noe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${NOE_GROUP}"
+            echo "Using a transient 7 GB memory cap for this proof"
+            code=0
+            sudo -n systemd-run --wait --pipe --unit="$unit" "${budget[@]}" "${identity[@]}" \
+              --setenv="PATH=$PATH" --setenv="ELAN_HOME=$ELAN_HOME" --setenv="OMA_FC=$OMA_FC" \
+              --setenv="HOME=$HOME" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="NOE_ISOLATED_SERVICE=1" \
+              /usr/bin/python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP" || code=$?
+            sudo -n systemctl show "$unit" -p Result -p ExecMainStatus -p MemoryPeak -p MemoryMax 2>/dev/null || true
+            exit "$code"
+          fi
+          echo "Using unprivileged memory measurements for this proof"
+          python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
