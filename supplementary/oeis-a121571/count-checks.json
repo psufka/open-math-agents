@@ -3,14 +3,24 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "81-14306061-count": [
+    "84-second-interval": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.H1.lean",
-        "sha256": "af685989db5c679c01dd5033938697b7f8c9b728340c1dba4393cc7d024adf04",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.R1.lean",
-        "parent_blob": "a33f8373831521a83361ee0abafd783e9a575666",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H3.R1.lean",
+        "sha256": "fd22819df19cb56d063dfb2cd7c7915b1a8b1f9e347d7653612d0f0b653442a4",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "2f8bcfc9f69b88e7949c5a463edbe7890dcb1295",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H3_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1.H3"
+      }
+    ],
+    "84-first-paired-count": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H3.R1.H1.lean",
+        "sha256": "8391ea17b65081d8dd8a453ad1be87c33761fee636951b114223f88e1370170e",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "c0ece71bdf50cc8ad64d52f9838ff191dea23187",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H3_R1.H1"
       }
     ]
   },
@@ -38,5 +48,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "verified-neighbor-filter-transport"
+  "verification_series": "second-84-range-pilot"
 }
