@@ -2928,11 +2928,10 @@ private theorem positive (q : ℕ) (lo : 318767104≤q) (hi : q<319670158) :
 
 theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H3_R1_H4_R1_H4_R1.H3 := by
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H3_R1_H4_R1_H4_R1.H3
-  refine Finset.card_eq_zero.mpr ?_
-  apply Finset.ext
-  intro i
-  simp only [Finset.mem_filter,Finset.mem_empty,iff_false]
-  intro absent
+  apply Finset.card_eq_zero.mpr
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro i member
+  have absent := Finset.mem_filter.mp member
   have inside : i < 903054 := Finset.mem_range.mp absent.1
   exact absent.2 (positive (318767104+i) (by omega) (by omega))
 end HighOnly150

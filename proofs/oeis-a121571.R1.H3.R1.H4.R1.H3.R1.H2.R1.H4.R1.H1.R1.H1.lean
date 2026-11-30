@@ -394,7 +394,7 @@ private theorem singleton_high (q : ℕ) (upper : q<176160768) :
       rw [same,first52'.2] at total
       exact total.symm
     · have failure : ¬ ∀ i, i∈s → i∈primes 263 := subset
-      simp only [not_forall,not_imp] at failure
+      simp only [not_forall,_root_.not_imp] at failure
       obtain ⟨j,hj,outside⟩ := failure
       have valid := (mem_filter.mp (eligible hj)).2
       have jmin : 263≤j := by

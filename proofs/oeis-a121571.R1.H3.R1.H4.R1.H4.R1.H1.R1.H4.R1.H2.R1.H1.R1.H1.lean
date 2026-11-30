@@ -2874,11 +2874,12 @@ private theorem narrow_index (w : ℕ → ℕ) (n cap q : ℕ)
   · rintro ⟨s,inside,card,exactSum⟩
     refine ⟨s,?_,card,exactSum⟩
     intro i hi
-    by_contra' outside
-    have large := wide i (mem_sdiff.mpr ⟨inside hi,outside⟩)
-    have small : w i ≤ ∑ j ∈ s, w j :=
-      Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
-    omega
+    by_cases member : i ∈ range n
+    · exact member
+    · have large := wide i (mem_sdiff.mpr ⟨inside hi,member⟩)
+      have small : w i ≤ ∑ j ∈ s, w j :=
+        Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
+      exact (Nat.not_lt_of_ge (small.trans (exactSum.le.trans bounded)) large).elim
 
 open FourthQuotientCount.DAG.Audit.Data
 private def selectedCosts : List ℕ := [219346552,198178383,191475284,188188231,181741270,169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]
@@ -2901,7 +2902,7 @@ theorem low_iff (q : ℕ) (lo : 218103806 ≤ q) (hi : q < 226492414) :
     (List.nodup_reverse.mpr List.nodup_range)
   rw [run_eq,map_run weight,selectedEq,← low_shape,List.toFinset_reverse,List.toFinset_range] at proof
   have which := proof 6 q (le_refl _) (by omega)
-  have clipped := down21Good 6 q (le_refl _) (by omega) lo hi
+  have clipped := down21Good 6 q (le_refl _) (by change q≤226492413; omega) lo hi
   rw [Index83.index_iff,← narrow_index weight 89 226492413 q (by decide) (by omega) excludedCosts]
   exact which.symm.trans (by
     change ((lookup down21Dense 6).testBit q=true) ↔ (expanded terminal).testBit q=true
