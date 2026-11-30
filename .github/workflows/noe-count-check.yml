@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-independent-remaining-positive-pair-witnesses
+  group: noe-count-independent-radix-pair-count-from-two-halves
   cancel-in-progress: false
 jobs:
   count:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["147-witness-band-2", "147-witness-band-3", "147-witness-band-4"]
+        group: ["147-distinct-count-halves"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc

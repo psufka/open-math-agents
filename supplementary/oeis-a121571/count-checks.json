@@ -3,34 +3,14 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "147-witness-band-2": [
+    "147-distinct-count-halves": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H4.R1.H2.lean",
-        "sha256": "8d5e2fc52d94970bff5935643bf9b11d20426719232ee3a917cd49b558dde410",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H4.R1.lean",
-        "parent_blob": "1e72ec39eaee3a5a7222fabc7bae08b951cc88b1",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.lean",
+        "sha256": "2b868e1a9e417c604a8886b942cbe2d1c3573a472dc48ed2e31a7cd11222ce6f",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.lean",
+        "parent_blob": "b38ca0a23d2f0c81c4bb40cc1ee4523dd7917516",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H4_R1.H2"
-      }
-    ],
-    "147-witness-band-3": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H4.R1.H3.lean",
-        "sha256": "1ea1e04c9b13c784e537ba0f92bb534525f16037f51d98f7e16b10a7d79f317d",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H4.R1.lean",
-        "parent_blob": "1e72ec39eaee3a5a7222fabc7bae08b951cc88b1",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H4_R1.H3"
-      }
-    ],
-    "147-witness-band-4": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H4.R1.H4.lean",
-        "sha256": "40d919758be854fc23e15fc61c9c9ac4ab4226c2dd11da64555181ac76005006",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H4.R1.lean",
-        "parent_blob": "1e72ec39eaee3a5a7222fabc7bae08b951cc88b1",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H4_R1.H4"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H1_R1.H2"
       }
     ]
   },
@@ -58,5 +38,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "remaining-positive-pair-witnesses"
+  "verification_series": "radix-pair-count-from-two-halves"
 }
