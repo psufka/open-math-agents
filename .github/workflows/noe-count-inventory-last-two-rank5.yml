@@ -1,0 +1,100 @@
+name: Check Noe R148 rank 5 bounded intervals
+on:
+  push:
+    branches: [codex/noe-count-inventory-last-two-rank5]
+permissions:
+  contents: read
+concurrency:
+  group: noe-count-inventory-last-two-rank5
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.read.outputs.groups }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /supplementary/oeis-a121571/inventory-checks.json
+      - id: read
+        run: |
+          echo "groups=$(jq -c '.groups | keys' supplementary/oeis-a121571/inventory-checks.json)" >> "$GITHUB_OUTPUT"
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    name: Inventory / ${{ matrix.group }}
+    timeout-minutes: 255
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    env:
+      NOE_GROUP: ${{ matrix.group }}
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+      LEAN_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /supplementary/oeis-a121571/inventory-checks.json
+            /supplementary/oeis-a121571/check-inventory.py
+      - name: Checkout exact assigned sources and ancestor closure
+        run: |
+          set -euo pipefail
+          # The checkout token has read-only permissions and is not written to disk.
+          python3 -I supplementary/oeis-a121571/check-inventory.py --sparse |
+            git sparse-checkout add --stdin
+      - name: Prepare pinned Lean and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          test "$(cat "$OMA_FC/lean-toolchain")" = leanprover/lean4:v4.33.1
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          test -r /sys/fs/cgroup/cgroup.controllers
+          for cap in 6 8; do
+            sudo -n systemd-run --quiet --wait --collect --pipe \
+              --uid="$(id -u)" --gid="$(id -g)" \
+              "--property=MemoryMax=${cap}G" --property=MemorySwapMax=0 --property=OOMPolicy=kill \
+              /usr/bin/bash -euc '
+                group=$(sed -n "s/^0:://p" /proc/self/cgroup)
+                test -n "$group"
+                test "$(cat "/sys/fs/cgroup$group/memory.max")" = "$1"
+                test "$(cat "/sys/fs/cgroup$group/memory.swap.max")" = 0
+              ' memory-preflight "$((cap * 1024 * 1024 * 1024))"
+          done
+          cd "$OMA_FC"
+          echo "c8ffc0d59f492007162fe54c68396e4b9f2f305fcf69210a7fbaf0b18fcd8cd9  lake-manifest.json" | sha256sum -c -
+          lean --version | grep -E 'version 4\.33\.1.*819816b2e0a3'
+          lake exe cache get || lake exe cache get
+      - name: Check exact submissions in a single Lean lane
+        if: ${{ !cancelled() }}
+        env:
+          NOE_SETUP: ${{ steps.prepare.outcome }}
+        run: python3 -I supplementary/oeis-a121571/check-inventory.py
+      - name: Upload per-file checker receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: noe-inventory-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.group }}
+          path: ${{ runner.temp }}/receipt.jsonl
+          if-no-files-found: error
