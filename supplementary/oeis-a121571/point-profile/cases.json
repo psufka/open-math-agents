@@ -1,18 +1,11 @@
 {
-  "base": "74fa17430fd8ab7f0662ad42e4768aa855128e95",
+  "base": "577d4ee4a3edbc45662149fa66fb1b1d644fd8f4",
   "cases": {
-    "r151-first-window": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.lean",
-      "sha256": "1c3639f9d190a5da9eb009c1014fc9a22ae3df5e51cbc051c48097ef9a5d340c",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.lean",
-      "parent_blob": "a0b8fc0b43ba922615e0f388163a9678ddc624e9",
-      "last": "OMA.solution"
-    },
-    "r152-capped-gaps": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H2.lean",
-      "sha256": "8b9b0fad93f025f512ae16121231b5fe63b3f17d3ec1f3909165487d25fe9d75",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.lean",
-      "parent_blob": "cbd3bdeb34f101b319fb18713bfa85db6cc1cbcc",
+    "pruned-seven-cover": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H2.lean",
+      "sha256": "5a46f5d421944d6c706950e606d0075e2d50b6e67362c988ae3511178d31cd5a",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.lean",
+      "parent_blob": "19f438b37faddd98e8fa304b3525112080fabb4b",
       "last": "OMA.solution"
     }
   }
