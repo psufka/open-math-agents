@@ -2202,7 +2202,7 @@ end SevenCount.Tally
 
 namespace Prefix81
 open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint
-open FourthExchange
+open FourthExchange FourthWindowWitness FourthExchange.Numeric
 open SevenCount.Tally (slice pop_eq_sum add_slice)
 open scoped Classical
 
@@ -2211,23 +2211,318 @@ abbrev cut : ℕ := 751425296
 abbrev cap : ℕ := 751425295
 abbrev swaps : ℕ := 5
 
-private def raw {α : Type} (done : List Window → α) : α :=
-  strictFrom swaps [⟨0,1⟩] (PureReverse.lowWs 65) (PureReverse.firstNeed 65 swaps cap)
-    (fun first => forceWindows (BalancedWindows.reverseTable swaps first) [] (fun middle =>
-      strictFrom swaps middle (PureReverse.highWs 65) (PureReverse.lastNeed 65 swaps cap) done))
+private def heavy : List ℕ := [1343680062,1314530161,1271663376,1216084086,1188959287,1149089799,1110187442,1059794824,999126125,952404271,896209115,852975289,821531477,801028172,741675177,732091955,703861323,676398238,658508991,649688660,606809434,557976809,550109154,534601765,511903116,489867686,482667666,461496256,440957825,408099172,389186733,383013614,364880955,347318851,319283783,303184375,258000817,253259578,225937695,212981818,204598251,188425545,180630070,165605228,144437059]
 
-private theorem raw_eq {α : Type} (done : List Window → α) :
-    raw done = done (PureReverse.finalTable 65 swaps cap) := by
-  rw [raw,strictFrom_eq,forceWindows_eq,strictFrom_eq] <;> rfl
+private def lowStart : List ℕ := [142606336,135937963,127864772,116908584,101440274,79593570]
+
+private def lowStep01 : Segment := ([53740976,53741205,53741263,53741314],[142606336,135937963,127864772,116908584,101440274,79593570])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-def bitmap : ℕ := eval% (raw (fun cols => expanded (row cols swaps)))
+private def lowState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps seed lowStep01.1 lowStep01.2)
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem bitmap_eq : bitmap = raw (fun cols => expanded (row cols swaps)) := by
+private theorem lowEdge01 : FourthWindowCheckpoint.advance swaps seed lowStep01.1 lowStep01.2 = lowState01 := by
   decide +kernel
+
+private def lowStep02 : Segment := ([53737476,53738377,53740158,53740781],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState02 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState01 lowStep02.1 lowStep02.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge02 : FourthWindowCheckpoint.advance swaps lowState01 lowStep02.1 lowStep02.2 = lowState02 := by
+  decide +kernel
+
+private def lowStep03 : Segment := ([53720992,53727079,53729550,53733515],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState03 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState02 lowStep03.1 lowStep03.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge03 : FourthWindowCheckpoint.advance swaps lowState02 lowStep03.1 lowStep03.2 = lowState03 := by
+  decide +kernel
+
+private def lowStep04 : Segment := ([53657361,53683633,53690835,53708447],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState04 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState03 lowStep04.1 lowStep04.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge04 : FourthWindowCheckpoint.advance swaps lowState03 lowStep04.1 lowStep04.2 = lowState04 := by
+  decide +kernel
+
+private def lowStep05 : Segment := ([53543581,53579032,53622998,53635442],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState05 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState04 lowStep05.1 lowStep05.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge05 : FourthWindowCheckpoint.advance swaps lowState04 lowStep05.1 lowStep05.2 = lowState05 := by
+  decide +kernel
+
+private def lowStep06 : Segment := ([53272362,53307739,53372452,53479898],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState06 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState05 lowStep06.1 lowStep06.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge06 : FourthWindowCheckpoint.advance swaps lowState05 lowStep06.1 lowStep06.2 = lowState06 := by
+  decide +kernel
+
+private def lowStep07 : Segment := ([52657388,53061960,53153165,53195159],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState07 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState06 lowStep07.1 lowStep07.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge07 : FourthWindowCheckpoint.advance swaps lowState06 lowStep07.1 lowStep07.2 = lowState07 := by
+  decide +kernel
+
+private def lowStep08 : Segment := ([51687639,52185903,52273510,52514241],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState08 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState07 lowStep08.1 lowStep08.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge08 : FourthWindowCheckpoint.advance swaps lowState07 lowStep08.1 lowStep08.2 = lowState08 := by
+  decide +kernel
+
+private def lowStep09 : Segment := ([50500506,50800025,51209769,51575134],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState09 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState08 lowStep09.1 lowStep09.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge09 : FourthWindowCheckpoint.advance swaps lowState08 lowStep09.1 lowStep09.2 = lowState09 := by
+  decide +kernel
+
+private def lowStep10 : Segment := ([48196060,49269311,49463717,50009053],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState10 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState09 lowStep10.1 lowStep10.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge10 : FourthWindowCheckpoint.advance swaps lowState09 lowStep10.1 lowStep10.2 = lowState10 := by
+  decide +kernel
+
+private def lowStep11 : Segment := ([45482493,47206994,47465747,47960124],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState11 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState10 lowStep11.1 lowStep11.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge11 : FourthWindowCheckpoint.advance swaps lowState10 lowStep11.1 lowStep11.2 = lowState11 := by
+  decide +kernel
+
+private def lowStep12 : Segment := ([41460926,42282747,42677833,43437268],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState12 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState11 lowStep12.1 lowStep12.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge12 : FourthWindowCheckpoint.advance swaps lowState11 lowStep12.1 lowStep12.2 = lowState12 := by
+  decide +kernel
+
+private def lowStep13 : Segment := ([35564364,37203299,39685480,40146288],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState13 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState12 lowStep13.1 lowStep13.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge13 : FourthWindowCheckpoint.advance swaps lowState12 lowStep13.1 lowStep13.2 = lowState13 := by
+  decide +kernel
+
+private def lowStep14 : Segment := ([29210743,31268072,31924181,33806530],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState14 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState13 lowStep14.1 lowStep14.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge14 : FourthWindowCheckpoint.advance swaps lowState13 lowStep14.1 lowStep14.2 = lowState14 := by
+  decide +kernel
+
+private def lowStep15 : Segment := ([16729349,23032779,27015291,27762826],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState15 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState14 lowStep15.1 lowStep15.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge15 : FourthWindowCheckpoint.advance swaps lowState14 lowStep15.1 lowStep15.2 = lowState15 := by
+  decide +kernel
+
+private def lowStep16 : Segment := ([3726271,11666161,13749970,14762358],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState16 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState15 lowStep16.1 lowStep16.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge16 : FourthWindowCheckpoint.advance swaps lowState15 lowStep16.1 lowStep16.2 = lowState16 := by
+  decide +kernel
+
+private def lowStep17 : Segment := ([0],[142606336,135937963,127864772,116908584,101440274,79593570])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState17 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState16 lowStep17.1 lowStep17.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge17 : FourthWindowCheckpoint.advance swaps lowState16 lowStep17.1 lowStep17.2 = lowState17 := by
+  decide +kernel
+
+private def lowSteps : List Segment := [lowStep01,lowStep02,lowStep03,lowStep04,lowStep05,lowStep06,lowStep07,lowStep08,lowStep09,lowStep10,lowStep11,lowStep12,lowStep13,lowStep14,lowStep15,lowStep16,lowStep17]
+
+set_option maxHeartbeats 2000000 in
+private theorem lowPath : Chain swaps seed lowSteps lowState17 := by
+  exact Chain.step lowEdge01 (Chain.step lowEdge02 (Chain.step lowEdge03 (Chain.step lowEdge04 (Chain.step lowEdge05 (Chain.step lowEdge06 (Chain.step lowEdge07 (Chain.step lowEdge08 (Chain.step lowEdge09 (Chain.step lowEdge10 (Chain.step lowEdge11 (Chain.step lowEdge12 (Chain.step lowEdge13 (Chain.step lowEdge14 (Chain.step lowEdge15 (Chain.step lowEdge16 (Chain.step lowEdge17 (Chain.nil _)))))))))))))))))
+
+private def highStep01 : Segment := ([15468310,10956188,8073191,6668373],[0,25703278,61618882,93847295,120759632,142606336])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState17) highStep01.1 highStep01.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge01 : FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState17) highStep01.1 highStep01.2 = highState01 := by
+  decide +kernel
+
+private def highStep02 : Segment := ([35915604,32228413,26912337,21846704],[0,0,0,51177976,100939139,142606336])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState02 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState01 highStep02.1 highStep02.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge02 : FourthWindowCheckpoint.advance swaps highState01 highStep02.1 highStep02.2 = highState02 := by
+  decide +kernel
+
+private def highStep03 : Segment := ([62854230,53996016,49761163,41667197],[0,0,0,0,67924057,142606336])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState03 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState02 highStep03.1 highStep03.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge03 : FourthWindowCheckpoint.advance swaps highState02 highStep03.1 highStep03.2 = highState03 := by
+  decide +kernel
+
+private def highStep04 : Segment := ([92725864,90038464,77151893,74682279],[0,0,0,0,41591894,142606336])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState04 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState03 highStep04.1 highStep04.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge04 : FourthWindowCheckpoint.advance swaps highState03 highStep04.1 highStep04.2 = highState04 := by
+  decide +kernel
+
+private def highStep05 : Segment := ([127999946,115604356,106732301,101014442],[0,0,0,0,8159429,142606336])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState05 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState04 highStep05.1 highStep05.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge05 : FourthWindowCheckpoint.advance swaps highState04 highStep05.1 highStep05.2 = highState05 := by
+  decide +kernel
+
+private def highStep06 : Segment := ([137733960,134446907],[0,0,0,0,0,142606336])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState06 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState05 highStep06.1 highStep06.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge06 : FourthWindowCheckpoint.advance swaps highState05 highStep06.1 highStep06.2 = highState06 := by
+  decide +kernel
+
+private def highSteps : List Segment := [highStep01,highStep02,highStep03,highStep04,highStep05,highStep06]
+
+set_option maxHeartbeats 2000000 in
+private theorem highPath : Chain swaps (reverseSaved swaps lowState17) highSteps highState06 := by
+  exact Chain.step highEdge01 (Chain.step highEdge02 (Chain.step highEdge03 (Chain.step highEdge04 (Chain.step highEdge05 (Chain.step highEdge06 (Chain.nil _))))))
+private def retained : List Window :=
+  runFrom swaps (BalancedWindows.reverseTable swaps (PureReverse.firstTable 65 swaps cap))
+    (weights highSteps) (fronts swaps heavy (PureReverse.lastNeed 65 swaps cap))
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem low_shape : weights lowSteps = PureReverse.lowWs 65 := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem high_shape : PureReverse.highWs 65 = heavy ++ weights highSteps := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem low_compatible : compatible swaps lowStart lowSteps (PureReverse.firstNeed 65 swaps cap) = true := by
+  decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem high_compatible :
+    compatible swaps (BalancedWindows.reverseLimits swaps (PureReverse.firstNeed 65 swaps cap)) highSteps
+      (fronts swaps heavy (PureReverse.lastNeed 65 swaps cap)) = true := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem certified : highState06 = pack retained := by
+  have lo := checked_from lowPath [⟨0,1⟩] [] lowStart _ (by rfl) low_compatible
+  rw [List.append_nil, low_shape] at lo
+  have hi := checked_from highPath (BalancedWindows.reverseTable swaps (PureReverse.firstTable 65 swaps cap))
+    [] _ _ (by rw [lo, reverse_pack] <;> rfl) high_compatible
+  rw [List.append_nil] at hi
+  exact hi
+
+private theorem unpack_retained : unpack highState06 = retained := by
+  rw [certified, unpack_pack]
+
+private def bitmap : ℕ := expanded (row (unpack highState06) swaps)
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem archived_final :
+    PureReverse.finalTable 65 swaps cap =
+      runFrom swaps retained heavy (PureReverse.lastNeed 65 swaps cap) := by
+  rw [PureReverse.finalTable, high_shape, Numeric.append_from] <;> rfl
 
 private theorem base_eq : Limits.initial 65 = base := by decide +kernel
 
@@ -2237,10 +2532,19 @@ private theorem bound_check : Limits.checkBounds 65 swaps cap = true := by decid
 
 private theorem high_iff (q : ℕ) (in_range : q < cut) :
     FourthRep.Reach 65 q ↔ base ≤ q ∧ bitmap.testBit (q-base)=true := by
-  have h := PureReverse.upper_bit 65 swaps cap q bound_check (by omega)
-  rw [PureReverse.upper,expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq,base_eq] at h
-  rw [bitmap_eq,raw_eq]
-  exact h.symm
+  have kept : q-base < limit (PureReverse.lastNeed 65 swaps cap) swaps := by
+    change q-base < limit (needs (cap-Limits.initial 65+1) swaps [(swaps,0)]) swaps
+    rw [need_get _ _ _ _ (by decide : swaps ≤ swaps), base_eq]
+    simp [FourthWindow.need] <;> omega
+  have large : ∀ w ∈ heavy, 142606336 ≤ w := by decide +kernel
+  have around : q-base < 142606336 := by omega
+  have same := PureReverse.heavy_rows swaps 142606336 swaps (q-base) heavy retained
+    (PureReverse.lastNeed 65 swaps cap) large (by decide) around kept
+  have hi := PureReverse.upper_bit 65 swaps cap q bound_check (by omega)
+  rw [PureReverse.upper, archived_final, expand_shift, Nat.testBit_shiftLeft, Bool.and_eq_true,
+    decide_eq_true_eq, base_eq, same] at hi
+  rw [bitmap, unpack_retained]
+  exact hi.symm
 
 private theorem zero_iff (q : ℕ) : FourthRep.Reach 0 q ↔ q = 0 := by
   change Reach FourthRep.weight (FourthRep.primes 764) 0 q ↔ q=0

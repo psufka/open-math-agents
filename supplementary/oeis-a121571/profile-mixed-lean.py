@@ -19,7 +19,7 @@ import time
 
 PARENT_ID = "oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1"
 SOURCE = Path(f"proofs/{PARENT_ID}.H1.lean")
-SOURCE_SHA = "dc8544a368ab193753bbd5124ba63e7017dadbeff7362a44a8d307d9f41981de"
+SOURCE_SHA = "7e469a9940ea6c9c1a30ee6963c5dc1e87d3a589099e6da61c0e7c6416cd2379"
 PARENT = Path(f"reductions/{PARENT_ID}.lean")
 PARENT_BLOB = "3284d85f23b9fd5b45d58709bce439cf0834d09b"
 PARENT_MODULE = "OMAReductions.R_" + re.sub(r"[^A-Za-z0-9]", "_", PARENT_ID)
@@ -80,6 +80,16 @@ REPAIRED_MILESTONES = {
 }
 
 
+SHORT_STEP_MILESTONES = {
+    "Prefix81.lowEdge01": "first_four_weights",
+    "Prefix81.lowEdge17": "low_checkpoint_chain",
+    "Prefix81.highEdge06": "high_checkpoint_chain",
+    "Prefix81.certified": "linked_checkpoint_tables",
+    "Prefix81.n0": "first_popcount",
+    "OMA.solution": "full_original",
+}
+
+
 def checkpoints(raw, focus_generic=False, milestones=False):
     # This recognizer is restricted to the exact source above. Lean proof
     # continuation lines in this file are indented. Comments and scoped
@@ -101,7 +111,8 @@ def checkpoints(raw, focus_generic=False, milestones=False):
     if scope or declarations[-1][1] != "OMA.solution":
         raise ValueError("unexpected r81 early-prefix declaration layout")
 
-    selected = REPAIRED_MILESTONES if milestones else SELECTED
+    short_steps = b"private theorem lowEdge01 " in raw and b"private theorem archived_final " in raw
+    selected = (SHORT_STEP_MILESTONES if short_steps else REPAIRED_MILESTONES) if milestones else SELECTED
     result = [Checkpoint(None, "imports", None, 5)]
     for start, name, enclosing in declarations:
         if not focus_generic and name not in selected:
@@ -405,7 +416,7 @@ def run_profile(fc, raw, points, helper, focus_generic=False, milestones=False):
             # process and host guards used by the prerequisite build.
             command = ["lake", "env", "lean", "-R", str(root),
                        "-o", str(output), str(path)]
-            return run_direct(fc, command, output, 180, sequence=sequence, recheck=recheck,
+            return run_direct(fc, command, output, 300 if b"private theorem lowEdge01 " in raw else 180, sequence=sequence, recheck=recheck,
                               **checkpoint.metadata())
 
         if milestones:
