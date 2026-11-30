@@ -959,7 +959,9 @@ private theorem singleton (q : ℕ) (lo : 677617265 ≤ q) (hi : q < 979607153) 
 
 theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1_H3_R1_H3_R1.H1 := by
   intro q lo hi
-  rw [Sparse82Class.class82 q (by omega), singleton q lo hi, high_iff q, or_comm]
+  change FourthRep.BRep (240*q+82) ↔ _
+  rw [Sparse82Class.class82 q (by omega), singleton q lo hi, high_iff q]
+  exact or_comm
 
 end Sparse82Singletons
 
