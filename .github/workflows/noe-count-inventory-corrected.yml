@@ -1,4 +1,5 @@
 name: Check reviewed Noe corrections
+run-name: Check R152 mask and R148 rank-two repairs
 on:
   push:
     branches: [codex/noe-count-inventory-corrected]
