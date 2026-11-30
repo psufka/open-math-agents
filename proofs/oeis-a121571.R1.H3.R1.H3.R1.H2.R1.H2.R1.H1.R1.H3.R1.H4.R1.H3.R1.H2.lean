@@ -2780,6 +2780,14 @@ private def positiveDense (c d : ℕ) :=
   let lows := FourthExchange.Balanced.runRows (Limits.down 66) c d [1] (PureReverse.lowIds 66)
   FourthExchange.Balanced.runRows (Limits.up 66) c d (FourthExchange.Balanced.reverseRows c lows) highPool.reverse
 
+private theorem sum_from_base {q actual base x y : ℕ} (base_eq : actual = base)
+    (lo : base ≤ q) (total : x + y = q-base) : q = actual+x+y := by
+  calc
+    q = base+(q-base) := (Nat.add_sub_of_le lo).symm
+    _ = base+(x+y) := congrArg (fun t : ℕ => base+t) total.symm
+    _ = (base+x)+y := (Nat.add_assoc _ _ _).symm
+    _ = (actual+x)+y := congrArg (fun t : ℕ => (t+x)+y) base_eq.symm
+
 set_option maxRecDepth 12000 in
 private theorem positive (d q : ℕ) (lo : 669228657 ≤ q) (hi : q-669228657 ≤ d)
     (hit : (lookup (positiveDense 5 d) 5).testBit (q-669228657)=true) :
@@ -2827,8 +2835,9 @@ private theorem positive (d q : ℕ) (lo : 669228657 ≤ q) (hi : q-669228657 �
   refine ⟨b,hb,a,ah,by omega,?_⟩
   change q=Limits.initial 66 + (∑ j ∈ b, Limits.down 66 j) +
     (∑ j ∈ a, Limits.up 66 j)
-  rw [baseline]
-  omega
+  have amounts : (∑ j ∈ b, Limits.down 66 j) + (∑ j ∈ a, Limits.up 66 j) = q-669228657 :=
+    (Nat.add_comm _ _).trans total
+  exact sum_from_base baseline lo amounts
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in

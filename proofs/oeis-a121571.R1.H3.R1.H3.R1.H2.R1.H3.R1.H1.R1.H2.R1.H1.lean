@@ -1003,34 +1003,291 @@ private theorem represented (q : ℕ) (small : q < 738197504) :
     · exact (FourthRep.rep_iff bound).mpr ⟨81,by decide,2,by decide,q,lim,by omega,(pair_iff q).mpr h⟩
     · exact (FourthRep.rep_iff bound).mpr ⟨16,by decide,67,by decide,q,lim,by omega,(high_points q small).mpr h⟩
 
-private def pool := (pairs ++ highPoints).filter (fun q => decide (729808896 ≤ q ∧ q < 738197504))
+private abbrev left : ℕ := 729808896
+private abbrev right : ℕ := 738197504
 
-set_option maxRecDepth 100000 in
+private def clips (a b : ℕ) (outer inner : List ℕ) (ok : ℕ → ℕ → Bool)
+    (cost : ℕ → ℕ → ℕ) : List ℕ :=
+  outer.flatMap fun i => (inner.filter fun j =>
+    ok i j && decide (a ≤ cost i j ∧ cost i j < b)).map (cost i)
+
+private theorem mem_clips {a b q : ℕ} {outer inner : List ℕ}
+    {ok : ℕ → ℕ → Bool} {cost : ℕ → ℕ → ℕ} :
+    q ∈ clips a b outer inner ok cost ↔
+      (a ≤ q ∧ q < b) ∧ ∃ i ∈ outer, ∃ j ∈ inner, ok i j = true ∧ cost i j = q := by
+  constructor
+  · intro h
+    obtain ⟨i,hi,rest⟩ := List.mem_flatMap.mp h
+    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp rest
+    obtain ⟨has,good⟩ := List.mem_filter.mp hj
+    have flags := Bool.and_eq_true.mp good
+    exact ⟨of_decide_eq_true flags.2,i,hi,j,has,flags.1,rfl⟩
+  · rintro ⟨inside,i,hi,j,hj,okJ,rfl⟩
+    exact List.mem_flatMap.mpr ⟨i,hi,List.mem_map.mpr
+      ⟨j,List.mem_filter.mpr ⟨hj,Bool.and_eq_true.mpr ⟨okJ,decide_eq_true inside⟩⟩,rfl⟩⟩
+
+private theorem clips_append (a b : ℕ) (xs ys js : List ℕ)
+    (ok : ℕ → ℕ → Bool) (cost : ℕ → ℕ → ℕ) :
+    clips a b (xs++ys) js ok cost = clips a b xs js ok cost ++ clips a b ys js ok cost := by
+  simp only [clips,List.flatMap_append]
+
+private def pairCost (i j : ℕ) : ℕ := weight i + weight j
+private def swapCost (i j : ℕ) : ℕ := 731043172 + down 67 i + up 67 (67+j)
+
+private def lowClip (xs : List ℕ) : List ℕ :=
+  clips left right xs (List.range 132) (fun i j => decide (i < j)) pairCost
+
+private def highClip (xs : List ℕ) : List ℕ :=
+  clips left right xs (List.range 65) (fun _ _ => true) swapCost
+
+private theorem low_mem (q : ℕ) :
+    q ∈ lowClip (List.range 132) ↔ (left ≤ q ∧ q < right) ∧ q ∈ pairs := by
+  rw [lowClip,mem_clips]
+  simp only [pairs,List.mem_flatMap,List.mem_map,List.mem_filter,decide_eq_true_eq,pairCost]
+  constructor
+  · rintro ⟨inside,i,hi,j,hj,order,eq⟩
+    exact ⟨inside,i,hi,j,⟨hj,order⟩,eq⟩
+  · rintro ⟨inside,i,hi,j,⟨hj,order⟩,eq⟩
+    exact ⟨inside,i,hi,j,hj,order,eq⟩
+
+private theorem high_mem (q : ℕ) :
+    q ∈ (731043172 :: highClip (List.range 67)) ↔
+      (left ≤ q ∧ q < right) ∧ q ∈ highPoints := by
+  simp only [highPoints,List.mem_cons,highClip,mem_clips,swapCost,true_and,
+    List.mem_flatMap,List.mem_map]
+  constructor
+  · rintro (same | ⟨inside,hits⟩)
+    · subst q
+      exact ⟨by decide,Or.inl rfl⟩
+    · exact ⟨inside,Or.inr hits⟩
+  · rintro ⟨inside,same | hits⟩
+    · exact Or.inl same
+    · exact Or.inr ⟨inside,hits⟩
+
+private def lowChunk0 : List ℕ := [0,1,2,3,4,5,6,7]
+
+private def lowChunk1 : List ℕ := [8,9,10,11,12,13,14,15]
+
+private def lowChunk2 : List ℕ := [16,17,18,19,20,21,22,23]
+
+private def lowChunk3 : List ℕ := [24,25,26,27,28,29,30,31]
+
+private def lowChunk4 : List ℕ := [32,33,34,35,36,37,38,39]
+
+private def lowChunk5 : List ℕ := [40,41,42,43,44,45,46,47]
+
+private def lowChunk6 : List ℕ := [48,49,50,51,52,53,54,55]
+
+private def lowChunk7 : List ℕ := [56,57,58,59,60,61,62,63]
+
+private def lowChunk8 : List ℕ := [64,65,66,67,68,69,70,71]
+
+private def lowChunk9 : List ℕ := [72,73,74,75,76,77,78,79]
+
+private def lowChunk10 : List ℕ := [80,81,82,83,84,85,86,87]
+
+private def lowChunk11 : List ℕ := [88,89,90,91,92,93,94,95]
+
+private def lowChunk12 : List ℕ := [96,97,98,99,100,101,102,103]
+
+private def lowChunk13 : List ℕ := [104,105,106,107,108,109,110,111]
+
+private def lowChunk14 : List ℕ := [112,113,114,115,116,117,118,119]
+
+private def lowChunk15 : List ℕ := [120,121,122,123,124,125,126,127]
+
+private def lowChunk16 : List ℕ := [128,129,130,131]
+
+set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem pool_count : pool.toFinset.card = 66 := by
-  rw [← tally_eq 20]
-  decide +kernel
+private def lowChunk0Exact : lowClip lowChunk0 = [730139572,730139623,730139681,730139910,730140105,730140728,730142509,730143410] := by decide +kernel
 
-private theorem count :
-    ((Finset.Ico 729808896 738197504).filter (fun q => ¬ FourthRep.BRep (240*q+83))).card = 8388542 := by
-  classical
-  have sub : pool.toFinset ⊆ Finset.Ico 729808896 738197504 := by
-    intro q mem
-    have both := List.mem_filter.mp (List.mem_toFinset.mp mem)
-    exact Finset.mem_Ico.mpr (of_decide_eq_true both.2)
-  have same :
-      ((Finset.Ico 729808896 738197504).filter (fun q => ¬ FourthRep.BRep (240*q+83))) =
-        (Finset.Ico 729808896 738197504) \ pool.toFinset := by
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk1Exact : lowClip lowChunk1 = [730147371,730151336,730153807,730159894,730172439,730190051,730197253,730223525] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk2Exact : lowClip lowChunk2 = [730245444,730257888,730301854,730337305,730400988,730508434,730573147,730608524] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk3Exact : lowClip lowChunk3 = [730685727,730727721,730818926,731223498,731366645,731607376,731694983,732193247] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk4Exact : lowClip lowChunk4 = [732305752,732671117,733080861,733380380,733871833,734417169,734611575,735684826] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk5Exact : lowClip lowChunk5 = [735920762,736415139,736673892] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk6Exact : lowClip lowChunk6 = [730427275,732185109,734067458,734723567,736780896] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk7Exact : lowClip lowChunk7 = [730156017,734138529] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk8Exact : lowClip lowChunk8 = [736138786] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk9Exact : lowClip lowChunk9 = [732274081,734743695,732122877] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk10Exact : lowClip lowChunk10 = [734810277,734990120,731797241,735084294,734587373] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk11Exact : lowClip lowChunk11 = [734584132,736866018,730364420] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk12Exact : lowClip lowChunk12 = [729950806] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk13Exact : lowClip lowChunk13 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk14Exact : lowClip lowChunk14 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk15Exact : lowClip lowChunk15 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def lowChunk16Exact : lowClip lowChunk16 = [] := by decide +kernel
+
+private def lowOuter : List.range 132 = lowChunk0 ++ lowChunk1 ++ lowChunk2 ++ lowChunk3 ++ lowChunk4 ++ lowChunk5 ++ lowChunk6 ++ lowChunk7 ++ lowChunk8 ++ lowChunk9 ++ lowChunk10 ++ lowChunk11 ++ lowChunk12 ++ lowChunk13 ++ lowChunk14 ++ lowChunk15 ++ lowChunk16 := by decide +kernel
+
+private theorem lowAppend (xs ys : List ℕ) : lowClip (xs++ys) = lowClip xs ++ lowClip ys := by
+  exact clips_append _ _ _ _ _ _
+
+private theorem lowExact : lowClip (List.range 132) = [730139572,730139623,730139681,730139910,730140105,730140728,730142509,730143410,730147371,730151336,730153807,730159894,730172439,730190051,730197253,730223525,730245444,730257888,730301854,730337305,730400988,730508434,730573147,730608524,730685727,730727721,730818926,731223498,731366645,731607376,731694983,732193247,732305752,732671117,733080861,733380380,733871833,734417169,734611575,735684826,735920762,736415139,736673892,730427275,732185109,734067458,734723567,736780896,730156017,734138529,736138786,732274081,734743695,732122877,734810277,734990120,731797241,735084294,734587373,734584132,736866018,730364420,729950806] := by
+  rw [lowOuter]
+  simp only [lowAppend, lowChunk0Exact, lowChunk1Exact, lowChunk2Exact, lowChunk3Exact, lowChunk4Exact, lowChunk5Exact, lowChunk6Exact, lowChunk7Exact, lowChunk8Exact, lowChunk9Exact, lowChunk10Exact, lowChunk11Exact, lowChunk12Exact, lowChunk13Exact, lowChunk14Exact, lowChunk15Exact, lowChunk16Exact] <;> rfl
+
+private def highChunk0 : List ℕ := [0,1,2,3,4,5,6,7]
+
+private def highChunk1 : List ℕ := [8,9,10,11,12,13,14,15]
+
+private def highChunk2 : List ℕ := [16,17,18,19,20,21,22,23]
+
+private def highChunk3 : List ℕ := [24,25,26,27,28,29,30,31]
+
+private def highChunk4 : List ℕ := [32,33,34,35,36,37,38,39]
+
+private def highChunk5 : List ℕ := [40,41,42,43,44,45,46,47]
+
+private def highChunk6 : List ℕ := [48,49,50,51,52,53,54,55]
+
+private def highChunk7 : List ℕ := [56,57,58,59,60,61,62,63]
+
+private def highChunk8 : List ℕ := [64,65,66]
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk0Exact : highClip highChunk0 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk1Exact : highClip highChunk1 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk2Exact : highClip highChunk2 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk3Exact : highClip highChunk3 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk4Exact : highClip highChunk4 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk5Exact : highClip highChunk5 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk6Exact : highClip highChunk6 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk7Exact : highClip highChunk7 = [] := by decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private def highChunk8Exact : highClip highChunk8 = [735330987,733926169] := by decide +kernel
+
+private def highOuter : List.range 67 = highChunk0 ++ highChunk1 ++ highChunk2 ++ highChunk3 ++ highChunk4 ++ highChunk5 ++ highChunk6 ++ highChunk7 ++ highChunk8 := by decide +kernel
+
+private theorem highAppend (xs ys : List ℕ) : highClip (xs++ys) = highClip xs ++ highClip ys := by
+  exact clips_append _ _ _ _ _ _
+
+private theorem highExact : highClip (List.range 67) = [735330987,733926169] := by
+  rw [highOuter]
+  simp only [highAppend, highChunk0Exact, highChunk1Exact, highChunk2Exact, highChunk3Exact, highChunk4Exact, highChunk5Exact, highChunk6Exact, highChunk7Exact, highChunk8Exact] <;> rfl
+
+private def support : List ℕ := [730139572,730139623,730139681,730139910,730140105,730140728,730142509,730143410,730147371,730151336,730153807,730159894,730172439,730190051,730197253,730223525,730245444,730257888,730301854,730337305,730400988,730508434,730573147,730608524,730685727,730727721,730818926,731223498,731366645,731607376,731694983,732193247,732305752,732671117,733080861,733380380,733871833,734417169,734611575,735684826,735920762,736415139,736673892,730427275,732185109,734067458,734723567,736780896,730156017,734138529,736138786,732274081,734743695,732122877,734810277,734990120,731797241,735084294,734587373,734584132,736866018,730364420,729950806,731043172,735330987,733926169]
+
+private theorem support_eq : support = lowClip (List.range 132) ++
+    (731043172 :: highClip (List.range 67)) := by
+  rw [lowExact,highExact] <;> rfl
+
+private def support_tally : tally 7 support = 66 := by decide +kernel
+
+
+private theorem support_mem (q : ℕ) :
+    q ∈ support.toFinset ↔ (left ≤ q ∧ q < right) ∧ FourthRep.BRep (240*q+83) := by
+  rw [List.mem_toFinset,support_eq,List.mem_append,low_mem,high_mem]
+  constructor
+  · rintro (⟨inside,h⟩ | ⟨inside,h⟩)
+    · exact ⟨inside,(represented q inside.2).mpr (List.mem_append.mpr (Or.inl h))⟩
+    · exact ⟨inside,(represented q inside.2).mpr (List.mem_append.mpr (Or.inr h))⟩
+  · rintro ⟨inside,h⟩
+    rcases List.mem_append.mp ((represented q inside.2).mp h) with pair | swap
+    · exact Or.inl ⟨inside,pair⟩
+    · exact Or.inr ⟨inside,swap⟩
+
+private theorem complement_count (U S T : Finset ℕ) (P : ℕ → Prop)
+    (hS : ∀ q, q ∈ S ↔ q ∈ U ∧ P q)
+    (hT : ∀ q, q ∈ T ↔ q ∈ U ∧ ¬ P q)
+    (size missing : ℕ) (total : U.card = size+missing) (known : S.card = size) :
+    T.card = missing := by
+  have subset : S ⊆ U := fun q h => ((hS q).mp h).1
+  have diff : T = U \ S := by
     ext q
-    simp only [Finset.mem_filter,Finset.mem_sdiff,Finset.mem_Ico,List.mem_toFinset]
-    by_cases before : q < 738197504
-    · rw [represented q before]
-      by_cases after : 729808896 ≤ q <;> simp [pool,before,after]
-    · simp [before]
-  have total := Finset.card_sdiff_add_card_eq_card sub
-  rw [Nat.card_Ico,pool_count] at total
-  rw [same]
+    rw [hT,Finset.mem_sdiff,hS]
+    by_cases member : q ∈ U <;> simp [member]
+  rw [diff]
+  have cards := Finset.card_sdiff_add_card_eq_card subset
   omega
+
+private theorem universe_card : (Ico left right).card = 66+8388542 := by
+  rw [Nat.card_Ico]
+  decide
+
+private theorem support_card : support.toFinset.card = 66 :=
+  (tally_eq 7 support).symm.trans support_tally
+
+theorem count : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H3_R1_H1_R1_H2_R1.H1 := by
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H3_R1_H1_R1_H2_R1.H1
+  refine complement_count (Ico left right) support.toFinset _
+    (fun q => FourthRep.BRep (240*q+83)) ?_ ?_ 66 8388542 universe_card support_card
+  · intro q
+    rw [support_mem,mem_Ico]
+  · intro q
+    simp only [mem_filter,OMA.S_oeis_a121571.Rep,FourthRep.BRep]
 
 end Sparse83
 

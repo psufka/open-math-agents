@@ -2122,9 +2122,20 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem terminal_eq : terminal = compute := by decide +kernel
 
+private theorem strictTerminal_transport (k c cap : ℕ) :
+    (fun xy : ℕ × ℕ => (⟨xy.1, xy.2⟩ : Window))
+      (strictFrom c [⟨0,1⟩] (PureReverse.lowWs k) (PureReverse.firstNeed k c cap) (fun low =>
+        strictFrom c (BalancedWindows.reverseTable c low) (PureReverse.highWs k)
+          (PureReverse.lastNeed k c cap) (fun table =>
+          let w := row table c
+          (w.offset,w.bits)))) =
+      row (PureReverse.finalTable k c cap) c := by
+  rw [strictFrom_eq, strictFrom_eq] <;> rfl
+
 private theorem row_eq :
-    (⟨terminal.1,terminal.2⟩ : Window) = row (PureReverse.finalTable 67 rank cap) rank := by
-  rw [terminal_eq,compute,strictFrom_eq,strictFrom_eq] <;> rfl
+    (⟨terminal.1,terminal.2⟩ : Window) = row (PureReverse.finalTable 67 rank cap) rank :=
+  (congrArg (fun xy : ℕ × ℕ => (⟨xy.1, xy.2⟩ : Window)) terminal_eq).trans
+    (strictTerminal_transport 67 rank cap)
 
 private def highBit (q : ℕ) : Bool := (terminal.2 <<< (terminal.1+base)).testBit q
 

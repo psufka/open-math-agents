@@ -38,7 +38,7 @@ section Proof
 
 private theorem count_shifted (P : ℕ → Prop) (a b : ℕ) (G : Finset ℕ)
     (within : ∀ q ∈ G, a≤q ∧ q<b)
-    (point : ∀ q, a≤q → q<b → (¬P q) ↔ q∈G) :
+    (point : ∀ q, a≤q → q<b → (¬P q ↔ q∈G)) :
     ((range (b-a)).filter (fun i => ¬P (a+i))).card=G.card := by
   let e : ℕ ↪ ℕ := ⟨fun i => a+i, by intro x y h; exact Nat.add_left_cancel h⟩
   have sets : (((range (b-a)).filter (fun i => ¬P (a+i))).map e)=G := by
@@ -56,7 +56,7 @@ private theorem count_shifted (P : ℕ → Prop) (a b : ℕ) (G : Finset ℕ)
       refine Finset.mem_map.mpr ⟨q-a,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),?_⟩,shifted⟩
       rw [shifted]
       exact (point q lo hi).mpr present
-  exact (Finset.card_map).symm.trans (congrArg Finset.card sets)
+  exact (Finset.card_map e).symm.trans (congrArg Finset.card sets)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 1000000 in
