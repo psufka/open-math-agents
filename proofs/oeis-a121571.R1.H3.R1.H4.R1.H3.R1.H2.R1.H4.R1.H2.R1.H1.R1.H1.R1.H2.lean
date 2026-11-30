@@ -869,7 +869,7 @@ private theorem high_points (q : ℕ) (left : 176160768 ≤ q) (inside : q < 184
   have same : q=charge a b := total
   have below : charge a b < 184549376 := same ▸ inside
   rw [same]
-  exact checked_forward a ha' b hb' paired rank (same ▸ left) below
+  exact checked_forward a b ha' hb' paired rank (same ▸ left) below
 
 set_option maxRecDepth 12000 in
 theorem conclusion : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H2_R1_H4_R1_H2_R1_H1_R1_H1_R1.H2 := by

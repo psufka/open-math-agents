@@ -16,9 +16,9 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_
   intro page1 page2 page3 page4 q lo hi outside
   by_cases bound0 : q < 906623760
   · exact page1 q (by omega) bound0 outside
-  ·     by_cases bound1 : q < 906624784
-    · exact page2 q (by omega) bound1 outside
-    ·       by_cases bound2 : q < 906625808
-      · exact page3 q (by omega) bound2 outside
-      · exact page4 q (by omega) hi outside
+  by_cases bound1 : q < 906624784
+  · exact page2 q (by omega) bound1 outside
+  by_cases bound2 : q < 906625808
+  · exact page3 q (by omega) bound2 outside
+  exact page4 q (by omega) hi outside
 end OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H3_R1

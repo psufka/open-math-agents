@@ -274,10 +274,10 @@ set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 private def points_eq : ready = points := by decide +kernel
 
-private def between (a b : ℕ) : List ℕ := (List.range (b-a)).map (a+·)
+private def ordered85Indices (a b : ℕ) : List ℕ := (List.range (b-a)).map (a+·)
 
-private theorem mem_between (a b i : ℕ) : i∈between a b ↔ a≤i ∧ i<b := by
-  unfold between
+private theorem memOrdered85Indices (a b i : ℕ) : i ∈ ordered85Indices a b ↔ (a ≤ i ∧ i < b) := by
+  unfold ordered85Indices
   constructor
   · intro h
     obtain ⟨j,hj,rfl⟩ := List.mem_map.mp h
@@ -287,24 +287,24 @@ private theorem mem_between (a b i : ℕ) : i∈between a b ↔ a≤i ∧ i<b :=
     exact List.mem_map.mpr ⟨i-a,List.mem_range.mpr (by omega),by omega⟩
 
 private def cutOK (f : ℕ → ℕ) (t edge : ℕ) : Prop :=
-  edge≤7021 ∧ (edge=7021 ∨ t≤f edge) ∧ (edge=0 ∨ f (edge-1)<t)
+  edge ≤ 7021 ∧ (edge=7021 ∨ t ≤ f edge) ∧ (edge=0 ∨ f (edge-1) < t)
 
 private instance (f : ℕ → ℕ) (t edge : ℕ) : Decidable (cutOK f t edge) := by
   unfold cutOK
   infer_instance
 
 private theorem cut_iff (f : ℕ → ℕ) (t edge k : ℕ)
-    (mono : ∀ i j, i≤j → j<7021 → f i≤f j)
-    (h : cutOK f t edge) (last : k<7021) :
-    edge≤k ↔ t≤f k := by
+    (mono : ∀ i j, i ≤ j → j < 7021 → f i ≤ f j)
+    (h : cutOK f t edge) (last : k < 7021) :
+    edge ≤ k ↔ t ≤ f k := by
   obtain ⟨upper,reaches,prior⟩ := h
   constructor
   · intro after
-    have bound : t≤f edge := reaches.resolve_left (by omega)
+    have bound : t ≤ f edge := reaches.resolve_left (by omega)
     exact bound.trans (mono edge k after last)
   · intro inside
     by_contra! before
-    have previous : f (edge-1)<t := prior.resolve_left (by omega)
+    have previous : f (edge-1) < t := prior.resolve_left (by omega)
     have smaller := mono k (edge-1) (by omega) (by omega)
     omega
 
@@ -317,243 +317,243 @@ private def pairValue (j : ℕ) := cost (headId j) + cost (tailId j)
 private def inverse (k l : ℕ) :=
   unpack (inverseRows[k]?.getD 0) 13 (l-(k+1))
 
-private def inverseRow (k : ℕ) : Bool := (between (k+1) 119).all fun l =>
+private def inverseRow (k : ℕ) : Bool := (ordered85Indices (k+1) 119).all fun l =>
   decide (inverse k l < 7021 ∧ headId (inverse k l)=k ∧ tailId (inverse k l)=l)
 
 private def orderedNext (j : ℕ) : Bool := decide (pairValue j ≤ pairValue (j+1))
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block0 : (between 0 312).all orderedNext=true := by decide +kernel
+private def ordered_block0 : (ordered85Indices 0 312).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block1 : (between 312 624).all orderedNext=true := by decide +kernel
+private def ordered_block1 : (ordered85Indices 312 624).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block2 : (between 624 936).all orderedNext=true := by decide +kernel
+private def ordered_block2 : (ordered85Indices 624 936).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block3 : (between 936 1248).all orderedNext=true := by decide +kernel
+private def ordered_block3 : (ordered85Indices 936 1248).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block4 : (between 1248 1560).all orderedNext=true := by decide +kernel
+private def ordered_block4 : (ordered85Indices 1248 1560).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block5 : (between 1560 1872).all orderedNext=true := by decide +kernel
+private def ordered_block5 : (ordered85Indices 1560 1872).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block6 : (between 1872 2184).all orderedNext=true := by decide +kernel
+private def ordered_block6 : (ordered85Indices 1872 2184).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block7 : (between 2184 2496).all orderedNext=true := by decide +kernel
+private def ordered_block7 : (ordered85Indices 2184 2496).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block8 : (between 2496 2808).all orderedNext=true := by decide +kernel
+private def ordered_block8 : (ordered85Indices 2496 2808).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block9 : (between 2808 3120).all orderedNext=true := by decide +kernel
+private def ordered_block9 : (ordered85Indices 2808 3120).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block10 : (between 3120 3432).all orderedNext=true := by decide +kernel
+private def ordered_block10 : (ordered85Indices 3120 3432).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block11 : (between 3432 3744).all orderedNext=true := by decide +kernel
+private def ordered_block11 : (ordered85Indices 3432 3744).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block12 : (between 3744 4056).all orderedNext=true := by decide +kernel
+private def ordered_block12 : (ordered85Indices 3744 4056).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block13 : (between 4056 4368).all orderedNext=true := by decide +kernel
+private def ordered_block13 : (ordered85Indices 4056 4368).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block14 : (between 4368 4680).all orderedNext=true := by decide +kernel
+private def ordered_block14 : (ordered85Indices 4368 4680).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block15 : (between 4680 4992).all orderedNext=true := by decide +kernel
+private def ordered_block15 : (ordered85Indices 4680 4992).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block16 : (between 4992 5304).all orderedNext=true := by decide +kernel
+private def ordered_block16 : (ordered85Indices 4992 5304).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block17 : (between 5304 5616).all orderedNext=true := by decide +kernel
+private def ordered_block17 : (ordered85Indices 5304 5616).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block18 : (between 5616 5928).all orderedNext=true := by decide +kernel
+private def ordered_block18 : (ordered85Indices 5616 5928).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block19 : (between 5928 6240).all orderedNext=true := by decide +kernel
+private def ordered_block19 : (ordered85Indices 5928 6240).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block20 : (between 6240 6552).all orderedNext=true := by decide +kernel
+private def ordered_block20 : (ordered85Indices 6240 6552).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block21 : (between 6552 6864).all orderedNext=true := by decide +kernel
+private def ordered_block21 : (ordered85Indices 6552 6864).all orderedNext=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def ordered_block22 : (between 6864 7020).all orderedNext=true := by decide +kernel
+private def ordered_block22 : (ordered85Indices 6864 7020).all orderedNext=true := by decide +kernel
 
-private theorem ordered_check (i : ℕ) (hi : i<7020) : orderedNext i=true := by
-  by_cases before : i<312
-  · exact List.all_eq_true.mp ordered_block0 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<624
-  · exact List.all_eq_true.mp ordered_block1 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<936
-  · exact List.all_eq_true.mp ordered_block2 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<1248
-  · exact List.all_eq_true.mp ordered_block3 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<1560
-  · exact List.all_eq_true.mp ordered_block4 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<1872
-  · exact List.all_eq_true.mp ordered_block5 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<2184
-  · exact List.all_eq_true.mp ordered_block6 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<2496
-  · exact List.all_eq_true.mp ordered_block7 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<2808
-  · exact List.all_eq_true.mp ordered_block8 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<3120
-  · exact List.all_eq_true.mp ordered_block9 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<3432
-  · exact List.all_eq_true.mp ordered_block10 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<3744
-  · exact List.all_eq_true.mp ordered_block11 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<4056
-  · exact List.all_eq_true.mp ordered_block12 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<4368
-  · exact List.all_eq_true.mp ordered_block13 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<4680
-  · exact List.all_eq_true.mp ordered_block14 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<4992
-  · exact List.all_eq_true.mp ordered_block15 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<5304
-  · exact List.all_eq_true.mp ordered_block16 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<5616
-  · exact List.all_eq_true.mp ordered_block17 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<5928
-  · exact List.all_eq_true.mp ordered_block18 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<6240
-  · exact List.all_eq_true.mp ordered_block19 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<6552
-  · exact List.all_eq_true.mp ordered_block20 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<6864
-  · exact List.all_eq_true.mp ordered_block21 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  exact List.all_eq_true.mp ordered_block22 i ((mem_between _ _ _).mpr ⟨by omega,hi⟩)
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def inverse_block0 : (between 62 66).all inverseRow=true := by decide +kernel
+private theorem ordered_check (i : ℕ) (hi : i < 7020) : orderedNext i=true := by
+  by_cases before : i < 312
+  · exact List.all_eq_true.mp ordered_block0 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 624
+  · exact List.all_eq_true.mp ordered_block1 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 936
+  · exact List.all_eq_true.mp ordered_block2 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 1248
+  · exact List.all_eq_true.mp ordered_block3 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 1560
+  · exact List.all_eq_true.mp ordered_block4 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 1872
+  · exact List.all_eq_true.mp ordered_block5 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 2184
+  · exact List.all_eq_true.mp ordered_block6 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 2496
+  · exact List.all_eq_true.mp ordered_block7 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 2808
+  · exact List.all_eq_true.mp ordered_block8 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 3120
+  · exact List.all_eq_true.mp ordered_block9 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 3432
+  · exact List.all_eq_true.mp ordered_block10 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 3744
+  · exact List.all_eq_true.mp ordered_block11 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 4056
+  · exact List.all_eq_true.mp ordered_block12 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 4368
+  · exact List.all_eq_true.mp ordered_block13 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 4680
+  · exact List.all_eq_true.mp ordered_block14 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 4992
+  · exact List.all_eq_true.mp ordered_block15 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 5304
+  · exact List.all_eq_true.mp ordered_block16 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 5616
+  · exact List.all_eq_true.mp ordered_block17 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 5928
+  · exact List.all_eq_true.mp ordered_block18 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 6240
+  · exact List.all_eq_true.mp ordered_block19 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 6552
+  · exact List.all_eq_true.mp ordered_block20 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 6864
+  · exact List.all_eq_true.mp ordered_block21 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  exact List.all_eq_true.mp ordered_block22 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,hi⟩)
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block1 : (between 66 70).all inverseRow=true := by decide +kernel
+private def inverse_block0 : (ordered85Indices 62 66).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block2 : (between 70 74).all inverseRow=true := by decide +kernel
+private def inverse_block1 : (ordered85Indices 66 70).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block3 : (between 74 78).all inverseRow=true := by decide +kernel
+private def inverse_block2 : (ordered85Indices 70 74).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block4 : (between 78 82).all inverseRow=true := by decide +kernel
+private def inverse_block3 : (ordered85Indices 74 78).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block5 : (between 82 86).all inverseRow=true := by decide +kernel
+private def inverse_block4 : (ordered85Indices 78 82).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block6 : (between 86 90).all inverseRow=true := by decide +kernel
+private def inverse_block5 : (ordered85Indices 82 86).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block7 : (between 90 94).all inverseRow=true := by decide +kernel
+private def inverse_block6 : (ordered85Indices 86 90).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block8 : (between 94 98).all inverseRow=true := by decide +kernel
+private def inverse_block7 : (ordered85Indices 90 94).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block9 : (between 98 102).all inverseRow=true := by decide +kernel
+private def inverse_block8 : (ordered85Indices 94 98).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block10 : (between 102 106).all inverseRow=true := by decide +kernel
+private def inverse_block9 : (ordered85Indices 98 102).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block11 : (between 106 110).all inverseRow=true := by decide +kernel
+private def inverse_block10 : (ordered85Indices 102 106).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block12 : (between 110 114).all inverseRow=true := by decide +kernel
+private def inverse_block11 : (ordered85Indices 106 110).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block13 : (between 114 118).all inverseRow=true := by decide +kernel
+private def inverse_block12 : (ordered85Indices 110 114).all inverseRow=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def inverse_block14 : (between 118 119).all inverseRow=true := by decide +kernel
+private def inverse_block13 : (ordered85Indices 114 118).all inverseRow=true := by decide +kernel
 
-private theorem inverse_check (i : ℕ) (lo : 62≤i) (hi : i<119) : inverseRow i=true := by
-  by_cases before : i<66
-  · exact List.all_eq_true.mp inverse_block0 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<70
-  · exact List.all_eq_true.mp inverse_block1 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<74
-  · exact List.all_eq_true.mp inverse_block2 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<78
-  · exact List.all_eq_true.mp inverse_block3 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<82
-  · exact List.all_eq_true.mp inverse_block4 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<86
-  · exact List.all_eq_true.mp inverse_block5 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<90
-  · exact List.all_eq_true.mp inverse_block6 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<94
-  · exact List.all_eq_true.mp inverse_block7 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<98
-  · exact List.all_eq_true.mp inverse_block8 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<102
-  · exact List.all_eq_true.mp inverse_block9 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<106
-  · exact List.all_eq_true.mp inverse_block10 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<110
-  · exact List.all_eq_true.mp inverse_block11 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<114
-  · exact List.all_eq_true.mp inverse_block12 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<118
-  · exact List.all_eq_true.mp inverse_block13 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  exact List.all_eq_true.mp inverse_block14 i ((mem_between _ _ _).mpr ⟨by omega,hi⟩)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def inverse_block14 : (ordered85Indices 118 119).all inverseRow=true := by decide +kernel
+
+private theorem inverse_check (i : ℕ) (lo : 62 ≤ i) (hi : i < 119) : inverseRow i=true := by
+  by_cases before : i < 66
+  · exact List.all_eq_true.mp inverse_block0 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 70
+  · exact List.all_eq_true.mp inverse_block1 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 74
+  · exact List.all_eq_true.mp inverse_block2 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 78
+  · exact List.all_eq_true.mp inverse_block3 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 82
+  · exact List.all_eq_true.mp inverse_block4 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 86
+  · exact List.all_eq_true.mp inverse_block5 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 90
+  · exact List.all_eq_true.mp inverse_block6 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 94
+  · exact List.all_eq_true.mp inverse_block7 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 98
+  · exact List.all_eq_true.mp inverse_block8 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 102
+  · exact List.all_eq_true.mp inverse_block9 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 106
+  · exact List.all_eq_true.mp inverse_block10 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 110
+  · exact List.all_eq_true.mp inverse_block11 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 114
+  · exact List.all_eq_true.mp inverse_block12 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 118
+  · exact List.all_eq_true.mp inverse_block13 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  exact List.all_eq_true.mp inverse_block14 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,hi⟩)
 
 
-private theorem monotonePair (i j : ℕ) (ordered : i≤j) (last : j<7021) : pairValue i≤pairValue j := by
+private theorem monotonePair (i j : ℕ) (ordered : i ≤ j) (last : j < 7021) : pairValue i ≤ pairValue j := by
   induction j generalizing i with
   | zero =>
       have : i=0 := by omega
@@ -575,83 +575,83 @@ private def value (i j t : ℕ) := cost i + cost j + pairValue t
 private def pairOK (i j : ℕ) : Bool :=
   decide (cutOK (value i j) 864026624 (loIndex i j) ∧
     cutOK (value i j) 864092160 (hiIndex i j)) &&
-  ((between (loIndex i j) (hiIndex i j)).all fun t =>
-    if j<headId t then ready.contains (value i j t-864026624) else true)
+  ((ordered85Indices (loIndex i j) (hiIndex i j)).all fun t =>
+    if j < headId t then ready.contains (value i j t-864026624) else true)
 
-private def firstOK (i : ℕ) : Bool := (between (i+1) 119).all (pairOK i)
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def initial_block0 : (between 60 64).all firstOK=true := by decide +kernel
+private def firstOK (i : ℕ) : Bool := (ordered85Indices (i+1) 119).all (pairOK i)
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def initial_block1 : (between 64 68).all firstOK=true := by decide +kernel
+private def initial_block0 : (ordered85Indices 60 64).all firstOK=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def initial_block2 : (between 68 72).all firstOK=true := by decide +kernel
+private def initial_block1 : (ordered85Indices 64 68).all firstOK=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def initial_block3 : (between 72 76).all firstOK=true := by decide +kernel
+private def initial_block2 : (ordered85Indices 68 72).all firstOK=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def initial_block4 : (between 76 80).all firstOK=true := by decide +kernel
+private def initial_block3 : (ordered85Indices 72 76).all firstOK=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def initial_block5 : (between 80 84).all firstOK=true := by decide +kernel
+private def initial_block4 : (ordered85Indices 76 80).all firstOK=true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def initial_block6 : (between 84 87).all firstOK=true := by decide +kernel
+private def initial_block5 : (ordered85Indices 80 84).all firstOK=true := by decide +kernel
 
-private theorem initial_check (i : ℕ) (lo : 60≤i) (hi : i<87) : firstOK i=true := by
-  by_cases before : i<64
-  · exact List.all_eq_true.mp initial_block0 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<68
-  · exact List.all_eq_true.mp initial_block1 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<72
-  · exact List.all_eq_true.mp initial_block2 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<76
-  · exact List.all_eq_true.mp initial_block3 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<80
-  · exact List.all_eq_true.mp initial_block4 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  by_cases before : i<84
-  · exact List.all_eq_true.mp initial_block5 i ((mem_between _ _ _).mpr ⟨by omega,before⟩)
-  exact List.all_eq_true.mp initial_block6 i ((mem_between _ _ _).mpr ⟨by omega,hi⟩)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def initial_block6 : (ordered85Indices 84 87).all firstOK=true := by decide +kernel
+
+private theorem initial_check (i : ℕ) (lo : 60 ≤ i) (hi : i < 87) : firstOK i=true := by
+  by_cases before : i < 64
+  · exact List.all_eq_true.mp initial_block0 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 68
+  · exact List.all_eq_true.mp initial_block1 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 72
+  · exact List.all_eq_true.mp initial_block2 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 76
+  · exact List.all_eq_true.mp initial_block3 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 80
+  · exact List.all_eq_true.mp initial_block4 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  by_cases before : i < 84
+  · exact List.all_eq_true.mp initial_block5 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,before⟩)
+  exact List.all_eq_true.mp initial_block6 i ((memOrdered85Indices _ _ _).mpr ⟨by omega,hi⟩)
 
 
 private theorem covered (i j k l : ℕ)
-    (ilo : 60≤i) (ihi : i<87) (ij : i<j) (jk : j<k) (kl : k<l) (inl : l<119)
-    (left : 864026624≤cost i+cost j+cost k+cost l)
-    (right : cost i+cost j+cost k+cost l<864092160) :
+    (ilo : 60 ≤ i) (ihi : i < 87) (ij : i < j) (jk : j < k) (kl : k < l) (inl : l < 119)
+    (left : 864026624 ≤ cost i+cost j+cost k+cost l)
+    (right : cost i+cost j+cost k+cost l < 864092160) :
     (cost i+cost j+cost k+cost l-864026624)∈points := by
   let t := inverse k l
   have inv := List.all_eq_true.mp (inverse_check k (by omega) (by omega)) l
-    ((mem_between _ _ _).mpr ⟨by omega,inl⟩)
-  have fit : t<7021 ∧ headId t=k ∧ tailId t=l := of_decide_eq_true inv
+    ((memOrdered85Indices _ _ _).mpr ⟨by omega,inl⟩)
+  have fit : t < 7021 ∧ headId t=k ∧ tailId t=l := of_decide_eq_true inv
   have equal : value i j t=cost i+cost j+cost k+cost l := by
     unfold value pairValue
     rw [fit.2.1,fit.2.2]
     omega
   have both := List.all_eq_true.mp (initial_check i ilo ihi) j
-    ((mem_between _ _ _).mpr ⟨by omega,by omega⟩)
+    ((memOrdered85Indices _ _ _).mpr ⟨by omega,by omega⟩)
   have fields := Bool.and_eq_true_iff.mp both
   have endpoints : cutOK (value i j) 864026624 (loIndex i j) ∧
       cutOK (value i j) 864092160 (hiIndex i j) := of_decide_eq_true fields.1
-  have mono : ∀ r s, r≤s → s<7021 → value i j r≤value i j s := by
+  have mono : ∀ r s, r ≤ s → s < 7021 → value i j r ≤ value i j s := by
     intro r s bound cap
     exact Nat.add_le_add_left (monotonePair r s bound cap) _
-  have atLo : loIndex i j≤t := (cut_iff _ _ _ _ mono endpoints.1 fit.1).mpr (by rw [equal]; exact left)
-  have atHi : t<hiIndex i j := by
+  have atLo : loIndex i j ≤ t := (cut_iff _ _ _ _ mono endpoints.1 fit.1).mpr (by rw [equal]; exact left)
+  have atHi : t < hiIndex i j := by
     by_contra! h
     have large := (cut_iff _ _ _ _ mono endpoints.2 fit.1).mp h
     omega
-  have good := List.all_eq_true.mp fields.2 t ((mem_between _ _ _).mpr ⟨atLo,atHi⟩)
-  have hk : j<headId t := fit.2.1.symm ▸ jk
+  have good := List.all_eq_true.mp fields.2 t ((memOrdered85Indices _ _ _).mpr ⟨atLo,atHi⟩)
+  have hk : j < headId t := fit.2.1.symm ▸ jk
   simp only [if_pos hk,equal,List.contains_iff_mem,points_eq] at good
   exact good
 
