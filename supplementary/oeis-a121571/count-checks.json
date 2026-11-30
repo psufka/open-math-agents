@@ -3,34 +3,14 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r145-split": [
+    "r146-serial-high": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "sha256": "12d5148835ba4b77105d82cba4a71ac6e83de3fe79dbec996a848073c0b22793",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.lean",
-        "parent_blob": "a8727771ce8407b678e12064cc5c41a8551d6db1",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1.H1"
-      }
-    ],
-    "r145-known-count": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean",
-        "sha256": "d2598fd81fe06c774134f27c879c8615dab5ea48829e8b93b344cc4394f05a1f",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "0ee0592d9eaae7229ea5d23e4be205ef18d3e50a",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.H1.lean",
+        "sha256": "3b4cf3315583922e707beb7ef49ff678e0e29d476ff9d19d5da0d99a089727e1",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.lean",
+        "parent_blob": "21b1a47f2e7db351f0a79bab78311eee68fb053a",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.H1"
-      }
-    ],
-    "r145-singleton": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.H2.lean",
-        "sha256": "a1b283cb7bbb4000661972a8f59ed4697a990cd6c9ab4c016313151558ef7dfa",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "0ee0592d9eaae7229ea5d23e4be205ef18d3e50a",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H1_R1.H2"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1.H1"
       }
     ]
   },
@@ -58,5 +38,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "lower-r145-explicit-membership"
+  "verification_series": "lower-r146-serial-edges"
 }
