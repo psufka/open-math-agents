@@ -2948,34 +2948,34 @@ open Finset FourthQuotientCount FourthWindow
 open scoped Classical
 
 private def slice (v offset start width : ℕ) : ℕ :=
-  if offset ≤ start then trim (v >>> (start-offset)) width
+  if offset ≤ start then FourthWindow.trim (v >>> (start-offset)) width
   else if width < offset-start then 0
-  else trim ((trim v width) <<< (offset-start)) width
+  else FourthWindow.trim ((FourthWindow.trim v width) <<< (offset-start)) width
 
 private theorem sevenWindowSlice_bit (v offset start width q : ℕ) (hq : q < width) :
     (slice v offset start width).testBit q = (v <<< offset).testBit (start+q) := by
   unfold slice
   by_cases before : offset ≤ start
-  · simp only [if_pos before,trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
+  · simp only [if_pos before,FourthWindow.trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
     have reaches : offset ≤ start+q := by omega
     simp [reaches, show start-offset+q=start+q-offset by omega]
   · simp only [if_neg before]
     by_cases reach : offset-start ≤ q
     · have within : ¬ width < offset-start := by omega
       have later : offset ≤ start+q := by omega
-      simp only [if_neg within,trim_bit _ _ _ hq,Nat.testBit_shiftLeft]
+      simp only [if_neg within,FourthWindow.trim_bit _ _ _ hq,Nat.testBit_shiftLeft]
       have beforeEnd : start+q-offset<width := by omega
-      simp [reach,later, show q-(offset-start)=start+q-offset by omega,trim_bit _ _ _ beforeEnd]
+      simp [reach,later, show q-(offset-start)=start+q-offset by omega,FourthWindow.trim_bit _ _ _ beforeEnd]
     · have earlier : ¬ offset ≤ start+q := by omega
       by_cases far : width < offset-start
       · simp [far, Nat.testBit_shiftLeft, earlier]
-      · simp [far,trim_bit _ _ _ hq,Nat.testBit_shiftLeft,reach,earlier]
+      · simp [far,FourthWindow.trim_bit _ _ _ hq,Nat.testBit_shiftLeft,reach,earlier]
 
 
 private theorem dense_at (k : ℕ) (h : k≤5) (w : ℕ) (ws : List ℕ) :
     lookup (FourthPaged.dense 5 (w::ws)) k =
       FourthPaged.denseCell w (FourthPaged.dense 5 ws) k := by
-  simp [FourthPaged.dense,FourthPaged.denseUp,lookup,List.getElem?_range (show k<7 by omega)]
+  simp [FourthPaged.dense,FourthPaged.denseUp,lookup,List.getElem?_range (show k<6 by omega)]
 
 private theorem dense_reach (f : ℕ → ℕ) (ps : List ℕ) (nd : ps.Nodup)
     (k q : ℕ) (within : k≤5) :
