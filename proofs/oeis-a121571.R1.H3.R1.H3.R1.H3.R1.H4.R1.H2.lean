@@ -1702,8 +1702,6 @@ def v7_5 := mixPlain v6_5 v6_4 (wt 6)
 theorem h7_5 : CellOK wt 7 5 v7_5 := cell_step_plain wt 6 4 v6_5 v6_4 h6_5 h6_4
 def v7_6 := mixPlain v6_6 v6_5 (wt 6)
 theorem h7_6 : CellOK wt 7 6 v7_6 := cell_step_plain wt 6 5 v6_6 v6_5 h6_6 h6_5
-def v7_7 := mixPlain 0 v6_6 (wt 6)
-theorem h7_7 : CellOK wt 7 7 v7_7 := cell_step_plain wt 6 6 0 v6_6 (cell_empty wt 6 7) h6_6
 def v8_1 := mixPlain v7_1 1 (wt 7)
 theorem h8_1 : CellOK wt 8 1 v8_1 := cell_step_plain wt 7 0 v7_1 1 h7_1 (cell_unit wt 7)
 def v8_2 := mixPlain v7_2 v7_1 (wt 7)
@@ -1716,10 +1714,6 @@ def v8_5 := mixPlain v7_5 v7_4 (wt 7)
 theorem h8_5 : CellOK wt 8 5 v8_5 := cell_step_plain wt 7 4 v7_5 v7_4 h7_5 h7_4
 def v8_6 := mixPlain v7_6 v7_5 (wt 7)
 theorem h8_6 : CellOK wt 8 6 v8_6 := cell_step_plain wt 7 5 v7_6 v7_5 h7_6 h7_5
-def v8_7 := mixPlain v7_7 v7_6 (wt 7)
-theorem h8_7 : CellOK wt 8 7 v8_7 := cell_step_plain wt 7 6 v7_7 v7_6 h7_7 h7_6
-def v8_8 := mixPlain 0 v7_7 (wt 7)
-theorem h8_8 : CellOK wt 8 8 v8_8 := cell_step_plain wt 7 7 0 v7_7 (cell_empty wt 7 8) h7_7
 def v9_1 := mixPlain v8_1 1 (wt 8)
 theorem h9_1 : CellOK wt 9 1 v9_1 := cell_step_plain wt 8 0 v8_1 1 h8_1 (cell_unit wt 8)
 def v9_2 := mixPlain v8_2 v8_1 (wt 8)
@@ -1732,12 +1726,6 @@ def v9_5 := mixPlain v8_5 v8_4 (wt 8)
 theorem h9_5 : CellOK wt 9 5 v9_5 := cell_step_plain wt 8 4 v8_5 v8_4 h8_5 h8_4
 def v9_6 := mixPlain v8_6 v8_5 (wt 8)
 theorem h9_6 : CellOK wt 9 6 v9_6 := cell_step_plain wt 8 5 v8_6 v8_5 h8_6 h8_5
-def v9_7 := mixPlain v8_7 v8_6 (wt 8)
-theorem h9_7 : CellOK wt 9 7 v9_7 := cell_step_plain wt 8 6 v8_7 v8_6 h8_7 h8_6
-def v9_8 := mixPlain v8_8 v8_7 (wt 8)
-theorem h9_8 : CellOK wt 9 8 v9_8 := cell_step_plain wt 8 7 v8_8 v8_7 h8_8 h8_7
-def v9_9 := mixPlain 0 v8_8 (wt 8)
-theorem h9_9 : CellOK wt 9 9 v9_9 := cell_step_plain wt 8 8 0 v8_8 (cell_empty wt 8 9) h8_8
 def v10_1 := mixPlain v9_1 1 (wt 9)
 theorem h10_1 : CellOK wt 10 1 v10_1 := cell_step_plain wt 9 0 v9_1 1 h9_1 (cell_unit wt 9)
 def v10_2 := mixPlain v9_2 v9_1 (wt 9)
@@ -1750,14 +1738,6 @@ def v10_5 := mixPlain v9_5 v9_4 (wt 9)
 theorem h10_5 : CellOK wt 10 5 v10_5 := cell_step_plain wt 9 4 v9_5 v9_4 h9_5 h9_4
 def v10_6 := mixPlain v9_6 v9_5 (wt 9)
 theorem h10_6 : CellOK wt 10 6 v10_6 := cell_step_plain wt 9 5 v9_6 v9_5 h9_6 h9_5
-def v10_7 := mixPlain v9_7 v9_6 (wt 9)
-theorem h10_7 : CellOK wt 10 7 v10_7 := cell_step_plain wt 9 6 v9_7 v9_6 h9_7 h9_6
-def v10_8 := mixPlain v9_8 v9_7 (wt 9)
-theorem h10_8 : CellOK wt 10 8 v10_8 := cell_step_plain wt 9 7 v9_8 v9_7 h9_8 h9_7
-def v10_9 := mixPlain v9_9 v9_8 (wt 9)
-theorem h10_9 : CellOK wt 10 9 v10_9 := cell_step_plain wt 9 8 v9_9 v9_8 h9_9 h9_8
-def v10_10 := mixPlain 0 v9_9 (wt 9)
-theorem h10_10 : CellOK wt 10 10 v10_10 := cell_step_plain wt 9 9 0 v9_9 (cell_empty wt 9 10) h9_9
 def v11_1 := mixPlain v10_1 1 (wt 10)
 theorem h11_1 : CellOK wt 11 1 v11_1 := cell_step_plain wt 10 0 v10_1 1 h10_1 (cell_unit wt 10)
 def v11_2 := mixPlain v10_2 v10_1 (wt 10)
@@ -1770,16 +1750,6 @@ def v11_5 := mixPlain v10_5 v10_4 (wt 10)
 theorem h11_5 : CellOK wt 11 5 v11_5 := cell_step_plain wt 10 4 v10_5 v10_4 h10_5 h10_4
 def v11_6 := mixPlain v10_6 v10_5 (wt 10)
 theorem h11_6 : CellOK wt 11 6 v11_6 := cell_step_plain wt 10 5 v10_6 v10_5 h10_6 h10_5
-def v11_7 := mixPlain v10_7 v10_6 (wt 10)
-theorem h11_7 : CellOK wt 11 7 v11_7 := cell_step_plain wt 10 6 v10_7 v10_6 h10_7 h10_6
-def v11_8 := mixPlain v10_8 v10_7 (wt 10)
-theorem h11_8 : CellOK wt 11 8 v11_8 := cell_step_plain wt 10 7 v10_8 v10_7 h10_8 h10_7
-def v11_9 := mixPlain v10_9 v10_8 (wt 10)
-theorem h11_9 : CellOK wt 11 9 v11_9 := cell_step_plain wt 10 8 v10_9 v10_8 h10_9 h10_8
-def v11_10 := mixPlain v10_10 v10_9 (wt 10)
-theorem h11_10 : CellOK wt 11 10 v11_10 := cell_step_plain wt 10 9 v10_10 v10_9 h10_10 h10_9
-def v11_11 := mixPlain 0 v10_10 (wt 10)
-theorem h11_11 : CellOK wt 11 11 v11_11 := cell_step_plain wt 10 10 0 v10_10 (cell_empty wt 10 11) h10_10
 def v12_1 := mixPlain v11_1 1 (wt 11)
 theorem h12_1 : CellOK wt 12 1 v12_1 := cell_step_plain wt 11 0 v11_1 1 h11_1 (cell_unit wt 11)
 def v12_2 := mixPlain v11_2 v11_1 (wt 11)
@@ -1792,18 +1762,6 @@ def v12_5 := mixPlain v11_5 v11_4 (wt 11)
 theorem h12_5 : CellOK wt 12 5 v12_5 := cell_step_plain wt 11 4 v11_5 v11_4 h11_5 h11_4
 def v12_6 := mixPlain v11_6 v11_5 (wt 11)
 theorem h12_6 : CellOK wt 12 6 v12_6 := cell_step_plain wt 11 5 v11_6 v11_5 h11_6 h11_5
-def v12_7 := mixPlain v11_7 v11_6 (wt 11)
-theorem h12_7 : CellOK wt 12 7 v12_7 := cell_step_plain wt 11 6 v11_7 v11_6 h11_7 h11_6
-def v12_8 := mixPlain v11_8 v11_7 (wt 11)
-theorem h12_8 : CellOK wt 12 8 v12_8 := cell_step_plain wt 11 7 v11_8 v11_7 h11_8 h11_7
-def v12_9 := mixPlain v11_9 v11_8 (wt 11)
-theorem h12_9 : CellOK wt 12 9 v12_9 := cell_step_plain wt 11 8 v11_9 v11_8 h11_9 h11_8
-def v12_10 := mixPlain v11_10 v11_9 (wt 11)
-theorem h12_10 : CellOK wt 12 10 v12_10 := cell_step_plain wt 11 9 v11_10 v11_9 h11_10 h11_9
-def v12_11 := mixPlain v11_11 v11_10 (wt 11)
-theorem h12_11 : CellOK wt 12 11 v12_11 := cell_step_plain wt 11 10 v11_11 v11_10 h11_11 h11_10
-def v12_12 := mixPlain 0 v11_11 (wt 11)
-theorem h12_12 : CellOK wt 12 12 v12_12 := cell_step_plain wt 11 11 0 v11_11 (cell_empty wt 11 12) h11_11
 def v13_1 := mixPlain v12_1 1 (wt 12)
 theorem h13_1 : CellOK wt 13 1 v13_1 := cell_step_plain wt 12 0 v12_1 1 h12_1 (cell_unit wt 12)
 def v13_2 := mixPlain v12_2 v12_1 (wt 12)
@@ -1816,20 +1774,6 @@ def v13_5 := mixPlain v12_5 v12_4 (wt 12)
 theorem h13_5 : CellOK wt 13 5 v13_5 := cell_step_plain wt 12 4 v12_5 v12_4 h12_5 h12_4
 def v13_6 := mixPlain v12_6 v12_5 (wt 12)
 theorem h13_6 : CellOK wt 13 6 v13_6 := cell_step_plain wt 12 5 v12_6 v12_5 h12_6 h12_5
-def v13_7 := mixPlain v12_7 v12_6 (wt 12)
-theorem h13_7 : CellOK wt 13 7 v13_7 := cell_step_plain wt 12 6 v12_7 v12_6 h12_7 h12_6
-def v13_8 := mixPlain v12_8 v12_7 (wt 12)
-theorem h13_8 : CellOK wt 13 8 v13_8 := cell_step_plain wt 12 7 v12_8 v12_7 h12_8 h12_7
-def v13_9 := mixPlain v12_9 v12_8 (wt 12)
-theorem h13_9 : CellOK wt 13 9 v13_9 := cell_step_plain wt 12 8 v12_9 v12_8 h12_9 h12_8
-def v13_10 := mixPlain v12_10 v12_9 (wt 12)
-theorem h13_10 : CellOK wt 13 10 v13_10 := cell_step_plain wt 12 9 v12_10 v12_9 h12_10 h12_9
-def v13_11 := mixPlain v12_11 v12_10 (wt 12)
-theorem h13_11 : CellOK wt 13 11 v13_11 := cell_step_plain wt 12 10 v12_11 v12_10 h12_11 h12_10
-def v13_12 := mixPlain v12_12 v12_11 (wt 12)
-theorem h13_12 : CellOK wt 13 12 v13_12 := cell_step_plain wt 12 11 v12_12 v12_11 h12_12 h12_11
-def v13_13 := mixPlain 0 v12_12 (wt 12)
-theorem h13_13 : CellOK wt 13 13 v13_13 := cell_step_plain wt 12 12 0 v12_12 (cell_empty wt 12 13) h12_12
 def v14_1 := mixPlain v13_1 1 (wt 13)
 theorem h14_1 : CellOK wt 14 1 v14_1 := cell_step_plain wt 13 0 v13_1 1 h13_1 (cell_unit wt 13)
 def v14_2 := mixPlain v13_2 v13_1 (wt 13)
@@ -1842,22 +1786,6 @@ def v14_5 := mixPlain v13_5 v13_4 (wt 13)
 theorem h14_5 : CellOK wt 14 5 v14_5 := cell_step_plain wt 13 4 v13_5 v13_4 h13_5 h13_4
 def v14_6 := mixPlain v13_6 v13_5 (wt 13)
 theorem h14_6 : CellOK wt 14 6 v14_6 := cell_step_plain wt 13 5 v13_6 v13_5 h13_6 h13_5
-def v14_7 := mixPlain v13_7 v13_6 (wt 13)
-theorem h14_7 : CellOK wt 14 7 v14_7 := cell_step_plain wt 13 6 v13_7 v13_6 h13_7 h13_6
-def v14_8 := mixPlain v13_8 v13_7 (wt 13)
-theorem h14_8 : CellOK wt 14 8 v14_8 := cell_step_plain wt 13 7 v13_8 v13_7 h13_8 h13_7
-def v14_9 := mixPlain v13_9 v13_8 (wt 13)
-theorem h14_9 : CellOK wt 14 9 v14_9 := cell_step_plain wt 13 8 v13_9 v13_8 h13_9 h13_8
-def v14_10 := mixPlain v13_10 v13_9 (wt 13)
-theorem h14_10 : CellOK wt 14 10 v14_10 := cell_step_plain wt 13 9 v13_10 v13_9 h13_10 h13_9
-def v14_11 := mixPlain v13_11 v13_10 (wt 13)
-theorem h14_11 : CellOK wt 14 11 v14_11 := cell_step_plain wt 13 10 v13_11 v13_10 h13_11 h13_10
-def v14_12 := mixPlain v13_12 v13_11 (wt 13)
-theorem h14_12 : CellOK wt 14 12 v14_12 := cell_step_plain wt 13 11 v13_12 v13_11 h13_12 h13_11
-def v14_13 := mixPlain v13_13 v13_12 (wt 13)
-theorem h14_13 : CellOK wt 14 13 v14_13 := cell_step_plain wt 13 12 v13_13 v13_12 h13_13 h13_12
-def v14_14 := mixPlain 0 v13_13 (wt 13)
-theorem h14_14 : CellOK wt 14 14 v14_14 := cell_step_plain wt 13 13 0 v13_13 (cell_empty wt 13 14) h13_13
 def v15_1 := mixPlain v14_1 1 (wt 14)
 theorem h15_1 : CellOK wt 15 1 v15_1 := cell_step_plain wt 14 0 v14_1 1 h14_1 (cell_unit wt 14)
 def v15_2 := mixPlain v14_2 v14_1 (wt 14)
@@ -1870,24 +1798,6 @@ def v15_5 := mixPlain v14_5 v14_4 (wt 14)
 theorem h15_5 : CellOK wt 15 5 v15_5 := cell_step_plain wt 14 4 v14_5 v14_4 h14_5 h14_4
 def v15_6 := mixPlain v14_6 v14_5 (wt 14)
 theorem h15_6 : CellOK wt 15 6 v15_6 := cell_step_plain wt 14 5 v14_6 v14_5 h14_6 h14_5
-def v15_7 := mixPlain v14_7 v14_6 (wt 14)
-theorem h15_7 : CellOK wt 15 7 v15_7 := cell_step_plain wt 14 6 v14_7 v14_6 h14_7 h14_6
-def v15_8 := mixPlain v14_8 v14_7 (wt 14)
-theorem h15_8 : CellOK wt 15 8 v15_8 := cell_step_plain wt 14 7 v14_8 v14_7 h14_8 h14_7
-def v15_9 := mixPlain v14_9 v14_8 (wt 14)
-theorem h15_9 : CellOK wt 15 9 v15_9 := cell_step_plain wt 14 8 v14_9 v14_8 h14_9 h14_8
-def v15_10 := mixPlain v14_10 v14_9 (wt 14)
-theorem h15_10 : CellOK wt 15 10 v15_10 := cell_step_plain wt 14 9 v14_10 v14_9 h14_10 h14_9
-def v15_11 := mixPlain v14_11 v14_10 (wt 14)
-theorem h15_11 : CellOK wt 15 11 v15_11 := cell_step_plain wt 14 10 v14_11 v14_10 h14_11 h14_10
-def v15_12 := mixPlain v14_12 v14_11 (wt 14)
-theorem h15_12 : CellOK wt 15 12 v15_12 := cell_step_plain wt 14 11 v14_12 v14_11 h14_12 h14_11
-def v15_13 := mixPlain v14_13 v14_12 (wt 14)
-theorem h15_13 : CellOK wt 15 13 v15_13 := cell_step_plain wt 14 12 v14_13 v14_12 h14_13 h14_12
-def v15_14 := mixPlain v14_14 v14_13 (wt 14)
-theorem h15_14 : CellOK wt 15 14 v15_14 := cell_step_plain wt 14 13 v14_14 v14_13 h14_14 h14_13
-def v15_15 := mixPlain 0 v14_14 (wt 14)
-theorem h15_15 : CellOK wt 15 15 v15_15 := cell_step_plain wt 14 14 0 v14_14 (cell_empty wt 14 15) h14_14
 def v16_1 := mixPlain v15_1 1 (wt 15)
 theorem h16_1 : CellOK wt 16 1 v16_1 := cell_step_plain wt 15 0 v15_1 1 h15_1 (cell_unit wt 15)
 def v16_2 := mixPlain v15_2 v15_1 (wt 15)
@@ -1900,24 +1810,6 @@ def v16_5 := mixPlain v15_5 v15_4 (wt 15)
 theorem h16_5 : CellOK wt 16 5 v16_5 := cell_step_plain wt 15 4 v15_5 v15_4 h15_5 h15_4
 def v16_6 := mixPlain v15_6 v15_5 (wt 15)
 theorem h16_6 : CellOK wt 16 6 v16_6 := cell_step_plain wt 15 5 v15_6 v15_5 h15_6 h15_5
-def v16_7 := mixPlain v15_7 v15_6 (wt 15)
-theorem h16_7 : CellOK wt 16 7 v16_7 := cell_step_plain wt 15 6 v15_7 v15_6 h15_7 h15_6
-def v16_8 := mixPlain v15_8 v15_7 (wt 15)
-theorem h16_8 : CellOK wt 16 8 v16_8 := cell_step_plain wt 15 7 v15_8 v15_7 h15_8 h15_7
-def v16_9 := mixPlain v15_9 v15_8 (wt 15)
-theorem h16_9 : CellOK wt 16 9 v16_9 := cell_step_plain wt 15 8 v15_9 v15_8 h15_9 h15_8
-def v16_10 := mixPlain v15_10 v15_9 (wt 15)
-theorem h16_10 : CellOK wt 16 10 v16_10 := cell_step_plain wt 15 9 v15_10 v15_9 h15_10 h15_9
-def v16_11 := mixPlain v15_11 v15_10 (wt 15)
-theorem h16_11 : CellOK wt 16 11 v16_11 := cell_step_plain wt 15 10 v15_11 v15_10 h15_11 h15_10
-def v16_12 := mixPlain v15_12 v15_11 (wt 15)
-theorem h16_12 : CellOK wt 16 12 v16_12 := cell_step_plain wt 15 11 v15_12 v15_11 h15_12 h15_11
-def v16_13 := mixPlain v15_13 v15_12 (wt 15)
-theorem h16_13 : CellOK wt 16 13 v16_13 := cell_step_plain wt 15 12 v15_13 v15_12 h15_13 h15_12
-def v16_14 := mixPlain v15_14 v15_13 (wt 15)
-theorem h16_14 : CellOK wt 16 14 v16_14 := cell_step_plain wt 15 13 v15_14 v15_13 h15_14 h15_13
-def v16_15 := mixPlain v15_15 v15_14 (wt 15)
-theorem h16_15 : CellOK wt 16 15 v16_15 := cell_step_plain wt 15 14 v15_15 v15_14 h15_15 h15_14
 def v17_1 := mixPlain v16_1 1 (wt 16)
 theorem h17_1 : CellOK wt 17 1 v17_1 := cell_step_plain wt 16 0 v16_1 1 h16_1 (cell_unit wt 16)
 def v17_2 := mixPlain v16_2 v16_1 (wt 16)
@@ -1930,24 +1822,6 @@ def v17_5 := mixPlain v16_5 v16_4 (wt 16)
 theorem h17_5 : CellOK wt 17 5 v17_5 := cell_step_plain wt 16 4 v16_5 v16_4 h16_5 h16_4
 def v17_6 := mixPlain v16_6 v16_5 (wt 16)
 theorem h17_6 : CellOK wt 17 6 v17_6 := cell_step_plain wt 16 5 v16_6 v16_5 h16_6 h16_5
-def v17_7 := mixPlain v16_7 v16_6 (wt 16)
-theorem h17_7 : CellOK wt 17 7 v17_7 := cell_step_plain wt 16 6 v16_7 v16_6 h16_7 h16_6
-def v17_8 := mixPlain v16_8 v16_7 (wt 16)
-theorem h17_8 : CellOK wt 17 8 v17_8 := cell_step_plain wt 16 7 v16_8 v16_7 h16_8 h16_7
-def v17_9 := mixPlain v16_9 v16_8 (wt 16)
-theorem h17_9 : CellOK wt 17 9 v17_9 := cell_step_plain wt 16 8 v16_9 v16_8 h16_9 h16_8
-def v17_10 := mixPlain v16_10 v16_9 (wt 16)
-theorem h17_10 : CellOK wt 17 10 v17_10 := cell_step_plain wt 16 9 v16_10 v16_9 h16_10 h16_9
-def v17_11 := mixPlain v16_11 v16_10 (wt 16)
-theorem h17_11 : CellOK wt 17 11 v17_11 := cell_step_plain wt 16 10 v16_11 v16_10 h16_11 h16_10
-def v17_12 := mixPlain v16_12 v16_11 (wt 16)
-theorem h17_12 : CellOK wt 17 12 v17_12 := cell_step_plain wt 16 11 v16_12 v16_11 h16_12 h16_11
-def v17_13 := mixPlain v16_13 v16_12 (wt 16)
-theorem h17_13 : CellOK wt 17 13 v17_13 := cell_step_plain wt 16 12 v16_13 v16_12 h16_13 h16_12
-def v17_14 := mixPlain v16_14 v16_13 (wt 16)
-theorem h17_14 : CellOK wt 17 14 v17_14 := cell_step_plain wt 16 13 v16_14 v16_13 h16_14 h16_13
-def v17_15 := mixPlain v16_15 v16_14 (wt 16)
-theorem h17_15 : CellOK wt 17 15 v17_15 := cell_step_plain wt 16 14 v16_15 v16_14 h16_15 h16_14
 def v18_1 := mixPlain v17_1 1 (wt 17)
 theorem h18_1 : CellOK wt 18 1 v18_1 := cell_step_plain wt 17 0 v17_1 1 h17_1 (cell_unit wt 17)
 def v18_2 := mixPlain v17_2 v17_1 (wt 17)
@@ -1960,24 +1834,6 @@ def v18_5 := mixPlain v17_5 v17_4 (wt 17)
 theorem h18_5 : CellOK wt 18 5 v18_5 := cell_step_plain wt 17 4 v17_5 v17_4 h17_5 h17_4
 def v18_6 := mixPlain v17_6 v17_5 (wt 17)
 theorem h18_6 : CellOK wt 18 6 v18_6 := cell_step_plain wt 17 5 v17_6 v17_5 h17_6 h17_5
-def v18_7 := mixPlain v17_7 v17_6 (wt 17)
-theorem h18_7 : CellOK wt 18 7 v18_7 := cell_step_plain wt 17 6 v17_7 v17_6 h17_7 h17_6
-def v18_8 := mixPlain v17_8 v17_7 (wt 17)
-theorem h18_8 : CellOK wt 18 8 v18_8 := cell_step_plain wt 17 7 v17_8 v17_7 h17_8 h17_7
-def v18_9 := mixPlain v17_9 v17_8 (wt 17)
-theorem h18_9 : CellOK wt 18 9 v18_9 := cell_step_plain wt 17 8 v17_9 v17_8 h17_9 h17_8
-def v18_10 := mixPlain v17_10 v17_9 (wt 17)
-theorem h18_10 : CellOK wt 18 10 v18_10 := cell_step_plain wt 17 9 v17_10 v17_9 h17_10 h17_9
-def v18_11 := mixPlain v17_11 v17_10 (wt 17)
-theorem h18_11 : CellOK wt 18 11 v18_11 := cell_step_plain wt 17 10 v17_11 v17_10 h17_11 h17_10
-def v18_12 := mixPlain v17_12 v17_11 (wt 17)
-theorem h18_12 : CellOK wt 18 12 v18_12 := cell_step_plain wt 17 11 v17_12 v17_11 h17_12 h17_11
-def v18_13 := mixPlain v17_13 v17_12 (wt 17)
-theorem h18_13 : CellOK wt 18 13 v18_13 := cell_step_plain wt 17 12 v17_13 v17_12 h17_13 h17_12
-def v18_14 := mixPlain v17_14 v17_13 (wt 17)
-theorem h18_14 : CellOK wt 18 14 v18_14 := cell_step_plain wt 17 13 v17_14 v17_13 h17_14 h17_13
-def v18_15 := mixPlain v17_15 v17_14 (wt 17)
-theorem h18_15 : CellOK wt 18 15 v18_15 := cell_step_plain wt 17 14 v17_15 v17_14 h17_15 h17_14
 def v19_1 := mixPlain v18_1 1 (wt 18)
 theorem h19_1 : CellOK wt 19 1 v19_1 := cell_step_plain wt 18 0 v18_1 1 h18_1 (cell_unit wt 18)
 def v19_2 := mixPlain v18_2 v18_1 (wt 18)
@@ -1990,24 +1846,6 @@ def v19_5 := mixPlain v18_5 v18_4 (wt 18)
 theorem h19_5 : CellOK wt 19 5 v19_5 := cell_step_plain wt 18 4 v18_5 v18_4 h18_5 h18_4
 def v19_6 := mixPlain v18_6 v18_5 (wt 18)
 theorem h19_6 : CellOK wt 19 6 v19_6 := cell_step_plain wt 18 5 v18_6 v18_5 h18_6 h18_5
-def v19_7 := mixPlain v18_7 v18_6 (wt 18)
-theorem h19_7 : CellOK wt 19 7 v19_7 := cell_step_plain wt 18 6 v18_7 v18_6 h18_7 h18_6
-def v19_8 := mixPlain v18_8 v18_7 (wt 18)
-theorem h19_8 : CellOK wt 19 8 v19_8 := cell_step_plain wt 18 7 v18_8 v18_7 h18_8 h18_7
-def v19_9 := mixPlain v18_9 v18_8 (wt 18)
-theorem h19_9 : CellOK wt 19 9 v19_9 := cell_step_plain wt 18 8 v18_9 v18_8 h18_9 h18_8
-def v19_10 := mixPlain v18_10 v18_9 (wt 18)
-theorem h19_10 : CellOK wt 19 10 v19_10 := cell_step_plain wt 18 9 v18_10 v18_9 h18_10 h18_9
-def v19_11 := mixPlain v18_11 v18_10 (wt 18)
-theorem h19_11 : CellOK wt 19 11 v19_11 := cell_step_plain wt 18 10 v18_11 v18_10 h18_11 h18_10
-def v19_12 := mixPlain v18_12 v18_11 (wt 18)
-theorem h19_12 : CellOK wt 19 12 v19_12 := cell_step_plain wt 18 11 v18_12 v18_11 h18_12 h18_11
-def v19_13 := mixPlain v18_13 v18_12 (wt 18)
-theorem h19_13 : CellOK wt 19 13 v19_13 := cell_step_plain wt 18 12 v18_13 v18_12 h18_13 h18_12
-def v19_14 := mixPlain v18_14 v18_13 (wt 18)
-theorem h19_14 : CellOK wt 19 14 v19_14 := cell_step_plain wt 18 13 v18_14 v18_13 h18_14 h18_13
-def v19_15 := mixPlain v18_15 v18_14 (wt 18)
-theorem h19_15 : CellOK wt 19 15 v19_15 := cell_step_plain wt 18 14 v18_15 v18_14 h18_15 h18_14
 def v20_1 := mixPlain v19_1 1 (wt 19)
 theorem h20_1 : CellOK wt 20 1 v20_1 := cell_step_plain wt 19 0 v19_1 1 h19_1 (cell_unit wt 19)
 def v20_2 := mixPlain v19_2 v19_1 (wt 19)
@@ -2020,24 +1858,6 @@ def v20_5 := mixPlain v19_5 v19_4 (wt 19)
 theorem h20_5 : CellOK wt 20 5 v20_5 := cell_step_plain wt 19 4 v19_5 v19_4 h19_5 h19_4
 def v20_6 := mixPlain v19_6 v19_5 (wt 19)
 theorem h20_6 : CellOK wt 20 6 v20_6 := cell_step_plain wt 19 5 v19_6 v19_5 h19_6 h19_5
-def v20_7 := mixPlain v19_7 v19_6 (wt 19)
-theorem h20_7 : CellOK wt 20 7 v20_7 := cell_step_plain wt 19 6 v19_7 v19_6 h19_7 h19_6
-def v20_8 := mixPlain v19_8 v19_7 (wt 19)
-theorem h20_8 : CellOK wt 20 8 v20_8 := cell_step_plain wt 19 7 v19_8 v19_7 h19_8 h19_7
-def v20_9 := mixPlain v19_9 v19_8 (wt 19)
-theorem h20_9 : CellOK wt 20 9 v20_9 := cell_step_plain wt 19 8 v19_9 v19_8 h19_9 h19_8
-def v20_10 := mixPlain v19_10 v19_9 (wt 19)
-theorem h20_10 : CellOK wt 20 10 v20_10 := cell_step_plain wt 19 9 v19_10 v19_9 h19_10 h19_9
-def v20_11 := mixPlain v19_11 v19_10 (wt 19)
-theorem h20_11 : CellOK wt 20 11 v20_11 := cell_step_plain wt 19 10 v19_11 v19_10 h19_11 h19_10
-def v20_12 := mixPlain v19_12 v19_11 (wt 19)
-theorem h20_12 : CellOK wt 20 12 v20_12 := cell_step_plain wt 19 11 v19_12 v19_11 h19_12 h19_11
-def v20_13 := mixPlain v19_13 v19_12 (wt 19)
-theorem h20_13 : CellOK wt 20 13 v20_13 := cell_step_plain wt 19 12 v19_13 v19_12 h19_13 h19_12
-def v20_14 := mixPlain v19_14 v19_13 (wt 19)
-theorem h20_14 : CellOK wt 20 14 v20_14 := cell_step_plain wt 19 13 v19_14 v19_13 h19_14 h19_13
-def v20_15 := mixPlain v19_15 v19_14 (wt 19)
-theorem h20_15 : CellOK wt 20 15 v20_15 := cell_step_plain wt 19 14 v19_15 v19_14 h19_15 h19_14
 def v21_1 := mixPlain v20_1 1 (wt 20)
 theorem h21_1 : CellOK wt 21 1 v21_1 := cell_step_plain wt 20 0 v20_1 1 h20_1 (cell_unit wt 20)
 def v21_2 := mixPlain v20_2 v20_1 (wt 20)
@@ -2050,24 +1870,6 @@ def v21_5 := mixPlain v20_5 v20_4 (wt 20)
 theorem h21_5 : CellOK wt 21 5 v21_5 := cell_step_plain wt 20 4 v20_5 v20_4 h20_5 h20_4
 def v21_6 := mixPlain v20_6 v20_5 (wt 20)
 theorem h21_6 : CellOK wt 21 6 v21_6 := cell_step_plain wt 20 5 v20_6 v20_5 h20_6 h20_5
-def v21_7 := mixPlain v20_7 v20_6 (wt 20)
-theorem h21_7 : CellOK wt 21 7 v21_7 := cell_step_plain wt 20 6 v20_7 v20_6 h20_7 h20_6
-def v21_8 := mixPlain v20_8 v20_7 (wt 20)
-theorem h21_8 : CellOK wt 21 8 v21_8 := cell_step_plain wt 20 7 v20_8 v20_7 h20_8 h20_7
-def v21_9 := mixPlain v20_9 v20_8 (wt 20)
-theorem h21_9 : CellOK wt 21 9 v21_9 := cell_step_plain wt 20 8 v20_9 v20_8 h20_9 h20_8
-def v21_10 := mixPlain v20_10 v20_9 (wt 20)
-theorem h21_10 : CellOK wt 21 10 v21_10 := cell_step_plain wt 20 9 v20_10 v20_9 h20_10 h20_9
-def v21_11 := mixPlain v20_11 v20_10 (wt 20)
-theorem h21_11 : CellOK wt 21 11 v21_11 := cell_step_plain wt 20 10 v20_11 v20_10 h20_11 h20_10
-def v21_12 := mixPlain v20_12 v20_11 (wt 20)
-theorem h21_12 : CellOK wt 21 12 v21_12 := cell_step_plain wt 20 11 v20_12 v20_11 h20_12 h20_11
-def v21_13 := mixPlain v20_13 v20_12 (wt 20)
-theorem h21_13 : CellOK wt 21 13 v21_13 := cell_step_plain wt 20 12 v20_13 v20_12 h20_13 h20_12
-def v21_14 := mixPlain v20_14 v20_13 (wt 20)
-theorem h21_14 : CellOK wt 21 14 v21_14 := cell_step_plain wt 20 13 v20_14 v20_13 h20_14 h20_13
-def v21_15 := mixPlain v20_15 v20_14 (wt 20)
-theorem h21_15 : CellOK wt 21 15 v21_15 := cell_step_plain wt 20 14 v20_15 v20_14 h20_15 h20_14
 def v22_1 := mixPlain v21_1 1 (wt 21)
 theorem h22_1 : CellOK wt 22 1 v22_1 := cell_step_plain wt 21 0 v21_1 1 h21_1 (cell_unit wt 21)
 def v22_2 := mixPlain v21_2 v21_1 (wt 21)
@@ -2080,24 +1882,6 @@ def v22_5 := mixPlain v21_5 v21_4 (wt 21)
 theorem h22_5 : CellOK wt 22 5 v22_5 := cell_step_plain wt 21 4 v21_5 v21_4 h21_5 h21_4
 def v22_6 := mixPlain v21_6 v21_5 (wt 21)
 theorem h22_6 : CellOK wt 22 6 v22_6 := cell_step_plain wt 21 5 v21_6 v21_5 h21_6 h21_5
-def v22_7 := mixPlain v21_7 v21_6 (wt 21)
-theorem h22_7 : CellOK wt 22 7 v22_7 := cell_step_plain wt 21 6 v21_7 v21_6 h21_7 h21_6
-def v22_8 := mixPlain v21_8 v21_7 (wt 21)
-theorem h22_8 : CellOK wt 22 8 v22_8 := cell_step_plain wt 21 7 v21_8 v21_7 h21_8 h21_7
-def v22_9 := mixPlain v21_9 v21_8 (wt 21)
-theorem h22_9 : CellOK wt 22 9 v22_9 := cell_step_plain wt 21 8 v21_9 v21_8 h21_9 h21_8
-def v22_10 := mixPlain v21_10 v21_9 (wt 21)
-theorem h22_10 : CellOK wt 22 10 v22_10 := cell_step_plain wt 21 9 v21_10 v21_9 h21_10 h21_9
-def v22_11 := mixPlain v21_11 v21_10 (wt 21)
-theorem h22_11 : CellOK wt 22 11 v22_11 := cell_step_plain wt 21 10 v21_11 v21_10 h21_11 h21_10
-def v22_12 := mixPlain v21_12 v21_11 (wt 21)
-theorem h22_12 : CellOK wt 22 12 v22_12 := cell_step_plain wt 21 11 v21_12 v21_11 h21_12 h21_11
-def v22_13 := mixPlain v21_13 v21_12 (wt 21)
-theorem h22_13 : CellOK wt 22 13 v22_13 := cell_step_plain wt 21 12 v21_13 v21_12 h21_13 h21_12
-def v22_14 := mixPlain v21_14 v21_13 (wt 21)
-theorem h22_14 : CellOK wt 22 14 v22_14 := cell_step_plain wt 21 13 v21_14 v21_13 h21_14 h21_13
-def v22_15 := mixPlain v21_15 v21_14 (wt 21)
-theorem h22_15 : CellOK wt 22 15 v22_15 := cell_step_plain wt 21 14 v21_15 v21_14 h21_15 h21_14
 def v23_1 : ℕ := eval% (mixPlain v22_1 1 (wt 22))
 theorem h23_1 : CellOK wt 23 1 v23_1 := by
   have checked : v23_1 = mixPlain v22_1 1 (wt 22) := by decide +kernel
@@ -2128,52 +1912,6 @@ theorem h23_6 : CellOK wt 23 6 v23_6 := by
   have checked : v23_6 = mixPlain v22_6 v22_5 (wt 22) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 22 5 v22_6 v22_5 h22_6 h22_5
-def v23_7 : ℕ := eval% (mixPlain v22_7 v22_6 (wt 22))
-theorem h23_7 : CellOK wt 23 7 v23_7 := by
-  have checked : v23_7 = mixPlain v22_7 v22_6 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 6 v22_7 v22_6 h22_7 h22_6
-def v23_8 : ℕ := eval% (mixPlain v22_8 v22_7 (wt 22))
-theorem h23_8 : CellOK wt 23 8 v23_8 := by
-  have checked : v23_8 = mixPlain v22_8 v22_7 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 7 v22_8 v22_7 h22_8 h22_7
-def v23_9 : ℕ := eval% (mixPlain v22_9 v22_8 (wt 22))
-theorem h23_9 : CellOK wt 23 9 v23_9 := by
-  have checked : v23_9 = mixPlain v22_9 v22_8 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 8 v22_9 v22_8 h22_9 h22_8
-def v23_10 : ℕ := eval% (mixPlain v22_10 v22_9 (wt 22))
-theorem h23_10 : CellOK wt 23 10 v23_10 := by
-  have checked : v23_10 = mixPlain v22_10 v22_9 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 9 v22_10 v22_9 h22_10 h22_9
-def v23_11 : ℕ := eval% (mixPlain v22_11 v22_10 (wt 22))
-theorem h23_11 : CellOK wt 23 11 v23_11 := by
-  have checked : v23_11 = mixPlain v22_11 v22_10 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 10 v22_11 v22_10 h22_11 h22_10
-def v23_12 : ℕ := eval% (mixPlain v22_12 v22_11 (wt 22))
-theorem h23_12 : CellOK wt 23 12 v23_12 := by
-  have checked : v23_12 = mixPlain v22_12 v22_11 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 11 v22_12 v22_11 h22_12 h22_11
-def v23_13 : ℕ := eval% (mixPlain v22_13 v22_12 (wt 22))
-theorem h23_13 : CellOK wt 23 13 v23_13 := by
-  have checked : v23_13 = mixPlain v22_13 v22_12 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 12 v22_13 v22_12 h22_13 h22_12
-def v23_14 : ℕ := eval% (mixPlain v22_14 v22_13 (wt 22))
-theorem h23_14 : CellOK wt 23 14 v23_14 := by
-  have checked : v23_14 = mixPlain v22_14 v22_13 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 13 v22_14 v22_13 h22_14 h22_13
-def v23_15 : ℕ := eval% (mixPlain v22_15 v22_14 (wt 22))
-theorem h23_15 : CellOK wt 23 15 v23_15 := by
-  have checked : v23_15 = mixPlain v22_15 v22_14 (wt 22) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 22 14 v22_15 v22_14 h22_15 h22_14
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -2191,24 +1929,6 @@ def v24_5 := mixPlain v23_5 v23_4 (wt 23)
 theorem h24_5 : CellOK wt 24 5 v24_5 := cell_step_plain wt 23 4 v23_5 v23_4 h23_5 h23_4
 def v24_6 := mixPlain v23_6 v23_5 (wt 23)
 theorem h24_6 : CellOK wt 24 6 v24_6 := cell_step_plain wt 23 5 v23_6 v23_5 h23_6 h23_5
-def v24_7 := mixPlain v23_7 v23_6 (wt 23)
-theorem h24_7 : CellOK wt 24 7 v24_7 := cell_step_plain wt 23 6 v23_7 v23_6 h23_7 h23_6
-def v24_8 := mixPlain v23_8 v23_7 (wt 23)
-theorem h24_8 : CellOK wt 24 8 v24_8 := cell_step_plain wt 23 7 v23_8 v23_7 h23_8 h23_7
-def v24_9 := mixPlain v23_9 v23_8 (wt 23)
-theorem h24_9 : CellOK wt 24 9 v24_9 := cell_step_plain wt 23 8 v23_9 v23_8 h23_9 h23_8
-def v24_10 := mixPlain v23_10 v23_9 (wt 23)
-theorem h24_10 : CellOK wt 24 10 v24_10 := cell_step_plain wt 23 9 v23_10 v23_9 h23_10 h23_9
-def v24_11 := mixPlain v23_11 v23_10 (wt 23)
-theorem h24_11 : CellOK wt 24 11 v24_11 := cell_step_plain wt 23 10 v23_11 v23_10 h23_11 h23_10
-def v24_12 := mixPlain v23_12 v23_11 (wt 23)
-theorem h24_12 : CellOK wt 24 12 v24_12 := cell_step_plain wt 23 11 v23_12 v23_11 h23_12 h23_11
-def v24_13 := mixPlain v23_13 v23_12 (wt 23)
-theorem h24_13 : CellOK wt 24 13 v24_13 := cell_step_plain wt 23 12 v23_13 v23_12 h23_13 h23_12
-def v24_14 := mixPlain v23_14 v23_13 (wt 23)
-theorem h24_14 : CellOK wt 24 14 v24_14 := cell_step_plain wt 23 13 v23_14 v23_13 h23_14 h23_13
-def v24_15 := mixPlain v23_15 v23_14 (wt 23)
-theorem h24_15 : CellOK wt 24 15 v24_15 := cell_step_plain wt 23 14 v23_15 v23_14 h23_15 h23_14
 def v25_1 := mixPlain v24_1 1 (wt 24)
 theorem h25_1 : CellOK wt 25 1 v25_1 := cell_step_plain wt 24 0 v24_1 1 h24_1 (cell_unit wt 24)
 def v25_2 := mixPlain v24_2 v24_1 (wt 24)
@@ -2221,24 +1941,6 @@ def v25_5 := mixPlain v24_5 v24_4 (wt 24)
 theorem h25_5 : CellOK wt 25 5 v25_5 := cell_step_plain wt 24 4 v24_5 v24_4 h24_5 h24_4
 def v25_6 := mixPlain v24_6 v24_5 (wt 24)
 theorem h25_6 : CellOK wt 25 6 v25_6 := cell_step_plain wt 24 5 v24_6 v24_5 h24_6 h24_5
-def v25_7 := mixPlain v24_7 v24_6 (wt 24)
-theorem h25_7 : CellOK wt 25 7 v25_7 := cell_step_plain wt 24 6 v24_7 v24_6 h24_7 h24_6
-def v25_8 := mixPlain v24_8 v24_7 (wt 24)
-theorem h25_8 : CellOK wt 25 8 v25_8 := cell_step_plain wt 24 7 v24_8 v24_7 h24_8 h24_7
-def v25_9 := mixPlain v24_9 v24_8 (wt 24)
-theorem h25_9 : CellOK wt 25 9 v25_9 := cell_step_plain wt 24 8 v24_9 v24_8 h24_9 h24_8
-def v25_10 := mixPlain v24_10 v24_9 (wt 24)
-theorem h25_10 : CellOK wt 25 10 v25_10 := cell_step_plain wt 24 9 v24_10 v24_9 h24_10 h24_9
-def v25_11 := mixPlain v24_11 v24_10 (wt 24)
-theorem h25_11 : CellOK wt 25 11 v25_11 := cell_step_plain wt 24 10 v24_11 v24_10 h24_11 h24_10
-def v25_12 := mixPlain v24_12 v24_11 (wt 24)
-theorem h25_12 : CellOK wt 25 12 v25_12 := cell_step_plain wt 24 11 v24_12 v24_11 h24_12 h24_11
-def v25_13 := mixPlain v24_13 v24_12 (wt 24)
-theorem h25_13 : CellOK wt 25 13 v25_13 := cell_step_plain wt 24 12 v24_13 v24_12 h24_13 h24_12
-def v25_14 := mixPlain v24_14 v24_13 (wt 24)
-theorem h25_14 : CellOK wt 25 14 v25_14 := cell_step_plain wt 24 13 v24_14 v24_13 h24_14 h24_13
-def v25_15 := mixPlain v24_15 v24_14 (wt 24)
-theorem h25_15 : CellOK wt 25 15 v25_15 := cell_step_plain wt 24 14 v24_15 v24_14 h24_15 h24_14
 def v26_1 := mixPlain v25_1 1 (wt 25)
 theorem h26_1 : CellOK wt 26 1 v26_1 := cell_step_plain wt 25 0 v25_1 1 h25_1 (cell_unit wt 25)
 def v26_2 := mixPlain v25_2 v25_1 (wt 25)
@@ -2251,24 +1953,6 @@ def v26_5 := mixPlain v25_5 v25_4 (wt 25)
 theorem h26_5 : CellOK wt 26 5 v26_5 := cell_step_plain wt 25 4 v25_5 v25_4 h25_5 h25_4
 def v26_6 := mixPlain v25_6 v25_5 (wt 25)
 theorem h26_6 : CellOK wt 26 6 v26_6 := cell_step_plain wt 25 5 v25_6 v25_5 h25_6 h25_5
-def v26_7 := mixPlain v25_7 v25_6 (wt 25)
-theorem h26_7 : CellOK wt 26 7 v26_7 := cell_step_plain wt 25 6 v25_7 v25_6 h25_7 h25_6
-def v26_8 := mixPlain v25_8 v25_7 (wt 25)
-theorem h26_8 : CellOK wt 26 8 v26_8 := cell_step_plain wt 25 7 v25_8 v25_7 h25_8 h25_7
-def v26_9 := mixPlain v25_9 v25_8 (wt 25)
-theorem h26_9 : CellOK wt 26 9 v26_9 := cell_step_plain wt 25 8 v25_9 v25_8 h25_9 h25_8
-def v26_10 := mixPlain v25_10 v25_9 (wt 25)
-theorem h26_10 : CellOK wt 26 10 v26_10 := cell_step_plain wt 25 9 v25_10 v25_9 h25_10 h25_9
-def v26_11 := mixPlain v25_11 v25_10 (wt 25)
-theorem h26_11 : CellOK wt 26 11 v26_11 := cell_step_plain wt 25 10 v25_11 v25_10 h25_11 h25_10
-def v26_12 := mixPlain v25_12 v25_11 (wt 25)
-theorem h26_12 : CellOK wt 26 12 v26_12 := cell_step_plain wt 25 11 v25_12 v25_11 h25_12 h25_11
-def v26_13 := mixPlain v25_13 v25_12 (wt 25)
-theorem h26_13 : CellOK wt 26 13 v26_13 := cell_step_plain wt 25 12 v25_13 v25_12 h25_13 h25_12
-def v26_14 := mixPlain v25_14 v25_13 (wt 25)
-theorem h26_14 : CellOK wt 26 14 v26_14 := cell_step_plain wt 25 13 v25_14 v25_13 h25_14 h25_13
-def v26_15 := mixPlain v25_15 v25_14 (wt 25)
-theorem h26_15 : CellOK wt 26 15 v26_15 := cell_step_plain wt 25 14 v25_15 v25_14 h25_15 h25_14
 def v27_1 := mixPlain v26_1 1 (wt 26)
 theorem h27_1 : CellOK wt 27 1 v27_1 := cell_step_plain wt 26 0 v26_1 1 h26_1 (cell_unit wt 26)
 def v27_2 := mixPlain v26_2 v26_1 (wt 26)
@@ -2281,24 +1965,6 @@ def v27_5 := mixPlain v26_5 v26_4 (wt 26)
 theorem h27_5 : CellOK wt 27 5 v27_5 := cell_step_plain wt 26 4 v26_5 v26_4 h26_5 h26_4
 def v27_6 := mixPlain v26_6 v26_5 (wt 26)
 theorem h27_6 : CellOK wt 27 6 v27_6 := cell_step_plain wt 26 5 v26_6 v26_5 h26_6 h26_5
-def v27_7 := mixPlain v26_7 v26_6 (wt 26)
-theorem h27_7 : CellOK wt 27 7 v27_7 := cell_step_plain wt 26 6 v26_7 v26_6 h26_7 h26_6
-def v27_8 := mixPlain v26_8 v26_7 (wt 26)
-theorem h27_8 : CellOK wt 27 8 v27_8 := cell_step_plain wt 26 7 v26_8 v26_7 h26_8 h26_7
-def v27_9 := mixPlain v26_9 v26_8 (wt 26)
-theorem h27_9 : CellOK wt 27 9 v27_9 := cell_step_plain wt 26 8 v26_9 v26_8 h26_9 h26_8
-def v27_10 := mixPlain v26_10 v26_9 (wt 26)
-theorem h27_10 : CellOK wt 27 10 v27_10 := cell_step_plain wt 26 9 v26_10 v26_9 h26_10 h26_9
-def v27_11 := mixPlain v26_11 v26_10 (wt 26)
-theorem h27_11 : CellOK wt 27 11 v27_11 := cell_step_plain wt 26 10 v26_11 v26_10 h26_11 h26_10
-def v27_12 := mixPlain v26_12 v26_11 (wt 26)
-theorem h27_12 : CellOK wt 27 12 v27_12 := cell_step_plain wt 26 11 v26_12 v26_11 h26_12 h26_11
-def v27_13 := mixPlain v26_13 v26_12 (wt 26)
-theorem h27_13 : CellOK wt 27 13 v27_13 := cell_step_plain wt 26 12 v26_13 v26_12 h26_13 h26_12
-def v27_14 := mixPlain v26_14 v26_13 (wt 26)
-theorem h27_14 : CellOK wt 27 14 v27_14 := cell_step_plain wt 26 13 v26_14 v26_13 h26_14 h26_13
-def v27_15 := mixPlain v26_15 v26_14 (wt 26)
-theorem h27_15 : CellOK wt 27 15 v27_15 := cell_step_plain wt 26 14 v26_15 v26_14 h26_15 h26_14
 def v28_1 := mixPlain v27_1 1 (wt 27)
 theorem h28_1 : CellOK wt 28 1 v28_1 := cell_step_plain wt 27 0 v27_1 1 h27_1 (cell_unit wt 27)
 def v28_2 := mixPlain v27_2 v27_1 (wt 27)
@@ -2311,24 +1977,6 @@ def v28_5 := mixPlain v27_5 v27_4 (wt 27)
 theorem h28_5 : CellOK wt 28 5 v28_5 := cell_step_plain wt 27 4 v27_5 v27_4 h27_5 h27_4
 def v28_6 := mixPlain v27_6 v27_5 (wt 27)
 theorem h28_6 : CellOK wt 28 6 v28_6 := cell_step_plain wt 27 5 v27_6 v27_5 h27_6 h27_5
-def v28_7 := mixPlain v27_7 v27_6 (wt 27)
-theorem h28_7 : CellOK wt 28 7 v28_7 := cell_step_plain wt 27 6 v27_7 v27_6 h27_7 h27_6
-def v28_8 := mixPlain v27_8 v27_7 (wt 27)
-theorem h28_8 : CellOK wt 28 8 v28_8 := cell_step_plain wt 27 7 v27_8 v27_7 h27_8 h27_7
-def v28_9 := mixPlain v27_9 v27_8 (wt 27)
-theorem h28_9 : CellOK wt 28 9 v28_9 := cell_step_plain wt 27 8 v27_9 v27_8 h27_9 h27_8
-def v28_10 := mixPlain v27_10 v27_9 (wt 27)
-theorem h28_10 : CellOK wt 28 10 v28_10 := cell_step_plain wt 27 9 v27_10 v27_9 h27_10 h27_9
-def v28_11 := mixPlain v27_11 v27_10 (wt 27)
-theorem h28_11 : CellOK wt 28 11 v28_11 := cell_step_plain wt 27 10 v27_11 v27_10 h27_11 h27_10
-def v28_12 := clip (mixPlain v27_12 v27_11 (wt 27)) 4648883
-theorem h28_12 : CellOK wt 28 12 v28_12 := cell_cut (cell_step_plain wt 27 11 v27_12 v27_11 h27_12 h27_11) 4648883
-def v28_13 := mixPlain v27_13 v27_12 (wt 27)
-theorem h28_13 : CellOK wt 28 13 v28_13 := cell_step_plain wt 27 12 v27_13 v27_12 h27_13 h27_12
-def v28_14 := mixPlain v27_14 v27_13 (wt 27)
-theorem h28_14 : CellOK wt 28 14 v28_14 := cell_step_plain wt 27 13 v27_14 v27_13 h27_14 h27_13
-def v28_15 := mixPlain v27_15 v27_14 (wt 27)
-theorem h28_15 : CellOK wt 28 15 v28_15 := cell_step_plain wt 27 14 v27_15 v27_14 h27_15 h27_14
 def v29_1 := mixPlain v28_1 1 (wt 28)
 theorem h29_1 : CellOK wt 29 1 v29_1 := cell_step_plain wt 28 0 v28_1 1 h28_1 (cell_unit wt 28)
 def v29_2 := mixPlain v28_2 v28_1 (wt 28)
@@ -2341,24 +1989,6 @@ def v29_5 := mixPlain v28_5 v28_4 (wt 28)
 theorem h29_5 : CellOK wt 29 5 v29_5 := cell_step_plain wt 28 4 v28_5 v28_4 h28_5 h28_4
 def v29_6 := mixPlain v28_6 v28_5 (wt 28)
 theorem h29_6 : CellOK wt 29 6 v29_6 := cell_step_plain wt 28 5 v28_6 v28_5 h28_6 h28_5
-def v29_7 := mixPlain v28_7 v28_6 (wt 28)
-theorem h29_7 : CellOK wt 29 7 v29_7 := cell_step_plain wt 28 6 v28_7 v28_6 h28_7 h28_6
-def v29_8 := mixPlain v28_8 v28_7 (wt 28)
-theorem h29_8 : CellOK wt 29 8 v29_8 := cell_step_plain wt 28 7 v28_8 v28_7 h28_8 h28_7
-def v29_9 := mixPlain v28_9 v28_8 (wt 28)
-theorem h29_9 : CellOK wt 29 9 v29_9 := cell_step_plain wt 28 8 v28_9 v28_8 h28_9 h28_8
-def v29_10 := mixPlain v28_10 v28_9 (wt 28)
-theorem h29_10 : CellOK wt 29 10 v29_10 := cell_step_plain wt 28 9 v28_10 v28_9 h28_10 h28_9
-def v29_11 := mixPlain v28_11 v28_10 (wt 28)
-theorem h29_11 : CellOK wt 29 11 v29_11 := cell_step_plain wt 28 10 v28_11 v28_10 h28_11 h28_10
-def v29_12 := clip (mixPlain v28_12 v28_11 (wt 28)) 4648883
-theorem h29_12 : CellOK wt 29 12 v29_12 := cell_cut (cell_step_plain wt 28 11 v28_12 v28_11 h28_12 h28_11) 4648883
-def v29_13 := clip (mixPlain v28_13 v28_12 (wt 28)) 5189445
-theorem h29_13 : CellOK wt 29 13 v29_13 := cell_cut (cell_step_plain wt 28 12 v28_13 v28_12 h28_13 h28_12) 5189445
-def v29_14 := clip (mixPlain v28_14 v28_13 (wt 28)) 5739714
-theorem h29_14 : CellOK wt 29 14 v29_14 := cell_cut (cell_step_plain wt 28 13 v28_14 v28_13 h28_14 h28_13) 5739714
-def v29_15 := clip (mixPlain v28_15 v28_14 (wt 28)) 5977393
-theorem h29_15 : CellOK wt 29 15 v29_15 := cell_cut (cell_step_plain wt 28 14 v28_15 v28_14 h28_15 h28_14) 5977393
 def v30_1 : ℕ := eval% (mixPlain v29_1 1 (wt 29))
 theorem h30_1 : CellOK wt 30 1 v30_1 := by
   have checked : v30_1 = mixPlain v29_1 1 (wt 29) := by decide +kernel
@@ -2389,241 +2019,6 @@ theorem h30_6 : CellOK wt 30 6 v30_6 := by
   have checked : v30_6 = mixPlain v29_6 v29_5 (wt 29) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 29 5 v29_6 v29_5 h29_6 h29_5
-def v30_7 : ℕ := eval% (mixPlain v29_7 v29_6 (wt 29))
-theorem h30_7 : CellOK wt 30 7 v30_7 := by
-  have checked : v30_7 = mixPlain v29_7 v29_6 (wt 29) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 29 6 v29_7 v29_6 h29_7 h29_6
-def v30_8 : ℕ := eval% (mixPlain v29_8 v29_7 (wt 29))
-theorem h30_8 : CellOK wt 30 8 v30_8 := by
-  have checked : v30_8 = mixPlain v29_8 v29_7 (wt 29) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 29 7 v29_8 v29_7 h29_8 h29_7
-def v30_9 : ℕ := eval% (mixPlain v29_9 v29_8 (wt 29))
-theorem h30_9 : CellOK wt 30 9 v30_9 := by
-  have checked : v30_9 = mixPlain v29_9 v29_8 (wt 29) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 29 8 v29_9 v29_8 h29_9 h29_8
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_9_2724137 : Good wt ⟨30,9,2724137,2724994⟩ := cell_band h30_9 (by decide +kernel)
-def v30_10 : ℕ := eval% (mixPlain v29_10 v29_9 (wt 29))
-theorem h30_10 : CellOK wt 30 10 v30_10 := by
-  have checked : v30_10 = mixPlain v29_10 v29_9 (wt 29) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 29 9 v29_10 v29_9 h29_10 h29_9
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_1525846 : Good wt ⟨30,10,1525846,1530917⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_1691430 : Good wt ⟨30,10,1691430,1704142⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_1880990 : Good wt ⟨30,10,1880990,1894420⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_1894422 : Good wt ⟨30,10,1894422,1912503⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_1927091 : Good wt ⟨30,10,1927091,1947385⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_1967521 : Good wt ⟨30,10,1967521,2020662⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2020664 : Good wt ⟨30,10,2020664,2052045⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2052047 : Good wt ⟨30,10,2052047,2084574⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2094317 : Good wt ⟨30,10,2094317,2138576⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2138578 : Good wt ⟨30,10,2138578,2164980⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2164982 : Good wt ⟨30,10,2164982,2176702⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2176704 : Good wt ⟨30,10,2176704,2219371⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2219373 : Good wt ⟨30,10,2219373,2248735⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2269216 : Good wt ⟨30,10,2269216,2333252⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2349110 : Good wt ⟨30,10,2349110,2371237⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2371239 : Good wt ⟨30,10,2371239,2402304⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2402306 : Good wt ⟨30,10,2402306,2442279⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2442281 : Good wt ⟨30,10,2442281,2481776⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2485116 : Good wt ⟨30,10,2485116,2635030⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2635032 : Good wt ⟨30,10,2635032,2664954⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2666064 : Good wt ⟨30,10,2666064,2682845⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2682847 : Good wt ⟨30,10,2682847,2701421⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2701423 : Good wt ⟨30,10,2701423,2720703⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2720705 : Good wt ⟨30,10,2720705,2728434⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2728436 : Good wt ⟨30,10,2728436,2763808⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2763810 : Good wt ⟨30,10,2763810,2771596⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2771598 : Good wt ⟨30,10,2771598,2784725⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2795515 : Good wt ⟨30,10,2795515,2875611⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2877237 : Good wt ⟨30,10,2877237,2913659⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2913661 : Good wt ⟨30,10,2913661,2933773⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2936697 : Good wt ⟨30,10,2936697,2941869⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2965726 : Good wt ⟨30,10,2965726,2998640⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_2998642 : Good wt ⟨30,10,2998642,3018126⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3018128 : Good wt ⟨30,10,3018128,3030294⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3030296 : Good wt ⟨30,10,3030296,3053669⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3053996 : Good wt ⟨30,10,3053996,3078142⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3078144 : Good wt ⟨30,10,3078144,3103268⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3103270 : Good wt ⟨30,10,3103270,3121442⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3121444 : Good wt ⟨30,10,3121444,3144396⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3219903 : Good wt ⟨30,10,3219903,3227443⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3262696 : Good wt ⟨30,10,3262696,3270942⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3278856 : Good wt ⟨30,10,3278856,3291491⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3369916 : Good wt ⟨30,10,3369916,3380558⟩ := cell_band h30_10 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_10_3548241 : Good wt ⟨30,10,3548241,3552114⟩ := cell_band h30_10 (by decide +kernel)
-def v30_11 : ℕ := eval% (mixPlain v29_11 v29_10 (wt 29))
-theorem h30_11 : CellOK wt 30 11 v30_11 := by
-  have checked : v30_11 = mixPlain v29_11 v29_10 (wt 29) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 29 10 v29_11 v29_10 h29_11 h29_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_1796974 : Good wt ⟨30,11,1796974,3854249⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_3854251 : Good wt ⟨30,11,3854251,4126480⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4188519 : Good wt ⟨30,11,4188519,4194488⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4215495 : Good wt ⟨30,11,4215495,4225723⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4235849 : Good wt ⟨30,11,4235849,4239410⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4250943 : Good wt ⟨30,11,4250943,4266855⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4270146 : Good wt ⟨30,11,4270146,4277463⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4278479 : Good wt ⟨30,11,4278479,4285016⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4318923 : Good wt ⟨30,11,4318923,4321069⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4321071 : Good wt ⟨30,11,4321071,4328219⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4431561 : Good wt ⟨30,11,4431561,4433538⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4467095 : Good wt ⟨30,11,4467095,4470107⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4487494 : Good wt ⟨30,11,4487494,4489731⟩ := cell_band h30_11 (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_11_4489733 : Good wt ⟨30,11,4489733,4492842⟩ := cell_band h30_11 (by decide +kernel)
-def v30_12 : ℕ := eval% (clip (mixPlain v29_12 v29_11 (wt 29)) 4648883)
-theorem h30_12 : CellOK wt 30 12 v30_12 := by
-  have checked : v30_12 = clip (mixPlain v29_12 v29_11 (wt 29)) 4648883 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 29 11 v29_12 v29_11 h29_12 h29_11) 4648883
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_12_1664574 : Good wt ⟨30,12,1664574,4648883⟩ := cell_band h30_12 (by decide +kernel)
-def v30_13 : ℕ := eval% (clip (mixPlain v29_13 v29_12 (wt 29)) 5189445)
-theorem h30_13 : CellOK wt 30 13 v30_13 := by
-  have checked : v30_13 = clip (mixPlain v29_13 v29_12 (wt 29)) 5189445 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 29 12 v29_13 v29_12 h29_13 h29_12) 5189445
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_13_1625470 : Good wt ⟨30,13,1625470,5189445⟩ := cell_band h30_13 (by decide +kernel)
-def v30_14 : ℕ := eval% (clip (mixPlain v29_14 v29_13 (wt 29)) 5739714)
-theorem h30_14 : CellOK wt 30 14 v30_14 := by
-  have checked : v30_14 = clip (mixPlain v29_14 v29_13 (wt 29)) 5739714 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 29 13 v29_14 v29_13 h29_14 h29_13) 5739714
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_14_1737921 : Good wt ⟨30,14,1737921,5739714⟩ := cell_band h30_14 (by decide +kernel)
-def v30_15 : ℕ := eval% (clip (mixPlain v29_15 v29_14 (wt 29)) 5977393)
-theorem h30_15 : CellOK wt 30 15 v30_15 := by
-  have checked : v30_15 = clip (mixPlain v29_15 v29_14 (wt 29)) 5977393 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 29 14 v29_15 v29_14 h29_15 h29_14) 5977393
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_30_15_2020438 : Good wt ⟨30,15,2020438,5977393⟩ := cell_band h30_15 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -2641,16 +2036,6 @@ def v31_5 := mixPlain v30_5 v30_4 (wt 30)
 theorem h31_5 : CellOK wt 31 5 v31_5 := cell_step_plain wt 30 4 v30_5 v30_4 h30_5 h30_4
 def v31_6 := mixPlain v30_6 v30_5 (wt 30)
 theorem h31_6 : CellOK wt 31 6 v31_6 := cell_step_plain wt 30 5 v30_6 v30_5 h30_6 h30_5
-def v31_7 := mixPlain v30_7 v30_6 (wt 30)
-theorem h31_7 : CellOK wt 31 7 v31_7 := cell_step_plain wt 30 6 v30_7 v30_6 h30_7 h30_6
-def v31_8 := mixPlain v30_8 v30_7 (wt 30)
-theorem h31_8 : CellOK wt 31 8 v31_8 := cell_step_plain wt 30 7 v30_8 v30_7 h30_8 h30_7
-def v31_9 := mixPlain v30_9 v30_8 (wt 30)
-theorem h31_9 : CellOK wt 31 9 v31_9 := cell_step_plain wt 30 8 v30_9 v30_8 h30_9 h30_8
-def v31_10 := mixPlain v30_10 v30_9 (wt 30)
-theorem h31_10 : CellOK wt 31 10 v31_10 := cell_step_plain wt 30 9 v30_10 v30_9 h30_10 h30_9
-def v31_11 := mixPlain v30_11 v30_10 (wt 30)
-theorem h31_11 : CellOK wt 31 11 v31_11 := cell_step_plain wt 30 10 v30_11 v30_10 h30_11 h30_10
 def v32_1 := mixPlain v31_1 1 (wt 31)
 theorem h32_1 : CellOK wt 32 1 v32_1 := cell_step_plain wt 31 0 v31_1 1 h31_1 (cell_unit wt 31)
 def v32_2 := mixPlain v31_2 v31_1 (wt 31)
@@ -2663,16 +2048,6 @@ def v32_5 := mixPlain v31_5 v31_4 (wt 31)
 theorem h32_5 : CellOK wt 32 5 v32_5 := cell_step_plain wt 31 4 v31_5 v31_4 h31_5 h31_4
 def v32_6 := mixPlain v31_6 v31_5 (wt 31)
 theorem h32_6 : CellOK wt 32 6 v32_6 := cell_step_plain wt 31 5 v31_6 v31_5 h31_6 h31_5
-def v32_7 := mixPlain v31_7 v31_6 (wt 31)
-theorem h32_7 : CellOK wt 32 7 v32_7 := cell_step_plain wt 31 6 v31_7 v31_6 h31_7 h31_6
-def v32_8 := mixPlain v31_8 v31_7 (wt 31)
-theorem h32_8 : CellOK wt 32 8 v32_8 := cell_step_plain wt 31 7 v31_8 v31_7 h31_8 h31_7
-def v32_9 := mixPlain v31_9 v31_8 (wt 31)
-theorem h32_9 : CellOK wt 32 9 v32_9 := cell_step_plain wt 31 8 v31_9 v31_8 h31_9 h31_8
-def v32_10 := mixPlain v31_10 v31_9 (wt 31)
-theorem h32_10 : CellOK wt 32 10 v32_10 := cell_step_plain wt 31 9 v31_10 v31_9 h31_10 h31_9
-def v32_11 := mixPlain v31_11 v31_10 (wt 31)
-theorem h32_11 : CellOK wt 32 11 v32_11 := cell_step_plain wt 31 10 v31_11 v31_10 h31_11 h31_10
 def v33_1 := mixPlain v32_1 1 (wt 32)
 theorem h33_1 : CellOK wt 33 1 v33_1 := cell_step_plain wt 32 0 v32_1 1 h32_1 (cell_unit wt 32)
 def v33_2 := mixPlain v32_2 v32_1 (wt 32)
@@ -2685,16 +2060,6 @@ def v33_5 := mixPlain v32_5 v32_4 (wt 32)
 theorem h33_5 : CellOK wt 33 5 v33_5 := cell_step_plain wt 32 4 v32_5 v32_4 h32_5 h32_4
 def v33_6 := mixPlain v32_6 v32_5 (wt 32)
 theorem h33_6 : CellOK wt 33 6 v33_6 := cell_step_plain wt 32 5 v32_6 v32_5 h32_6 h32_5
-def v33_7 := mixPlain v32_7 v32_6 (wt 32)
-theorem h33_7 : CellOK wt 33 7 v33_7 := cell_step_plain wt 32 6 v32_7 v32_6 h32_7 h32_6
-def v33_8 := mixPlain v32_8 v32_7 (wt 32)
-theorem h33_8 : CellOK wt 33 8 v33_8 := cell_step_plain wt 32 7 v32_8 v32_7 h32_8 h32_7
-def v33_9 := mixPlain v32_9 v32_8 (wt 32)
-theorem h33_9 : CellOK wt 33 9 v33_9 := cell_step_plain wt 32 8 v32_9 v32_8 h32_9 h32_8
-def v33_10 := mixPlain v32_10 v32_9 (wt 32)
-theorem h33_10 : CellOK wt 33 10 v33_10 := cell_step_plain wt 32 9 v32_10 v32_9 h32_10 h32_9
-def v33_11 := mixPlain v32_11 v32_10 (wt 32)
-theorem h33_11 : CellOK wt 33 11 v33_11 := cell_step_plain wt 32 10 v32_11 v32_10 h32_11 h32_10
 def v34_1 := mixPlain v33_1 1 (wt 33)
 theorem h34_1 : CellOK wt 34 1 v34_1 := cell_step_plain wt 33 0 v33_1 1 h33_1 (cell_unit wt 33)
 def v34_2 := mixPlain v33_2 v33_1 (wt 33)
@@ -2707,16 +2072,6 @@ def v34_5 := mixPlain v33_5 v33_4 (wt 33)
 theorem h34_5 : CellOK wt 34 5 v34_5 := cell_step_plain wt 33 4 v33_5 v33_4 h33_5 h33_4
 def v34_6 := mixPlain v33_6 v33_5 (wt 33)
 theorem h34_6 : CellOK wt 34 6 v34_6 := cell_step_plain wt 33 5 v33_6 v33_5 h33_6 h33_5
-def v34_7 := mixPlain v33_7 v33_6 (wt 33)
-theorem h34_7 : CellOK wt 34 7 v34_7 := cell_step_plain wt 33 6 v33_7 v33_6 h33_7 h33_6
-def v34_8 := mixPlain v33_8 v33_7 (wt 33)
-theorem h34_8 : CellOK wt 34 8 v34_8 := cell_step_plain wt 33 7 v33_8 v33_7 h33_8 h33_7
-def v34_9 := mixPlain v33_9 v33_8 (wt 33)
-theorem h34_9 : CellOK wt 34 9 v34_9 := cell_step_plain wt 33 8 v33_9 v33_8 h33_9 h33_8
-def v34_10 := mixPlain v33_10 v33_9 (wt 33)
-theorem h34_10 : CellOK wt 34 10 v34_10 := cell_step_plain wt 33 9 v33_10 v33_9 h33_10 h33_9
-def v34_11 := mixPlain v33_11 v33_10 (wt 33)
-theorem h34_11 : CellOK wt 34 11 v34_11 := cell_step_plain wt 33 10 v33_11 v33_10 h33_11 h33_10
 def v35_1 := mixPlain v34_1 1 (wt 34)
 theorem h35_1 : CellOK wt 35 1 v35_1 := cell_step_plain wt 34 0 v34_1 1 h34_1 (cell_unit wt 34)
 def v35_2 := mixPlain v34_2 v34_1 (wt 34)
@@ -2729,16 +2084,6 @@ def v35_5 := mixPlain v34_5 v34_4 (wt 34)
 theorem h35_5 : CellOK wt 35 5 v35_5 := cell_step_plain wt 34 4 v34_5 v34_4 h34_5 h34_4
 def v35_6 := mixPlain v34_6 v34_5 (wt 34)
 theorem h35_6 : CellOK wt 35 6 v35_6 := cell_step_plain wt 34 5 v34_6 v34_5 h34_6 h34_5
-def v35_7 := mixPlain v34_7 v34_6 (wt 34)
-theorem h35_7 : CellOK wt 35 7 v35_7 := cell_step_plain wt 34 6 v34_7 v34_6 h34_7 h34_6
-def v35_8 := mixPlain v34_8 v34_7 (wt 34)
-theorem h35_8 : CellOK wt 35 8 v35_8 := cell_step_plain wt 34 7 v34_8 v34_7 h34_8 h34_7
-def v35_9 := mixPlain v34_9 v34_8 (wt 34)
-theorem h35_9 : CellOK wt 35 9 v35_9 := cell_step_plain wt 34 8 v34_9 v34_8 h34_9 h34_8
-def v35_10 := mixPlain v34_10 v34_9 (wt 34)
-theorem h35_10 : CellOK wt 35 10 v35_10 := cell_step_plain wt 34 9 v34_10 v34_9 h34_10 h34_9
-def v35_11 := mixPlain v34_11 v34_10 (wt 34)
-theorem h35_11 : CellOK wt 35 11 v35_11 := cell_step_plain wt 34 10 v34_11 v34_10 h34_11 h34_10
 def v36_1 : ℕ := eval% (mixPlain v35_1 1 (wt 35))
 theorem h36_1 : CellOK wt 36 1 v36_1 := by
   have checked : v36_1 = mixPlain v35_1 1 (wt 35) := by decide +kernel
@@ -2769,32 +2114,6 @@ theorem h36_6 : CellOK wt 36 6 v36_6 := by
   have checked : v36_6 = mixPlain v35_6 v35_5 (wt 35) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 35 5 v35_6 v35_5 h35_6 h35_5
-def v36_7 : ℕ := eval% (mixPlain v35_7 v35_6 (wt 35))
-theorem h36_7 : CellOK wt 36 7 v36_7 := by
-  have checked : v36_7 = mixPlain v35_7 v35_6 (wt 35) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 35 6 v35_7 v35_6 h35_7 h35_6
-def v36_8 : ℕ := eval% (mixPlain v35_8 v35_7 (wt 35))
-theorem h36_8 : CellOK wt 36 8 v36_8 := by
-  have checked : v36_8 = mixPlain v35_8 v35_7 (wt 35) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 35 7 v35_8 v35_7 h35_8 h35_7
-def v36_9 : ℕ := eval% (mixPlain v35_9 v35_8 (wt 35))
-theorem h36_9 : CellOK wt 36 9 v36_9 := by
-  have checked : v36_9 = mixPlain v35_9 v35_8 (wt 35) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 35 8 v35_9 v35_8 h35_9 h35_8
-def v36_10 : ℕ := eval% (mixPlain v35_10 v35_9 (wt 35))
-theorem h36_10 : CellOK wt 36 10 v36_10 := by
-  have checked : v36_10 = mixPlain v35_10 v35_9 (wt 35) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 35 9 v35_10 v35_9 h35_10 h35_9
-def v36_11 : ℕ := eval% (mixPlain v35_11 v35_10 (wt 35))
-theorem h36_11 : CellOK wt 36 11 v36_11 := by
-  have checked : v36_11 = mixPlain v35_11 v35_10 (wt 35) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 35 10 v35_11 v35_10 h35_11 h35_10
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -2812,16 +2131,6 @@ def v37_5 := mixPlain v36_5 v36_4 (wt 36)
 theorem h37_5 : CellOK wt 37 5 v37_5 := cell_step_plain wt 36 4 v36_5 v36_4 h36_5 h36_4
 def v37_6 := mixPlain v36_6 v36_5 (wt 36)
 theorem h37_6 : CellOK wt 37 6 v37_6 := cell_step_plain wt 36 5 v36_6 v36_5 h36_6 h36_5
-def v37_7 := mixPlain v36_7 v36_6 (wt 36)
-theorem h37_7 : CellOK wt 37 7 v37_7 := cell_step_plain wt 36 6 v36_7 v36_6 h36_7 h36_6
-def v37_8 := mixPlain v36_8 v36_7 (wt 36)
-theorem h37_8 : CellOK wt 37 8 v37_8 := cell_step_plain wt 36 7 v36_8 v36_7 h36_8 h36_7
-def v37_9 := mixPlain v36_9 v36_8 (wt 36)
-theorem h37_9 : CellOK wt 37 9 v37_9 := cell_step_plain wt 36 8 v36_9 v36_8 h36_9 h36_8
-def v37_10 := mixPlain v36_10 v36_9 (wt 36)
-theorem h37_10 : CellOK wt 37 10 v37_10 := cell_step_plain wt 36 9 v36_10 v36_9 h36_10 h36_9
-def v37_11 := mixPlain v36_11 v36_10 (wt 36)
-theorem h37_11 : CellOK wt 37 11 v37_11 := cell_step_plain wt 36 10 v36_11 v36_10 h36_11 h36_10
 def v38_1 := mixPlain v37_1 1 (wt 37)
 theorem h38_1 : CellOK wt 38 1 v38_1 := cell_step_plain wt 37 0 v37_1 1 h37_1 (cell_unit wt 37)
 def v38_2 := mixPlain v37_2 v37_1 (wt 37)
@@ -2834,16 +2143,6 @@ def v38_5 := mixPlain v37_5 v37_4 (wt 37)
 theorem h38_5 : CellOK wt 38 5 v38_5 := cell_step_plain wt 37 4 v37_5 v37_4 h37_5 h37_4
 def v38_6 := mixPlain v37_6 v37_5 (wt 37)
 theorem h38_6 : CellOK wt 38 6 v38_6 := cell_step_plain wt 37 5 v37_6 v37_5 h37_6 h37_5
-def v38_7 := mixPlain v37_7 v37_6 (wt 37)
-theorem h38_7 : CellOK wt 38 7 v38_7 := cell_step_plain wt 37 6 v37_7 v37_6 h37_7 h37_6
-def v38_8 := mixPlain v37_8 v37_7 (wt 37)
-theorem h38_8 : CellOK wt 38 8 v38_8 := cell_step_plain wt 37 7 v37_8 v37_7 h37_8 h37_7
-def v38_9 := mixPlain v37_9 v37_8 (wt 37)
-theorem h38_9 : CellOK wt 38 9 v38_9 := cell_step_plain wt 37 8 v37_9 v37_8 h37_9 h37_8
-def v38_10 := mixPlain v37_10 v37_9 (wt 37)
-theorem h38_10 : CellOK wt 38 10 v38_10 := cell_step_plain wt 37 9 v37_10 v37_9 h37_10 h37_9
-def v38_11 := mixPlain v37_11 v37_10 (wt 37)
-theorem h38_11 : CellOK wt 38 11 v38_11 := cell_step_plain wt 37 10 v37_11 v37_10 h37_11 h37_10
 def v39_1 := mixPlain v38_1 1 (wt 38)
 theorem h39_1 : CellOK wt 39 1 v39_1 := cell_step_plain wt 38 0 v38_1 1 h38_1 (cell_unit wt 38)
 def v39_2 := mixPlain v38_2 v38_1 (wt 38)
@@ -2856,16 +2155,6 @@ def v39_5 := mixPlain v38_5 v38_4 (wt 38)
 theorem h39_5 : CellOK wt 39 5 v39_5 := cell_step_plain wt 38 4 v38_5 v38_4 h38_5 h38_4
 def v39_6 := mixPlain v38_6 v38_5 (wt 38)
 theorem h39_6 : CellOK wt 39 6 v39_6 := cell_step_plain wt 38 5 v38_6 v38_5 h38_6 h38_5
-def v39_7 := mixPlain v38_7 v38_6 (wt 38)
-theorem h39_7 : CellOK wt 39 7 v39_7 := cell_step_plain wt 38 6 v38_7 v38_6 h38_7 h38_6
-def v39_8 := mixPlain v38_8 v38_7 (wt 38)
-theorem h39_8 : CellOK wt 39 8 v39_8 := cell_step_plain wt 38 7 v38_8 v38_7 h38_8 h38_7
-def v39_9 := mixPlain v38_9 v38_8 (wt 38)
-theorem h39_9 : CellOK wt 39 9 v39_9 := cell_step_plain wt 38 8 v38_9 v38_8 h38_9 h38_8
-def v39_10 := mixPlain v38_10 v38_9 (wt 38)
-theorem h39_10 : CellOK wt 39 10 v39_10 := cell_step_plain wt 38 9 v38_10 v38_9 h38_10 h38_9
-def v39_11 := mixPlain v38_11 v38_10 (wt 38)
-theorem h39_11 : CellOK wt 39 11 v39_11 := cell_step_plain wt 38 10 v38_11 v38_10 h38_11 h38_10
 def v40_1 : ℕ := eval% (mixPlain v39_1 1 (wt 39))
 theorem h40_1 : CellOK wt 40 1 v40_1 := by
   have checked : v40_1 = mixPlain v39_1 1 (wt 39) := by decide +kernel
@@ -2896,32 +2185,6 @@ theorem h40_6 : CellOK wt 40 6 v40_6 := by
   have checked : v40_6 = mixPlain v39_6 v39_5 (wt 39) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 39 5 v39_6 v39_5 h39_6 h39_5
-def v40_7 : ℕ := eval% (mixPlain v39_7 v39_6 (wt 39))
-theorem h40_7 : CellOK wt 40 7 v40_7 := by
-  have checked : v40_7 = mixPlain v39_7 v39_6 (wt 39) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 39 6 v39_7 v39_6 h39_7 h39_6
-def v40_8 : ℕ := eval% (mixPlain v39_8 v39_7 (wt 39))
-theorem h40_8 : CellOK wt 40 8 v40_8 := by
-  have checked : v40_8 = mixPlain v39_8 v39_7 (wt 39) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 39 7 v39_8 v39_7 h39_8 h39_7
-def v40_9 : ℕ := eval% (mixPlain v39_9 v39_8 (wt 39))
-theorem h40_9 : CellOK wt 40 9 v40_9 := by
-  have checked : v40_9 = mixPlain v39_9 v39_8 (wt 39) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 39 8 v39_9 v39_8 h39_9 h39_8
-def v40_10 : ℕ := eval% (mixPlain v39_10 v39_9 (wt 39))
-theorem h40_10 : CellOK wt 40 10 v40_10 := by
-  have checked : v40_10 = mixPlain v39_10 v39_9 (wt 39) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 39 9 v39_10 v39_9 h39_10 h39_9
-def v40_11 : ℕ := eval% (mixPlain v39_11 v39_10 (wt 39))
-theorem h40_11 : CellOK wt 40 11 v40_11 := by
-  have checked : v40_11 = mixPlain v39_11 v39_10 (wt 39) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 39 10 v39_11 v39_10 h39_11 h39_10
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -2939,16 +2202,6 @@ def v41_5 := mixPlain v40_5 v40_4 (wt 40)
 theorem h41_5 : CellOK wt 41 5 v41_5 := cell_step_plain wt 40 4 v40_5 v40_4 h40_5 h40_4
 def v41_6 := mixPlain v40_6 v40_5 (wt 40)
 theorem h41_6 : CellOK wt 41 6 v41_6 := cell_step_plain wt 40 5 v40_6 v40_5 h40_6 h40_5
-def v41_7 := mixPlain v40_7 v40_6 (wt 40)
-theorem h41_7 : CellOK wt 41 7 v41_7 := cell_step_plain wt 40 6 v40_7 v40_6 h40_7 h40_6
-def v41_8 := mixPlain v40_8 v40_7 (wt 40)
-theorem h41_8 : CellOK wt 41 8 v41_8 := cell_step_plain wt 40 7 v40_8 v40_7 h40_8 h40_7
-def v41_9 := mixPlain v40_9 v40_8 (wt 40)
-theorem h41_9 : CellOK wt 41 9 v41_9 := cell_step_plain wt 40 8 v40_9 v40_8 h40_9 h40_8
-def v41_10 := mixPlain v40_10 v40_9 (wt 40)
-theorem h41_10 : CellOK wt 41 10 v41_10 := cell_step_plain wt 40 9 v40_10 v40_9 h40_10 h40_9
-def v41_11 := mixPlain v40_11 v40_10 (wt 40)
-theorem h41_11 : CellOK wt 41 11 v41_11 := cell_step_plain wt 40 10 v40_11 v40_10 h40_11 h40_10
 def v42_1 : ℕ := eval% (mixPlain v41_1 1 (wt 41))
 theorem h42_1 : CellOK wt 42 1 v42_1 := by
   have checked : v42_1 = mixPlain v41_1 1 (wt 41) := by decide +kernel
@@ -2979,32 +2232,6 @@ theorem h42_6 : CellOK wt 42 6 v42_6 := by
   have checked : v42_6 = mixPlain v41_6 v41_5 (wt 41) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 41 5 v41_6 v41_5 h41_6 h41_5
-def v42_7 : ℕ := eval% (mixPlain v41_7 v41_6 (wt 41))
-theorem h42_7 : CellOK wt 42 7 v42_7 := by
-  have checked : v42_7 = mixPlain v41_7 v41_6 (wt 41) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 41 6 v41_7 v41_6 h41_7 h41_6
-def v42_8 : ℕ := eval% (mixPlain v41_8 v41_7 (wt 41))
-theorem h42_8 : CellOK wt 42 8 v42_8 := by
-  have checked : v42_8 = mixPlain v41_8 v41_7 (wt 41) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 41 7 v41_8 v41_7 h41_8 h41_7
-def v42_9 : ℕ := eval% (mixPlain v41_9 v41_8 (wt 41))
-theorem h42_9 : CellOK wt 42 9 v42_9 := by
-  have checked : v42_9 = mixPlain v41_9 v41_8 (wt 41) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 41 8 v41_9 v41_8 h41_9 h41_8
-def v42_10 : ℕ := eval% (mixPlain v41_10 v41_9 (wt 41))
-theorem h42_10 : CellOK wt 42 10 v42_10 := by
-  have checked : v42_10 = mixPlain v41_10 v41_9 (wt 41) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 41 9 v41_10 v41_9 h41_10 h41_9
-def v42_11 : ℕ := eval% (mixPlain v41_11 v41_10 (wt 41))
-theorem h42_11 : CellOK wt 42 11 v42_11 := by
-  have checked : v42_11 = mixPlain v41_11 v41_10 (wt 41) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 41 10 v41_11 v41_10 h41_11 h41_10
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3022,20 +2249,6 @@ def v43_5 := mixPlain v42_5 v42_4 (wt 42)
 theorem h43_5 : CellOK wt 43 5 v43_5 := cell_step_plain wt 42 4 v42_5 v42_4 h42_5 h42_4
 def v43_6 := mixPlain v42_6 v42_5 (wt 42)
 theorem h43_6 : CellOK wt 43 6 v43_6 := cell_step_plain wt 42 5 v42_6 v42_5 h42_6 h42_5
-def v43_7 := mixPlain v42_7 v42_6 (wt 42)
-theorem h43_7 : CellOK wt 43 7 v43_7 := cell_step_plain wt 42 6 v42_7 v42_6 h42_7 h42_6
-def v43_8 := mixPlain v42_8 v42_7 (wt 42)
-theorem h43_8 : CellOK wt 43 8 v43_8 := cell_step_plain wt 42 7 v42_8 v42_7 h42_8 h42_7
-def v43_9 := mixPlain v42_9 v42_8 (wt 42)
-theorem h43_9 : CellOK wt 43 9 v43_9 := cell_step_plain wt 42 8 v42_9 v42_8 h42_9 h42_8
-def v43_10 := mixPlain v42_10 v42_9 (wt 42)
-theorem h43_10 : CellOK wt 43 10 v43_10 := cell_step_plain wt 42 9 v42_10 v42_9 h42_10 h42_9
-def v43_11 := mixPlain v42_11 v42_10 (wt 42)
-theorem h43_11 : CellOK wt 43 11 v43_11 := cell_step_plain wt 42 10 v42_11 v42_10 h42_11 h42_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_43_11_1796974 : Good wt ⟨43,11,1796974,30358099⟩ := cell_band h43_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3071,35 +2284,6 @@ theorem h44_6 : CellOK wt 44 6 v44_6 := by
   have checked : v44_6 = mixPlain v43_6 v43_5 (wt 43) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 43 5 v43_6 v43_5 h43_6 h43_5
-def v44_7 : ℕ := eval% (mixPlain v43_7 v43_6 (wt 43))
-theorem h44_7 : CellOK wt 44 7 v44_7 := by
-  have checked : v44_7 = mixPlain v43_7 v43_6 (wt 43) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 43 6 v43_7 v43_6 h43_7 h43_6
-def v44_8 : ℕ := eval% (mixPlain v43_8 v43_7 (wt 43))
-theorem h44_8 : CellOK wt 44 8 v44_8 := by
-  have checked : v44_8 = mixPlain v43_8 v43_7 (wt 43) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 43 7 v43_8 v43_7 h43_8 h43_7
-def v44_9 : ℕ := eval% (mixPlain v43_9 v43_8 (wt 43))
-theorem h44_9 : CellOK wt 44 9 v44_9 := by
-  have checked : v44_9 = mixPlain v43_9 v43_8 (wt 43) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 43 8 v43_9 v43_8 h43_9 h43_8
-def v44_10 : ℕ := eval% (mixPlain v43_10 v43_9 (wt 43))
-theorem h44_10 : CellOK wt 44 10 v44_10 := by
-  have checked : v44_10 = mixPlain v43_10 v43_9 (wt 43) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 43 9 v43_10 v43_9 h43_10 h43_9
-def v44_11 : ℕ := eval% (mixPlain v43_11 v43_10 (wt 43))
-theorem h44_11 : CellOK wt 44 11 v44_11 := by
-  have checked : v44_11 = mixPlain v43_11 v43_10 (wt 43) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 43 10 v43_11 v43_10 h43_11 h43_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_44_11_1796974 : Good wt ⟨44,11,1796974,34583004⟩ := cell_band h44_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3117,20 +2301,6 @@ def v45_5 := mixPlain v44_5 v44_4 (wt 44)
 theorem h45_5 : CellOK wt 45 5 v45_5 := cell_step_plain wt 44 4 v44_5 v44_4 h44_5 h44_4
 def v45_6 := mixPlain v44_6 v44_5 (wt 44)
 theorem h45_6 : CellOK wt 45 6 v45_6 := cell_step_plain wt 44 5 v44_6 v44_5 h44_6 h44_5
-def v45_7 := mixPlain v44_7 v44_6 (wt 44)
-theorem h45_7 : CellOK wt 45 7 v45_7 := cell_step_plain wt 44 6 v44_7 v44_6 h44_7 h44_6
-def v45_8 := mixPlain v44_8 v44_7 (wt 44)
-theorem h45_8 : CellOK wt 45 8 v45_8 := cell_step_plain wt 44 7 v44_8 v44_7 h44_8 h44_7
-def v45_9 := mixPlain v44_9 v44_8 (wt 44)
-theorem h45_9 : CellOK wt 45 9 v45_9 := cell_step_plain wt 44 8 v44_9 v44_8 h44_9 h44_8
-def v45_10 := mixPlain v44_10 v44_9 (wt 44)
-theorem h45_10 : CellOK wt 45 10 v45_10 := cell_step_plain wt 44 9 v44_10 v44_9 h44_10 h44_9
-def v45_11 := mixPlain v44_11 v44_10 (wt 44)
-theorem h45_11 : CellOK wt 45 11 v45_11 := cell_step_plain wt 44 10 v44_11 v44_10 h44_11 h44_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_45_11_1796974 : Good wt ⟨45,11,1796974,39810330⟩ := cell_band h45_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3166,35 +2336,6 @@ theorem h46_6 : CellOK wt 46 6 v46_6 := by
   have checked : v46_6 = mixPlain v45_6 v45_5 (wt 45) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 45 5 v45_6 v45_5 h45_6 h45_5
-def v46_7 : ℕ := eval% (mixPlain v45_7 v45_6 (wt 45))
-theorem h46_7 : CellOK wt 46 7 v46_7 := by
-  have checked : v46_7 = mixPlain v45_7 v45_6 (wt 45) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 45 6 v45_7 v45_6 h45_7 h45_6
-def v46_8 : ℕ := eval% (mixPlain v45_8 v45_7 (wt 45))
-theorem h46_8 : CellOK wt 46 8 v46_8 := by
-  have checked : v46_8 = mixPlain v45_8 v45_7 (wt 45) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 45 7 v45_8 v45_7 h45_8 h45_7
-def v46_9 : ℕ := eval% (mixPlain v45_9 v45_8 (wt 45))
-theorem h46_9 : CellOK wt 46 9 v46_9 := by
-  have checked : v46_9 = mixPlain v45_9 v45_8 (wt 45) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 45 8 v45_9 v45_8 h45_9 h45_8
-def v46_10 : ℕ := eval% (mixPlain v45_10 v45_9 (wt 45))
-theorem h46_10 : CellOK wt 46 10 v46_10 := by
-  have checked : v46_10 = mixPlain v45_10 v45_9 (wt 45) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 45 9 v45_10 v45_9 h45_10 h45_9
-def v46_11 : ℕ := eval% (mixPlain v45_11 v45_10 (wt 45))
-theorem h46_11 : CellOK wt 46 11 v46_11 := by
-  have checked : v46_11 = mixPlain v45_11 v45_10 (wt 45) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 45 10 v45_11 v45_10 h45_11 h45_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_46_11_1796974 : Good wt ⟨46,11,1796974,44440981⟩ := cell_band h46_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3212,20 +2353,6 @@ def v47_5 := mixPlain v46_5 v46_4 (wt 46)
 theorem h47_5 : CellOK wt 47 5 v47_5 := cell_step_plain wt 46 4 v46_5 v46_4 h46_5 h46_4
 def v47_6 := mixPlain v46_6 v46_5 (wt 46)
 theorem h47_6 : CellOK wt 47 6 v47_6 := cell_step_plain wt 46 5 v46_6 v46_5 h46_6 h46_5
-def v47_7 := mixPlain v46_7 v46_6 (wt 46)
-theorem h47_7 : CellOK wt 47 7 v47_7 := cell_step_plain wt 46 6 v46_7 v46_6 h46_7 h46_6
-def v47_8 := mixPlain v46_8 v46_7 (wt 46)
-theorem h47_8 : CellOK wt 47 8 v47_8 := cell_step_plain wt 46 7 v46_8 v46_7 h46_8 h46_7
-def v47_9 := mixPlain v46_9 v46_8 (wt 46)
-theorem h47_9 : CellOK wt 47 9 v47_9 := cell_step_plain wt 46 8 v46_9 v46_8 h46_9 h46_8
-def v47_10 := mixPlain v46_10 v46_9 (wt 46)
-theorem h47_10 : CellOK wt 47 10 v47_10 := cell_step_plain wt 46 9 v46_10 v46_9 h46_10 h46_9
-def v47_11 := mixPlain v46_11 v46_10 (wt 46)
-theorem h47_11 : CellOK wt 47 11 v47_11 := cell_step_plain wt 46 10 v46_11 v46_10 h46_11 h46_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_47_11_1796974 : Good wt ⟨47,11,1796974,50498699⟩ := cell_band h47_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3261,35 +2388,6 @@ theorem h48_6 : CellOK wt 48 6 v48_6 := by
   have checked : v48_6 = mixPlain v47_6 v47_5 (wt 47) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 47 5 v47_6 v47_5 h47_6 h47_5
-def v48_7 : ℕ := eval% (mixPlain v47_7 v47_6 (wt 47))
-theorem h48_7 : CellOK wt 48 7 v48_7 := by
-  have checked : v48_7 = mixPlain v47_7 v47_6 (wt 47) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 47 6 v47_7 v47_6 h47_7 h47_6
-def v48_8 : ℕ := eval% (mixPlain v47_8 v47_7 (wt 47))
-theorem h48_8 : CellOK wt 48 8 v48_8 := by
-  have checked : v48_8 = mixPlain v47_8 v47_7 (wt 47) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 47 7 v47_8 v47_7 h47_8 h47_7
-def v48_9 : ℕ := eval% (mixPlain v47_9 v47_8 (wt 47))
-theorem h48_9 : CellOK wt 48 9 v48_9 := by
-  have checked : v48_9 = mixPlain v47_9 v47_8 (wt 47) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 47 8 v47_9 v47_8 h47_9 h47_8
-def v48_10 : ℕ := eval% (mixPlain v47_10 v47_9 (wt 47))
-theorem h48_10 : CellOK wt 48 10 v48_10 := by
-  have checked : v48_10 = mixPlain v47_10 v47_9 (wt 47) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 47 9 v47_10 v47_9 h47_10 h47_9
-def v48_11 : ℕ := eval% (mixPlain v47_11 v47_10 (wt 47))
-theorem h48_11 : CellOK wt 48 11 v48_11 := by
-  have checked : v48_11 = mixPlain v47_11 v47_10 (wt 47) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 47 10 v47_11 v47_10 h47_11 h47_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_48_11_1796974 : Good wt ⟨48,11,1796974,56131326⟩ := cell_band h48_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3307,20 +2405,6 @@ def v49_5 := mixPlain v48_5 v48_4 (wt 48)
 theorem h49_5 : CellOK wt 49 5 v49_5 := cell_step_plain wt 48 4 v48_5 v48_4 h48_5 h48_4
 def v49_6 := mixPlain v48_6 v48_5 (wt 48)
 theorem h49_6 : CellOK wt 49 6 v49_6 := cell_step_plain wt 48 5 v48_6 v48_5 h48_6 h48_5
-def v49_7 := mixPlain v48_7 v48_6 (wt 48)
-theorem h49_7 : CellOK wt 49 7 v49_7 := cell_step_plain wt 48 6 v48_7 v48_6 h48_7 h48_6
-def v49_8 := mixPlain v48_8 v48_7 (wt 48)
-theorem h49_8 : CellOK wt 49 8 v49_8 := cell_step_plain wt 48 7 v48_8 v48_7 h48_8 h48_7
-def v49_9 := mixPlain v48_9 v48_8 (wt 48)
-theorem h49_9 : CellOK wt 49 9 v49_9 := cell_step_plain wt 48 8 v48_9 v48_8 h48_9 h48_8
-def v49_10 := mixPlain v48_10 v48_9 (wt 48)
-theorem h49_10 : CellOK wt 49 10 v49_10 := cell_step_plain wt 48 9 v48_10 v48_9 h48_10 h48_9
-def v49_11 := mixPlain v48_11 v48_10 (wt 48)
-theorem h49_11 : CellOK wt 49 11 v49_11 := cell_step_plain wt 48 10 v48_11 v48_10 h48_11 h48_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_49_11_1796974 : Good wt ⟨49,11,1796974,61674023⟩ := cell_band h49_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3356,35 +2440,6 @@ theorem h50_6 : CellOK wt 50 6 v50_6 := by
   have checked : v50_6 = mixPlain v49_6 v49_5 (wt 49) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 49 5 v49_6 v49_5 h49_6 h49_5
-def v50_7 : ℕ := eval% (mixPlain v49_7 v49_6 (wt 49))
-theorem h50_7 : CellOK wt 50 7 v50_7 := by
-  have checked : v50_7 = mixPlain v49_7 v49_6 (wt 49) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 49 6 v49_7 v49_6 h49_7 h49_6
-def v50_8 : ℕ := eval% (mixPlain v49_8 v49_7 (wt 49))
-theorem h50_8 : CellOK wt 50 8 v50_8 := by
-  have checked : v50_8 = mixPlain v49_8 v49_7 (wt 49) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 49 7 v49_8 v49_7 h49_8 h49_7
-def v50_9 : ℕ := eval% (mixPlain v49_9 v49_8 (wt 49))
-theorem h50_9 : CellOK wt 50 9 v50_9 := by
-  have checked : v50_9 = mixPlain v49_9 v49_8 (wt 49) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 49 8 v49_9 v49_8 h49_9 h49_8
-def v50_10 : ℕ := eval% (mixPlain v49_10 v49_9 (wt 49))
-theorem h50_10 : CellOK wt 50 10 v50_10 := by
-  have checked : v50_10 = mixPlain v49_10 v49_9 (wt 49) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 49 9 v49_10 v49_9 h49_10 h49_9
-def v50_11 : ℕ := eval% (mixPlain v49_11 v49_10 (wt 49))
-theorem h50_11 : CellOK wt 50 11 v50_11 := by
-  have checked : v50_11 = mixPlain v49_11 v49_10 (wt 49) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 49 10 v49_11 v49_10 h49_11 h49_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_50_11_1796974 : Good wt ⟨50,11,1796974,68253019⟩ := cell_band h50_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3402,20 +2457,6 @@ def v51_5 := mixPlain v50_5 v50_4 (wt 50)
 theorem h51_5 : CellOK wt 51 5 v51_5 := cell_step_plain wt 50 4 v50_5 v50_4 h50_5 h50_4
 def v51_6 := mixPlain v50_6 v50_5 (wt 50)
 theorem h51_6 : CellOK wt 51 6 v51_6 := cell_step_plain wt 50 5 v50_6 v50_5 h50_6 h50_5
-def v51_7 := mixPlain v50_7 v50_6 (wt 50)
-theorem h51_7 : CellOK wt 51 7 v51_7 := cell_step_plain wt 50 6 v50_7 v50_6 h50_7 h50_6
-def v51_8 := mixPlain v50_8 v50_7 (wt 50)
-theorem h51_8 : CellOK wt 51 8 v51_8 := cell_step_plain wt 50 7 v50_8 v50_7 h50_8 h50_7
-def v51_9 := mixPlain v50_9 v50_8 (wt 50)
-theorem h51_9 : CellOK wt 51 9 v51_9 := cell_step_plain wt 50 8 v50_9 v50_8 h50_9 h50_8
-def v51_10 := mixPlain v50_10 v50_9 (wt 50)
-theorem h51_10 : CellOK wt 51 10 v51_10 := cell_step_plain wt 50 9 v50_10 v50_9 h50_10 h50_9
-def v51_11 := mixPlain v50_11 v50_10 (wt 50)
-theorem h51_11 : CellOK wt 51 11 v51_11 := cell_step_plain wt 50 10 v50_11 v50_10 h50_11 h50_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_51_11_1796974 : Good wt ⟨51,11,1796974,75850871⟩ := cell_band h51_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3451,35 +2492,6 @@ theorem h52_6 : CellOK wt 52 6 v52_6 := by
   have checked : v52_6 = mixPlain v51_6 v51_5 (wt 51) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 51 5 v51_6 v51_5 h51_6 h51_5
-def v52_7 : ℕ := eval% (mixPlain v51_7 v51_6 (wt 51))
-theorem h52_7 : CellOK wt 52 7 v52_7 := by
-  have checked : v52_7 = mixPlain v51_7 v51_6 (wt 51) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 51 6 v51_7 v51_6 h51_7 h51_6
-def v52_8 : ℕ := eval% (mixPlain v51_8 v51_7 (wt 51))
-theorem h52_8 : CellOK wt 52 8 v52_8 := by
-  have checked : v52_8 = mixPlain v51_8 v51_7 (wt 51) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 51 7 v51_8 v51_7 h51_8 h51_7
-def v52_9 : ℕ := eval% (mixPlain v51_9 v51_8 (wt 51))
-theorem h52_9 : CellOK wt 52 9 v52_9 := by
-  have checked : v52_9 = mixPlain v51_9 v51_8 (wt 51) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 51 8 v51_9 v51_8 h51_9 h51_8
-def v52_10 : ℕ := eval% (mixPlain v51_10 v51_9 (wt 51))
-theorem h52_10 : CellOK wt 52 10 v52_10 := by
-  have checked : v52_10 = mixPlain v51_10 v51_9 (wt 51) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 51 9 v51_10 v51_9 h51_10 h51_9
-def v52_11 : ℕ := eval% (mixPlain v51_11 v51_10 (wt 51))
-theorem h52_11 : CellOK wt 52 11 v52_11 := by
-  have checked : v52_11 = mixPlain v51_11 v51_10 (wt 51) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 51 10 v51_11 v51_10 h51_11 h51_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_52_11_1796974 : Good wt ⟨52,11,1796974,82183027⟩ := cell_band h52_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3497,20 +2509,6 @@ def v53_5 := mixPlain v52_5 v52_4 (wt 52)
 theorem h53_5 : CellOK wt 53 5 v53_5 := cell_step_plain wt 52 4 v52_5 v52_4 h52_5 h52_4
 def v53_6 := mixPlain v52_6 v52_5 (wt 52)
 theorem h53_6 : CellOK wt 53 6 v53_6 := cell_step_plain wt 52 5 v52_6 v52_5 h52_6 h52_5
-def v53_7 := mixPlain v52_7 v52_6 (wt 52)
-theorem h53_7 : CellOK wt 53 7 v53_7 := cell_step_plain wt 52 6 v52_7 v52_6 h52_7 h52_6
-def v53_8 := mixPlain v52_8 v52_7 (wt 52)
-theorem h53_8 : CellOK wt 53 8 v53_8 := cell_step_plain wt 52 7 v52_8 v52_7 h52_8 h52_7
-def v53_9 := mixPlain v52_9 v52_8 (wt 52)
-theorem h53_9 : CellOK wt 53 9 v53_9 := cell_step_plain wt 52 8 v52_9 v52_8 h52_9 h52_8
-def v53_10 := mixPlain v52_10 v52_9 (wt 52)
-theorem h53_10 : CellOK wt 53 10 v53_10 := cell_step_plain wt 52 9 v52_10 v52_9 h52_10 h52_9
-def v53_11 := mixPlain v52_11 v52_10 (wt 52)
-theorem h53_11 : CellOK wt 53 11 v53_11 := cell_step_plain wt 52 10 v52_11 v52_10 h52_11 h52_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_53_11_1796974 : Good wt ⟨53,11,1796974,93053469⟩ := cell_band h53_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3546,35 +2544,6 @@ theorem h54_6 : CellOK wt 54 6 v54_6 := by
   have checked : v54_6 = mixPlain v53_6 v53_5 (wt 53) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 53 5 v53_6 v53_5 h53_6 h53_5
-def v54_7 : ℕ := eval% (mixPlain v53_7 v53_6 (wt 53))
-theorem h54_7 : CellOK wt 54 7 v54_7 := by
-  have checked : v54_7 = mixPlain v53_7 v53_6 (wt 53) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 53 6 v53_7 v53_6 h53_7 h53_6
-def v54_8 : ℕ := eval% (mixPlain v53_8 v53_7 (wt 53))
-theorem h54_8 : CellOK wt 54 8 v54_8 := by
-  have checked : v54_8 = mixPlain v53_8 v53_7 (wt 53) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 53 7 v53_8 v53_7 h53_8 h53_7
-def v54_9 : ℕ := eval% (mixPlain v53_9 v53_8 (wt 53))
-theorem h54_9 : CellOK wt 54 9 v54_9 := by
-  have checked : v54_9 = mixPlain v53_9 v53_8 (wt 53) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 53 8 v53_9 v53_8 h53_9 h53_8
-def v54_10 : ℕ := eval% (mixPlain v53_10 v53_9 (wt 53))
-theorem h54_10 : CellOK wt 54 10 v54_10 := by
-  have checked : v54_10 = mixPlain v53_10 v53_9 (wt 53) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 53 9 v53_10 v53_9 h53_10 h53_9
-def v54_11 : ℕ := eval% (mixPlain v53_11 v53_10 (wt 53))
-theorem h54_11 : CellOK wt 54 11 v54_11 := by
-  have checked : v54_11 = mixPlain v53_11 v53_10 (wt 53) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 53 10 v53_11 v53_10 h53_11 h53_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_54_11_1796974 : Good wt ⟨54,11,1796974,101673064⟩ := cell_band h54_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3592,20 +2561,6 @@ def v55_5 := mixPlain v54_5 v54_4 (wt 54)
 theorem h55_5 : CellOK wt 55 5 v55_5 := cell_step_plain wt 54 4 v54_5 v54_4 h54_5 h54_4
 def v55_6 := mixPlain v54_6 v54_5 (wt 54)
 theorem h55_6 : CellOK wt 55 6 v55_6 := cell_step_plain wt 54 5 v54_6 v54_5 h54_6 h54_5
-def v55_7 := mixPlain v54_7 v54_6 (wt 54)
-theorem h55_7 : CellOK wt 55 7 v55_7 := cell_step_plain wt 54 6 v54_7 v54_6 h54_7 h54_6
-def v55_8 := mixPlain v54_8 v54_7 (wt 54)
-theorem h55_8 : CellOK wt 55 8 v55_8 := cell_step_plain wt 54 7 v54_8 v54_7 h54_8 h54_7
-def v55_9 := mixPlain v54_9 v54_8 (wt 54)
-theorem h55_9 : CellOK wt 55 9 v55_9 := cell_step_plain wt 54 8 v54_9 v54_8 h54_9 h54_8
-def v55_10 := mixPlain v54_10 v54_9 (wt 54)
-theorem h55_10 : CellOK wt 55 10 v55_10 := cell_step_plain wt 54 9 v54_10 v54_9 h54_10 h54_9
-def v55_11 := mixPlain v54_11 v54_10 (wt 54)
-theorem h55_11 : CellOK wt 55 11 v55_11 := cell_step_plain wt 54 10 v54_11 v54_10 h54_11 h54_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_55_11_1796974 : Good wt ⟨55,11,1796974,111416070⟩ := cell_band h55_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3641,35 +2596,6 @@ theorem h56_6 : CellOK wt 56 6 v56_6 := by
   have checked : v56_6 = mixPlain v55_6 v55_5 (wt 55) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 55 5 v55_6 v55_5 h55_6 h55_5
-def v56_7 : ℕ := eval% (mixPlain v55_7 v55_6 (wt 55))
-theorem h56_7 : CellOK wt 56 7 v56_7 := by
-  have checked : v56_7 = mixPlain v55_7 v55_6 (wt 55) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 55 6 v55_7 v55_6 h55_7 h55_6
-def v56_8 : ℕ := eval% (mixPlain v55_8 v55_7 (wt 55))
-theorem h56_8 : CellOK wt 56 8 v56_8 := by
-  have checked : v56_8 = mixPlain v55_8 v55_7 (wt 55) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 55 7 v55_8 v55_7 h55_8 h55_7
-def v56_9 : ℕ := eval% (mixPlain v55_9 v55_8 (wt 55))
-theorem h56_9 : CellOK wt 56 9 v56_9 := by
-  have checked : v56_9 = mixPlain v55_9 v55_8 (wt 55) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 55 8 v55_9 v55_8 h55_9 h55_8
-def v56_10 : ℕ := eval% (mixPlain v55_10 v55_9 (wt 55))
-theorem h56_10 : CellOK wt 56 10 v56_10 := by
-  have checked : v56_10 = mixPlain v55_10 v55_9 (wt 55) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 55 9 v55_10 v55_9 h55_10 h55_9
-def v56_11 : ℕ := eval% (mixPlain v55_11 v55_10 (wt 55))
-theorem h56_11 : CellOK wt 56 11 v56_11 := by
-  have checked : v56_11 = mixPlain v55_11 v55_10 (wt 55) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 55 10 v55_11 v55_10 h55_11 h55_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_56_11_1796974 : Good wt ⟨56,11,1796974,120291651⟩ := cell_band h56_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3685,20 +2611,6 @@ def v57_5 := mixPlain v56_5 v56_4 (wt 56)
 theorem h57_5 : CellOK wt 57 5 v57_5 := cell_step_plain wt 56 4 v56_5 v56_4 h56_5 h56_4
 def v57_6 := mixPlain v56_6 v56_5 (wt 56)
 theorem h57_6 : CellOK wt 57 6 v57_6 := cell_step_plain wt 56 5 v56_6 v56_5 h56_6 h56_5
-def v57_7 := mixPlain v56_7 v56_6 (wt 56)
-theorem h57_7 : CellOK wt 57 7 v57_7 := cell_step_plain wt 56 6 v56_7 v56_6 h56_7 h56_6
-def v57_8 := mixPlain v56_8 v56_7 (wt 56)
-theorem h57_8 : CellOK wt 57 8 v57_8 := cell_step_plain wt 56 7 v56_8 v56_7 h56_8 h56_7
-def v57_9 := mixPlain v56_9 v56_8 (wt 56)
-theorem h57_9 : CellOK wt 57 9 v57_9 := cell_step_plain wt 56 8 v56_9 v56_8 h56_9 h56_8
-def v57_10 := mixPlain v56_10 v56_9 (wt 56)
-theorem h57_10 : CellOK wt 57 10 v57_10 := cell_step_plain wt 56 9 v56_10 v56_9 h56_10 h56_9
-def v57_11 := mixPlain v56_11 v56_10 (wt 56)
-theorem h57_11 : CellOK wt 57 11 v57_11 := cell_step_plain wt 56 10 v56_11 v56_10 h56_11 h56_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_57_11_1796974 : Good wt ⟨57,11,1796974,132000894⟩ := cell_band h57_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3729,35 +2641,6 @@ theorem h58_6 : CellOK wt 58 6 v58_6 := by
   have checked : v58_6 = mixPlain v57_6 v57_5 (wt 57) := by decide +kernel
   rw [checked]
   exact cell_step_plain wt 57 5 v57_6 v57_5 h57_6 h57_5
-def v58_7 : ℕ := eval% (mixPlain v57_7 v57_6 (wt 57))
-theorem h58_7 : CellOK wt 58 7 v58_7 := by
-  have checked : v58_7 = mixPlain v57_7 v57_6 (wt 57) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 57 6 v57_7 v57_6 h57_7 h57_6
-def v58_8 : ℕ := eval% (mixPlain v57_8 v57_7 (wt 57))
-theorem h58_8 : CellOK wt 58 8 v58_8 := by
-  have checked : v58_8 = mixPlain v57_8 v57_7 (wt 57) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 57 7 v57_8 v57_7 h57_8 h57_7
-def v58_9 : ℕ := eval% (mixPlain v57_9 v57_8 (wt 57))
-theorem h58_9 : CellOK wt 58 9 v58_9 := by
-  have checked : v58_9 = mixPlain v57_9 v57_8 (wt 57) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 57 8 v57_9 v57_8 h57_9 h57_8
-def v58_10 : ℕ := eval% (mixPlain v57_10 v57_9 (wt 57))
-theorem h58_10 : CellOK wt 58 10 v58_10 := by
-  have checked : v58_10 = mixPlain v57_10 v57_9 (wt 57) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 57 9 v57_10 v57_9 h57_10 h57_9
-def v58_11 : ℕ := eval% (mixPlain v57_11 v57_10 (wt 57))
-theorem h58_11 : CellOK wt 58 11 v58_11 := by
-  have checked : v58_11 = mixPlain v57_11 v57_10 (wt 57) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 57 10 v57_11 v57_10 h57_11 h57_10
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_58_11_1796974 : Good wt ⟨58,11,1796974,142523112⟩ := cell_band h58_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3771,20 +2654,6 @@ def v59_5 := clip (mixPlain v58_5 v58_4 (wt 58)) 127762324
 theorem h59_5 : CellOK wt 59 5 v59_5 := cell_cut (cell_step_plain wt 58 4 v58_5 v58_4 h58_5 h58_4) 127762324
 def v59_6 := mixPlain v58_6 v58_5 (wt 58)
 theorem h59_6 : CellOK wt 59 6 v59_6 := cell_step_plain wt 58 5 v58_6 v58_5 h58_6 h58_5
-def v59_7 := mixPlain v58_7 v58_6 (wt 58)
-theorem h59_7 : CellOK wt 59 7 v59_7 := cell_step_plain wt 58 6 v58_7 v58_6 h58_7 h58_6
-def v59_8 := mixPlain v58_8 v58_7 (wt 58)
-theorem h59_8 : CellOK wt 59 8 v59_8 := cell_step_plain wt 58 7 v58_8 v58_7 h58_8 h58_7
-def v59_9 := mixPlain v58_9 v58_8 (wt 58)
-theorem h59_9 : CellOK wt 59 9 v59_9 := cell_step_plain wt 58 8 v58_9 v58_8 h58_9 h58_8
-def v59_10 := clip (mixPlain v58_10 v58_9 (wt 58)) 220000000
-theorem h59_10 : CellOK wt 59 10 v59_10 := cell_cut (cell_step_plain wt 58 9 v58_10 v58_9 h58_10 h58_9) 220000000
-def v59_11 := clip (mixPlain v58_11 v58_10 (wt 58)) 220000000
-theorem h59_11 : CellOK wt 59 11 v59_11 := cell_cut (cell_step_plain wt 58 10 v58_11 v58_10 h58_11 h58_10) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_59_11_1796974 : Good wt ⟨59,11,1796974,153957533⟩ := cell_band h59_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3810,35 +2679,6 @@ theorem h60_6 : CellOK wt 60 6 v60_6 := by
   have checked : v60_6 = clip (mixPlain v59_6 v59_5 (wt 59)) 164774299 := by decide +kernel
   rw [checked]
   exact cell_cut (cell_step_plain wt 59 5 v59_6 v59_5 h59_6 h59_5) 164774299
-def v60_7 : ℕ := eval% (mixPlain v59_7 v59_6 (wt 59))
-theorem h60_7 : CellOK wt 60 7 v60_7 := by
-  have checked : v60_7 = mixPlain v59_7 v59_6 (wt 59) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 59 6 v59_7 v59_6 h59_7 h59_6
-def v60_8 : ℕ := eval% (mixPlain v59_8 v59_7 (wt 59))
-theorem h60_8 : CellOK wt 60 8 v60_8 := by
-  have checked : v60_8 = mixPlain v59_8 v59_7 (wt 59) := by decide +kernel
-  rw [checked]
-  exact cell_step_plain wt 59 7 v59_8 v59_7 h59_8 h59_7
-def v60_9 : ℕ := eval% (clip (mixPlain v59_9 v59_8 (wt 59)) 220000000)
-theorem h60_9 : CellOK wt 60 9 v60_9 := by
-  have checked : v60_9 = clip (mixPlain v59_9 v59_8 (wt 59)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 59 8 v59_9 v59_8 h59_9 h59_8) 220000000
-def v60_10 : ℕ := eval% (clip (mixPlain v59_10 v59_9 (wt 59)) 220000000)
-theorem h60_10 : CellOK wt 60 10 v60_10 := by
-  have checked : v60_10 = clip (mixPlain v59_10 v59_9 (wt 59)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 59 9 v59_10 v59_9 h59_10 h59_9) 220000000
-def v60_11 : ℕ := eval% (clip (mixPlain v59_11 v59_10 (wt 59)) 220000000)
-theorem h60_11 : CellOK wt 60 11 v60_11 := by
-  have checked : v60_11 = clip (mixPlain v59_11 v59_10 (wt 59)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 59 10 v59_11 v59_10 h59_11 h59_10) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_60_11_1796974 : Good wt ⟨60,11,1796974,171888318⟩ := cell_band h60_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3852,20 +2692,6 @@ def v61_5 := clip (mixPlain v60_5 v60_4 (wt 60)) 121686748
 theorem h61_5 : CellOK wt 61 5 v61_5 := cell_cut (cell_step_plain wt 60 4 v60_5 v60_4 h60_5 h60_4) 121686748
 def v61_6 := clip (mixPlain v60_6 v60_5 (wt 60)) 163761911
 theorem h61_6 : CellOK wt 61 6 v61_6 := cell_cut (cell_step_plain wt 60 5 v60_6 v60_5 h60_6 h60_5) 163761911
-def v61_7 := clip (mixPlain v60_7 v60_6 (wt 60)) 203753265
-theorem h61_7 : CellOK wt 61 7 v61_7 := cell_cut (cell_step_plain wt 60 6 v60_7 v60_6 h60_7 h60_6) 203753265
-def v61_8 := clip (mixPlain v60_8 v60_7 (wt 60)) 220000000
-theorem h61_8 : CellOK wt 61 8 v61_8 := cell_cut (cell_step_plain wt 60 7 v60_8 v60_7 h60_8 h60_7) 220000000
-def v61_9 := clip (mixPlain v60_9 v60_8 (wt 60)) 220000000
-theorem h61_9 : CellOK wt 61 9 v61_9 := cell_cut (cell_step_plain wt 60 8 v60_9 v60_8 h60_9 h60_8) 220000000
-def v61_10 := clip (mixPlain v60_10 v60_9 (wt 60)) 220000000
-theorem h61_10 : CellOK wt 61 10 v61_10 := cell_cut (cell_step_plain wt 60 9 v60_10 v60_9 h60_10 h60_9) 220000000
-def v61_11 := clip (mixPlain v60_11 v60_10 (wt 60)) 220000000
-theorem h61_11 : CellOK wt 61 11 v61_11 := cell_cut (cell_step_plain wt 60 10 v60_11 v60_10 h60_11 h60_10) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_61_11_1796974 : Good wt ⟨61,11,1796974,186235927⟩ := cell_band h61_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3886,35 +2712,6 @@ theorem h62_6 : CellOK wt 62 6 v62_6 := by
   have checked : v62_6 = clip (mixPlain v61_6 v61_5 (wt 61)) 161678102 := by decide +kernel
   rw [checked]
   exact cell_cut (cell_step_plain wt 61 5 v61_6 v61_5 h61_6 h61_5) 161678102
-def v62_7 : ℕ := eval% (clip (mixPlain v61_7 v61_6 (wt 61)) 203753265)
-theorem h62_7 : CellOK wt 62 7 v62_7 := by
-  have checked : v62_7 = clip (mixPlain v61_7 v61_6 (wt 61)) 203753265 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 61 6 v61_7 v61_6 h61_7 h61_6) 203753265
-def v62_8 : ℕ := eval% (clip (mixPlain v61_8 v61_7 (wt 61)) 220000000)
-theorem h62_8 : CellOK wt 62 8 v62_8 := by
-  have checked : v62_8 = clip (mixPlain v61_8 v61_7 (wt 61)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 61 7 v61_8 v61_7 h61_8 h61_7) 220000000
-def v62_9 : ℕ := eval% (clip (mixPlain v61_9 v61_8 (wt 61)) 220000000)
-theorem h62_9 : CellOK wt 62 9 v62_9 := by
-  have checked : v62_9 = clip (mixPlain v61_9 v61_8 (wt 61)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 61 8 v61_9 v61_8 h61_9 h61_8) 220000000
-def v62_10 : ℕ := eval% (clip (mixPlain v61_10 v61_9 (wt 61)) 220000000)
-theorem h62_10 : CellOK wt 62 10 v62_10 := by
-  have checked : v62_10 = clip (mixPlain v61_10 v61_9 (wt 61)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 61 9 v61_10 v61_9 h61_10 h61_9) 220000000
-def v62_11 : ℕ := eval% (clip (mixPlain v61_11 v61_10 (wt 61)) 220000000)
-theorem h62_11 : CellOK wt 62 11 v62_11 := by
-  have checked : v62_11 = clip (mixPlain v61_11 v61_10 (wt 61)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 61 10 v61_11 v61_10 h61_11 h61_10) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_62_11_1796974 : Good wt ⟨62,11,1796974,202931593⟩ := cell_band h62_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3926,23 +2723,6 @@ def v63_5 := clip (mixPlain v62_5 v62_4 (wt 62)) 99996888
 theorem h63_5 : CellOK wt 63 5 v63_5 := cell_cut (cell_step_plain wt 62 4 v62_5 v62_4 h62_5 h62_4) 99996888
 def v63_6 := clip (mixPlain v62_6 v62_5 (wt 62)) 153738212
 theorem h63_6 : CellOK wt 63 6 v63_6 := cell_cut (cell_step_plain wt 62 5 v62_6 v62_5 h62_6 h62_5) 153738212
-def v63_7 := clip (mixPlain v62_7 v62_6 (wt 62)) 203753265
-theorem h63_7 : CellOK wt 63 7 v63_7 := cell_cut (cell_step_plain wt 62 6 v62_7 v62_6 h62_7 h62_6) 203753265
-def v63_8 := clip (mixPlain v62_8 v62_7 (wt 62)) 220000000
-theorem h63_8 : CellOK wt 63 8 v63_8 := cell_cut (cell_step_plain wt 62 7 v62_8 v62_7 h62_8 h62_7) 220000000
-def v63_9 := clip (mixPlain v62_9 v62_8 (wt 62)) 220000000
-theorem h63_9 : CellOK wt 63 9 v63_9 := cell_cut (cell_step_plain wt 62 8 v62_9 v62_8 h62_9 h62_8) 220000000
-def v63_10 := clip (mixPlain v62_10 v62_9 (wt 62)) 220000000
-theorem h63_10 : CellOK wt 63 10 v63_10 := cell_cut (cell_step_plain wt 62 9 v62_10 v62_9 h62_10 h62_9) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_63_10_2094317 : Good wt ⟨63,10,2094317,185392425⟩ := cell_band h63_10 (by decide +kernel)
-def v63_11 := clip (mixPlain v62_11 v62_10 (wt 62)) 220000000
-theorem h63_11 : CellOK wt 63 11 v63_11 := cell_cut (cell_step_plain wt 62 10 v62_11 v62_10 h62_11 h62_10) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_63_11_1796974 : Good wt ⟨63,11,1796974,220000000⟩ := cell_band h63_11 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -3963,33 +2743,6 @@ theorem h64_6 : CellOK wt 64 6 v64_6 := by
   have checked : v64_6 = clip (mixPlain v63_6 v63_5 (wt 63)) 150011941 := by decide +kernel
   rw [checked]
   exact cell_cut (cell_step_plain wt 63 5 v63_6 v63_5 h63_6 h63_5) 150011941
-def v64_7 : ℕ := eval% (clip (mixPlain v63_7 v63_6 (wt 63)) 203753265)
-theorem h64_7 : CellOK wt 64 7 v64_7 := by
-  have checked : v64_7 = clip (mixPlain v63_7 v63_6 (wt 63)) 203753265 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 63 6 v63_7 v63_6 h63_7 h63_6) 203753265
-def v64_8 : ℕ := eval% (clip (mixPlain v63_8 v63_7 (wt 63)) 220000000)
-theorem h64_8 : CellOK wt 64 8 v64_8 := by
-  have checked : v64_8 = clip (mixPlain v63_8 v63_7 (wt 63)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 63 7 v63_8 v63_7 h63_8 h63_7) 220000000
-def v64_9 : ℕ := eval% (clip (mixPlain v63_9 v63_8 (wt 63)) 220000000)
-theorem h64_9 : CellOK wt 64 9 v64_9 := by
-  have checked : v64_9 = clip (mixPlain v63_9 v63_8 (wt 63)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 63 8 v63_9 v63_8 h63_9 h63_8) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_64_9_4125174 : Good wt ⟨64,9,4125174,166658874⟩ := cell_band h64_9 (by decide +kernel)
-def v64_10 : ℕ := eval% (clip (mixPlain v63_10 v63_9 (wt 63)) 220000000)
-theorem h64_10 : CellOK wt 64 10 v64_10 := by
-  have checked : v64_10 = clip (mixPlain v63_10 v63_9 (wt 63)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 63 9 v63_10 v63_9 h63_10 h63_9) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_64_10_2094317 : Good wt ⟨64,10,2094317,205484133⟩ := cell_band h64_10 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -4001,21 +2754,6 @@ def v65_5 := clip (mixPlain v64_5 v64_4 (wt 64)) 81529053
 theorem h65_5 : CellOK wt 65 5 v65_5 := cell_cut (cell_step_plain wt 64 4 v64_5 v64_4 h64_5 h64_4) 81529053
 def v65_6 := clip (mixPlain v64_6 v64_5 (wt 64)) 143343568
 theorem h65_6 : CellOK wt 65 6 v65_6 := cell_cut (cell_step_plain wt 64 5 v64_6 v64_5 h64_6 h64_5) 143343568
-def v65_7 := clip (mixPlain v64_7 v64_6 (wt 64)) 203753265
-theorem h65_7 : CellOK wt 65 7 v65_7 := cell_cut (cell_step_plain wt 64 6 v64_7 v64_6 h64_7 h64_6) 203753265
-def v65_8 := clip (mixPlain v64_8 v64_7 (wt 64)) 220000000
-theorem h65_8 : CellOK wt 65 8 v65_8 := cell_cut (cell_step_plain wt 64 7 v64_8 v64_7 h64_8 h64_7) 220000000
-def v65_9 := clip (mixPlain v64_9 v64_8 (wt 64)) 220000000
-theorem h65_9 : CellOK wt 65 9 v65_9 := cell_cut (cell_step_plain wt 64 8 v64_9 v64_8 h64_9 h64_8) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_65_9_4125174 : Good wt ⟨65,9,4125174,179766350⟩ := cell_band h65_9 (by decide +kernel)
-def v65_10 := clip (mixPlain v64_10 v64_9 (wt 64)) 220000000
-theorem h65_10 : CellOK wt 65 10 v65_10 := cell_cut (cell_step_plain wt 64 9 v64_10 v64_9 h64_10 h64_9) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_65_10_2094317 : Good wt ⟨65,10,2094317,220000000⟩ := cell_band h65_10 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -4036,25 +2774,6 @@ theorem h66_6 : CellOK wt 66 6 v66_6 := by
   have checked : v66_6 = clip (mixPlain v65_6 v65_5 (wt 65)) 141938750 := by decide +kernel
   rw [checked]
   exact cell_cut (cell_step_plain wt 65 5 v65_6 v65_5 h65_6 h65_5) 141938750
-def v66_7 : ℕ := eval% (clip (mixPlain v65_7 v65_6 (wt 65)) 203753265)
-theorem h66_7 : CellOK wt 66 7 v66_7 := by
-  have checked : v66_7 = clip (mixPlain v65_7 v65_6 (wt 65)) 203753265 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 65 6 v65_7 v65_6 h65_7 h65_6) 203753265
-def v66_8 : ℕ := eval% (clip (mixPlain v65_8 v65_7 (wt 65)) 220000000)
-theorem h66_8 : CellOK wt 66 8 v66_8 := by
-  have checked : v66_8 = clip (mixPlain v65_8 v65_7 (wt 65)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 65 7 v65_8 v65_7 h65_8 h65_7) 220000000
-def v66_9 : ℕ := eval% (clip (mixPlain v65_9 v65_8 (wt 65)) 220000000)
-theorem h66_9 : CellOK wt 66 9 v66_9 := by
-  have checked : v66_9 = clip (mixPlain v65_9 v65_8 (wt 65)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 65 8 v65_9 v65_8 h65_9 h65_8) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_66_9_4125174 : Good wt ⟨66,9,4125174,197260931⟩ := cell_band h66_9 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -4064,16 +2783,6 @@ def v67_5 := clip (mixPlain v66_5 v66_4 (wt 66)) 69846119
 theorem h67_5 : CellOK wt 67 5 v67_5 := cell_cut (cell_step_plain wt 66 4 v66_5 v66_4 h66_5 h66_4) 69846119
 def v67_6 := clip (mixPlain v66_6 v66_5 (wt 66)) 139055753
 theorem h67_6 : CellOK wt 67 6 v67_6 := cell_cut (cell_step_plain wt 66 5 v66_6 v66_5 h66_6 h66_5) 139055753
-def v67_7 := clip (mixPlain v66_7 v66_6 (wt 66)) 203753265
-theorem h67_7 : CellOK wt 67 7 v67_7 := cell_cut (cell_step_plain wt 66 6 v66_7 v66_6 h66_7 h66_6) 203753265
-def v67_8 := clip (mixPlain v66_8 v66_7 (wt 66)) 220000000
-theorem h67_8 : CellOK wt 67 8 v67_8 := cell_cut (cell_step_plain wt 66 7 v66_8 v66_7 h66_8 h66_7) 220000000
-def v67_9 := clip (mixPlain v66_9 v66_8 (wt 66)) 220000000
-theorem h67_9 : CellOK wt 67 9 v67_9 := cell_cut (cell_step_plain wt 66 8 v66_9 v66_8 h66_9 h66_8) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_67_9_4125174 : Good wt ⟨67,9,4125174,215140409⟩ := cell_band h67_9 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -4089,28 +2798,6 @@ theorem h68_6 : CellOK wt 68 6 v68_6 := by
   have checked : v68_6 = clip (mixPlain v67_6 v67_5 (wt 67)) 134543631 := by decide +kernel
   rw [checked]
   exact cell_cut (cell_step_plain wt 67 5 v67_6 v67_5 h67_6 h67_5) 134543631
-def v68_7 : ℕ := eval% (clip (mixPlain v67_7 v67_6 (wt 67)) 203753265)
-theorem h68_7 : CellOK wt 68 7 v68_7 := by
-  have checked : v68_7 = clip (mixPlain v67_7 v67_6 (wt 67)) 203753265 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 67 6 v67_7 v67_6 h67_7 h67_6) 203753265
-def v68_8 : ℕ := eval% (clip (mixPlain v67_8 v67_7 (wt 67)) 220000000)
-theorem h68_8 : CellOK wt 68 8 v68_8 := by
-  have checked : v68_8 = clip (mixPlain v67_8 v67_7 (wt 67)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 67 7 v67_8 v67_7 h67_8 h67_7) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_68_8_15976560 : Good wt ⟨68,8,15976560,161551146⟩ := cell_band h68_8 (by decide +kernel)
-def v68_9 : ℕ := eval% (clip (mixPlain v67_9 v67_8 (wt 67)) 220000000)
-theorem h68_9 : CellOK wt 68 9 v68_9 := by
-  have checked : v68_9 = clip (mixPlain v67_9 v67_8 (wt 67)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 67 8 v67_9 v67_8 h67_9 h67_8) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_68_9_4125174 : Good wt ⟨68,9,4125174,220000000⟩ := cell_band h68_9 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -4120,14 +2807,6 @@ def v69_5 := clip (mixPlain v68_5 0 (wt 68)) 47511576
 theorem h69_5 : CellOK wt 69 5 v69_5 := cell_cut (cell_step_plain wt 68 4 v68_5 0 h68_5 (cell_empty wt 68 4)) 47511576
 def v69_6 := clip (mixPlain v68_6 v68_5 (wt 68)) 128165237
 theorem h69_6 : CellOK wt 69 6 v69_6 := cell_cut (cell_step_plain wt 68 5 v68_6 v68_5 h68_6 h68_5) 128165237
-def v69_7 := clip (mixPlain v68_7 v68_6 (wt 68)) 203753265
-theorem h69_7 : CellOK wt 69 7 v69_7 := cell_cut (cell_step_plain wt 68 6 v68_7 v68_6 h68_7 h68_6) 203753265
-def v69_8 := clip (mixPlain v68_8 v68_7 (wt 68)) 220000000
-theorem h69_8 : CellOK wt 69 8 v69_8 := cell_cut (cell_step_plain wt 68 7 v68_8 v68_7 h68_8 h68_7) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_69_8_15976560 : Good wt ⟨69,8,15976560,178358927⟩ := cell_band h69_8 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -4143,20 +2822,6 @@ theorem h70_6 : CellOK wt 70 6 v70_6 := by
   have checked : v70_6 = clip (mixPlain v69_6 v69_5 (wt 69)) 123099604 := by decide +kernel
   rw [checked]
   exact cell_cut (cell_step_plain wt 69 5 v69_6 v69_5 h69_6 h69_5) 123099604
-def v70_7 : ℕ := eval% (clip (mixPlain v69_7 v69_6 (wt 69)) 203753265)
-theorem h70_7 : CellOK wt 70 7 v70_7 := by
-  have checked : v70_7 = clip (mixPlain v69_7 v69_6 (wt 69)) 203753265 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 69 6 v69_7 v69_6 h69_7 h69_6) 203753265
-def v70_8 : ℕ := eval% (clip (mixPlain v69_8 v69_7 (wt 69)) 220000000)
-theorem h70_8 : CellOK wt 70 8 v70_8 := by
-  have checked : v70_8 = clip (mixPlain v69_8 v69_7 (wt 69)) 220000000 := by decide +kernel
-  rw [checked]
-  exact cell_cut (cell_step_plain wt 69 7 v69_8 v69_7 h69_8 h69_7) 220000000
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-theorem actual_70_8_15976560 : Good wt ⟨70,8,15976560,192015007⟩ := cell_band h70_8 (by decide +kernel)
-
 end FourthQuotientCount.DAG.Audit.Data.Central
 
 
@@ -4300,7 +2965,7 @@ open FourthQuotientCount.DAG.Audit.Data
 open FourthQuotientCount.DAG.Cells
 open OMA.FourthBoundary (Row align mask bit_align)
 
-def row54 (k : ℕ) := if k=2 then Central.v54_2 else if k=3 then Central.v54_3 else if k=4 then Central.v54_4 else if k=5 then Central.v54_5 else if k=6 then Central.v54_6 else if k=7 then Central.v54_7 else 0
+def row54 (k : ℕ) := if k=2 then Central.v54_2 else if k=3 then Central.v54_3 else if k=4 then Central.v54_4 else 0
 theorem row54_good (k : ℕ) : CellOK weight 54 k (row54 k) := by
   by_cases eq2 : k=2
   · subst k; exact Central.h54_2
@@ -4308,15 +2973,9 @@ theorem row54_good (k : ℕ) : CellOK weight 54 k (row54 k) := by
   · subst k; exact Central.h54_3
   by_cases eq4 : k=4
   · subst k; exact Central.h54_4
-  by_cases eq5 : k=5
-  · subst k; exact Central.h54_5
-  by_cases eq6 : k=6
-  · subst k; exact Central.h54_6
-  by_cases eq7 : k=7
-  · subst k; exact Central.h54_7
-  rw [row54,if_neg eq2,if_neg eq3,if_neg eq4,if_neg eq5,if_neg eq6,if_neg eq7]
+  rw [row54,if_neg eq2,if_neg eq3,if_neg eq4]
   exact cell_empty weight 54 k
-def row64 (k : ℕ) := if k=4 then Central.v64_4 else if k=5 then Central.v64_5 else if k=6 then Central.v64_6 else if k=7 then Central.v64_7 else 0
+def row64 (k : ℕ) := if k=4 then Central.v64_4 else if k=5 then Central.v64_5 else if k=6 then Central.v64_6 else 0
 theorem row64_good (k : ℕ) : CellOK weight 64 k (row64 k) := by
   by_cases eq4 : k=4
   · subst k; exact Central.h64_4
@@ -4324,19 +2983,15 @@ theorem row64_good (k : ℕ) : CellOK weight 64 k (row64 k) := by
   · subst k; exact Central.h64_5
   by_cases eq6 : k=6
   · subst k; exact Central.h64_6
-  by_cases eq7 : k=7
-  · subst k; exact Central.h64_7
-  rw [row64,if_neg eq4,if_neg eq5,if_neg eq6,if_neg eq7]
+  rw [row64,if_neg eq4,if_neg eq5,if_neg eq6]
   exact cell_empty weight 64 k
-def row70 (k : ℕ) := if k=5 then Central.v70_5 else if k=6 then Central.v70_6 else if k=7 then Central.v70_7 else 0
+def row70 (k : ℕ) := if k=5 then Central.v70_5 else if k=6 then Central.v70_6 else 0
 theorem row70_good (k : ℕ) : CellOK weight 70 k (row70 k) := by
   by_cases eq5 : k=5
   · subst k; exact Central.h70_5
   by_cases eq6 : k=6
   · subst k; exact Central.h70_6
-  by_cases eq7 : k=7
-  · subst k; exact Central.h70_7
-  rw [row70,if_neg eq5,if_neg eq6,if_neg eq7]
+  rw [row70,if_neg eq5,if_neg eq6]
   exact cell_empty weight 70 k
 def core (n k : ℕ) := if n=54 then row54 k else if n=64 then row64 k else if n=70 then row70 k else 0
 theorem core_good (n k : ℕ) : CellOK weight n k (core n k) := by
@@ -4475,9 +3130,14 @@ private theorem certificate (o len n packed : ℕ)
 private theorem public_of_index (q : ℕ) (hi : q < 1417710524)
     (h : Reach weight (range 132) 7 q) : OMA.S_oeis_a121571.Rep (240*q+88) := by
   change FourthRep.BRep (240*q+88)
-  have le : 240*q+88 ≤ FourthRep.B := by omega
+  have le : 240*q+88 ≤ FourthRep.B := by
+    change 240*q+88≤340250525752
+    omega
+  have quotient_bound : q≤FourthRep.B/240 := by
+    change q≤1417710523
+    omega
   exact (FourthRep.rep_iff le).mpr
-    ⟨81,by decide,7,by decide,q,by omega,by omega,(Index88.index_iff 7 q).mpr h⟩
+    ⟨81,by decide,7,by decide,q,quotient_bound,by omega,(Index88.index_iff 7 q).mpr h⟩
 private def input0 : ℕ := 0x2291ab10a4502b11c4cf2a12a58f2910a552a8110611a81125d22611c4d226104792251167d790116a8c0885461042930a314185209cc28d4e600b263045131862698c2934c61c8a631241318a1e98c0184a614ba530259298a2494c6114a6288a531a3d298d1c94c01848610ba43065d21842a90c4144862c9a43104d218b2290c690486387a4302651984308cc49746620ba33125919882c8cc41546630a2331651198f208cc71046600da230a6911843488c29944608ca23026511883088c31844628ba231859118c2a88c59544634a2231a4d11902288c19d42608ea13007509843884c01c4261cda13086d09823684c49a42620d2131065098f2e84c71742638b2131a59098e2a84c8944260cea03027501803a80c41c40618e2030a7101863680c49a4063cba03265901922c80c8964064caa032251018d3a7cc61d3e62ce9f31a70f98c387cc71b3e634d9f31e68f993327cc7993e64cc1f3285cf98e3a78c61d3c62ce9e31c70f18d3878c61c3c640d9e31e6cf1903478c9993c648c9e32c5cf1952e78c99c3a648e1d32270e9903874c79c3a648d9d3226ce9963474ca9a3a650d1d32668e9943274ca9b3864cd9c32a68e1943470cb1938660d1b32e64d9983268c42c40eb1032c40ab1022c406b1012c402b1002c418ad05ab414ad04ab410ad03ab40cad02ab408ad01ab404ad072a41aa9062a416a9052a412a9042a40ea9082941ea5072941aa50629416a50529412a50928422a1082841ea1072841aa1062842a9d0a274269d09274229d082741e9d0c2642e990b2642a990a26426990ca5430950ba542c950aa5434910ca4430910ba442c910da34348d0ca34308d0ea2438890da2434890ca243c850ea1438850da143e810f2043a811628550c11430350c09430150c0143064ec153b044ec0d3b024ec053b004ec2133074cc1933054cc1133034cc2d2b0a4ac252b084ac1d2b064ac35230c48c2d230a48c25230e46c351b0c46c2d1b0a46c251b1144c41130f44c39130d44c490b1142c410b0f42c55031440c4d031240c58fb153ec50fb173cc58f3153cc5ceb163ac64e31838c5ce31936c60db2b754ea5d43a77
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 0 in
