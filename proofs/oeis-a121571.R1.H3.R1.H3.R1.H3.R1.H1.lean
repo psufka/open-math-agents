@@ -1,0 +1,1938 @@
+import OMAReductions.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1
+import Mathlib.Tactic
+import Mathlib.Tactic.Eval
+import Mathlib.Data.Nat.Bitwise
+import Mathlib.Data.Nat.ModEq
+namespace FourthQuotientCount
+open Finset
+
+def Reach (w : ℕ → ℕ) (P : Finset ℕ) (k q : ℕ) :=
+  ∃ s ⊆ P, s.card = k ∧ ∑ i ∈ s, w i = q
+
+theorem sum_scale (P : Finset ℕ) (ok : ∀ p ∈ P, p^4 = 240*(p^4/240)+1) :
+    (∑ p ∈ P, p^4) = 240*(∑ p ∈ P, p^4/240)+P.card := by
+  calc
+    _ = ∑ p ∈ P, (240*(p^4/240)+1) := Finset.sum_congr rfl ok
+    _ = _ := by rw [Finset.sum_add_distrib, ← Finset.mul_sum]; simp
+
+theorem reflect_sum {P : Finset ℕ} {k q : ℕ} (ok : ∀ p ∈ P, p^4 = 240*(p^4/240)+1) :
+    (∃ s ⊆ P, s.card = k ∧ (∑ p ∈ s, p^4) = 240*q+k) ↔ Reach (fun p => p^4/240) P k q := by
+  constructor
+  · rintro ⟨s,hs,hk,hw⟩
+    have t := sum_scale s (fun p h => ok p (hs h))
+    refine ⟨s,hs,hk,?_⟩
+    change (∑ p ∈ s, p^4/240) = q
+    omega
+  · rintro ⟨s,hs,hk,hw⟩
+    have t := sum_scale s (fun p h => ok p (hs h))
+    change (∑ p ∈ s,p^4/240) = q at hw
+    exact ⟨s,hs,hk,by omega⟩
+
+theorem reach_step {w : ℕ → ℕ} {P : Finset ℕ} {p k q : ℕ} (fresh : p ∉ P) :
+    Reach w (insert p P) (k+1) q ↔ Reach w P (k+1) q ∨ (w p ≤ q ∧ Reach w P k (q-w p)) := by
+  constructor
+  · rintro ⟨s,hs,hk,hw⟩
+    by_cases hp : p ∈ s
+    · right
+      have wt := Finset.add_sum_erase s w hp
+      constructor
+      · omega
+      · refine ⟨s.erase p, ?_, ?_, ?_⟩
+        · intro i hi
+          obtain ⟨ne,mem⟩ := Finset.mem_erase.mp hi
+          exact (Finset.mem_insert.mp (hs mem)).resolve_left ne
+        · rw [Finset.card_erase_of_mem hp,hk]; omega
+        · omega
+    · left
+      refine ⟨s, ?_, hk, hw⟩
+      intro i hi
+      rcases Finset.mem_insert.mp (hs hi) with eq | mem
+      · exact (hp (eq ▸ hi)).elim
+      · exact mem
+  · rintro (⟨s,hs,hk,hw⟩ | ⟨le,s,hs,hk,hw⟩)
+    · exact ⟨s, hs.trans (Finset.subset_insert _ _), hk, hw⟩
+    · have no : p ∉ s := fun h => fresh (hs h)
+      refine ⟨insert p s, Finset.insert_subset_insert p hs, ?_, ?_⟩
+      · rw [Finset.card_insert_of_notMem no,hk]
+      · rw [Finset.sum_insert no,hw]; omega
+
+theorem empty_card {w : ℕ → ℕ} {P : Finset ℕ} {q : ℕ} : Reach w P 0 q ↔ q=0 := by
+  constructor
+  · rintro ⟨s,_,hk,hw⟩
+    have hz : s=∅ := Finset.card_eq_zero.mp hk
+    simpa [hz] using hw.symm
+  · rintro rfl
+    exact ⟨∅, by simp, by simp, by simp⟩
+
+end FourthQuotientCount
+namespace FourthQuotientCount
+open Finset
+
+def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
+
+def trim (v cap : ℕ) : ℕ := if v.log2 ≤ cap then v else v % (1 <<< (cap+1))
+
+theorem trim_bit (v cap q : ℕ) (le : q ≤ cap) : (trim v cap).testBit q = v.testBit q := by
+  unfold trim
+  split
+  · rfl
+  · simp [Nat.one_shiftLeft, Nat.testBit_mod_two_pow, show q < cap+1 by omega]
+
+def newCell (cap d : ℕ) (old : List ℕ) : ℕ → ℕ
+  | 0 => lookup old 0
+  | k+1 => if d ≤ cap then lookup old (k+1) ||| ((trim (lookup old k) (cap-d)) <<< d)
+            else lookup old (k+1)
+
+def advance (C H d : ℕ) (old : List ℕ) : List ℕ :=
+  (List.range (C+1)).map (newCell H d old)
+
+def ExactRows (w : ℕ → ℕ) (P : Finset ℕ) (C H : ℕ) (old : List ℕ) : Prop :=
+  ∀ k q, k ≤ C → q ≤ H → ((lookup old k).testBit q = true ↔ Reach w P k q)
+
+theorem start_exact (w : ℕ → ℕ) (C H : ℕ) : ExactRows w ∅ C H [1] := by
+  intro k q _ _
+  cases k with
+  | zero => simp [lookup,empty_card,Nat.testBit_one_eq_true_iff_self_eq_zero]
+  | succ k =>
+    simp only [lookup, List.getElem?_cons_succ, List.getElem?_nil, Option.getD_none,
+      Nat.zero_testBit, Bool.false_eq_true, false_iff]
+    rintro ⟨s,sub,sz,_⟩
+    have eq := Finset.subset_empty.mp sub
+    simp [eq] at sz
+
+theorem advance_exact {w : ℕ → ℕ} {P : Finset ℕ} {C H p : ℕ} {old : List ℕ}
+    (prev : ExactRows w P C H old) (fresh : p ∉ P) :
+    ExactRows w (insert p P) C H (advance C H (w p) old) := by
+  intro k q cardBound qBound
+  have idx : k < C+1 := by omega
+  have get : lookup (advance C H (w p) old) k = newCell H (w p) old k := by
+    simp [advance, lookup, List.getElem?_range idx]
+  rw [get]
+  cases k with
+  | zero =>
+    change ((lookup old 0).testBit q = true ↔ _)
+    rw [prev 0 q (Nat.zero_le _) qBound,empty_card,empty_card]
+  | succ k =>
+    rw [reach_step fresh]
+    by_cases fits : w p ≤ H
+    · simp only [newCell, if_pos fits, Nat.testBit_lor, Bool.or_eq_true, Nat.testBit_shiftLeft,
+        Bool.and_eq_true, decide_eq_true_eq]
+      rw [prev (k+1) q cardBound qBound]
+      by_cases reached : w p ≤ q
+      · have smaller : q-w p ≤ H-w p := by omega
+        rw [trim_bit _ _ _ smaller,prev k (q-w p) (by omega) (by omega)]
+      · simp [reached]
+    · have under : ¬ w p ≤ q := by omega
+      simp [newCell, fits, under, prev (k+1) q cardBound qBound]
+
+/-- Force each quotient bitmap to a numeral before reusing it in several rows. -/
+def strictRows {α : Type} : List ℕ → (List ℕ → α) → α
+  | [], done => done []
+  | v::tail, done => match v with
+    | 0 => strictRows tail (fun rest => done (0::rest))
+    | pred+1 => strictRows tail (fun rest => done ((pred+1)::rest))
+
+theorem strictRows_eq {α : Type} (values : List ℕ) (done : List ℕ → α) : strictRows values done = done values := by
+  induction values generalizing done with
+  | nil => rfl
+  | cons v tail ih => cases v <;> simp only [strictRows,ih]
+
+def tables (w : ℕ → ℕ) (C H : ℕ) : ℕ → List ℕ
+  | 0 => [1]
+  | n+1 => strictRows (tables w C H n) (advance C H (w n))
+
+theorem tables_exact (w : ℕ → ℕ) (C H n : ℕ) : ExactRows w (range n) C H (tables w C H n) := by
+  induction n with
+  | zero => simpa [tables] using start_exact w C H
+  | succ n ih =>
+    rw [Finset.range_add_one,tables,strictRows_eq]
+    exact advance_exact ih (by simp)
+
+def fullMask (v lo hi : ℕ) : Bool := decide ((v >>> lo) % (1 <<< (hi+1-lo)) = (1 <<< (hi+1-lo))-1)
+
+theorem fullMask_sound {v lo hi : ℕ} (check : fullMask v lo hi = true) :
+    ∀ q, lo ≤ q → q ≤ hi → v.testBit q = true := by
+  intro q h₁ h₂
+  have m := of_decide_eq_true check
+  simp only [Nat.one_shiftLeft] at m
+  have bit := congrArg (fun x : ℕ => x.testBit (q-lo)) m
+  have lt : q-lo < hi+1-lo := by omega
+  have eq : lo+(q-lo)=q := by omega
+  simpa [Nat.testBit_mod_two_pow,Nat.testBit_shiftRight,Nat.testBit_two_pow_sub_one,lt,eq] using bit
+
+end FourthQuotientCount
+
+
+namespace FourthPop
+
+def recMask : ℕ → ℕ
+  | 0 => 0
+  | n+1 => 4294967296 * recMask n + 1
+
+def digitCount : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | n+1, x => digitCount n (x >>> 32) + if x.testBit 0 then 1 else 0
+
+def fastMask (n : ℕ) : ℕ := ((1 <<< (32*n))-1) / 4294967295
+
+theorem recMask_id (n : ℕ) : 4294967295 * recMask n + 1 = 4294967296 ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [recMask, pow_succ, ← ih]; omega
+
+theorem fastMask_eq (n : ℕ) : fastMask n = recMask n := by
+  have p : (2:ℕ)^(32*n) = 4294967296^n := by rw [pow_mul]; rfl
+  rw [fastMask,Nat.shiftLeft_eq,one_mul,p,← recMask_id]
+  omega
+
+theorem digitCount_le (n x : ℕ) : digitCount n x ≤ n := by
+  induction n generalizing x with
+  | zero => simp [digitCount]
+  | succ n ih => have bound := ih (x>>>32); rw [digitCount]; split <;> omega
+
+set_option maxRecDepth 3000 in
+theorem column (n x : ℕ) (lim : n < 4294967295) :
+    (x &&& recMask n) % 4294967295 = digitCount n x := by
+  induction n generalizing x with
+  | zero => simp [digitCount,recMask]
+  | succ n ih =>
+    let q := (x >>> 32) &&& recMask n
+    let d := if x.testBit 0 then 1 else 0
+    have mod0 : (x &&& recMask (n+1))%2^32 = d := by
+      rw [Nat.and_mod_two_pow]
+      have h : recMask (n+1) % 2^32 = 1 := by rw [recMask]; change (4294967296*recMask n+1)%4294967296=1; omega
+      rw [h,Nat.and_one_is_mod]
+      dsimp [d]; rw [Nat.testBit_zero]; split <;> simp_all
+    have div0 : (x &&& recMask (n+1))/2^32 = q := by
+      rw [Nat.and_div_two_pow]
+      have h : recMask (n+1) / 2^32 = recMask n := by rw [recMask]; change (4294967296*recMask n+1)/4294967296=recMask n; omega
+      rw [h,← Nat.shiftRight_eq_div_pow]
+    have decomp := Nat.div_add_mod (x &&& recMask (n+1)) (2^32)
+    rw [mod0,div0] at decomp
+    have equiv : (x &&& recMask (n+1)) % 4294967295 = (q+d)%4294967295 := by
+      have repr : (x &&& recMask (n+1)) = q+d+4294967295*q := by omega
+      rw [repr,Nat.add_mul_mod_self_left]
+    have iq : q%4294967295 = digitCount n (x>>>32) := ih _ (by omega)
+    have dl : d ≤ 1 := by dsimp [d]; split <;> omega
+    have dsmall : d%4294967295 = d := Nat.mod_eq_of_lt (by omega)
+    have val := digitCount_le n (x>>>32)
+    rw [equiv,Nat.add_mod,iq,dsmall,Nat.mod_eq_of_lt (by omega)]
+    rfl
+
+def fastCount (n x : ℕ) : ℕ :=
+  let mask := fastMask n
+  ∑ i ∈ Finset.range 32, ((x >>> i) &&& mask) % 4294967295
+
+theorem digitSum (n x : ℕ) :
+    ∑ i ∈ Finset.range 32, digitCount n (x >>> i) =
+    ∑ j ∈ Finset.range (32*n), (if x.testBit j then 1 else 0 : ℕ) := by
+  induction n generalizing x with
+  | zero => simp [digitCount]
+  | succ n ih =>
+    have s (i : ℕ) : (x>>>i)>>>32 = (x>>>32)>>>i := by rw [← Nat.shiftRight_add,← Nat.shiftRight_add,Nat.add_comm i 32]
+    simp only [digitCount,s,Finset.sum_add_distrib, Nat.testBit_shiftRight,Nat.add_zero,ih]
+    have size : 32*(n+1)=32+32*n := by omega
+    rw [size, Finset.sum_range_add, Nat.add_comm]
+
+theorem fastCount_spec (n x : ℕ) (lim : n < 4294967295) :
+    fastCount n x = ∑ q ∈ Finset.range (32*n), (if x.testBit q then 1 else 0 : ℕ) := by
+  simp only [fastCount,fastMask_eq,column n _ lim]
+  exact digitSum n x
+
+end FourthPop
+
+
+namespace FourthAssembly
+open Finset
+
+def missing (v len : ℕ) : ℕ := (v % (1 <<< len)) ^^^ ((1 <<< len)-1)
+
+theorem bit_missing (v len i : ℕ) : (missing v len).testBit i =
+    (decide (i<len) && !(v.testBit i)) := by
+  simp only [missing,Nat.one_shiftLeft,Nat.testBit_xor,Nat.testBit_mod_two_pow,Nat.testBit_two_pow_sub_one]
+  by_cases h : i<len <;> cases v.testBit i <;> simp [h]
+
+theorem missing_count (v l n : ℕ) (enough : l ≤ 32*n) (small:n<4294967295) :
+    FourthPop.fastCount n (missing v l) = ((range l).filter (fun i => v.testBit i=false)).card := by
+  rw [FourthPop.fastCount_spec n _ small]
+  calc
+    _ = ∑ i ∈ range l, (if (missing v l).testBit i then 1 else 0 : ℕ) := by
+      symm
+      apply Finset.sum_subset (range_mono enough)
+      intro i _ notMember
+      have hi : ¬i<l := by simpa using notMember
+      simp [bit_missing,hi]
+    _ = ∑ i ∈ range l, (if v.testBit i=false then 1 else 0 : ℕ) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      cases h : v.testBit i <;> simp [bit_missing,mem_range.mp hi,h]
+    _ = _ := by simp
+
+
+end FourthAssembly
+namespace FourthNative
+
+def sumN (n : Nat) (f : Nat → Nat) : Nat := ((List.range n).map f).sum
+
+def countBits (n x : Nat) : Nat :=
+  let m := ((1 <<< (32*n))-1)/4294967295
+  sumN 32 (fun i => ((x >>> i) &&& m) % 4294967295)
+
+def missing (v l : Nat) := (v % (1 <<< l)) ^^^ ((1 <<< l)-1)
+
+
+theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ i ∈ Finset.range n, f i := by
+  unfold sumN
+  induction n with
+  | zero => simp
+  | succ n ih => simp [List.range_succ,Finset.sum_range_succ,ih]
+
+theorem bits_eq (n x : ℕ) : countBits n x=FourthPop.fastCount n x := by
+  simp [countBits,FourthPop.fastCount,FourthPop.fastMask,sumN_eq]
+
+
+end FourthNative
+namespace FourthPaged
+
+universe u
+
+def forceNat {β : Type u} (x : Nat) (cont : Nat → β) : β :=
+  match x with | 0 => cont 0 | n+1 => cont (n+1)
+
+
+def strictSum (f : Nat → Nat) : List Nat → Nat → Nat
+  | [], acc => acc
+  | x::xs, acc => forceNat (acc+f x) (fun value => strictSum f xs value)
+
+
+@[simp] theorem forceNat_eq {β : Type u} (x : ℕ) (cont : ℕ → β) : forceNat x cont = cont x := by
+  cases x <;> rfl
+
+
+
+theorem strictSum_eq (f : ℕ → ℕ) (xs : List ℕ) (acc : ℕ) :
+    strictSum f xs acc = acc+(xs.map f).sum := by
+  induction xs generalizing acc with
+  | nil => simp [strictSum]
+  | cons x xs ih => simp [strictSum,ih,Nat.add_assoc]
+
+
+
+
+def denseCell (w : ℕ) (old : List ℕ) : ℕ → ℕ
+  | 0 => FourthQuotientCount.lookup old 0
+  | k+1 => FourthQuotientCount.lookup old (k+1) ||| (FourthQuotientCount.lookup old k <<< w)
+
+def denseUp (C w : ℕ) (old : List ℕ) := (List.range (C+1)).map (denseCell w old)
+
+def dense (C : ℕ) : List ℕ → List ℕ
+  | [] => [1]
+  | w::ws => denseUp C w (dense C ws)
+
+
+def limited (C H : ℕ) : List ℕ → List ℕ
+  | [] => [1]
+  | w::ws => FourthQuotientCount.advance C H w (limited C H ws)
+
+theorem dense_limited (C H : ℕ) (ws : List ℕ) (k q : ℕ) (hk:k ≤ C) (hq:q ≤ H) :
+    (FourthQuotientCount.lookup (dense C ws) k).testBit q =
+    (FourthQuotientCount.lookup (limited C H ws) k).testBit q := by
+  induction ws generalizing k q with
+  | nil => rfl
+  | cons w ws ih =>
+    have index : k < C+1 := by omega
+    have pgVal : FourthQuotientCount.lookup (dense C (w::ws)) k = denseCell w (dense C ws) k := by
+      simp [dense,denseUp,FourthQuotientCount.lookup,List.getElem?_range index]
+    have dVal : FourthQuotientCount.lookup (limited C H (w::ws)) k = FourthQuotientCount.newCell H w (limited C H ws) k := by
+      simp [limited,FourthQuotientCount.advance,FourthQuotientCount.lookup,List.getElem?_range index]
+    rw [pgVal,dVal]
+    cases k with
+    | zero => exact ih 0 q (by omega) hq
+    | succ k =>
+      change (FourthQuotientCount.lookup (dense C ws) (k+1) ||| (FourthQuotientCount.lookup (dense C ws) k <<< w)).testBit q = _
+      have same := ih (k+1) q hk hq
+      by_cases good : w ≤ H
+      · simp only [FourthQuotientCount.newCell,if_pos good,Nat.testBit_lor,Nat.testBit_shiftLeft,same]
+        by_cases le : w ≤ q
+        · have below : q-w  ≤  H-w := by omega
+          rw [FourthQuotientCount.trim_bit _ _ _ below,ih k (q-w) (by omega) (by omega)]
+        · simp [le]
+      · have below : ¬ w ≤ q := by omega
+        simp [FourthQuotientCount.newCell,good,Nat.testBit_shiftLeft,below,same]
+
+
+end FourthPaged
+
+
+namespace FourthWindow
+
+structure Window where
+  offset : Nat
+  bits : Nat
+
+def empty : Window := ⟨0,0⟩
+def expanded (x : Window) := x.bits <<< x.offset
+
+def trim (x n : Nat) : Nat := if x >>> n = 0 then x else x % (1 <<< n)
+
+def crop (x : Window) (hi : Nat) : Window := ⟨x.offset, trim x.bits (hi-x.offset)⟩
+
+def shift (x : Window) (w : Nat) : Window := ⟨x.offset+w,x.bits⟩
+
+def union (x y : Window) : Window :=
+  if x.bits=0 then y else if y.bits=0 then x else
+  let lo := min x.offset y.offset
+  ⟨lo,(x.bits <<< (x.offset-lo)) ||| (y.bits <<< (y.offset-lo))⟩
+
+def row (xs : List Window) (k : Nat) := xs[k]?.getD empty
+def limit (xs : List Nat) (k : Nat) := xs[k]?.getD 0
+
+def before (C w : Nat) (after : List Nat) :=
+  (List.range (C+1)).map fun k => max (limit after k) (limit after (k+1)-w)
+
+def next (w : Nat) (old : List Window) (after : List Nat) : Nat → Window
+  | 0 => crop (row old 0) (limit after 0)
+  | k+1 =>
+    let hi := limit after (k+1)
+    union (crop (row old (k+1)) hi) (crop (shift (row old k) w) hi)
+
+def run (C : Nat) : List Nat → List Nat → List Window
+  | [], _ => [⟨0,1⟩]
+  | w::ws, after =>
+    let old := run C ws (before C w after)
+    (List.range (C+1)).map (next w old after)
+
+def need (n k : Nat) : List (Nat × Nat) → Nat
+  | [] => 0
+  | (j,z)::xs => if j=k then max (n-z) (need n k xs) else need n k xs
+
+def needs (n C : Nat) (opts : List (Nat × Nat)) := (List.range (C+1)).map fun k => need n k opts
+
+def merged (pg : List Window) : List (Nat × Nat) → Window
+  | [] => empty
+  | (k,z)::xs => union (shift (row pg k) z) (merged pg xs)
+
+def missingCount (w : Window) (n : Nat) :=
+  let l := n-w.offset
+  min n w.offset + FourthNative.countBits ((l+31)/32) (FourthNative.missing w.bits l)
+
+def count (n C : Nat) (ws : List Nat) (opts : List (Nat × Nat)) :=
+  let pg := run C ws (needs n C opts)
+  missingCount (merged pg opts) n
+
+def forceNats {β : Type} : List Nat → List Nat → (List Nat → β) → β
+  | [], acc, cont => cont acc.reverse
+  | x::xs, acc, cont => FourthPaged.forceNat x (fun v => forceNats xs (v::acc) cont)
+
+def forceWindows {β : Type} : List Window → List Window → (List Window → β) → β
+  | [], acc, cont => cont acc.reverse
+  | x::xs, acc, cont => FourthPaged.forceNat x.offset (fun lo => FourthPaged.forceNat x.bits
+      (fun bits => forceWindows xs (⟨lo,bits⟩::acc) cont))
+
+def strictRun {β : Type} (C : Nat) : List Nat → List Nat → (List Window → β) → β
+  | [], _, cont => cont [⟨0,1⟩]
+  | w::ws, after, cont =>
+    forceNats (before C w after) [] (fun prev => strictRun C ws prev (fun old =>
+      forceWindows ((List.range (C+1)).map (next w old after)) [] cont))
+
+def strictCount (n C : Nat) (ws : List Nat) (opts : List (Nat × Nat)) :=
+  forceNats (needs n C opts) [] (fun after => strictRun C ws after
+    (fun pg => forceWindows [merged pg opts] [] (fun xs => missingCount (row xs 0) n)))
+
+def picks (r : Nat) : List (Nat × Nat) → List (Nat × Nat)
+  | [] => []
+  | (k,e)::xs =>
+    if (k+e)%240 = r then (k,(k+e)/240)::picks r xs else picks r xs
+
+def lower (infty : Nat) (xs : List Nat) (k : Nat) := xs[k]?.getD infty
+
+def lowerNext (infty C w : Nat) (xs : List Nat) := (List.range (C+1)).map fun k =>
+  match k with
+  | 0 => lower infty xs 0
+  | i+1 => min (lower infty xs (i+1)) (lower infty xs i + w)
+
+def lowers (infty C : Nat) : List Nat → List Nat
+  | [] => [0]
+  | w::ws => lowerNext infty C w (lowers infty C ws)
+
+end FourthWindow
+
+
+namespace FourthWindow
+
+@[simp] theorem expand_empty : expanded empty = 0 := rfl
+@[simp] theorem expand_shift (x : Window) (w : ℕ) : expanded (shift x w) = expanded x <<< w := by
+  simp [expanded,shift,Nat.shiftLeft_add]
+
+@[simp] theorem expand_union (x y : Window) : expanded (union x y) = expanded x ||| expanded y := by
+  by_cases zeroX : x.bits=0
+  · simp [union,zeroX,expanded]
+  by_cases zeroY : y.bits=0
+  · simp [union,zeroX,zeroY,expanded]
+  simp only [union,zeroX,zeroY,if_false,expanded,Nat.shiftLeft_or_distrib,← Nat.shiftLeft_add]
+  have a : x.offset - min x.offset y.offset + min x.offset y.offset = x.offset := Nat.sub_add_cancel (min_le_left ..)
+  have b : y.offset - min x.offset y.offset + min x.offset y.offset = y.offset := Nat.sub_add_cancel (min_le_right ..)
+  rw [a,b]
+
+theorem trim_bit (x n q : ℕ) (h : q < n) : (trim x n).testBit q = x.testBit q := by
+  unfold trim
+  split
+  · rfl
+  · simp [Nat.one_shiftLeft,Nat.testBit_mod_two_pow,h]
+
+theorem crop_bit (x : Window) (n q : ℕ) (h : q < n) : (expanded (crop x n)).testBit q = (expanded x).testBit q := by
+  simp only [expanded,crop,Nat.testBit_shiftLeft]
+  by_cases b : x.offset ≤ q
+  · simp [b, trim_bit x.bits (n-x.offset) (q-x.offset) (by omega)]
+  · simp [b]
+
+theorem before_get (c w : ℕ) (after : List ℕ) (k : ℕ) (hk : k ≤ c) :
+    limit (before c w after) k = max (limit after k) (limit after (k+1)-w) := by
+  have h : k < c+1 := by omega
+  simp [limit,before,List.getElem?_range h]
+
+theorem run_correct (c d : ℕ) (ws : List ℕ) (after : List ℕ) (k q : ℕ)
+    (cd : c ≤ d) (hk : k ≤ c) (hq : q < limit after k) :
+    (expanded (row (run c ws after) k)).testBit q = (FourthQuotientCount.lookup (FourthPaged.dense d ws) k).testBit q := by
+  induction ws generalizing after k q with
+  | nil => cases k <;> simp [run, FourthPaged.dense, row, FourthQuotientCount.lookup,expanded,empty]
+  | cons w ws ih =>
+    have h1 : k < c+1 := by omega
+    have h2 : k < d+1 := by omega
+    have old := ih (before c w after) k q hk (by rw [before_get _ _ _ _ hk]; omega)
+    simp only [run,row,List.getElem?_map,List.getElem?_range h1,Option.map_some,Option.getD_some,
+      FourthPaged.dense,FourthPaged.denseUp,FourthQuotientCount.lookup,List.getElem?_range h2]
+    cases k with
+    | zero =>
+      change (expanded (crop _ _)).testBit q = _
+      rw [crop_bit _ _ _ hq]
+      exact old
+    | succ k =>
+      rw [next,expand_union, Nat.testBit_lor, crop_bit _ _ _ hq, crop_bit _ _ _ hq, expand_shift]
+      change _ = (FourthQuotientCount.lookup (FourthPaged.dense d ws) (k+1) ||| FourthQuotientCount.lookup (FourthPaged.dense d ws) k <<< w).testBit q
+      rw [Nat.testBit_lor,old,Nat.testBit_shiftLeft,Nat.testBit_shiftLeft]
+      by_cases bound : w ≤ q
+      · have hk' : k ≤ c := by omega
+        have hq' : q-w < limit (before c w after) k := by rw [before_get _ _ _ _ hk'];omega
+        simp [bound,ih _ k (q-w) hk' hq']
+      · simp [bound]
+
+end FourthWindow
+
+
+namespace FourthWindow
+
+theorem forceNats_eq {β : Type} (xs acc : List ℕ) (cont : List ℕ → β) :
+    forceNats xs acc cont = cont (acc.reverse++xs) := by
+  induction xs generalizing acc with
+  | nil => simp [forceNats]
+  | cons x xs ih => simp [forceNats,ih,List.append_assoc]
+
+theorem forceWindows_eq {β : Type} (xs acc : List Window) (cont : List Window → β) :
+    forceWindows xs acc cont = cont (acc.reverse++xs) := by
+  induction xs generalizing acc with
+  | nil => simp [forceWindows]
+  | cons x xs ih => simp [forceWindows,ih,List.append_assoc]
+
+theorem strictRun_eq {β : Type} (C : ℕ) (ws : List ℕ) (after : List ℕ) (cont : List Window → β) :
+    strictRun C ws after cont = cont (run C ws after) := by
+  induction ws generalizing after cont with
+  | nil => rfl
+  | cons w ws ih => simp [strictRun,run,forceNats_eq,forceWindows_eq,ih]
+
+theorem strictCount_eq (n c : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) :
+    strictCount n c ws opts = count n c ws opts := by
+  simp [strictCount,count,forceNats_eq,strictRun_eq,forceWindows_eq,row]
+
+end FourthWindow
+
+
+namespace FourthWinFast
+open FourthWindow
+
+def crop {β : Type} (w : Window) (n : Nat) (ret : Window → β) : β :=
+  match w with
+  | ⟨lo,x⟩ =>
+    if n ≤ lo then ret ⟨lo,0⟩ else
+    let width := n-lo
+    if x >>> width = 0 then ret ⟨lo,x⟩ else
+    FourthPaged.forceNat (x &&& ((1 <<< width)-1)) (fun v => ret ⟨lo,v⟩)
+
+def unite {β : Type} (a b : Window) (ret : Window → β) : β :=
+  match a,b with
+  | ⟨s,x⟩,⟨t,y⟩ =>
+    if x=0 then ret ⟨t,y⟩ else if y=0 then ret ⟨s,x⟩ else
+    if s ≤ t then FourthPaged.forceNat (x ||| (y <<< (t-s))) (fun z => ret ⟨s,z⟩)
+    else FourthPaged.forceNat ((x <<< (s-t)) ||| y) (fun z => ret ⟨t,z⟩)
+
+def cell {β : Type} (w : Nat) (old : List Window) (after : List Nat) : Nat → (Window → β) → β
+  | 0, ret => crop (row old 0) (limit after 0) ret
+  | k+1, ret =>
+    let hi := limit after (k+1)
+    crop (row old (k+1)) hi (fun x => crop (shift (row old k) w) hi (fun y => unite x y ret))
+
+def build {β : Type} (w : Nat) (old : List Window) (after : List Nat) : List Nat → List Window → (List Window → β) → β
+  | [], acc, ret => ret acc.reverse
+  | i::is, acc, ret => cell w old after i (fun a => build w old after is (a::acc) ret)
+
+def table {β : Type} (C : Nat) : List Nat → List Nat → (List Window → β) → β
+  | [], _, ret => ret [⟨0,1⟩]
+  | w::ws, after, ret => forceNats (before C w after) [] (fun prev => table C ws prev (fun old => build w old after (List.range (C+1)) [] ret))
+
+def pop (len x : Nat) :=
+  FourthPaged.forceNat (FourthNative.missing x len) (fun holes =>
+    FourthPaged.forceNat (((1 <<< (32*((len+31)/32)))-1)/4294967295) (fun mask =>
+      FourthPaged.strictSum (fun i => ((holes >>> i) &&& mask) % 4294967295) (List.range 32) 0))
+
+def count (n C : Nat) (ws : List Nat) (opts : List (Nat × Nat)) :=
+  forceNats (needs n C opts) [] (fun after => table C ws after (fun pg =>
+    forceWindows [merged pg opts] [] (fun xs =>
+      let a := row xs 0
+      min n a.offset + pop (n-a.offset) a.bits)))
+
+end FourthWinFast
+
+
+namespace FourthWinFast
+open FourthWindow
+
+theorem trim_zero (x : ℕ) : trim x 0 = 0 := by
+  by_cases h : x=0 <;> simp [trim,h,Nat.mod_one]
+
+@[simp] theorem crop_eq {β : Type} (a : Window) (n : ℕ) (ret : Window → β) : crop a n ret = ret (FourthWindow.crop a n) := by
+  obtain ⟨lo,x⟩ := a
+  by_cases h : n ≤ lo
+  · simp [crop,FourthWindow.crop,h,Nat.sub_eq_zero_of_le h,trim_zero]
+  · by_cases t : x >>> (n-lo) = 0
+    · simp [crop,FourthWindow.crop,trim,h,t]
+    · simp [crop,FourthWindow.crop,trim,h,t,Nat.one_shiftLeft,Nat.and_two_pow_sub_one_eq_mod]
+
+@[simp] theorem unite_eq {β : Type} (a b : Window) (ret : Window → β) : unite a b ret = ret (union a b) := by
+  obtain ⟨s,x⟩ := a; obtain ⟨t,y⟩ := b
+  by_cases l : x=0
+  · simp [unite,union,l]
+  by_cases r : y=0
+  · simp [unite,union,l,r]
+  by_cases eq : s ≤ t
+  · simp [unite,union,l,r,eq,min_eq_left eq]
+  · simp [unite,union,l,r,eq,min_eq_right (by omega : t ≤ s)]
+
+@[simp] theorem cell_eq {β : Type} (w : ℕ) (old : List Window) (after : List ℕ) (k : ℕ) (ret : Window → β) :
+    cell w old after k ret = ret (next w old after k) := by
+  cases k <;> simp [cell,next]
+
+theorem build_eq {β : Type} (w : ℕ) (old : List Window) (after : List ℕ) (inds : List ℕ) (acc : List Window) (ret : List Window → β) :
+    build w old after inds acc ret = ret (acc.reverse ++ inds.map (next w old after)) := by
+  induction inds generalizing acc with
+  | nil => simp [build]
+  | cons i is ih => simp [build,ih,List.append_assoc]
+
+theorem table_eq {β : Type} (c : ℕ) (ws after : List ℕ) (ret : List Window → β) :
+    table c ws after ret = ret (run c ws after) := by
+  induction ws generalizing after ret with
+  | nil => rfl
+  | cons w ws ih => simp [table,run,forceNats_eq,ih,build_eq]
+
+theorem pop_eq (l x : ℕ) : pop l x = FourthNative.countBits ((l+31)/32) (FourthNative.missing x l) := by
+  simp [pop,FourthNative.countBits,FourthNative.sumN,FourthPaged.strictSum_eq]
+
+theorem count_eq (n c : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) : count n c ws opts = FourthWindow.strictCount n c ws opts := by
+  simp [count,FourthWindow.strictCount_eq,FourthWindow.count,forceNats_eq,table_eq,forceWindows_eq,row,pop_eq,missingCount]
+
+end FourthWinFast
+
+namespace FourthWindow
+open Finset
+
+def rawMerge (v : ℕ → ℕ) : List (ℕ × ℕ) → ℕ
+  | [] => 0
+  | (k,z)::xs => (v k <<< z) ||| rawMerge v xs
+
+theorem need_member (n k z : ℕ) (opts : List (ℕ × ℕ)) (mem : (k,z) ∈ opts) : n-z ≤ need n k opts := by
+  induction opts with
+  | nil => simp at mem
+  | cons o os ih =>
+    obtain ⟨j,e⟩ := o
+    simp only [List.mem_cons,Prod.mk.injEq] at mem
+    rcases mem with ⟨rfl,rfl⟩ | mem
+    · simp [need]
+    · by_cases h : j=k <;> simp [need,h,ih mem]
+
+theorem need_get (n c k : ℕ) (opts : List (ℕ × ℕ)) (hc : k ≤ c) : limit (needs n c opts) k = need n k opts := by
+  have h : k < c+1 := by omega
+  simp [limit,needs,List.getElem?_range h]
+
+theorem merged_bit (pg : List Window) (v : ℕ → ℕ) (opts : List (ℕ × ℕ)) (n q : ℕ) (bound : q < n)
+    (ok : ∀ k z, (k,z) ∈ opts → ∀ t, t < n-z → (expanded (row pg k)).testBit t = (v k).testBit t) :
+    (expanded (merged pg opts)).testBit q = (rawMerge v opts).testBit q := by
+  induction opts with
+  | nil => simp [merged,rawMerge]
+  | cons o os ih =>
+    obtain ⟨k,z⟩ := o
+    have tail := ih (fun a b hab => ok a b (List.mem_cons_of_mem _ hab))
+    simp only [merged,rawMerge,expand_union,expand_shift,Nat.testBit_lor,Nat.testBit_shiftLeft,tail]
+    by_cases inside : z ≤ q
+    · have lt : q-z < n-z := by omega
+      simp [inside,ok k z (by simp) (q-z) lt]
+    · simp [inside]
+
+theorem run_merged (c d n q : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) (bound : q < n) (cd : c ≤ d)
+    (ks : ∀ k z, (k,z) ∈ opts → k ≤ c) :
+    (expanded (merged (run c ws (needs n c opts)) opts)).testBit q =
+      (rawMerge (FourthQuotientCount.lookup (FourthPaged.dense d ws)) opts).testBit q := by
+  apply merged_bit _ _ _ n q bound
+  intro k z mem t ht
+  have hk := ks k z mem
+  apply run_correct _ _ _ _ _ _ cd hk
+  rw [need_get _ _ _ _ hk]
+  exact lt_of_lt_of_le ht (need_member n k z opts mem)
+
+
+theorem missing_eq (x : Window) (n : ℕ) (small : (n+31)/32 < 4294967295) :
+    missingCount x n = ∑ q ∈ range n, (if (expanded x).testBit q = false then 1 else 0 : ℕ) := by
+  rw [missingCount,FourthNative.bits_eq]
+  change min n x.offset + FourthPop.fastCount ((n-x.offset+31)/32) (FourthAssembly.missing x.bits (n-x.offset)) = _
+  rw [FourthAssembly.missing_count _ _ _ (by omega) (by omega)]
+  by_cases h : x.offset ≤ n
+  · rw [min_eq_right h]
+    have splitLen : n = x.offset + (n-x.offset) := by omega
+    conv_rhs => rw [splitLen, Finset.sum_range_add]
+    have left : (∑ q ∈ range x.offset, (if (expanded x).testBit q = false then 1 else 0 : ℕ)) = x.offset := by
+      calc
+        _ = ∑ _q ∈ range x.offset, (1:ℕ) := by
+          apply sum_congr rfl
+          intro q hq
+          have lo : ¬ x.offset ≤ q := by simpa using mem_range.mp hq
+          simp [expanded,Nat.testBit_shiftLeft,lo]
+        _ = _ := by simp
+    rw [left]
+    simp [expanded,Nat.testBit_shiftLeft]
+  · have h' : n ≤ x.offset := by omega
+    rw [min_eq_left h',Nat.sub_eq_zero_of_le h']
+    simp only [range_zero,filter_empty,card_empty,Nat.add_zero]
+    symm
+    calc
+      _ = ∑ _q ∈ range n, (1:ℕ) := by
+        apply sum_congr rfl
+        intro q hq
+        have v := mem_range.mp hq
+        have lo : ¬ x.offset ≤ q := by omega
+        simp [expanded,Nat.testBit_shiftLeft,lo]
+      _ = _ := by simp
+
+
+end FourthWindow
+
+
+
+namespace FourthRep
+open Finset
+open Finset
+
+abbrev B : ℕ := 340250525752
+
+def primes (n : ℕ) : Finset ℕ := (range n).filter (fun p => 7 ≤ p ∧ p.Prime)
+def offsets : Finset ℕ := {0,16,81,97,625,641,706,722}
+def weight (p : ℕ) : ℕ := p^4/240
+
+def BRep (m : ℕ) : Prop :=
+  ∃ s : Finset ℕ, (∀ p ∈ s, p.Prime) ∧ m = ∑ p ∈ s, p^4
+
+def Reach (k q : ℕ) : Prop :=
+  ∃ s ⊆ primes 764, s.card=k ∧ (∑ p ∈ s, weight p) = q
+
+theorem minimum_sum (A T : Finset ℕ) (w : ℕ → ℕ) (cap : ℕ)
+    (left : ∀ a ∈ A, w a ≤ cap) (right : ∀ t ∈ T \ A, cap ≤ w t)
+    (card : A.card ≤ T.card) : (∑ a ∈ A, w a) ≤ ∑ t ∈ T, w t := by
+  have ac := card_sdiff_add_card_inter A T
+  have tc := card_sdiff_add_card_inter T A
+  rw [inter_comm T A] at tc
+  have diff : (A\T).card ≤ (T\A).card := by omega
+  have l : (∑ a ∈ A\T, w a) ≤ (A\T).card * cap := by
+    calc
+      _ ≤ ∑ _a ∈ A\T, cap := sum_le_sum (fun a ha => left a (mem_sdiff.mp ha).1)
+      _ = _ := by simp
+  have r : (T\A).card * cap ≤ ∑ t ∈ T\A, w t := by
+    calc
+      _ = ∑ _t ∈ T\A, cap := by simp
+      _ ≤ _ := sum_le_sum right
+  have a := sum_sdiff (f:=w) (inter_subset_left (s₁:=A) (s₂:=T))
+  have t := sum_sdiff (f:=w) (inter_subset_left (s₁:=T) (s₂:=A))
+  rw [sdiff_inter_self_left] at a t
+  rw [inter_comm T A] at t
+  have dc := Nat.mul_le_mul_right cap diff
+  omega
+
+def countVal (p : ℕ) := if 7 ≤ p ∧ p.Prime then 1 else 0
+def powVal (p : ℕ) := if 7 ≤ p ∧ p.Prime then p^4 else 0
+
+
+theorem chunk0 : (∑ i ∈ range 16, countVal (0+i))=3 ∧ (∑ i ∈ range 16, powVal (0+i))=45603 := by decide +kernel
+
+theorem front16 : (∑ i ∈ range 16, countVal i)=3 ∧ (∑ i ∈ range 16, powVal i)=45603 := by simpa using chunk0
+
+theorem chunk16 : (∑ i ∈ range 16, countVal (16+i))=5 ∧ (∑ i ∈ range 16, powVal (16+i))=2124485 := by decide +kernel
+
+theorem front32 : (∑ i ∈ range 32, countVal i)=8 ∧ (∑ i ∈ range 32, powVal i)=2170088 := by
+  change (∑ i ∈ range (16+16), countVal i)=8 ∧ (∑ i ∈ range (16+16), powVal i)=2170088
+  rw [sum_range_add,sum_range_add,front16.1,front16.2,chunk16.1,chunk16.2]
+  decide
+
+theorem chunk32 : (∑ i ∈ range 16, countVal (32+i))=4 ∧ (∑ i ∈ range 16, powVal (32+i))=12998404 := by decide +kernel
+
+theorem front48 : (∑ i ∈ range 48, countVal i)=12 ∧ (∑ i ∈ range 48, powVal i)=15168492 := by
+  change (∑ i ∈ range (32+16), countVal i)=12 ∧ (∑ i ∈ range (32+16), powVal i)=15168492
+  rw [sum_range_add,sum_range_add,front32.1,front32.2,chunk32.1,chunk32.2]
+  decide
+
+theorem chunk48 : (∑ i ∈ range 16, countVal (48+i))=3 ∧ (∑ i ∈ range 16, powVal (48+i))=33853683 := by decide +kernel
+
+theorem front64 : (∑ i ∈ range 64, countVal i)=15 ∧ (∑ i ∈ range 64, powVal i)=49022175 := by
+  change (∑ i ∈ range (48+16), countVal i)=15 ∧ (∑ i ∈ range (48+16), powVal i)=49022175
+  rw [sum_range_add,sum_range_add,front48.1,front48.2,chunk48.1,chunk48.2]
+  decide
+
+theorem chunk64 : (∑ i ∈ range 16, countVal (64+i))=4 ∧ (∑ i ∈ range 16, powVal (64+i))=112911124 := by decide +kernel
+
+theorem front80 : (∑ i ∈ range 80, countVal i)=19 ∧ (∑ i ∈ range 80, powVal i)=161933299 := by
+  change (∑ i ∈ range (64+16), countVal i)=19 ∧ (∑ i ∈ range (64+16), powVal i)=161933299
+  rw [sum_range_add,sum_range_add,front64.1,front64.2,chunk64.1,chunk64.2]
+  decide
+
+theorem chunk80 : (∑ i ∈ range 16, countVal (80+i))=2 ∧ (∑ i ∈ range 16, powVal (80+i))=110200562 := by decide +kernel
+
+theorem front96 : (∑ i ∈ range 96, countVal i)=21 ∧ (∑ i ∈ range 96, powVal i)=272133861 := by
+  change (∑ i ∈ range (80+16), countVal i)=21 ∧ (∑ i ∈ range (80+16), powVal i)=272133861
+  rw [sum_range_add,sum_range_add,front80.1,front80.2,chunk80.1,chunk80.2]
+  decide
+
+theorem chunk96 : (∑ i ∈ range 16, countVal (96+i))=5 ∧ (∑ i ∈ range 16, powVal (96+i))=577378325 := by decide +kernel
+
+theorem front112 : (∑ i ∈ range 112, countVal i)=26 ∧ (∑ i ∈ range 112, powVal i)=849512186 := by
+  change (∑ i ∈ range (96+16), countVal i)=26 ∧ (∑ i ∈ range (96+16), powVal i)=849512186
+  rw [sum_range_add,sum_range_add,front96.1,front96.2,chunk96.1,chunk96.2]
+  decide
+
+theorem chunk112 : (∑ i ∈ range 16, countVal (112+i))=2 ∧ (∑ i ∈ range 16, powVal (112+i))=423192002 := by decide +kernel
+
+
+end FourthRep
+
+namespace FourthRep
+open Finset
+theorem front128 : (∑ i ∈ range 128, countVal i)=28 ∧ (∑ i ∈ range 128, powVal i)=1272704188 := by
+  change (∑ i ∈ range (112+16), countVal i)=28 ∧ (∑ i ∈ range (112+16), powVal i)=1272704188
+  rw [sum_range_add,sum_range_add,front112.1,front112.2,chunk112.1,chunk112.2]
+  decide
+
+theorem chunk128 : (∑ i ∈ range 16, countVal (128+i))=3 ∧ (∑ i ∈ range 16, powVal (128+i))=1020076323 := by decide +kernel
+
+theorem front144 : (∑ i ∈ range 144, countVal i)=31 ∧ (∑ i ∈ range 144, powVal i)=2292780511 := by
+  change (∑ i ∈ range (128+16), countVal i)=31 ∧ (∑ i ∈ range (128+16), powVal i)=2292780511
+  rw [sum_range_add,sum_range_add,front128.1,front128.2,chunk128.1,chunk128.2]
+  decide
+
+theorem chunk144 : (∑ i ∈ range 16, countVal (144+i))=3 ∧ (∑ i ∈ range 16, powVal (144+i))=1620343203 := by decide +kernel
+
+theorem front160 : (∑ i ∈ range 160, countVal i)=34 ∧ (∑ i ∈ range 160, powVal i)=3913123714 := by
+  change (∑ i ∈ range (144+16), countVal i)=34 ∧ (∑ i ∈ range (144+16), powVal i)=3913123714
+  rw [sum_range_add,sum_range_add,front144.1,front144.2,chunk144.1,chunk144.2]
+  decide
+
+theorem chunk160 : (∑ i ∈ range 16, countVal (160+i))=3 ∧ (∑ i ∈ range 16, powVal (160+i))=2379453123 := by decide +kernel
+
+theorem front176 : (∑ i ∈ range 176, countVal i)=37 ∧ (∑ i ∈ range 176, powVal i)=6292576837 := by
+  change (∑ i ∈ range (160+16), countVal i)=37 ∧ (∑ i ∈ range (160+16), powVal i)=6292576837
+  rw [sum_range_add,sum_range_add,front160.1,front160.2,chunk160.1,chunk160.2]
+  decide
+
+theorem chunk176 : (∑ i ∈ range 16, countVal (176+i))=3 ∧ (∑ i ∈ range 16, powVal (176+i))=3430772163 := by decide +kernel
+
+theorem front192 : (∑ i ∈ range 192, countVal i)=40 ∧ (∑ i ∈ range 192, powVal i)=9723349000 := by
+  change (∑ i ∈ range (176+16), countVal i)=40 ∧ (∑ i ∈ range (176+16), powVal i)=9723349000
+  rw [sum_range_add,sum_range_add,front176.1,front176.2,chunk176.1,chunk176.2]
+  decide
+
+theorem chunk192 : (∑ i ∈ range 16, countVal (192+i))=3 ∧ (∑ i ∈ range 16, powVal (192+i))=4461865683 := by decide +kernel
+
+theorem front208 : (∑ i ∈ range 208, countVal i)=43 ∧ (∑ i ∈ range 208, powVal i)=14185214683 := by
+  change (∑ i ∈ range (192+16), countVal i)=43 ∧ (∑ i ∈ range (192+16), powVal i)=14185214683
+  rw [sum_range_add,sum_range_add,front192.1,front192.2,chunk192.1,chunk192.2]
+  decide
+
+theorem chunk208 : (∑ i ∈ range 16, countVal (208+i))=2 ∧ (∑ i ∈ range 16, powVal (208+i))=4455092882 := by decide +kernel
+
+theorem front224 : (∑ i ∈ range 224, countVal i)=45 ∧ (∑ i ∈ range 224, powVal i)=18640307565 := by
+  change (∑ i ∈ range (208+16), countVal i)=45 ∧ (∑ i ∈ range (208+16), powVal i)=18640307565
+  rw [sum_range_add,sum_range_add,front208.1,front208.2,chunk208.1,chunk208.2]
+  decide
+
+theorem chunk224 : (∑ i ∈ range 16, countVal (224+i))=4 ∧ (∑ i ∈ range 16, powVal (224+i))=11615400484 := by decide +kernel
+
+theorem front240 : (∑ i ∈ range 240, countVal i)=49 ∧ (∑ i ∈ range 240, powVal i)=30255708049 := by
+  change (∑ i ∈ range (224+16), countVal i)=49 ∧ (∑ i ∈ range (224+16), powVal i)=30255708049
+  rw [sum_range_add,sum_range_add,front224.1,front224.2,chunk224.1,chunk224.2]
+  decide
+
+theorem chunk240 : (∑ i ∈ range 16, countVal (240+i))=2 ∧ (∑ i ∈ range 16, powVal (240+i))=7342528562 := by decide +kernel
+
+
+end FourthRep
+
+namespace FourthRep
+open Finset
+theorem front256 : (∑ i ∈ range 256, countVal i)=51 ∧ (∑ i ∈ range 256, powVal i)=37598236611 := by
+  change (∑ i ∈ range (240+16), countVal i)=51 ∧ (∑ i ∈ range (240+16), powVal i)=37598236611
+  rw [sum_range_add,sum_range_add,front240.1,front240.2,chunk240.1,chunk240.2]
+  decide
+
+theorem chunk256 : (∑ i ∈ range 16, countVal (256+i))=4 ∧ (∑ i ∈ range 16, powVal (256+i))=19776515764 := by decide +kernel
+
+theorem front272 : (∑ i ∈ range 272, countVal i)=55 ∧ (∑ i ∈ range 272, powVal i)=57374752375 := by
+  change (∑ i ∈ range (256+16), countVal i)=55 ∧ (∑ i ∈ range (256+16), powVal i)=57374752375
+  rw [sum_range_add,sum_range_add,front256.1,front256.2,chunk256.1,chunk256.2]
+  decide
+
+theorem chunk272 : (∑ i ∈ range 16, countVal (272+i))=3 ∧ (∑ i ∈ range 16, powVal (272+i))=18536426883 := by decide +kernel
+
+theorem front288 : (∑ i ∈ range 288, countVal i)=58 ∧ (∑ i ∈ range 288, powVal i)=75911179258 := by
+  change (∑ i ∈ range (272+16), countVal i)=58 ∧ (∑ i ∈ range (272+16), powVal i)=75911179258
+  rw [sum_range_add,sum_range_add,front272.1,front272.2,chunk272.1,chunk272.2]
+  decide
+
+theorem chunk288 : (∑ i ∈ range 16, countVal (288+i))=1 ∧ (∑ i ∈ range 16, powVal (288+i))=7370050801 := by decide +kernel
+
+theorem front304 : (∑ i ∈ range 304, countVal i)=59 ∧ (∑ i ∈ range 304, powVal i)=83281230059 := by
+  change (∑ i ∈ range (288+16), countVal i)=59 ∧ (∑ i ∈ range (288+16), powVal i)=83281230059
+  rw [sum_range_add,sum_range_add,front288.1,front288.2,chunk288.1,chunk288.2]
+  decide
+
+theorem chunk304 : (∑ i ∈ range 16, countVal (304+i))=4 ∧ (∑ i ∈ range 16, powVal (304+i))=37933789924 := by decide +kernel
+
+theorem front320 : (∑ i ∈ range 320, countVal i)=63 ∧ (∑ i ∈ range 320, powVal i)=121215019983 := by
+  change (∑ i ∈ range (304+16), countVal i)=63 ∧ (∑ i ∈ range (304+16), powVal i)=121215019983
+  rw [sum_range_add,sum_range_add,front304.1,front304.2,chunk304.1,chunk304.2]
+  decide
+
+theorem chunk320 : (∑ i ∈ range 16, countVal (320+i))=1 ∧ (∑ i ∈ range 16, powVal (320+i))=12003612721 := by decide +kernel
+
+theorem front336 : (∑ i ∈ range 336, countVal i)=64 ∧ (∑ i ∈ range 336, powVal i)=133218632704 := by
+  change (∑ i ∈ range (320+16), countVal i)=64 ∧ (∑ i ∈ range (320+16), powVal i)=133218632704
+  rw [sum_range_add,sum_range_add,front320.1,front320.2,chunk320.1,chunk320.2]
+  decide
+
+theorem chunk336 : (∑ i ∈ range 16, countVal (336+i))=3 ∧ (∑ i ∈ range 16, powVal (336+i))=42231728643 := by decide +kernel
+
+theorem front352 : (∑ i ∈ range 352, countVal i)=67 ∧ (∑ i ∈ range 352, powVal i)=175450361347 := by
+  change (∑ i ∈ range (336+16), countVal i)=67 ∧ (∑ i ∈ range (336+16), powVal i)=175450361347
+  rw [sum_range_add,sum_range_add,front336.1,front336.2,chunk336.1,chunk336.2]
+  decide
+
+theorem chunk352 : (∑ i ∈ range 16, countVal (352+i))=3 ∧ (∑ i ∈ range 16, powVal (352+i))=50278841763 := by decide +kernel
+
+theorem front368 : (∑ i ∈ range 368, countVal i)=70 ∧ (∑ i ∈ range 368, powVal i)=225729203110 := by
+  change (∑ i ∈ range (352+16), countVal i)=70 ∧ (∑ i ∈ range (352+16), powVal i)=225729203110
+  rw [sum_range_add,sum_range_add,front352.1,front352.2,chunk352.1,chunk352.2]
+  decide
+
+theorem chunk368 : (∑ i ∈ range 16, countVal (368+i))=3 ∧ (∑ i ∈ range 16, powVal (368+i))=61507278243 := by decide +kernel
+
+
+end FourthRep
+
+namespace FourthRep
+open Finset
+theorem front384 : (∑ i ∈ range 384, countVal i)=73 ∧ (∑ i ∈ range 384, powVal i)=287236481353 := by
+  change (∑ i ∈ range (368+16), countVal i)=73 ∧ (∑ i ∈ range (368+16), powVal i)=287236481353
+  rw [sum_range_add,sum_range_add,front368.1,front368.2,chunk368.1,chunk368.2]
+  decide
+
+theorem chunk384 : (∑ i ∈ range 16, countVal (384+i))=2 ∧ (∑ i ∈ range 16, powVal (384+i))=47738641922 := by decide +kernel
+
+theorem front400 : (∑ i ∈ range 400, countVal i)=75 ∧ (∑ i ∈ range 400, powVal i)=334975123275 := by
+  change (∑ i ∈ range (384+16), countVal i)=75 ∧ (∑ i ∈ range (384+16), powVal i)=334975123275
+  rw [sum_range_add,sum_range_add,front384.1,front384.2,chunk384.1,chunk384.2]
+  decide
+
+theorem chunk400 : (∑ i ∈ range 2, countVal (400+i))=1 ∧ (∑ i ∈ range 2, powVal (400+i))=25856961601 := by decide +kernel
+
+theorem front402 : (∑ i ∈ range 402, countVal i)=76 ∧ (∑ i ∈ range 402, powVal i)=360832084876 := by
+  change (∑ i ∈ range (400+2), countVal i)=76 ∧ (∑ i ∈ range (400+2), powVal i)=360832084876
+  rw [sum_range_add,sum_range_add,front400.1,front400.2,chunk400.1,chunk400.2]
+  decide
+
+
+end FourthRep
+
+namespace FourthRep
+open Finset
+theorem large_weight {p : ℕ} (hp : p.Prime) (big : 7 ≤ p) : p^4=240*weight p+1 := by
+  have div (d : ℕ) (n1 : 1<d) (n2 : d<7) : p%d ≠ 0 := by
+    intro h
+    have h' := hp.eq_one_or_self_of_dvd d (Nat.dvd_of_mod_eq_zero h)
+    omega
+  have h2 := div 2 (by decide) (by decide)
+  have h3 := div 3 (by decide) (by decide)
+  have h5 := div 5 (by decide) (by decide)
+  have tbl : ∀ u ∈ range 240, u%2≠0 → u%3≠0 → u%5≠0 → u^4%240=1 := by decide +kernel
+  have t := tbl (p%240) (mem_range.mpr (Nat.mod_lt _ (by decide))) (by omega) (by omega) (by omega)
+  rw [← Nat.pow_mod] at t
+  unfold weight
+  omega
+
+
+end FourthRep
+
+namespace FourthRep
+open Finset
+theorem count_as_sum (n : ℕ) : (primes n).card = ∑ p ∈ range n, countVal p := by
+  simp [countVal,primes]
+
+theorem powers_as_sum (n : ℕ) : (∑ p ∈ primes n, p^4) = ∑ p ∈ range n, powVal p := by
+  simp [powVal,primes,sum_filter]
+
+theorem prime_weight_at (n p : ℕ) (h : p ∈ primes n) : p^4=240*weight p+1 := by
+  have hp : 7 ≤ p ∧ p.Prime := (mem_filter.mp h).2
+  exact large_weight hp.2 hp.1
+
+theorem facts : (primes 402).card=76 ∧ (∑ p ∈ primes 402,p^4)=360832084876 ∧
+    (∀ p ∈ primes 764, p^4=240*weight p+1) ∧
+    (({2,3,5} : Finset ℕ).powerset.image (fun s => ∑ p ∈ s,p^4))=offsets := by
+  exact ⟨(count_as_sum 402).trans front402.1,(powers_as_sum 402).trans front402.2,
+    prime_weight_at 764,by decide +kernel⟩
+
+end FourthRep
+
+namespace FourthRep
+open Finset
+theorem bounded_card {s : Finset ℕ} (hp : s ⊆ primes 764) (bound : (∑ p ∈ s,p^4) ≤ B) :
+    s.card ≤ 75 := by
+  have bval : B=340250525752 := rfl
+  by_contra bad
+  have card : (primes 402).card ≤ s.card := by rw [facts.1]; omega
+  have small : ∀ p ∈ primes 402, p^4 ≤ 401^4 := by
+    intro p h
+    have lt := mem_range.mp (mem_filter.mp h).1
+    exact Nat.pow_le_pow_left (by omega) 4
+  have big : ∀ p ∈ s\primes 402, 401^4 ≤ p^4 := by
+    intro p h
+    have hm := mem_sdiff.mp h
+    have hbig := (mem_filter.mp (hp hm.1)).2
+    have lim : ¬ p < 402 := fun lt => hm.2 (mem_filter.mpr ⟨mem_range.mpr lt,hbig⟩)
+    exact Nat.pow_le_pow_left (by omega) 4
+  have low := minimum_sum (primes 402) s (fun p => p^4) (401^4) small big card
+  rw [facts.2.1] at low
+  omega
+
+
+end FourthRep
+
+namespace FourthRep
+open Finset
+theorem sum_weights {s : Finset ℕ} (hp : s ⊆ primes 764) :
+    (∑ p ∈ s,p^4) = 240*(∑ p ∈ s,weight p)+s.card := by
+  calc
+    _ = ∑ p ∈ s, (240*weight p+1) := sum_congr rfl (fun p h => facts.2.2.1 p (hp h))
+    _ = _ := by rw [sum_add_distrib,← mul_sum]; simp
+
+
+end FourthRep
+
+namespace FourthRep
+open Finset
+theorem rep_iff {m : ℕ} (leB : m ≤ B) : BRep m ↔
+    ∃ e ∈ offsets, ∃ k ≤ 75, ∃ q ≤ B/240, 240*q+k+e=m ∧ Reach k q := by
+  have bval : B=340250525752 := rfl
+  constructor
+  · rintro ⟨s,hprime,htotal⟩
+    let t := s.filter (fun p => 7 ≤ p)
+    have ts : t ⊆ s := filter_subset _ _
+    have valid : t ⊆ primes 764 := by
+      intro p hp
+      have h := mem_filter.mp hp
+      have powBound : p^4 ≤ ∑ j ∈ s,j^4 := single_le_sum (f:=fun j : ℕ => j^4) (fun j _ => Nat.zero_le _) h.1
+      have pBound : p < 764 := by
+        by_contra bad
+        have high := Nat.pow_le_pow_left (show 764 ≤ p by omega) 4
+        omega
+      exact mem_filter.mpr ⟨mem_range.mpr pBound,h.2,hprime p h.1⟩
+    have minor : s\t ⊆ ({2,3,5}:Finset ℕ) := by
+      intro p hp
+      have h := mem_sdiff.mp hp
+      have hpr := hprime p h.1
+      have low : p < 7 := by
+        by_contra notLow
+        exact h.2 (mem_filter.mpr ⟨h.1,by omega⟩)
+      have check : ∀ p ∈ range 7, p.Prime → p ∈ ({2,3,5}:Finset ℕ) := by decide
+      exact check p (mem_range.mpr low) hpr
+    let e := ∑ p ∈s\t,p^4
+    have he : e ∈ offsets := by
+      rw [← facts.2.2.2]
+      exact mem_image.mpr ⟨s\t,mem_powerset.mpr minor,rfl⟩
+    have sep := sum_sdiff (f:=fun p : ℕ => p^4) ts
+    have low : (∑ p ∈t,p^4) ≤B := by omega
+    have w := sum_weights valid
+    refine ⟨e,he,t.card,bounded_card valid low,∑ p ∈ t,weight p,?_,?_,t,valid,rfl,rfl⟩
+    · omega
+    · dsimp [e]; omega
+  · rintro ⟨e,he,k,hk,q,hq,hm,t,sub,n,sw⟩
+    rw [← facts.2.2.2] at he
+    obtain ⟨s,hs,rfl⟩ := mem_image.mp he
+    have minor := mem_powerset.mp hs
+    have dis : Disjoint t s := by
+      rw [Finset.disjoint_left]
+      intro p ht hs
+      have high := (mem_filter.mp (sub ht)).2.1
+      have low := minor hs
+      simp only [Finset.mem_insert, Finset.mem_singleton] at low
+      omega
+    have issmall : ∀ p ∈ ({2,3,5}:Finset ℕ), p.Prime := by decide
+    refine ⟨t∪s, ?_, ?_⟩
+    · intro p hp
+      rcases mem_union.mp hp with h | h
+      · exact (mem_filter.mp (sub h)).2.2
+      · exact issmall p (minor h)
+    · rw [sum_union dis, sum_weights sub,sw,n]; exact hm.symm
+
+
+end FourthRep
+
+
+namespace FourthQuotientCount.DAG.Audit.Data
+def primes : Array ℕ := #[7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761]
+def atPrime (i : ℕ) := primes[i]?.getD 0
+def weight (i : ℕ) := (atPrime i)^4/240
+end FourthQuotientCount.DAG.Audit.Data
+
+
+
+
+namespace FourthWindowCheckpoint
+open FourthWindow
+
+abbrev Saved := List (Nat × Nat)
+def pack (rows : List Window) : Saved := rows.map fun a => (a.offset,a.bits)
+def unpack (rows : Saved) : List Window := rows.map fun a => ⟨a.1,a.2⟩
+def seed : Saved := [(0,1)]
+
+def fronts (c : Nat) : List Nat → List Nat → List Nat
+  | [], after => after
+  | w::ws, after => fronts c ws (before c w after)
+
+def runFrom (c : Nat) (old : List Window) : List Nat → List Nat → List Window
+  | [], _ => old
+  | w::ws, after => (List.range (c+1)).map (next w (runFrom c old ws (before c w after)) after)
+
+def strictFrom {β : Type} (c : Nat) (old : List Window) : List Nat → List Nat → (List Window → β) → β
+  | [], _, ret => ret old
+  | w::ws, after, ret => forceNats (before c w after) [] (fun pre => strictFrom c old ws pre (fun tbl =>
+      FourthWinFast.build w tbl after (List.range (c+1)) [] ret))
+
+def advance (c : Nat) (old : Saved) (ws after : List Nat) : Saved :=
+  strictFrom c (unpack old) ws after pack
+
+def finish (n : Nat) (s : Saved) (opts : List (Nat × Nat)) : Nat :=
+  FourthWindow.forceWindows [merged (unpack s) opts] [] (fun out =>
+    let a := row out 0
+    min n a.offset + FourthWinFast.pop (n-a.offset) a.bits)
+
+end FourthWindowCheckpoint
+
+
+namespace FourthWindowCheckpoint
+open FourthWindow
+
+@[simp] theorem unpack_pack (xs : List Window) : unpack (pack xs) = xs := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => cases a; simp only [pack,unpack,List.map_cons,List.cons.injEq,true_and] at ih ⊢; exact ih
+
+theorem strictFrom_eq {β : Type} (c : ℕ) (old : List Window) (ws after : List ℕ) (ret : List Window → β) :
+    strictFrom c old ws after ret = ret (runFrom c old ws after) := by
+  induction ws generalizing after ret with
+  | nil => rfl
+  | cons w ws ih => simp [strictFrom,runFrom,forceNats_eq,ih,FourthWinFast.build_eq]
+
+theorem append_run (c : ℕ) (more prev after : List ℕ) :
+    run c (more ++ prev) after = runFrom c (run c prev (fronts c more after)) more after := by
+  induction more generalizing after with
+  | nil => rfl
+  | cons w more ih => simp only [List.cons_append,run,runFrom,fronts,ih]
+
+theorem join (c : ℕ) (prev more before after : List ℕ) (old : Saved)
+    (prior : old = pack (run c prev before)) (bounds : fronts c more after = before) :
+    advance c old more after = pack (run c (more ++ prev) after) := by
+  rw [advance,strictFrom_eq,prior,unpack_pack,append_run,bounds]
+
+theorem complete (n c : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) (s : Saved)
+    (last : s = pack (run c ws (needs n c opts))) :
+    FourthWindow.strictCount n c ws opts = finish n s opts := by
+  rw [last,strictCount_eq]
+  simp [finish,unpack_pack,forceWindows_eq,FourthWinFast.pop_eq,count,row,missingCount]
+
+end FourthWindowCheckpoint
+
+
+namespace FourthExchange
+open Finset FourthQuotientCount
+
+private theorem exchange_cost {w : ℕ → ℕ} {v : ℕ} {a b : Finset ℕ}
+    (size : a.card = b.card) (low : ∀ p ∈ a, w p ≤ v) (high : ∀ p ∈ b, v ≤ w p) :
+    (∑ p ∈ a, w p) + (∑ p ∈ a, (v-w p)) + (∑ p ∈ b, (w p-v)) = ∑ p ∈ b, w p := by
+  have left : (∑ p ∈ a, w p) + (∑ p ∈ a, (v-w p)) = a.card*v := by
+    rw [← sum_add_distrib]
+    calc
+      _ = ∑ _p ∈ a, v := sum_congr rfl (fun p hp => by have := low p hp; omega)
+      _ = _ := by simp
+  rw [left,size]
+  calc
+    b.card*v + (∑ p ∈ b, (w p-v)) = (∑ _p ∈ b, v)+(∑ p ∈ b,(w p-v)) := by simp
+    _ = ∑ p ∈ b, (v+(w p-v)) := sum_add_distrib.symm
+    _ = _ := sum_congr rfl (fun p hp => by have := high p hp; omega)
+
+private theorem parts {w : ℕ → ℕ} {L H a b : Finset ℕ} (sep : Disjoint L H)
+    (left : a ⊆ L) (right : b ⊆ H) :
+    ((L\a)∪b).card+a.card=L.card+b.card ∧
+    (∑ p ∈ (L\a)∪b, w p) + (∑ p ∈ a, w p) = (∑ p ∈ L, w p) + (∑ p ∈ b, w p) := by
+  have dis : Disjoint (L\a) b := sep.mono sdiff_subset right
+  have ca := card_sdiff_add_card_eq_card left
+  have wt := sum_sdiff (f:=w) left
+  rw [card_union_of_disjoint dis, sum_union dis]
+  omega
+
+/-- Starting with the whole lower prime set, a set of the same size removes
+and adds equal numbers of primes. All costs relative to the pivot are nonnegative. -/
+theorem reach_iff_swaps (w : ℕ → ℕ) (v : ℕ) (L H : Finset ℕ) (sep : Disjoint L H)
+    (low : ∀ p ∈ L, w p ≤ v) (high : ∀ p ∈ H, v ≤ w p) (q : ℕ) :
+    Reach w (L∪H) L.card q ↔
+      ∃ a ⊆ L, ∃ b ⊆ H, a.card=b.card ∧
+        q = (∑ p ∈ L,w p) + (∑ p ∈ a,(v-w p)) + (∑ p ∈ b,(w p-v)) := by
+  constructor
+  · rintro ⟨s,sub,card,total⟩
+    let a := L\s
+    let b := s\L
+    have la : a ⊆ L := sdiff_subset
+    have hb : b ⊆ H := by
+      intro p hp
+      exact (mem_union.mp (sub (mem_sdiff.mp hp).1)).resolve_left (mem_sdiff.mp hp).2
+    have rebuild : (L\a)∪b=s := by
+      ext p
+      by_cases pl : p∈L <;> simp [a,b,pl]
+    obtain ⟨cs,ts⟩ := parts (w:=w) sep la hb
+    rw [rebuild,card] at cs
+    rw [rebuild,total] at ts
+    have eq_count : a.card=b.card := by omega
+    have cost := exchange_cost eq_count (fun p hp => low p (la hp)) (fun p hp => high p (hb hp))
+    exact ⟨a,la,b,hb,eq_count,by omega⟩
+  · rintro ⟨a,la,b,hb,size,hq⟩
+    obtain ⟨cs,ts⟩ := parts (w:=w) sep la hb
+    have cost := exchange_cost size (fun p hp => low p (la hp)) (fun p hp => high p (hb hp))
+    refine ⟨(L\a)∪b,?_,by omega,by omega⟩
+    exact union_subset_union sdiff_subset hb
+
+end FourthExchange
+
+
+namespace FourthExchange.Limits
+open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
+
+def low (k : ℕ) := range k
+def high (k : ℕ) := range 132 \ low k
+def pivot (k : ℕ) := weight (k-1)
+def down (k i : ℕ) := pivot k-weight i
+def up (k i : ℕ) := weight i-pivot k
+def initial (k : ℕ) := ∑ i ∈ low k, weight i
+
+/-- The cheapest `c+1` omissions and additions bound the price of any larger exchange. -/
+def cheapLow (k c : ℕ) := low k \ range (k-(c+1))
+def cheapHigh (k c : ℕ) := range (k+(c+1)) \ low k
+
+def checkBounds (k c cap : ℕ) : Bool :=
+  let l := cheapLow k c
+  let h := cheapHigh k c
+  let lc := down k (k-(c+1))
+  let hc := up k (k+c)
+  decide (k ≤ 132 ∧ (∀ i ∈ low k, weight i ≤ pivot k) ∧
+    (∀ i ∈ high k, pivot k ≤ weight i) ∧ l.card = c+1 ∧ h.card = c+1 ∧
+    (∀ i ∈ l, down k i ≤ lc) ∧ (∀ i ∈ low k \ l, lc ≤ down k i) ∧
+    (∀ i ∈ h, up k i ≤ hc) ∧ (∀ i ∈ high k \ h, hc ≤ up k i) ∧
+    cap < initial k + (∑ i ∈ l, down k i) + (∑ i ∈ h, up k i))
+
+theorem bounded (k c cap q : ℕ) (checked : checkBounds k c cap=true) (bound : q ≤ cap) :
+    Reach weight (range 132) k q ↔
+      ∃ a ⊆ low k, ∃ b ⊆ high k, a.card=b.card ∧ b.card ≤ c ∧
+        q = initial k + (∑ i ∈ a, down k i) + (∑ i ∈ b, up k i) := by
+  unfold checkBounds at checked
+  obtain ⟨kr,small,large,cl,ch,ll,lr,hl,hr,limit⟩ := of_decide_eq_true checked
+  have whole : low k ∪ high k=range 132 := Finset.union_sdiff_of_subset (range_mono kr)
+  have sep : Disjoint (low k) (high k) := by
+    exact disjoint_left.mpr fun _ h hm => (mem_sdiff.mp hm).2 h
+  have eq := FourthExchange.reach_iff_swaps weight (pivot k) (low k) (high k) sep small large q
+  rw [whole,show (low k).card=k by simp [low]] at eq
+  constructor
+  · intro hit
+    obtain ⟨a,al,b,bh,same,tot⟩ := eq.mp hit
+    refine ⟨a,al,b,bh,same,?_,tot⟩
+    by_contra! over
+    have alen : (cheapLow k c).card ≤ a.card := by omega
+    have blen : (cheapHigh k c).card ≤ b.card := by omega
+    have costA := FourthRep.minimum_sum (cheapLow k c) a (down k) _ ll
+      (fun i hi => lr i (mem_sdiff.mpr ⟨al (mem_sdiff.mp hi).1,(mem_sdiff.mp hi).2⟩)) alen
+    have costB := FourthRep.minimum_sum (cheapHigh k c) b (up k) _ hl
+      (fun i hi => hr i (mem_sdiff.mpr ⟨bh (mem_sdiff.mp hi).1,(mem_sdiff.mp hi).2⟩)) blen
+    change q=initial k+(∑ i ∈ a,down k i)+(∑ i ∈ b,up k i) at tot
+    omega
+  · rintro ⟨a,al,b,bh,same,_,tot⟩
+    exact eq.mpr ⟨a,al,b,bh,same,tot⟩
+
+end FourthExchange.Limits
+
+
+namespace FourthExchange.Balanced
+open Finset FourthQuotientCount
+
+/-- An omitted low prime advances an index which initially equals the cap
+minus the number of selected high primes. Equal counts end at the cap. -/
+def Mix (down up : ℕ → ℕ) (P H : Finset ℕ) (c j q : ℕ) : Prop :=
+  ∃ a ⊆ P, ∃ b ⊆ H, b.card ≤ c ∧ c+a.card=j+b.card ∧
+    (∑ i ∈ a, down i)+(∑ i ∈ b, up i)=q
+
+theorem initial {down up : ℕ → ℕ} {H : Finset ℕ} {c j q : ℕ} (le : j ≤ c) :
+    Mix down up ∅ H c j q ↔ Reach up H (c-j) q := by
+  constructor
+  · rintro ⟨a,sub,b,bh,_,balance,wt⟩
+    have ha : a=∅ := subset_empty.mp sub
+    subst a
+    simp only [card_empty,add_zero,sum_empty,zero_add] at balance wt
+    exact ⟨b,bh,by omega,wt⟩
+  · rintro ⟨b,bh,size,wt⟩
+    exact ⟨∅,by simp,b,bh,by omega,by simp;omega,by simpa using wt⟩
+
+theorem zero {down up : ℕ → ℕ} {P H : Finset ℕ} {c q : ℕ} :
+    Mix down up P H c 0 q ↔ Reach up H c q := by
+  constructor
+  · rintro ⟨a,_,b,bh,le,balance,wt⟩
+    have ha : a=∅ := card_eq_zero.mp (by omega)
+    subst a
+    simp only [card_empty,add_zero,zero_add,sum_empty] at balance wt
+    exact ⟨b,bh,balance.symm,wt⟩
+  · rintro ⟨b,bh,size,wt⟩
+    exact ⟨∅,empty_subset _,b,bh,by omega,by simpa using size.symm,by simpa using wt⟩
+
+theorem step {down up : ℕ → ℕ} {P H : Finset ℕ} {p c j q : ℕ} (fresh : p ∉ P) :
+    Mix down up (insert p P) H c (j+1) q ↔
+       Mix down up P H c (j+1) q ∨ (down p ≤ q ∧ Mix down up P H c j (q-down p)) := by
+  constructor
+  · rintro ⟨a,sub,b,bh,cap,size,wt⟩
+    by_cases used : p ∈ a
+    · have cost := add_sum_erase a down used
+      have card := card_erase_of_mem used
+      have positive : 0 < a.card := card_pos.mpr ⟨p,used⟩
+      right
+      refine ⟨by omega,a.erase p,?_,b,bh,cap,by omega,by omega⟩
+      intro i hi
+      obtain ⟨different,member⟩ := mem_erase.mp hi
+      exact (mem_insert.mp (sub member)).resolve_left different
+    · left
+      refine ⟨a,?_,b,bh,cap,size,wt⟩
+      intro i hi
+      exact (mem_insert.mp (sub hi)).resolve_left (fun eq => used (eq ▸ hi))
+  · rintro (⟨a,sub,b,bh,le,card,wt⟩ | ⟨cost,a,sub,b,bh,le,card,wt⟩)
+    · exact ⟨a,sub.trans (subset_insert _ _),b,bh,le,card,wt⟩
+    · have absent : p ∉ a := fun h => fresh (sub h)
+      refine ⟨insert p a,insert_subset_insert p sub,b,bh,le,?_,?_⟩
+      · rw [card_insert_of_notMem absent];omega
+      · rw [sum_insert absent];omega
+
+def Exact (down up : ℕ → ℕ) (P H : Finset ℕ) (c d : ℕ) (rows : List ℕ) : Prop :=
+  ∀ j q, j ≤ c → q ≤ d → ((lookup rows j).testBit q=true ↔ Mix down up P H c j q)
+
+def reverseRows (c : ℕ) (rows : List ℕ) := (List.range (c+1)).map (fun j => lookup rows (c-j))
+
+theorem start {down up : ℕ → ℕ} {H : Finset ℕ} {c d : ℕ} {hi : List ℕ}
+    (prev : ExactRows up H c d hi) : Exact down up ∅ H c d (reverseRows c hi) := by
+  intro j q jBound qBound
+  have idx : j < c+1 := by omega
+  have get : lookup (reverseRows c hi) j=lookup hi (c-j) := by
+    simp [reverseRows,lookup,List.getElem?_range idx]
+  rw [get,prev _ q (by omega) qBound,initial jBound]
+
+theorem one_step {down up : ℕ → ℕ} {P H : Finset ℕ} {c d p : ℕ} {old : List ℕ}
+    (prev : Exact down up P H c d old) (fresh : p ∉ P) :
+    Exact down up (insert p P) H c d (advance c d (down p) old) := by
+  intro j q cardBound qBound
+  have idx : j < c+1 := by omega
+  have get : lookup (advance c d (down p) old) j=newCell d (down p) old j := by
+    simp [advance,lookup,List.getElem?_range idx]
+  rw [get]
+  cases j with
+  | zero =>
+    change ((lookup old 0).testBit q=true ↔ _)
+    rw [prev 0 q (Nat.zero_le _) qBound,zero,zero]
+  | succ j =>
+    rw [step fresh]
+    by_cases fits : down p ≤ d
+    · simp only [newCell,if_pos fits,Nat.testBit_lor,Bool.or_eq_true,Nat.testBit_shiftLeft,
+        Bool.and_eq_true,decide_eq_true_eq]
+      rw [prev (j+1) q cardBound qBound]
+      by_cases reached : down p ≤ q
+      · rw [trim_bit _ _ _ (show q-down p ≤ d-down p by omega),prev j (q-down p) (by omega) (by omega)]
+      · simp [reached]
+    · have under : ¬ down p ≤ q := by omega
+      simp [newCell,fits,under,prev (j+1) q cardBound qBound]
+
+def runRows (w : ℕ → ℕ) (c d : ℕ) (startRows : List ℕ) : List ℕ → List ℕ
+  | [] => startRows
+  | p::ps => strictRows (runRows w c d startRows ps) (advance c d (w p))
+
+theorem high_exact (w : ℕ → ℕ) (c d : ℕ) (ps : List ℕ) (nd : ps.Nodup) :
+    ExactRows w ps.toFinset c d (runRows w c d [1] ps) := by
+  induction ps with
+  | nil => simpa [runRows] using start_exact w c d
+  | cons p tail ih =>
+    rw [runRows,strictRows_eq,List.toFinset_cons]
+    apply advance_exact (ih (List.nodup_cons.mp nd).2)
+    simpa using (List.nodup_cons.mp nd).1
+
+theorem low_exact (down up : ℕ → ℕ) (H : Finset ℕ) (c d : ℕ) (hi ps : List ℕ)
+    (nd : ps.Nodup) (good : ExactRows up H c d hi) :
+    Exact down up ps.toFinset H c d (runRows down c d (reverseRows c hi) ps) := by
+  induction ps with
+  | nil => simpa [runRows] using (start (down:=down) good)
+  | cons p tail ih =>
+    rw [runRows,strictRows_eq,List.toFinset_cons]
+    apply one_step (ih (List.nodup_cons.mp nd).2)
+    simpa using (List.nodup_cons.mp nd).1
+
+def highList (k : ℕ) := (List.range 132).filter (fun j => decide (k ≤ j))
+
+theorem high_set (k : ℕ) : (highList k).toFinset=Limits.high k := by
+  ext i
+  simp [highList,Limits.high,Limits.low]
+
+def bitmap (k c cap : ℕ) : ℕ :=
+  let d := cap-Limits.initial k
+  let highs := runRows (Limits.up k) c d [1] (highList k)
+  lookup (runRows (Limits.down k) c d (reverseRows c highs) (List.range k)) c
+
+theorem evaluated (k c cap q : ℕ) (checked : Limits.checkBounds k c cap=true) (bound : q ≤ cap) :
+    FourthQuotientCount.Reach FourthQuotientCount.DAG.Audit.Data.weight (range 132) k q ↔
+    Limits.initial k ≤ q ∧ (bitmap k c cap).testBit (q-Limits.initial k)=true := by
+  let d := cap-Limits.initial k
+  let hi := runRows (Limits.up k) c d [1] (highList k)
+  have hgood : ExactRows (Limits.up k) (Limits.high k) c d hi := by
+    rw [← high_set]
+    exact high_exact _ _ _ _ (List.nodup_range.filter _)
+  have good := low_exact (Limits.down k) (Limits.up k) (Limits.high k) c d hi (List.range k) List.nodup_range hgood
+  have b := good c (q-Limits.initial k) (le_refl _) (Nat.sub_le_sub_right bound _)
+  change ((bitmap k c cap).testBit (q-Limits.initial k)=true ↔ _) at b
+  simp only [List.toFinset_range] at b
+  rw [Limits.bounded k c cap q checked bound,b]
+  constructor
+  · rintro ⟨a,al,s,sh,same,C,sum⟩
+    exact ⟨by omega,a,al,s,sh,C,by omega,by omega⟩
+  · rintro ⟨lower,a,al,s,sh,C,same,sum⟩
+    exact ⟨a,al,s,sh,by omega,C,by omega⟩
+
+end FourthExchange.Balanced
+
+
+namespace FourthExchange.BalancedWindows
+open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint
+
+def Corr (c d : ℕ) (table : List Window) (dense bounds : List ℕ) :=
+  ∀ j q, j ≤ c → q ≤ d → q < limit bounds j →
+     (expanded (row table j)).testBit q=(lookup dense j).testBit q
+
+theorem step (c d w : ℕ) (tab : List Window) (dense after : List ℕ)
+    (prior : Corr c d tab dense (before c w after)) :
+    Corr c d ((List.range (c+1)).map (next w tab after)) (FourthQuotientCount.advance c d w dense) after := by
+  intro j q cj dq need
+  have ix : j < c+1 := by omega
+  have old := prior j q cj dq (by rw [before_get _ _ _ _ cj];omega)
+  simp only [row,FourthQuotientCount.advance,lookup,List.getElem?_map,List.getElem?_range ix,Option.map_some,
+    Option.getD_some]
+  cases j with
+  | zero =>
+    rw [next,crop_bit _ _ _ need]
+    exact old
+  | succ j =>
+    rw [next,expand_union,Nat.testBit_lor,crop_bit _ _ _ need,crop_bit _ _ _ need,expand_shift]
+    by_cases fits : w ≤ d
+    · simp only [newCell,if_pos fits,Nat.testBit_lor,Nat.testBit_shiftLeft,old]
+      by_cases reaches : w ≤ q
+      · have jr : j ≤ c := by omega
+        have clip : q-w ≤ d-w := by omega
+        have smaller := prior j (q-w) jr (by omega) (by rw [before_get _ _ _ _ jr];omega)
+        rw [FourthQuotientCount.trim_bit _ _ _ clip,smaller]
+      · simp [reaches]
+    · simp [newCell,fits,Nat.testBit_shiftLeft,show ¬w ≤ q by omega,old]
+
+theorem propagate (cost : ℕ → ℕ) (c d : ℕ) (start : List Window) (base : List ℕ) (items after : List ℕ)
+    (prior : Corr c d start base (fronts c (items.map cost) after)) :
+    Corr c d (runFrom c start (items.map cost) after) (Balanced.runRows cost c d base items) after := by
+  induction items generalizing after with
+  | nil => exact prior
+  | cons i rest ih =>
+    rw [List.map_cons,runFrom,Balanced.runRows,strictRows_eq]
+    exact step c d (cost i) _ _ after (ih _ prior)
+
+def reverseTable (c : ℕ) (tab : List Window) := (List.range (c+1)).map (fun i => row tab (c-i))
+def reverseLimits (c : ℕ) (bounds : List ℕ) := (List.range (c+1)).map (fun i => limit bounds (c-i))
+
+theorem reverse (c d : ℕ) (tab : List Window) (dense bounds : List ℕ)
+    (checked : Corr c d tab dense (reverseLimits c bounds)) :
+    Corr c d (reverseTable c tab) (Balanced.reverseRows c dense) bounds := by
+  intro i q lim bound need
+  have ix : i < c+1 := by omega
+  have j : c-i < c+1 := by omega
+  have again : c-(c-i)=i := by omega
+  have same : limit (reverseLimits c bounds) (c-i)=limit bounds i := by
+    simp [limit,reverseLimits,List.getElem?_range j,again]
+  have w := checked (c-i) q (by omega) bound (by rwa [same])
+  simpa [reverseTable,Balanced.reverseRows,row,lookup,List.getElem?_range ix] using w
+
+def lowWeights (k : ℕ) := (List.range k).map (Limits.down k)
+def highWeights (k : ℕ) := (Balanced.highList k).map (Limits.up k)
+def demand (k c cap : ℕ) := needs (cap-Limits.initial k+1) c [(c,0)]
+def highDemand (k c cap : ℕ) := reverseLimits c (fronts c (lowWeights k) (demand k c cap))
+
+def highTable (k c cap : ℕ) := runFrom c [⟨0,1⟩] (highWeights k) (highDemand k c cap)
+def table (k c cap : ℕ) := runFrom c (reverseTable c (highTable k c cap)) (lowWeights k) (demand k c cap)
+
+theorem correlate (k c cap : ℕ) : Corr c (cap-Limits.initial k) (table k c cap)
+    (Balanced.runRows (Limits.down k) c (cap-Limits.initial k)
+      (Balanced.reverseRows c (Balanced.runRows (Limits.up k) c (cap-Limits.initial k) [1] (Balanced.highList k)))
+      (List.range k)) (demand k c cap) := by
+  apply propagate
+  apply reverse
+  apply propagate
+  intro j q _ _ _
+  cases j <;> simp [row,lookup,expanded,empty]
+
+theorem captures (k c cap q : ℕ) (bound : q ≤ cap-Limits.initial k) :
+    (expanded (row (table k c cap) c)).testBit q=(Balanced.bitmap k c cap).testBit q := by
+  apply correlate k c cap c q (le_refl _) bound
+  have ix : c < c+1 := by omega
+  simp [demand,needs,limit,List.getElem?_range ix,need]
+  omega
+
+end FourthExchange.BalancedWindows
+
+namespace FourthWindow
+open Finset
+def missingSum (x n : ℕ) := ∑ q ∈ range n, (if x.testBit q=false then 1 else 0 : ℕ)
+end FourthWindow
+
+namespace SevenCount.Tally
+open Finset FourthWindow
+
+def slice (v start len : ℕ) := (v >>> start) &&& ((1 <<< len)-1)
+
+theorem slice_bit (v start len i : ℕ) (hi : i<len) :
+    (slice v start len).testBit i = v.testBit (start+i) := by
+  simp [slice,Nat.one_shiftLeft,Nat.testBit_shiftRight,hi]
+
+theorem add_slice (v start len : ℕ) :
+    missingSum v (start+len) = missingSum v start + missingSum (slice v start len) len := by
+  unfold missingSum
+  rw [sum_range_add]
+  congr 1
+  apply sum_congr rfl
+  intro j hj
+  rw [slice_bit _ _ _ _ (mem_range.mp hj)]
+
+theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
+    FourthWinFast.pop len v = missingSum v len := by
+  calc
+    _ = missingCount (⟨0,v⟩ : Window) len := by
+      rw [FourthWinFast.pop_eq]
+      simp [missingCount]
+    _ = missingSum (expanded (⟨0,v⟩ : Window)) len := FourthWindow.missing_eq _ _ small
+    _ = _ := by simp [expanded]
+
+theorem extend {v start len a b : ℕ} (prev : missingSum v start=a)
+    (ok : FourthWinFast.pop len (slice v start len)=b) (small : (len+31)/32<4294967295) :
+    missingSum v (start+len)=a+b := by
+  rw [add_slice,prev,←pop_eq_sum _ _ small,ok]
+end SevenCount.Tally
+
+
+namespace MixedRowPackage
+
+open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint
+open FourthQuotientCount.DAG.Audit.Data
+open FourthExchange
+open SevenCount.Tally (slice add_slice pop_eq_sum)
+open scoped Classical
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 0 in
+private theorem prime_image :
+    (range 132).image atPrime = FourthRep.primes 764 := by decide +kernel
+
+private theorem prime_index_injective : Set.InjOn atPrime (↑(range 132) : Set ℕ) := by
+  have checked : (List.range 131).all (fun j => decide (atPrime j < atPrime (j+1))) = true := by
+    decide +kernel
+  have increasing : StrictMono (fun j : Fin 132 => atPrime j.val) :=
+    Fin.strictMono_iff_lt_succ.mpr fun j =>
+      of_decide_eq_true (List.all_eq_true.mp checked j.val (List.mem_range.mpr j.isLt))
+  intro i hi j hj same
+  have eq : (⟨i,mem_range.mp hi⟩ : Fin 132) = ⟨j,mem_range.mp hj⟩ := increasing.injective same
+  exact congrArg Fin.val eq
+
+private theorem index_iff (k q : ℕ) :
+    FourthRep.Reach k q ↔ Reach weight (range 132) k q := by
+  constructor
+  · rintro ⟨s,sub,count,total⟩
+    let t := (range 132).filter (fun i => atPrime i ∈ s)
+    have within : t ⊆ range 132 := filter_subset _ _
+    have image : t.image atPrime = s := by
+      ext p
+      constructor
+      · rintro hp
+        obtain ⟨i,hi,rfl⟩ := mem_image.mp hp
+        exact (mem_filter.mp hi).2
+      · intro hp
+        have hi : p ∈ (range 132).image atPrime := by rw [prime_image]; exact sub hp
+        obtain ⟨i,hi,rfl⟩ := mem_image.mp hi
+        exact mem_image.mpr ⟨i,mem_filter.mpr ⟨hi,hp⟩,rfl⟩
+    have inj : Set.InjOn atPrime ↑t :=
+      fun _ hi _ hj eq => prime_index_injective (within hi) (within hj) eq
+    rw [← image,card_image_of_injOn inj] at count
+    rw [← image,sum_image (by intro i hi j hj eq; exact inj hi hj eq)] at total
+    exact ⟨t,within,count,total⟩
+  · rintro ⟨s,sub,count,total⟩
+    have inj : Set.InjOn atPrime ↑s :=
+      fun _ hi _ hj eq => prime_index_injective (sub hi) (sub hj) eq
+    refine ⟨s.image atPrime, ?_, ?_, ?_⟩
+    · rw [← prime_image]
+      exact image_subset_image sub
+    · rwa [card_image_of_injOn inj]
+    · rw [sum_image (by intro i hi j hj eq; exact inj hi hj eq)]
+      exact total
+
+private def items : List ℕ := (List.range 132).reverse
+
+def smallFast (k cap : ℕ) : ℕ :=
+  strictFrom k [⟨0,1⟩] (items.map weight) (needs (cap+1) k [(k,0)])
+    (fun out => expanded (row out k))
+
+private theorem small_sound (k cap q : ℕ) (bound : q ≤ cap) :
+    (smallFast k cap).testBit q = true ↔ FourthRep.Reach k q := by
+  let after := needs (cap+1) k [(k,0)]
+  have nd : items.Nodup := List.nodup_reverse.mpr List.nodup_range
+  have sup : items.toFinset = range 132 := by ext; simp [items]
+  have exp := Balanced.high_exact weight k cap items nd k q (le_refl _) bound
+  rw [sup] at exp
+  have seed : BalancedWindows.Corr k cap [⟨0,1⟩] [1] (fronts k (items.map weight) after) := by
+    intro j q _ _ _
+    cases j <;> simp [row,lookup,expanded,empty]
+  have needed : q < limit after k := by
+    change q < limit (needs (cap+1) k [(k,0)]) k
+    rw [need_get _ _ _ _ (le_refl _)]
+    simp [need] <;> omega
+  have hit := BalancedWindows.propagate weight k cap [⟨0,1⟩] [1] items after seed
+    k q (le_refl _) bound needed
+  rw [smallFast, strictFrom_eq, hit, exp, index_iff]
+
+def highFast (k c cap : ℕ) : ℕ :=
+  strictFrom c [⟨0,1⟩] (BalancedWindows.highWeights k) (BalancedWindows.highDemand k c cap)
+    (fun high => forceWindows (BalancedWindows.reverseTable c high) [] (fun start =>
+      strictFrom c start (BalancedWindows.lowWeights k) (BalancedWindows.demand k c cap)
+        (fun out => expanded (row out c) <<< Limits.initial k)))
+
+private theorem high_sound (k c cap q : ℕ) (bound : q ≤ cap)
+    (checked : Limits.checkBounds k c cap = true) :
+    (highFast k c cap).testBit q = true ↔ FourthRep.Reach k q := by
+  rw [highFast,strictFrom_eq,forceWindows_eq,strictFrom_eq]
+  change ((expanded (row (BalancedWindows.table k c cap) c) <<< Limits.initial k).testBit q = true) ↔ _
+  rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq,
+      BalancedWindows.captures k c cap (q-Limits.initial k) (Nat.sub_le_sub_right bound _)]
+  exact ((index_iff k q).trans (Balanced.evaluated k c cap q checked bound)).symm
+
+def tallyPieces (v start : ℕ) : List ℕ → ℕ
+  | [] => 0
+  | len::rest => FourthPaged.forceNat (FourthWinFast.pop len (slice v start len)) fun a =>
+      FourthPaged.forceNat (tallyPieces v (start+len) rest) fun b => a+b
+
+private theorem tallyPieces_eq (v start : ℕ) (parts : List ℕ)
+    (small : ∀ n ∈ parts, (n+31)/32 < 4294967295) :
+    missingSum v (start+parts.sum) = missingSum v start + tallyPieces v start parts := by
+  induction parts generalizing start with
+  | nil => simp [tallyPieces]
+  | cons len rest ih =>
+      have checkTail : ∀ n ∈ rest, (n+31)/32 < 4294967295 :=
+        fun n hn => small n (List.mem_cons_of_mem _ hn)
+      have checkHead := small len List.mem_cons_self
+      calc
+        _ = missingSum v ((start+len)+rest.sum) := by simp [Nat.add_assoc]
+        _ = missingSum v (start+len) + tallyPieces v (start+len) rest := ih _ checkTail
+        _ = _ := by rw [add_slice, ← pop_eq_sum _ _ checkHead]; simp [tallyPieces,Nat.add_assoc]
+
+end MixedRowPackage
+
+namespace MixedRow
+open Finset FourthQuotientCount FourthWindow MixedRowPackage
+open scoped Classical
+
+abbrev width : ℕ := 1417710524
+abbrev cutoff : ℕ := 1400062574
+abbrev largeCard : ℕ := 69
+abbrev smallCard : ℕ := 4
+abbrev swaps : ℕ := 10
+abbrev residue : ℕ := 85
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+def lowBitmap : ℕ := eval% (smallFast smallCard (width-1))
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem low_eq : lowBitmap = smallFast smallCard (width-1) := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+def highBitmap : ℕ := eval% (highFast largeCard swaps (width-1))
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem high_eq : highBitmap = highFast largeCard swaps (width-1) := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+def bitmap : ℕ := eval% (lowBitmap ||| highBitmap)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem bitmap_eq : bitmap = lowBitmap ||| highBitmap := by decide +kernel
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 100000 in
+private theorem feasible : FourthExchange.Limits.checkBounds largeCard swaps (width-1) = true := by decide +kernel
+
+private theorem exact_bit (q : ℕ) (inside : q < width) :
+    bitmap.testBit q = true ↔ FourthRep.BRep (240*q+residue) := by
+  rw [bitmap_eq, Nat.testBit_lor, Bool.or_eq_true, low_eq, high_eq,
+      small_sound smallCard (width-1) q (by omega), high_sound largeCard swaps (width-1) q (by omega) feasible]
+  have bound : 240*q+residue ≤ FourthRep.B := by omega
+  constructor
+  · rintro (low|high)
+    · exact (FourthRep.rep_iff bound).mpr ⟨81, by decide, smallCard, by decide, q, by omega, by omega, low⟩
+    · exact (FourthRep.rep_iff bound).mpr ⟨16, by decide, largeCard, by decide, q, by omega, by omega, high⟩
+  · intro rep
+    obtain ⟨e,he,k,hk,t,ht,eq,found⟩ := (FourthRep.rep_iff bound).mp rep
+    simp only [FourthRep.offsets, Finset.mem_insert, Finset.mem_singleton] at he
+    have choices : (k=smallCard ∧ t=q) ∨ (k=largeCard ∧ t=q) := by
+      rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+    rcases choices with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact Or.inl found
+    · exact Or.inr found
+
+private def parts0 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum0 : tallyPieces bitmap 0 parts0 = 133124492 := by decide +kernel
+
+private theorem step0 : missingSum bitmap 134217728 = missingSum bitmap 0 + 133124492 := by
+  have widths : ∀ n ∈ parts0, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts0] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 0 parts0 widths
+  rw [sum0] at h
+  exact h
+
+private def parts1 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum1 : tallyPieces bitmap 134217728 parts1 = 133254580 := by decide +kernel
+
+private theorem step1 : missingSum bitmap 268435456 = missingSum bitmap 134217728 + 133254580 := by
+  have widths : ∀ n ∈ parts1, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts1] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 134217728 parts1 widths
+  rw [sum1] at h
+  exact h
+
+private def parts2 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum2 : tallyPieces bitmap 268435456 parts2 = 133412331 := by decide +kernel
+
+private theorem step2 : missingSum bitmap 402653184 = missingSum bitmap 268435456 + 133412331 := by
+  have widths : ∀ n ∈ parts2, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts2] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 268435456 parts2 widths
+  rw [sum2] at h
+  exact h
+
+private def parts3 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum3 : tallyPieces bitmap 402653184 parts3 = 133446524 := by decide +kernel
+
+private theorem step3 : missingSum bitmap 536870912 = missingSum bitmap 402653184 + 133446524 := by
+  have widths : ∀ n ∈ parts3, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts3] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 402653184 parts3 widths
+  rw [sum3] at h
+  exact h
+
+private def parts4 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum4 : tallyPieces bitmap 536870912 parts4 = 133376082 := by decide +kernel
+
+private theorem step4 : missingSum bitmap 671088640 = missingSum bitmap 536870912 + 133376082 := by
+  have widths : ∀ n ∈ parts4, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts4] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 536870912 parts4 widths
+  rw [sum4] at h
+  exact h
+
+private def parts5 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum5 : tallyPieces bitmap 671088640 parts5 = 133380251 := by decide +kernel
+
+private theorem step5 : missingSum bitmap 805306368 = missingSum bitmap 671088640 + 133380251 := by
+  have widths : ∀ n ∈ parts5, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts5] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 671088640 parts5 widths
+  rw [sum5] at h
+  exact h
+
+private def parts6 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum6 : tallyPieces bitmap 805306368 parts6 = 133411282 := by decide +kernel
+
+private theorem step6 : missingSum bitmap 939524096 = missingSum bitmap 805306368 + 133411282 := by
+  have widths : ∀ n ∈ parts6, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts6] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 805306368 parts6 widths
+  rw [sum6] at h
+  exact h
+
+private def parts7 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum7 : tallyPieces bitmap 939524096 parts7 = 132202994 := by decide +kernel
+
+private theorem step7 : missingSum bitmap 1073741824 = missingSum bitmap 939524096 + 132202994 := by
+  have widths : ∀ n ∈ parts7, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts7] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 939524096 parts7 widths
+  rw [sum7] at h
+  exact h
+
+private def parts8 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum8 : tallyPieces bitmap 1073741824 parts8 = 58350268 := by decide +kernel
+
+private theorem step8 : missingSum bitmap 1207959552 = missingSum bitmap 1073741824 + 58350268 := by
+  have widths : ∀ n ∈ parts8, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts8] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 1073741824 parts8 widths
+  rw [sum8] at h
+  exact h
+
+private def parts9 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 8388608]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum9 : tallyPieces bitmap 1207959552 parts9 = 1779 := by decide +kernel
+
+private theorem step9 : missingSum bitmap 1342177280 = missingSum bitmap 1207959552 + 1779 := by
+  have widths : ∀ n ∈ parts9, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts9] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 1207959552 parts9 widths
+  rw [sum9] at h
+  exact h
+
+private def parts10 : List ℕ := [8388608, 8388608, 8388608, 8388608, 8388608, 8388608, 7553646]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem sum10 : tallyPieces bitmap 1342177280 parts10 = 0 := by decide +kernel
+
+private theorem step10 : missingSum bitmap 1400062574 = missingSum bitmap 1342177280 + 0 := by
+  have widths : ∀ n ∈ parts10, (n+31)/32 < 4294967295 := by
+    intro n hn
+    simp [parts10] at hn
+    omega
+  have h := MixedRowPackage.tallyPieces_eq bitmap 1342177280 parts10 widths
+  rw [sum10] at h
+  exact h
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private theorem tail_mask : fullMask bitmap 1400062574 1417710523 = true := by decide +kernel
+
+private theorem tail_count : missingSum bitmap 1417710524 = missingSum bitmap 1400062574 := by
+  change missingSum bitmap (1400062574+17647950) = _
+  unfold missingSum
+  rw [sum_range_add]
+  have emptyTail : (∑ i ∈ range 17647950, (if bitmap.testBit (1400062574+i)=false then 1 else 0 : ℕ)) = 0 := by
+    apply sum_eq_zero
+    intro i hi
+    have inside := mem_range.mp hi
+    simp [fullMask_sound tail_mask (1400062574+i) (by omega) (by omega)]
+  rw [emptyTail,add_zero]
+
+private theorem counted : missingSum bitmap width = 1123960583 := by
+  rw [tail_count, step10, step9, step8, step7, step6, step5, step4, step3, step2, step1, step0] <;> simp [missingSum]
+
+private theorem as_filter :
+    ((range width).filter (fun q =>
+      240*q+residue ≤ FourthRep.B ∧ 0 < 240*q+residue ∧ ¬ FourthRep.BRep (240*q+residue))) =
+    ((range width).filter (fun q => bitmap.testBit q = false)) := by
+  ext q
+  simp only [mem_filter, mem_range]
+  constructor
+  · rintro ⟨inside, bound, pos, missing⟩
+    exact ⟨inside, Bool.eq_false_iff.mpr (fun h => missing ((exact_bit q inside).mp h))⟩
+  · rintro ⟨inside, gap⟩
+    refine ⟨inside, by omega, by omega, ?_⟩
+    intro rep
+    have hit := (exact_bit q inside).mpr rep
+    simp [gap] at hit
+
+end MixedRow
+
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1.H1 := by
+  classical
+  change ((Finset.range MixedRow.width).filter (fun q =>
+    240*q+MixedRow.residue ≤ FourthRep.B ∧ 0 < 240*q+MixedRow.residue ∧
+      ¬ FourthRep.BRep (240*q+MixedRow.residue))).card = 1123960583
+  rw [MixedRow.as_filter]
+  simpa [FourthWindow.missingSum] using MixedRow.counted

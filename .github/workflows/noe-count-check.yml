@@ -11,7 +11,13 @@ jobs:
   count:
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
-    timeout-minutes: 125
+    name: Count / ${{ matrix.group }}
+    timeout-minutes: 270
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ["lower-counts-1", "ordinary-prefix-1", "mixed-counts-1", "pure-counts-1", "ordinary-suffix-1", "reductions-1", "lower-counts-2", "ordinary-prefix-2", "mixed-counts-2", "pure-counts-2", "reductions-2", "ordinary-prefix-3", "mixed-counts-3", "reductions-3", "ordinary-prefix-4"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -22,7 +28,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/
-            /data/catalog.json
+            /data/
+            /supplementary/oeis-a121571/count-checks.json
+            /supplementary/oeis-a121571/check-group.py
             /statements/oeis-a121571.lean
             /reductions/oeis-a121571.R1*.lean
             /proofs/oeis-a121571.R1.H3*.lean
@@ -44,24 +52,7 @@ jobs:
           echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
           cd "$OMA_FC"
           lake exe cache get || lake exe cache get
-      - name: Verify the nine paired residue counts
+      - name: Verify the assigned proofs with Lean
         env:
-          FILE: proofs/oeis-a121571.R1.H3.R1.H3.R1.H1.lean
-        run: |
-          set -u
-          sha256sum "$FILE"
-          result=0
-          tools/check.sh "$FILE" "$RUNNER_TEMP/pairs.json" || result=$?
-          cat "$RUNNER_TEMP/pairs.json"
-          exit "$result"
-      - name: Verify the initial count for sizes 52 through 59
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        env:
-          FILE: proofs/oeis-a121571.R1.H3.R1.H2.R1.H3.R1.H1.lean
-        run: |
-          set -u
-          sha256sum "$FILE"
-          result=0
-          tools/check.sh "$FILE" "$RUNNER_TEMP/prefix.json" || result=$?
-          cat "$RUNNER_TEMP/prefix.json"
-          exit "$result"
+          NOE_GROUP: ${{ matrix.group }}
+        run: python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
