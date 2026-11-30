@@ -1,5 +1,6 @@
 import OMAReductions.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1
 import Mathlib
+import Mathlib.Tactic.Eval
 
 namespace FourthQuotientCount
 def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
@@ -20,6 +21,10 @@ namespace FourthPaged
 universe u
 def forceNat {β : Type u} (x : Nat) (cont : Nat → β) : β :=
   match x with | 0 => cont 0 | n+1 => cont (n+1)
+
+@[simp] theorem forceNat_eq {β : Type u} (x : ℕ) (cont : ℕ → β) : forceNat x cont = cont x := by
+  cases x <;> rfl
+
 
 def strictSum (f : Nat → Nat) : List Nat → Nat → Nat
   | [], acc => acc
@@ -206,6 +211,12 @@ theorem missing_count (v l n : ℕ) (enough : l ≤ 32*n) (small:n<4294967295) :
 
 end FourthAssembly
 namespace FourthNative
+theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ i ∈ Finset.range n, f i := by
+  unfold sumN
+  induction n with
+  | zero => simp
+  | succ n ih => simp [List.range_succ,Finset.sum_range_succ,ih]
+
 theorem bits_eq (n x : ℕ) : countBits n x=FourthPop.fastCount n x := by
   simp [countBits,FourthPop.fastCount,FourthPop.fastMask,sumN_eq]
 

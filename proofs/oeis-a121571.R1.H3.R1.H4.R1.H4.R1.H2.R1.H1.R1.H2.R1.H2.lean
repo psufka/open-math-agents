@@ -1,0 +1,656 @@
+import OMAReductions.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H2_R1
+import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.List.Nodup
+import Mathlib.Data.Nat.Bitwise
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.Set.Card
+import Mathlib.Tactic.Eval
+
+namespace FourthQuotientCount
+def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
+end FourthQuotientCount
+namespace FourthPaged
+def denseCell (w : ℕ) (old : List ℕ) : ℕ → ℕ
+  | 0 => FourthQuotientCount.lookup old 0
+  | k+1 => FourthQuotientCount.lookup old (k+1) ||| (FourthQuotientCount.lookup old k <<< w)
+
+def denseUp (C w : ℕ) (old : List ℕ) := (List.range (C+1)).map (denseCell w old)
+
+def dense (C : ℕ) : List ℕ → List ℕ
+  | [] => [1]
+  | w::ws => denseUp C w (dense C ws)
+
+end FourthPaged
+namespace FourthPaged
+universe u
+def forceNat {β : Type u} (x : Nat) (cont : Nat → β) : β :=
+  match x with | 0 => cont 0 | n+1 => cont (n+1)
+
+@[simp] theorem forceNat_eq {β : Type u} (x : ℕ) (cont : ℕ → β) : forceNat x cont = cont x := by
+  cases x <;> rfl
+
+
+def strictSum (f : Nat → Nat) : List Nat → Nat → Nat
+  | [], acc => acc
+  | x::xs, acc => forceNat (acc+f x) (fun value => strictSum f xs value)
+
+theorem strictSum_eq (f : ℕ → ℕ) (xs : List ℕ) (acc : ℕ) :
+    strictSum f xs acc = acc+(xs.map f).sum := by
+  induction xs generalizing acc with
+  | nil => simp [strictSum]
+  | cons x xs ih => simp [strictSum,ih,Nat.add_assoc]
+
+
+
+end FourthPaged
+namespace FourthNative
+def sumN (n : Nat) (f : Nat → Nat) : Nat := ((List.range n).map f).sum
+
+def countBits (n x : Nat) : Nat :=
+  let m := ((1 <<< (32*n))-1)/4294967295
+  sumN 32 (fun i => ((x >>> i) &&& m) % 4294967295)
+
+def missing (v l : Nat) := (v % (1 <<< l)) ^^^ ((1 <<< l)-1)
+
+end FourthNative
+namespace FourthWindow
+structure Window where
+  offset : Nat
+  bits : Nat
+
+def empty : Window := ⟨0,0⟩
+def expanded (x : Window) := x.bits <<< x.offset
+
+def trim (x n : Nat) : Nat := if x >>> n = 0 then x else x % (1 <<< n)
+
+def crop (x : Window) (hi : Nat) : Window := ⟨x.offset, trim x.bits (hi-x.offset)⟩
+
+def shift (x : Window) (w : Nat) : Window := ⟨x.offset+w,x.bits⟩
+
+def union (x y : Window) : Window :=
+  if x.bits=0 then y else if y.bits=0 then x else
+  let lo := min x.offset y.offset
+  ⟨lo,(x.bits <<< (x.offset-lo)) ||| (y.bits <<< (y.offset-lo))⟩
+
+def row (xs : List Window) (k : Nat) := xs[k]?.getD empty
+def limit (xs : List Nat) (k : Nat) := xs[k]?.getD 0
+
+def missingCount (w : Window) (n : Nat) :=
+  let l := n-w.offset
+  min n w.offset + FourthNative.countBits ((l+31)/32) (FourthNative.missing w.bits l)
+
+def forceWindows {β : Type} : List Window → List Window → (List Window → β) → β
+  | [], acc, cont => cont acc.reverse
+  | x::xs, acc, cont => FourthPaged.forceNat x.offset (fun lo => FourthPaged.forceNat x.bits
+      (fun bits => forceWindows xs (⟨lo,bits⟩::acc) cont))
+
+@[simp] theorem expand_empty : expanded empty = 0 := rfl
+@[simp] theorem expand_shift (x : Window) (w : ℕ) : expanded (shift x w) = expanded x <<< w := by
+  simp [expanded,shift,Nat.shiftLeft_add]
+
+@[simp] theorem expand_union (x y : Window) : expanded (union x y) = expanded x ||| expanded y := by
+  by_cases zeroX : x.bits=0
+  · simp [union,zeroX,expanded]
+  by_cases zeroY : y.bits=0
+  · simp [union,zeroX,zeroY,expanded]
+  simp only [union,zeroX,zeroY,if_false,expanded,Nat.shiftLeft_or_distrib,← Nat.shiftLeft_add]
+  have a : x.offset - min x.offset y.offset + min x.offset y.offset = x.offset := Nat.sub_add_cancel (min_le_left ..)
+  have b : y.offset - min x.offset y.offset + min x.offset y.offset = y.offset := Nat.sub_add_cancel (min_le_right ..)
+  rw [a,b]
+
+theorem trim_bit (x n q : ℕ) (h : q < n) : (trim x n).testBit q = x.testBit q := by
+  unfold trim
+  split
+  · rfl
+  · simp [Nat.one_shiftLeft,Nat.testBit_mod_two_pow,h]
+
+theorem forceWindows_eq {β : Type} (xs acc : List Window) (cont : List Window → β) :
+    forceWindows xs acc cont = cont (acc.reverse++xs) := by
+  induction xs generalizing acc with
+  | nil => simp [forceWindows]
+  | cons x xs ih => simp [forceWindows,ih,List.append_assoc]
+
+end FourthWindow
+namespace FourthPop
+
+def recMask : ℕ → ℕ
+  | 0 => 0
+  | n+1 => 4294967296 * recMask n + 1
+
+def digitCount : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | n+1, x => digitCount n (x >>> 32) + if x.testBit 0 then 1 else 0
+
+def fastMask (n : ℕ) : ℕ := ((1 <<< (32*n))-1) / 4294967295
+
+theorem recMask_id (n : ℕ) : 4294967295 * recMask n + 1 = 4294967296 ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [recMask, pow_succ, ← ih]; omega
+
+theorem fastMask_eq (n : ℕ) : fastMask n = recMask n := by
+  have p : (2:ℕ)^(32*n) = 4294967296^n := by rw [pow_mul]; rfl
+  rw [fastMask,Nat.shiftLeft_eq,one_mul,p,← recMask_id]
+  omega
+
+theorem digitCount_le (n x : ℕ) : digitCount n x ≤ n := by
+  induction n generalizing x with
+  | zero => simp [digitCount]
+  | succ n ih => have bound := ih (x>>>32); rw [digitCount]; split <;> omega
+
+set_option maxRecDepth 3000 in
+theorem column (n x : ℕ) (lim : n < 4294967295) :
+    (x &&& recMask n) % 4294967295 = digitCount n x := by
+  induction n generalizing x with
+  | zero => simp [digitCount,recMask]
+  | succ n ih =>
+    let q := (x >>> 32) &&& recMask n
+    let d := if x.testBit 0 then 1 else 0
+    have mod0 : (x &&& recMask (n+1))%2^32 = d := by
+      rw [Nat.and_mod_two_pow]
+      have h : recMask (n+1) % 2^32 = 1 := by rw [recMask]; change (4294967296*recMask n+1)%4294967296=1; omega
+      rw [h,Nat.and_one_is_mod]
+      dsimp [d]; rw [Nat.testBit_zero]; split <;> simp_all
+    have div0 : (x &&& recMask (n+1))/2^32 = q := by
+      rw [Nat.and_div_two_pow]
+      have h : recMask (n+1) / 2^32 = recMask n := by rw [recMask]; change (4294967296*recMask n+1)/4294967296=recMask n; omega
+      rw [h,← Nat.shiftRight_eq_div_pow]
+    have decomp := Nat.div_add_mod (x &&& recMask (n+1)) (2^32)
+    rw [mod0,div0] at decomp
+    have equiv : (x &&& recMask (n+1)) % 4294967295 = (q+d)%4294967295 := by
+      have repr : (x &&& recMask (n+1)) = q+d+4294967295*q := by omega
+      rw [repr,Nat.add_mul_mod_self_left]
+    have iq : q%4294967295 = digitCount n (x>>>32) := ih _ (by omega)
+    have dl : d ≤ 1 := by dsimp [d]; split <;> omega
+    have dsmall : d%4294967295 = d := Nat.mod_eq_of_lt (by omega)
+    have val := digitCount_le n (x>>>32)
+    rw [equiv,Nat.add_mod,iq,dsmall,Nat.mod_eq_of_lt (by omega)]
+    rfl
+
+def fastCount (n x : ℕ) : ℕ :=
+  let mask := fastMask n
+  ∑ i ∈ Finset.range 32, ((x >>> i) &&& mask) % 4294967295
+
+theorem digitSum (n x : ℕ) :
+    ∑ i ∈ Finset.range 32, digitCount n (x >>> i) =
+    ∑ j ∈ Finset.range (32*n), (if x.testBit j then 1 else 0 : ℕ) := by
+  induction n generalizing x with
+  | zero => simp [digitCount]
+  | succ n ih =>
+    have s (i : ℕ) : (x>>>i)>>>32 = (x>>>32)>>>i := by rw [← Nat.shiftRight_add,← Nat.shiftRight_add,Nat.add_comm i 32]
+    simp only [digitCount,s,Finset.sum_add_distrib, Nat.testBit_shiftRight,Nat.add_zero,ih]
+    have size : 32*(n+1)=32+32*n := by omega
+    rw [size, Finset.sum_range_add, Nat.add_comm]
+
+theorem fastCount_spec (n x : ℕ) (lim : n < 4294967295) :
+    fastCount n x = ∑ q ∈ Finset.range (32*n), (if x.testBit q then 1 else 0 : ℕ) := by
+  simp only [fastCount,fastMask_eq,column n _ lim]
+  exact digitSum n x
+
+end FourthPop
+namespace FourthAssembly
+open Finset
+def missing (v len : ℕ) : ℕ := (v % (1 <<< len)) ^^^ ((1 <<< len)-1)
+
+theorem bit_missing (v len i : ℕ) : (missing v len).testBit i =
+    (decide (i<len) && !(v.testBit i)) := by
+  simp only [missing,Nat.one_shiftLeft,Nat.testBit_xor,Nat.testBit_mod_two_pow,Nat.testBit_two_pow_sub_one]
+  by_cases h : i<len <;> cases v.testBit i <;> simp [h]
+
+theorem missing_count (v l n : ℕ) (enough : l ≤ 32*n) (small:n<4294967295) :
+    FourthPop.fastCount n (missing v l) = ((range l).filter (fun i => v.testBit i=false)).card := by
+  rw [FourthPop.fastCount_spec n _ small]
+  calc
+    _ = ∑ i ∈ range l, (if (missing v l).testBit i then 1 else 0 : ℕ) := by
+      symm
+      apply Finset.sum_subset (range_mono enough)
+      intro i _ notMember
+      have hi : ¬i<l := by simpa using notMember
+      simp [bit_missing,hi]
+    _ = ∑ i ∈ range l, (if v.testBit i=false then 1 else 0 : ℕ) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      cases h : v.testBit i <;> simp [bit_missing,mem_range.mp hi,h]
+    _ = _ := by simp
+
+end FourthAssembly
+namespace FourthNative
+theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ i ∈ Finset.range n, f i := by
+  unfold sumN
+  induction n with
+  | zero => simp
+  | succ n ih => simp [List.range_succ,Finset.sum_range_succ,ih]
+
+theorem bits_eq (n x : ℕ) : countBits n x=FourthPop.fastCount n x := by
+  simp [countBits,FourthPop.fastCount,FourthPop.fastMask,sumN_eq]
+
+end FourthNative
+namespace FourthWinFast
+def pop (len x : Nat) :=
+  FourthPaged.forceNat (FourthNative.missing x len) (fun holes =>
+    FourthPaged.forceNat (((1 <<< (32*((len+31)/32)))-1)/4294967295) (fun mask =>
+      FourthPaged.strictSum (fun i => ((holes >>> i) &&& mask) % 4294967295) (List.range 32) 0))
+
+theorem pop_eq (l x : ℕ) : pop l x = FourthNative.countBits ((l+31)/32) (FourthNative.missing x l) := by
+  simp [pop,FourthNative.countBits,FourthNative.sumN,FourthPaged.strictSum_eq]
+
+end FourthWinFast
+namespace FourthWindow
+open Finset
+theorem missing_eq (x : Window) (n : ℕ) (small : (n+31)/32 < 4294967295) :
+    missingCount x n = ∑ q ∈ range n, (if (expanded x).testBit q = false then 1 else 0 : ℕ) := by
+  rw [missingCount,FourthNative.bits_eq]
+  change min n x.offset + FourthPop.fastCount ((n-x.offset+31)/32) (FourthAssembly.missing x.bits (n-x.offset)) = _
+  rw [FourthAssembly.missing_count _ _ _ (by omega) (by omega)]
+  by_cases h : x.offset ≤ n
+  · rw [min_eq_right h]
+    have splitLen : n = x.offset + (n-x.offset) := by omega
+    conv_rhs => rw [splitLen, Finset.sum_range_add]
+    have left : (∑ q ∈ range x.offset, (if (expanded x).testBit q = false then 1 else 0 : ℕ)) = x.offset := by
+      calc
+        _ = ∑ _q ∈ range x.offset, (1:ℕ) := by
+          apply sum_congr rfl
+          intro q hq
+          have lo : ¬ x.offset ≤ q := by simpa using mem_range.mp hq
+          simp [expanded,Nat.testBit_shiftLeft,lo]
+        _ = _ := by simp
+    rw [left]
+    simp [expanded,Nat.testBit_shiftLeft]
+  · have h' : n ≤ x.offset := by omega
+    rw [min_eq_left h',Nat.sub_eq_zero_of_le h']
+    simp only [range_zero,filter_empty,card_empty,Nat.add_zero]
+    symm
+    calc
+      _ = ∑ _q ∈ range n, (1:ℕ) := by
+        apply sum_congr rfl
+        intro q hq
+        have v := mem_range.mp hq
+        have lo : ¬ x.offset ≤ q := by omega
+        simp [expanded,Nat.testBit_shiftLeft,lo]
+      _ = _ := by simp
+
+end FourthWindow
+namespace FourthWindow
+open Finset
+def missingSum (x n : ℕ) := ∑ q ∈ range n, (if x.testBit q=false then 1 else 0 : ℕ)
+
+end FourthWindow
+namespace FourthWindowCheckpoint
+open FourthWindow
+abbrev Saved := List (Nat × Nat)
+def pack (rows : List Window) : Saved := rows.map fun a => (a.offset,a.bits)
+def unpack (rows : Saved) : List Window := rows.map fun a => ⟨a.1,a.2⟩
+def seed : Saved := [(0,1)]
+
+@[simp] theorem unpack_pack (xs : List Window) : unpack (pack xs) = xs := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => cases a; simp only [pack,unpack,List.map_cons,List.cons.injEq,true_and] at ih ⊢; exact ih
+
+end FourthWindowCheckpoint
+def r152QuarterWeights : List ℕ := [198178383,191475284,188188231,181741270,169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]
+
+namespace SevenBand
+open FourthWindow FourthWindowCheckpoint FourthQuotientCount
+
+private def seedLo : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def seedHi : List ℕ := [201321398,201324345,201325511,201326054,201326402,201326521,201326582,201326592]
+private theorem good0 : Exact [] seedLo seedHi seed := init _ _
+
+private def group1 : List Step := [⟨10,[0,0,0,0,0,0,0,100663296],[201317560,201321408,201324355,201325521,201326064,201326412,201326531,201326592]⟩,⟨61,[0,0,0,0,0,0,0,100663296],[201309812,201317621,201321469,201324416,201325582,201326125,201326473,201326592]⟩,⟨119,[0,0,0,0,0,0,0,100663296],[201298157,201309931,201317740,201321588,201324535,201325701,201326244,201326592]⟩,⟨348,[0,0,0,0,0,0,0,100663296],[201284260,201298505,201310279,201318088,201321936,201324883,201326049,201326592]⟩,⟨543,[0,0,0,0,0,0,0,100663296],[201264471,201284803,201299048,201310822,201318631,201322479,201325426,201326592]⟩,⟨1166,[0,0,0,0,0,0,0,100663296],[201232760,201265637,201285969,201300214,201311988,201319797,201323645,201326592]⟩,⟨2947,[0,0,0,0,0,0,0,100663296],[201185218,201235707,201268584,201288916,201303161,201314935,201322744,201326592]⟩,⟨3848,[0,0,0,0,0,0,0,100663296],[201131375,201189066,201239555,201272432,201292764,201307009,201318783,201326592]⟩,⟨7809,[0,0,0,0,0,0,0,100663296],[201055221,201139184,201196875,201247364,201280241,201300573,201314818,201326592]⟩,⟨11774,[0,0,0,0,0,0,0,100663296],[200961113,201066995,201150958,201208649,201259138,201292015,201312347,201326592]⟩,⟨14245,[0,0,0,0,0,0,0,100663296],[200857032,200975358,201081240,201165203,201222894,201273383,201306260,201326592]⟩,⟨20332,[0,0,0,0,0,0,0,100663296],[200715072,200877364,200995690,201101572,201185535,201243226,201293715,201326592]⟩]
+private def lo1 : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def hi1 : List ℕ := [200715072,200877364,200995690,201101572,201185535,201243226,201293715,201326592]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state1 : Saved := eval% run seed group1
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge1 : run seed group1=state1 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem good1 : Exact [20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo1 hi1 state1 := by
+  have legal : fits seedLo seedHi group1=true := by decide +kernel
+  have model := run_exact group1 [] seedLo seedHi seed legal good0
+  rw [edge1] at model
+  exact model
+
+private def group2 : List Step := [⟨32877,[0,0,0,0,0,0,0,100663296],[200550206,200747949,200910241,201028567,201134449,201218412,201276103,201326592]⟩,⟨50489,[0,0,0,0,0,0,0,100663296],[200339269,200600695,200798438,200960730,201079056,201184938,201268901,201326592]⟩,⟨57691,[0,0,0,0,0,0,0,100663296],[200028088,200396960,200658386,200856129,201018421,201136747,201242629,201326592]⟩,⟨83963,[0,0,0,0,0,0,0,100663296],[199678466,200112051,200480923,200742349,200940092,201102384,201220710,201326592]⟩,⟨105882,[0,0,0,0,0,0,0,100663296],[199315386,199784348,200217933,200586805,200848231,201045974,201208266,201326592]⟩,⟨118326,[0,0,0,0,0,0,0,100663296],[198887547,199433712,199902674,200336259,200705131,200966557,201164300,201326592]⟩,⟨162292,[0,0,0,0,0,0,0,100663296],[198461680,199049839,199596004,200064966,200498551,200867423,201128849,201326592]⟩,⟨197743,[0,0,0,0,0,0,0,100663296],[197980059,198659423,199247582,199793747,200262709,200696294,201065166,201326592]⟩,⟨261426,[0,0,0,0,0,0,0,100663296],[197157549,198241485,198920849,199509008,200055173,200524135,200957720,201326592]⟩,⟨368872,[0,0,0,0,0,0,0,100663296],[196299338,197526421,198610357,199289721,199877880,200424045,200893007,201326592]⟩,⟨433585,[0,0,0,0,0,0,0,100663296],[195265109,196732923,197960006,199043942,199723306,200311465,200857630,201326592]⟩,⟨468962,[0,0,0,0,0,0,0,100663296],[194178650,195734071,197201885,198428968,199512904,200192268,200780427,201326592]⟩]
+private def lo2 : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def hi2 : List ℕ := [194178650,195734071,197201885,198428968,199512904,200192268,200780427,201326592]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state2 : Saved := eval% run state1 group2
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge2 : run state1 group2=state2 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem good2 : Exact [468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo2 hi2 state2 := by
+  have legal : fits lo1 hi1 group2=true := by decide +kernel
+  have model := run_exact group2 [20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo1 hi1 state1 legal good1
+  rw [edge2] at model
+  exact model
+
+private def group3 : List Step := [⟨546165,[0,0,0,0,0,0,0,100663296],[192671130,194724815,196280236,197748050,198975133,200059069,200738433,201326592]⟩,⟨588159,[0,0,0,0,0,0,0,100663296],[191093099,193259289,195312974,196868395,198336209,199563292,200647228,201326592]⟩,⟨679364,[0,0,0,0,0,0,0,100663296],[189240908,191772463,193938653,195992338,197547759,199015573,200242656,201326592]⟩,⟨1083936,[0,0,0,0,0,0,0,100663296],[187383545,190324844,192856399,195022589,197076274,198631695,200099509,201326592]⟩,⟨1227083,[0,0,0,0,0,0,0,100663296],[185369810,188610628,191551927,194083482,196249672,198303357,199858778,201326592]⟩,⟨1467814,[0,0,0,0,0,0,0,100663296],[183105353,186837624,190078442,193019741,195551296,197717486,199771171,201326592]⟩,⟨1555421,[0,0,0,0,0,0,0,100663296],[180383167,184660774,188393045,191633863,194575162,197106717,199272907,201326592]⟩,⟨2053685,[0,0,0,0,0,0,0,100663296],[177964839,182436852,186714459,190446730,193687548,196628847,199160402,201326592]⟩,⟨2166190,[0,0,0,0,0,0,0,100663296],[174585765,180131029,184603042,188880649,192612920,195853738,198795037,201326592]⟩,⟨2531555,[0,0,0,0,0,0,0,100663296],[171336120,177117320,182662584,187134597,191412204,195144475,198385293,201326592]⟩,⟨2941299,[0,0,0,0,0,0,0,100663296],[168001842,174277419,180058619,185603883,190075896,194353503,198085774,201326592]⟩,⟨3240818,[0,0,0,0,0,0,0,100663296],[164708330,171242660,177518237,183299437,188844701,193316714,197594321,201326592]⟩]
+private def lo3 : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def hi3 : List ℕ := [164708330,171242660,177518237,183299437,188844701,193316714,197594321,201326592]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state3 : Saved := eval% run state2 group3
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge3 : run state2 group3=state3 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem good3 : Exact [3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo3 hi3 state3 := by
+  have legal : fits lo2 hi2 group3=true := by decide +kernel
+  have model := run_exact group3 [468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo2 hi2 state2 legal good2
+  rw [edge3] at model
+  exact model
+
+private def group4 : List Step := [⟨3732271,[0,0,0,0,0,0,0,100663296],[160181770,168440601,174974931,181250508,187031708,192576972,197048985,201326592]⟩,⟨4277607,[0,0,0,0,0,0,0,100663296],[154155321,164459377,172718208,179252538,185528115,191309315,196854579,201326592]⟩,⟨4472013,[0,0,0,0,0,0,0,100663296],[147563843,158627334,168931390,177190221,183724551,190000128,195781328,201326592]⟩,⟨5545264,[0,0,0,0,0,0,0,100663296],[141650530,153109107,164172598,174476654,182735485,189269815,195545392,201326592]⟩,⟨5781200,[0,0,0,0,0,0,0,100663296],[135151332,147431730,158890307,169953798,180257854,188516685,195051015,201326592]⟩,⟨6275577,[0,0,0,0,0,0,0,100663296],[127831873,141426909,153707307,165165884,176229375,186533431,194792262,201326592]⟩,⟨6534330,[0,0,0,0,0,0,0,100663296],[120310359,134366203,147961239,160241637,171700214,182763705,193067761,201326592]⟩,⟨8258831,[0,0,0,0,0,0,0,100663296],[112031165,128569190,142625034,156220070,168500468,179959045,191022536,201326592]⟩,⟨10304056,[0,0,0,0,0,0,0,100663296],[104158261,122335221,138873246,152929090,166524126,178804524,190263101,201326592]⟩,⟨11063491,[0,0,0,0,0,0,0,100663296],[95286958,115221752,133398712,149936737,163992581,177587617,189868015,201326592]⟩,⟨11458577,[0,0,0,0,0,0,0,100663296],[84928392,106745535,126680329,144857289,161395314,175451158,189046194,201326592]⟩,⟨12280398,[0,0,0,0,0,0,0,100663296],[74735538,97208790,119025933,138960727,157137687,173675712,187731556,201326592]⟩]
+private def lo4 : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def hi4 : List ℕ := [74735538,97208790,119025933,138960727,157137687,173675712,187731556,201326592]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state4 : Saved := eval% run state3 group4
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge4 : run state3 group4=state4 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem good4 : Exact [12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo4 hi4 state4 := by
+  have legal : fits lo3 hi3 group4=true := by decide +kernel
+  have model := run_exact group4 [3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo3 hi3 state3 legal good3
+  rw [edge4] at model
+  exact model
+
+private def group5 : List Step := [⟨13595036,[0,0,0,0,0,0,0,100663296],[63799993,88330574,110803826,132620969,152555763,170732723,187270748,201326592]⟩,⟨14055844,[0,0,0,0,0,0,0,100663296],[51877339,77855837,102386418,124859670,146676813,166611607,184788567,201326592]⟩,⟨16538025,[0,0,0,0,0,0,0,100663296],[41689331,68415364,94393862,118924443,141397695,163214838,183149632,201326592]⟩,⟨18176960,[0,0,0,0,0,0,0,100663296],[29157746,59866291,86592324,112570822,137101403,159574655,181391798,201326592]⟩,⟨19934794,[0,0,0,0,0,0,0,100663296],[12080565,49092540,79801085,106527118,132505616,157036197,179509449,201326592]⟩,⟨21817143,[0,0,0,0,0,0,0,100663296],[0,33897708,70909683,101618228,128344261,154322759,178853340,201326592]⟩,⟨22473252,[0,0,0,0,0,0,0,100663296],[0,17391994,56370960,93382935,124091480,150817513,176796011,201326592]⟩,⟨24530581,[0,0,0,0,0,0,0,100663296],[0,1931221,41922575,80901541,117913516,148622061,175348094,201326592]⟩,⟨25978498,[0,0,0,0,0,0,0,100663296],[0,0,27909719,67901073,106880039,143892014,174600559,201326592]⟩,⟨26726033,[0,0,0,0,0,0,0,100663296],[0,0,12560589,54635752,94627106,133606072,170618047,201326592]⟩,⟨30708545,[0,0,0,0,0,0,0,100663296],[0,0,0,43269134,85344297,125335651,164314617,201326592]⟩,⟨37011975,[0,0,0,0,0,0,0,100663296],[0,0,0,30266056,80281109,122356272,162347626,201326592]⟩]
+private def lo5 : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def hi5 : List ℕ := [0,0,0,30266056,80281109,122356272,162347626,201326592]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state5 : Saved := eval% run state4 group5
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge5 : run state4 group5=state5 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem good5 : Exact [37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo5 hi5 state5 := by
+  have legal : fits lo4 hi4 group5=true := by decide +kernel
+  have model := run_exact group5 [12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo4 hi4 state4 legal good4
+  rw [edge5] at model
+  exact model
+
+private def group6 : List Step := [⟨38978966,[0,0,0,0,0,0,0,100663296],[0,0,0,15503698,69245022,119260075,161335238,201326592]⟩,⟨39991354,[0,0,0,0,0,0,0,100663296],[0,0,0,0,55495052,109236376,159251429,201326592]⟩,⟨42075163,[0,0,0,0,0,0,0,100663296],[0,0,0,0,37160518,97570215,151311539,201326592]⟩,⟨50015053,[0,0,0,0,0,0,0,100663296],[0,0,0,0,25361056,87175571,147585268,201326592]⟩,⟨53741324,[0,0,0,0,0,0,0,100663296],[0,0,0,0,14404868,79102380,140916895,201326592]⟩,⟨60409697,[0,0,0,0,0,0,0,100663296],[0,0,0,0,5604931,74814565,139512077,201326592]⟩,⟨61814515,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,67419446,136629080,201326592]⟩,⟨64697512,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,56528930,132116958,201326592]⟩,⟨69209634,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,45084903,125738564,201326592]⟩,⟨75588028,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,34703194,120672931,201326592]⟩,⟨80653661,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,25699927,115356855,201326592]⟩,⟨85969737,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,16261143,111669664,201326592]⟩]
+private def lo6 : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def hi6 : List ℕ := [0,0,0,0,0,16261143,111669664,201326592]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state6 : Saved := eval% run state5 group6
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge6 : run state5 group6=state6 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem good6 : Exact [85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo6 hi6 state6 := by
+  have legal : fits lo5 hi5 group6=true := by decide +kernel
+  have model := run_exact group6 [37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo5 hi5 state5 legal good5
+  rw [edge6] at model
+  exact model
+
+private def group7 : List Step := [⟨89656928,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,2415584,105918071,201326592]⟩,⟨95408521,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,97824105,201326592]⟩,⟨103502487,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,93589252,201326592]⟩,⟨107737340,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,84731038,201326592]⟩,⟨116595554,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,72902989,201326592]⟩,⟨128423603,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,70433375,201326592]⟩,⟨130893217,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,57546804,201326592]⟩,⟨143779788,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,54859404,201326592]⟩,⟨146467188,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,46570826,201326592]⟩,⟨154755766,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,40852967,201326592]⟩,⟨160473625,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,31980912,201326592]⟩,⟨169345680,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,19585322,201326592]⟩]
+private def lo7 : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def hi7 : List ℕ := [0,0,0,0,0,0,19585322,201326592]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state7 : Saved := eval% run state6 group7
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge7 : run state6 group7=state7 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem good7 : Exact [169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo7 hi7 state7 := by
+  have legal : fits lo6 hi6 group7=true := by decide +kernel
+  have model := run_exact group7 [85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo6 hi6 state6 legal good6
+  rw [edge7] at model
+  exact model
+
+private def group8 : List Step := [⟨181741270,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,13138361,201326592]⟩,⟨188188231,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,9851308,201326592]⟩,⟨191475284,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,3148209,201326592]⟩,⟨198178383,[0,0,0,0,0,0,0,100663296],[0,0,0,0,0,0,0,201326592]⟩]
+private def lo8 : List ℕ := [0,0,0,0,0,0,0,100663296]
+private def hi8 : List ℕ := [0,0,0,0,0,0,0,201326592]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state8 : Saved := eval% run state7 group8
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def edge8 : run state7 group8=state8 := by decide +kernel
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem good8 : Exact r152QuarterWeights lo8 hi8 state8 := by
+  have legal : fits lo7 hi7 group8=true := by decide +kernel
+  have model := run_exact group8 [169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo7 hi7 state7 legal good7
+  rw [edge8] at model
+  exact model
+
+abbrev terminal : Window := row (unpack state8) 7
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+theorem bounds (q : ℕ) (lo : 100663296≤q) (hi : q<201326592) :
+    (expanded terminal).testBit q = (lookup (FourthPaged.dense 7 r152QuarterWeights) 7).testBit q :=
+  good8 7 (by decide) q lo hi
+
+end SevenBand
+namespace Pilot
+open Finset FourthQuotientCount
+
+private def publicBit := (fun (ws : List ℕ) (q : ℕ) =>
+  let row := fun (table : List ℕ) (k : ℕ) => table[k]?.getD 0
+  let step := fun (w : ℕ) (old : List ℕ) =>
+    (List.range 8).map fun
+      | 0 => row old 0
+      | k+1 => row old (k+1) ||| (row old k <<< w)
+  (row (ws.foldr step [1]) 7).testBit q = true)
+
+private theorem dense_fold (ws : List ℕ) :
+    FourthPaged.dense 7 ws = ws.foldr
+      (fun w (old : List ℕ) => (List.range 8).map fun
+        | 0 => old[0]?.getD 0
+        | k+1 => old[k+1]?.getD 0 ||| (old[k]?.getD 0 <<< w)) [1] := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    rw [FourthPaged.dense,List.foldr_cons,← ih] <;> rfl
+
+private theorem publicBit_iff (ws : List ℕ) (q : ℕ) :
+    publicBit ws q ↔ (lookup (FourthPaged.dense 7 ws) 7).testBit q = true := by
+  rw [dense_fold] <;> rfl
+
+open Finset FourthWindow
+open scoped Classical
+
+private def slice (v offset start width : ℕ) : ℕ :=
+  if offset ≤ start then trim (v >>> (start-offset)) width
+  else if width < offset-start then 0
+  else trim ((trim v width) <<< (offset-start)) width
+
+private theorem sevenWindowSlice_bit (v offset start width q : ℕ) (hq : q < width) :
+    (slice v offset start width).testBit q = (v <<< offset).testBit (start+q) := by
+  unfold slice
+  by_cases before : offset ≤ start
+  · simp only [if_pos before,trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
+    have reaches : offset ≤ start+q := by omega
+    simp [reaches, show (start-offset)+q=start+q-offset by omega]
+  · simp only [if_neg before]
+    by_cases reach : offset-start ≤ q
+    · have within : ¬ width < offset-start := by omega
+      have later : offset ≤ start+q := by omega
+      have inner : q-(offset-start)<width := by omega
+      simp only [if_neg within, trim_bit _ _ _ hq, Nat.testBit_shiftLeft,
+        decide_eq_true reach, decide_eq_true later, Bool.true_and]
+      rw [trim_bit _ _ _ inner]
+      rw [show q-(offset-start)=start+q-offset by omega]
+    · have earlier : ¬ offset ≤ start+q := by omega
+      by_cases far : width < offset-start
+      · simp [far, Nat.testBit_shiftLeft, earlier]
+      · simp [far,trim_bit _ _ _ hq,Nat.testBit_shiftLeft,reach,earlier]
+
+
+theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
+    FourthWinFast.pop len v = missingSum v len := by
+  calc
+    _ = missingCount (⟨0,v⟩ : Window) len := by
+      rw [FourthWinFast.pop_eq]
+      simp [missingCount]
+    _ = missingSum (expanded (⟨0,v⟩ : Window)) len := FourthWindow.missing_eq _ _ small
+    _ = _ := by simp [expanded]
+
+
+private def holesBefore (v : Window) (n : ℕ) := ((range n).filter (fun q => (expanded v).testBit q=false)).card
+
+private theorem extend (v : Window) (a n : ℕ) (small : (n+31)/32<4294967295) :
+    holesBefore v (a+n) = holesBefore v a + FourthWinFast.pop n (slice v.bits v.offset a n) := by
+  unfold holesBefore
+  rw [pop_eq_sum _ _ small]
+  simp only [Finset.card_filter,missingSum,Finset.sum_range_add]
+  congr 1
+  apply sum_congr rfl
+  intro q hq
+  rw [sevenWindowSlice_bit v.bits v.offset a n q (mem_range.mp hq)] <;> rfl
+
+private abbrev win : Window := SevenBand.terminal
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def page0 :
+    FourthWinFast.pop 16777216 (slice win.bits win.offset 100663296 16777216)=2739 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def page1 :
+    FourthWinFast.pop 16777216 (slice win.bits win.offset 117440512 16777216)=1720 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def page2 :
+    FourthWinFast.pop 16777216 (slice win.bits win.offset 134217728 16777216)=1163 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def page3 :
+    FourthWinFast.pop 16777216 (slice win.bits win.offset 150994944 16777216)=608 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def page4 :
+    FourthWinFast.pop 16777216 (slice win.bits win.offset 167772160 16777216)=285 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def page5 :
+    FourthWinFast.pop 16777216 (slice win.bits win.offset 184549376 16777216)=173 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem tally : holesBefore win 201326592=holesBefore win 100663296+6688 := by
+
+  have p0 : holesBefore win 117440512=holesBefore win 100663296+2739 := by
+    have eq := extend win 100663296 16777216 (by decide)
+    rw [page0] at eq
+    exact eq
+  have w0 : holesBefore win 117440512=holesBefore win 100663296+2739 := by
+    exact p0
+
+  have p1 : holesBefore win 134217728=holesBefore win 117440512+1720 := by
+    have eq := extend win 117440512 16777216 (by decide)
+    rw [page1] at eq
+    exact eq
+  have w1 : holesBefore win 134217728=holesBefore win 100663296+4459 := by
+    exact p1.trans ((congrArg (·+1720) w0).trans (Nat.add_assoc _ _ _))
+
+  have p2 : holesBefore win 150994944=holesBefore win 134217728+1163 := by
+    have eq := extend win 134217728 16777216 (by decide)
+    rw [page2] at eq
+    exact eq
+  have w2 : holesBefore win 150994944=holesBefore win 100663296+5622 := by
+    exact p2.trans ((congrArg (·+1163) w1).trans (Nat.add_assoc _ _ _))
+
+  have p3 : holesBefore win 167772160=holesBefore win 150994944+608 := by
+    have eq := extend win 150994944 16777216 (by decide)
+    rw [page3] at eq
+    exact eq
+  have w3 : holesBefore win 167772160=holesBefore win 100663296+6230 := by
+    exact p3.trans ((congrArg (·+608) w2).trans (Nat.add_assoc _ _ _))
+
+  have p4 : holesBefore win 184549376=holesBefore win 167772160+285 := by
+    have eq := extend win 167772160 16777216 (by decide)
+    rw [page4] at eq
+    exact eq
+  have w4 : holesBefore win 184549376=holesBefore win 100663296+6515 := by
+    exact p4.trans ((congrArg (·+285) w3).trans (Nat.add_assoc _ _ _))
+
+  have p5 : holesBefore win 201326592=holesBefore win 184549376+173 := by
+    have eq := extend win 184549376 16777216 (by decide)
+    rw [page5] at eq
+    exact eq
+  have w5 : holesBefore win 201326592=holesBefore win 100663296+6688 := by
+    exact p5.trans ((congrArg (·+173) w4).trans (Nat.add_assoc _ _ _))
+
+  exact w5
+
+
+private theorem interval (v : Window) (a b : ℕ) (ab : a ≤ b) (P : ℕ → Prop)
+    (D : DecidablePred (fun q => a ≤ q ∧ ¬P q))
+    (point : ∀ q, a ≤ q → q < b → (P q ↔ (expanded v).testBit q = true)) :
+    (@Finset.filter ℕ (fun q => a ≤ q ∧ ¬P q) D (range b)).card +
+      holesBefore v a = holesBefore v b := by
+  let early := (range a).filter (fun q => (expanded v).testBit q = false)
+  let late := @Finset.filter ℕ (fun q => a ≤ q ∧ ¬P q) D (range b)
+  have disj : Disjoint late early := by
+    apply disjoint_left.mpr
+    intro q hl he
+    have lo := (mem_filter.mp hl).2.1
+    have hi := mem_range.mp (mem_filter.mp he).1
+    omega
+  have notBit (bit : Bool) : (¬ bit = true) ↔ bit = false := by
+    cases bit <;> simp
+  have together : late ∪ early = (range b).filter (fun q => (expanded v).testBit q = false) := by
+    apply Finset.ext
+    intro q
+    simp only [late,early,mem_union,mem_filter,mem_range]
+    by_cases h : q < b
+    · by_cases lo : a ≤ q
+      · simp only [h,lo,true_and,show ¬q < a by omega,false_and,or_false]
+        exact (not_congr (point q lo h)).trans (notBit ((expanded v).testBit q))
+      · simp only [h,lo,and_false,false_and,false_or,true_and,show q < a by omega]
+    · simp only [h,false_and,false_or,show ¬q < a by omega]
+  exact (card_union_of_disjoint disj).symm.trans (congrArg Finset.card together)
+
+private def represents (q : ℕ) : Prop := publicBit r152QuarterWeights q
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem correct (q : ℕ) (lo : 100663296 ≤ q) (hi : q < 201326592) :
+    represents q ↔ (expanded win).testBit q = true := by
+  have point := SevenBand.bounds q lo hi
+  exact (publicBit_iff r152QuarterWeights q).trans
+    ⟨fun h => point.trans h, fun h => point.symm.trans h⟩
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+theorem count : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H2_R1.H2 := by
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H2_R1.H2
+  exact Nat.add_right_cancel
+    ((interval win 100663296 201326592 (by decide) represents _ correct).trans
+      (tally.trans (Nat.add_comm _ _)))
+
+end Pilot
+
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H2_R1.H2 := Pilot.count

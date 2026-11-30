@@ -961,7 +961,7 @@ private theorem excludesSmall (base cap j smallA smallB : ℕ)
   have eql : q=base+x+y := equality
   have hx : x∈lowSums := by
     by_contra no
-    have flag : !(lowSums.contains x) = true := by simp [no]
+    have flag : (!(lowSums.contains x)) = true := by simp [no]
     have contrad := detects (fun n => !(lowSums.contains n)) down a j (cap-smallB) 0
       downSorted ha ca (by change x≤cap-smallB; omega)
       (by simpa only [Nat.zero_add] using flag)
@@ -969,7 +969,7 @@ private theorem excludesSmall (base cap j smallA smallB : ℕ)
     contradiction
   have hy : y∈highSums := by
     by_contra no
-    have flag : !(highSums.contains y) = true := by simp [no]
+    have flag : (!(highSums.contains y)) = true := by simp [no]
     have contrad := detects (fun n => !(highSums.contains n)) up b j (cap-smallA) 0
       upSorted hb cb (by change y≤cap-smallA; omega)
       (by simpa only [Nat.zero_add] using flag)
