@@ -26,14 +26,6 @@ private theorem split (P : ℕ → Prop) (a b c : ℕ) (ab : a ≤ b) (bc : b �
       · exact ⟨⟨by omega,hi⟩,keep⟩
   rw [sets,Finset.card_union_of_disjoint d]
 
-def H1 : Prop := ((Ico 677617265 820223601).filter (fun q => ¬ (∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4))).card = 142292787
-
-def H2 : Prop := ((Ico 820223601 979607153).filter (fun q => ¬ (∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4))).card = 71006870
-
-def H3 : Prop := ∃ E : Finset ℕ, E.card = 9 ∧ ∀ q, q ∈ E ↔ 677617265 ≤ q ∧ q < 979607153 ∧ Rep (240*q+82) ∧ ¬ (∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4)
-
-def H4 : Prop := ∀ q, 979607153 ≤ q → q < 1072227193 → Rep (240*q+82)
-
 private theorem high_imp (q : ℕ) (h : (∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4)) : Rep (240*q+82) := by
   obtain ⟨s, sub, _, total⟩ := h
   have noTwo : 2 ∉ s := by
@@ -49,41 +41,63 @@ private theorem high_imp (q : ℕ) (h : (∃ s ⊆ ((range 764).filter (fun p =>
   · rw [sum_insert noTwo]
     omega
 
-theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1.H3 := by
-  intro b1 b2 fix tail
-  let H (q : ℕ) : Prop := ∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4
-  let R (q : ℕ) : Prop := Rep (240*q+82)
-  let X := (Ico 677617265 979607153).filter (fun q => ¬H q)
-  let Y := (Ico 677617265 979607153).filter (fun q => ¬R q)
+private theorem count_upper (H R : ℕ → Prop) (a b c d u v w n : ℕ)
+    (ab : a ≤ b) (bc : b ≤ c) (cd : c ≤ d) (sum : u + v = n + w)
+    (incl : ∀ q, H q → R q)
+    (left : ((Ico a b).filter (fun q => ¬ H q)).card = u)
+    (right : ((Ico b c).filter (fun q => ¬ H q)).card = v)
+    (fix : ∃ E : Finset ℕ, E.card = w ∧ ∀ q, q ∈ E ↔ a ≤ q ∧ q < c ∧ R q ∧ ¬ H q)
+    (tail : ∀ q, c ≤ q → q < d → R q) :
+    ((range d).filter (fun q => a ≤ q ∧ ¬ R q)).card = n := by
   obtain ⟨E, eCard, eMem⟩ := fix
-  have sizeX : X.card = 213299657 := by
-    change ((Ico 677617265 820223601).filter (fun q => ¬H q)).card = 142292787 at b1
-    change ((Ico 820223601 979607153).filter (fun q => ¬H q)).card = 71006870 at b2
-    exact (split (fun q => ¬H q) 677617265 820223601 979607153 (by decide) (by decide)).trans
-      (by rw [b1,b2])
+  let X := (Ico a c).filter (fun q => ¬ H q)
+  let Y := (Ico a c).filter (fun q => ¬ R q)
+  have sizeX : X.card = u + v :=
+    (split (fun q => ¬ H q) a b c ab bc).trans (congrArg₂ Nat.add left right)
   have united : Y ∪ E = X := by
     ext q
-    simp only [Y,X,mem_union,mem_filter,mem_Ico,eMem q]
-    have incl : H q → R q := high_imp q
-    tauto
+    simp only [Y, X, mem_union, mem_filter, mem_Ico, eMem q]
+    constructor
+    · rintro (⟨bounds, miss⟩ | ⟨ha, hc, _, miss⟩)
+      · exact ⟨bounds, fun hit => miss (incl q hit)⟩
+      · exact ⟨⟨ha, hc⟩, miss⟩
+    · rintro ⟨⟨ha, hc⟩, miss⟩
+      by_cases hit : R q
+      · exact Or.inr ⟨ha, hc, hit, miss⟩
+      · exact Or.inl ⟨⟨ha, hc⟩, hit⟩
   have disj : Disjoint Y E := by
     apply disjoint_left.mpr
     intro q y e
     exact (mem_filter.mp y).2 ((eMem q).mp e).2.2.1
-  have totals := Finset.card_union_of_disjoint disj
-  rw [united,sizeX,eCard] at totals
-  have yCard : Y.card = 213299648 := by omega
-  unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1.H3
-  refine (congrArg Finset.card (show _ = Y from ?_)).trans yCard
-  ext q
-  simp only [Y,mem_filter,mem_range,mem_Ico]
-  constructor
-  · rintro ⟨hi,lo,miss⟩
-    have early : q < 979607153 := by
-      by_contra! late
-      exact miss (tail q late hi)
-    exact ⟨⟨lo,early⟩,miss⟩
-  · rintro ⟨⟨lo,hi⟩,miss⟩
-    exact ⟨by omega,lo,miss⟩
+  have totals : Y.card + E.card = (Y ∪ E).card :=
+    (Finset.card_union_of_disjoint disj).symm
+  have yCard : Y.card = n := Nat.add_right_cancel
+    ((congrArg (fun z : ℕ => Y.card + z) eCard.symm).trans
+      (totals.trans ((congrArg Finset.card united).trans (sizeX.trans sum))))
+  have full : (range d).filter (fun q => a ≤ q ∧ ¬ R q) = Y := by
+    ext q
+    simp only [Y, mem_filter, mem_range, mem_Ico]
+    constructor
+    · rintro ⟨hi, lo, miss⟩
+      exact ⟨⟨lo, lt_of_not_ge fun late => miss (tail q late hi)⟩, miss⟩
+    · rintro ⟨⟨lo, hi⟩, miss⟩
+      exact ⟨lt_of_lt_of_le hi cd, lo, miss⟩
+  exact (congrArg Finset.card full).trans yCard
+
+def H1 : Prop := ((Ico 677617265 820223601).filter (fun q => ¬ (∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4))).card = 142292787
+
+def H2 : Prop := ((Ico 820223601 979607153).filter (fun q => ¬ (∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4))).card = 71006870
+
+def H3 : Prop := ∃ E : Finset ℕ, E.card = 9 ∧ ∀ q, q ∈ E ↔ 677617265 ≤ q ∧ q < 979607153 ∧ Rep (240*q+82) ∧ ¬ (∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4)
+
+def H4 : Prop := ∀ q, 979607153 ≤ q → q < 1072227193 → Rep (240*q+82)
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1.H3 := by
+  intro left right fix tail
+  exact count_upper
+    (fun q => (∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4))
+    (fun q => Rep (240*q+82))
+    677617265 820223601 979607153 1072227193 142292787 71006870 9 213299648
+    (by decide) (by decide) (by decide) rfl high_imp left right fix tail
 
 end OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1_H3_R1
