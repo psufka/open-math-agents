@@ -333,6 +333,14 @@ def atPrime (i : ℕ) := primes[i]?.getD 0
 def weight (i : ℕ) := (atPrime i)^4/240
 end FourthQuotientCount.DAG.Audit.Data
 
+namespace FourthQuotientCount
+open Finset
+
+def Reach (w : ℕ → ℕ) (P : Finset ℕ) (k q : ℕ) :=
+  ∃ s ⊆ P, s.card = k ∧ ∑ i ∈ s, w i = q
+
+end FourthQuotientCount
+
 namespace FourthExchange
 open Finset FourthQuotientCount
 
@@ -873,7 +881,7 @@ private theorem no_large {k q : ℕ} (size : 62≤k) (below : q<236760139) : ¬ 
   omega
 
 private theorem class66 (q : ℕ) (inside : q<236760139) :
-    BRep (240*q+66) ↔ Reach 50 q := by
+    BRep (240*q+66) ↔ FourthRep.Reach 50 q := by
   have bound : 240*q+66≤B := by change 240*q+66≤340250525752; omega
   rw [rep_iff bound]
   constructor
