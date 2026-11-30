@@ -74,28 +74,37 @@ def output_tail(stream):
     return stream.read().decode("utf-8", errors="replace")
 
 
-def process_group_rss(group, proc_root=PROC_ROOT, page_size=None):
-    """Sum Linux RSS pages for the owned process group, including its leader."""
+def process_tree_rss(root_pid, proc_root=PROC_ROOT, page_size=None):
+    """Sum Linux RSS pages for the checker and descendants across process groups."""
     if page_size is None:
         page_size = os.sysconf("SC_PAGE_SIZE")
-    total = 0
-    found = False
+    pages = {}
+    children = {}
     try:
-        for pid in proc_root.iterdir():
-            if not pid.name.isdecimal():
+        for entry in proc_root.iterdir():
+            if not entry.name.isdecimal():
                 continue
             try:
                 # comm can contain spaces and parentheses. All fields after
                 # its final ')' are unambiguous.
-                tail = (pid / "stat").read_text().rsplit(")", 1)[1].split()
-                if int(tail[2]) == group:
-                    total += max(0, int(tail[21])) * page_size
-                    found = True
+                tail = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+                pid, parent = int(entry.name), int(tail[1])
+                pages[pid] = max(0, int(tail[21]))
+                children.setdefault(parent, []).append(pid)
             except (OSError, ValueError, IndexError):
                 continue
     except OSError:
         return None
-    return total if found else None
+    if root_pid not in pages and root_pid not in children:
+        return None
+    total, seen, pending = 0, set(), [root_pid]
+    while pending:
+        pid = pending.pop()
+        if pid not in seen:
+            seen.add(pid)
+            total += pages.get(pid, 0)
+            pending.extend(children.get(pid, ()))
+    return total * page_size
 
 
 def available_memory(proc_root=PROC_ROOT):
@@ -112,14 +121,28 @@ def emit(marker, record):
     print(marker + " " + json.dumps(record, separators=(",", ":")), flush=True)
 
 
-def cgroup_parent():
-    delegated = os.environ.get("NOE_CGROUP_PARENT")
-    if delegated:
-        return Path(delegated)
+def current_cgroup():
     for line in (PROC_ROOT / "self/cgroup").read_text().splitlines():
         if line.startswith("0::"):
             return CGROUP_ROOT / line[3:].lstrip("/")
     raise OSError("no Linux cgroup v2 membership")
+
+
+def cgroup_parent():
+    delegated = os.environ.get("NOE_CGROUP_PARENT")
+    return Path(delegated) if delegated else current_cgroup()
+
+
+def isolated_cap(group, page_size=None):
+    """Return the effective service limit, allowing Linux allocation rounding."""
+    if page_size is None:
+        page_size = os.sysconf("SC_PAGE_SIZE")
+    try:
+        limit = int((group / "memory.max").read_text())
+        swap = int((group / "memory.swap.max").read_text())
+    except (OSError, ValueError):
+        return None
+    return limit if 0 <= MEMORY_LIMIT - limit < page_size and swap == 0 else None
 
 
 @contextmanager
@@ -159,9 +182,9 @@ def owned_cgroup():
                 pass
 
 
-def resource_evidence(group):
+def resource_evidence(group, filenames=("memory.current", "memory.events", "memory.peak", "memory.swap.peak")):
     evidence = {}
-    for filename in ("memory.events", "memory.peak", "memory.swap.peak"):
+    for filename in filenames:
         try:
             content = (group / filename).read_text().strip()
             if filename.endswith(".events"):
@@ -206,19 +229,34 @@ def monitor_checker(item, head, verdict_path, output):
                                        start_new_session=True)
 
         evidence_group = group
+        memory_max = MEMORY_LIMIT if group else None
         mode = "cgroup_v2" if group else "measurement_only"
         if group is None and os.environ.get("NOE_ISOLATED_SERVICE") == "1":
             try:
-                parent = cgroup_parent()
-                if int((parent / "memory.max").read_text()) == MEMORY_LIMIT and (parent / "memory.swap.max").read_text().strip() == "0":
+                parent = current_cgroup()
+                limit = isolated_cap(parent)
+                if limit is not None:
                     evidence_group, mode, unavailable = parent, "isolated_systemd_service", None
-            except (OSError, ValueError):
+                    memory_max = limit
+            except OSError:
                 pass
-        peak_rss = process_group_rss(checker.pid)
-        emit("NOE_PROGRESS", {**identity, "seconds": 0, "pid": checker.pid,
-             "rss_bytes": peak_rss, "available_bytes": available_memory(),
-             "mode": mode, "memory_max_bytes": MEMORY_LIMIT if evidence_group else None,
-             "swap_max_bytes": 0 if evidence_group else None, "limit_unavailable": unavailable})
+
+        def resources():
+            evidence = {"mode": mode, "sampled_peak_tree_rss_bytes": peak_rss,
+                        "memory_max_bytes": memory_max, "swap_max_bytes": 0 if evidence_group else None,
+                        "limit_unavailable": unavailable}
+            if evidence_group:
+                evidence.update(resource_evidence(evidence_group))
+            return evidence
+
+        def progress(seconds, rss, **extra):
+            memory = resource_evidence(evidence_group, ("memory.current", "memory.peak")) if evidence_group else {}
+            emit("NOE_PROGRESS", {**identity, "seconds": seconds, "pid": checker.pid, "rss_bytes": rss,
+                 "available_bytes": available_memory(), "mode": mode, **memory, **extra})
+
+        peak_rss = process_tree_rss(checker.pid)
+        progress(0, peak_rss, memory_max_bytes=memory_max,
+                 swap_max_bytes=0 if evidence_group else None, limit_unavailable=unavailable)
         previous_handler = signal.signal(signal.SIGTERM, stop_on_sigterm)
         try:
             while True:
@@ -226,12 +264,15 @@ def monitor_checker(item, head, verdict_path, output):
                     checker.wait(timeout=PROGRESS_SECONDS)
                     break
                 except subprocess.TimeoutExpired:
-                    rss = process_group_rss(checker.pid)
+                    rss = process_tree_rss(checker.pid)
                     if rss is not None:
                         peak_rss = max(peak_rss or 0, rss)
-                    emit("NOE_PROGRESS", {**identity, "seconds": round(time.monotonic()-start, 3),
-                         "pid": checker.pid, "rss_bytes": rss, "available_bytes": available_memory(), "mode": mode})
-        except BaseException:
+                    progress(round(time.monotonic()-start, 3), rss)
+        except BaseException as exc:
+            if isinstance(exc, CheckerInterrupted):
+                exc.resources = resources()
+                progress(round(time.monotonic()-start, 3), process_tree_rss(checker.pid),
+                         event="runner_signal", resources=exc.resources)
             try:
                 os.killpg(checker.pid, signal.SIGKILL)
             except ProcessLookupError:
@@ -241,13 +282,7 @@ def monitor_checker(item, head, verdict_path, output):
         finally:
             signal.signal(signal.SIGTERM, previous_handler)
 
-        evidence = {"mode": mode, "sampled_peak_group_rss_bytes": peak_rss,
-                    "memory_max_bytes": MEMORY_LIMIT if evidence_group else None,
-                    "swap_max_bytes": 0 if evidence_group else None,
-                    "limit_unavailable": unavailable}
-        if evidence_group:
-            evidence.update(resource_evidence(evidence_group))
-        return checker.returncode, evidence
+        return checker.returncode, resources()
 
 
 def check_entry(item, head):
@@ -304,6 +339,8 @@ def check_entry(item, head):
     except CheckerInterrupted as exc:
         result["failure_kind"] = "runner_signal"
         result["reason"] = str(exc)
+        if hasattr(exc, "resources"):
+            result["resources"] = exc.resources
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         result["reason"] = str(exc)
     if result.get("failure_kind") == "resource_limit":

@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["lower-counts-1-file-2", "mixed-counts-1-file-1", "mixed-counts-1-file-2", "mixed-counts-1-file-3"]
+        group: ["lower-sparse-partition", "lower-sparse-r145", "lower-sparse-r146", "lower-sparse-r147"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
