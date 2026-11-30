@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-family-six-next-window-six-first-part-seven-third-window-seven-window-small-counts
+  group: noe-count-family-high-window-partition-high-window-first-subtotal-triples-third-interval-triples-third-subtotals
   cancel-in-progress: false
 jobs:
   parent_1:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["six-next-window"]
+        group: ["high-window-partition"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["six-first-part"]
+        group: ["high-window-first-subtotal"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -149,7 +149,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["six-prime-classification", "six-first-page"]
+        group: ["high-window-first-page"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -214,7 +214,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["seven-third-window"]
+        group: ["triples-third-interval"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -280,7 +280,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["seven-window-classification"]
+        group: ["triples-third-classification"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -346,7 +346,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["seven-window-small-counts"]
+        group: ["triples-third-subtotals"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -412,7 +412,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["seven-first-small-count"]
+        group: ["triples-third-first-page"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -477,7 +477,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["four-coverage-blocks-with-checkpoints"]
+        group: ["singleton-coverage-page-2", "singleton-coverage-page-3"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
