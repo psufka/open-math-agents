@@ -24,7 +24,15 @@ private theorem shift_count (P : ℕ → Prop) (w : ℕ) :
   simp only [Finset.card_filter]
   rw [Finset.sum_range_add]
   have first : (∑ t ∈ range 2, (if ¬(2≤t ∧ P (t-2)) then 1 else 0 : ℕ)) = 2 := by
-    simp [Finset.sum_range_succ]
+    calc
+      _ = ∑ _t ∈ range 2, (1 : ℕ) := by
+        apply sum_congr rfl
+        intro t ht
+        have low : ¬ 2 ≤ t := by
+          have bound := mem_range.mp ht
+          omega
+        simp only [low, false_and, not_false_eq_true, if_true]
+      _ = 2 := by simp
   rw [first]
   apply congrArg (fun x => 2+x)
   apply sum_congr rfl
@@ -42,7 +50,9 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_
   let misses := (range 388418762).filter (fun q => ¬ (2≤q ∧ P (q-2)))
   let output := (range 388418762).filter (fun q =>
     240*q+152≤340250525752 ∧ 0<240*q+152 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+152))
-  let shift : ℕ ↪ ℕ := ⟨fun t => t+2, fun a b same => by omega⟩
+  let shift : ℕ ↪ ℕ := ⟨fun t => t+2, fun a b same => by
+    change a+2=b+2 at same
+    omega⟩
   let filledPoints := (gaps.filter (fun t => Q (t+2))).map shift
   have boundaries : ∀ q∈gaps, 239061466≤q ∧ q<385875968 := by decide +kernel
   have trim : ((range 388418760).filter (fun q => ¬ P q)) =
@@ -108,6 +118,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_
     have inside := inside_fill q fill
     exact (Finset.mem_filter.mp out).2.2.2 ((shape.1 q inside).mpr (Or.inl ((membership q inside).mp fill).1))
   have kc : filledPoints.card=31 := by
+    change (gaps.filter (fun t => Q (t+2))).card=31 at filled
     simpa only [filledPoints,Finset.card_map] using filled
   have rel := (congrArg Finset.card sets).trans (Finset.card_union_of_disjoint dis)
   have answer : output.card=3034126 := by omega
