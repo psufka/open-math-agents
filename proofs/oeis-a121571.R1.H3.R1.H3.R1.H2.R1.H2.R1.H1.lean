@@ -2216,68 +2216,207 @@ abbrev base : ℕ := 669228657
 abbrev cut : ℕ := 1072227193
 abbrev cap : ℕ := 1072227192
 
-private def replay (c : ℕ) (start : Saved) (ss : List Segment) : Saved :=
-  ss.foldl (fun state step => advance c state step.1 step.2) start
+abbrev swaps : ℕ := 9
 
-private theorem replay_chain (c : ℕ) (start : Saved) (ss : List Segment) :
-    Chain c start ss (replay c start ss) := by
-  induction ss generalizing start with
-  | nil => exact Chain.nil _
-  | cons step rest ih =>
-    rcases step with ⟨w,h⟩
-    exact Chain.step rfl (ih (advance c start w h))
+private def heavy : List ℕ := [1337011689,1307861788,1264995003,1209415713,1182290914,1142421426,1103519069,1053126451,992457752,945735898,889540742,846306916,814863104,794359799,735006804,725423582,697192950,669729865,651840618,643020287,600141061,551308436,543440781,527933392,505234743,483199313,475999293,454827883,434289452]
+
+private def lowStart : List ℕ := [402998536,401593718,397305903,388505966,373327635,353083671,327523631,298276400,263277576,220184786]
+
+private def lowStep01 : Segment := ([60389365,60395452,60397923,60401888,60405849,60406750,60408531,60409154,60409349,60409578,60409636,60409687],[402998536,401593718,397305903,388505966,373327635,353083671,327523631,298276400,263277576,220184786])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-def first : Saved := eval% (replay 9 seed firstSteps)
+private def lowState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps seed lowStep01.1 lowStep01.2)
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem first_eq : first = replay 9 seed firstSteps := by decide +kernel
+private theorem lowEdge01 : FourthWindowCheckpoint.advance swaps seed lowStep01.1 lowStep01.2 = lowState01 := by
+  decide +kernel
+
+private def lowStep02 : Segment := ([59940735,59976112,60040825,60148271,60211954,60247405,60291371,60303815,60325734,60352006,60359208,60376820],[402998536,401593718,397305903,388505966,373327635,353083671,327523631,298276400,263277576,220184786])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-def second : Saved := eval% (replay 9 (reverseSaved 9 first) (secondSteps.take 37))
+private def lowState02 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState01 lowStep02.1 lowStep02.2)
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem second_eq :
-    second = replay 9 (reverseSaved 9 first) (secondSteps.take 37) := by decide +kernel
+private theorem lowEdge02 : FourthWindowCheckpoint.advance swaps lowState01 lowStep02.1 lowStep02.2 = lowState02 := by
+  decide +kernel
 
-abbrev bitmap := expanded (row (unpack second) 9)
+private def lowStep03 : Segment := ([57168879,57468398,57878142,58243507,58356012,58854276,58941883,59182614,59325761,59730333,59821538,59863532],[402998536,401593718,397305903,388505966,373327635,353083671,327523631,298276400,263277576,220184786])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState03 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState02 lowStep03.1 lowStep03.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge03 : FourthWindowCheckpoint.advance swaps lowState02 lowStep03.1 lowStep03.2 = lowState03 := by
+  decide +kernel
+
+private def lowStep04 : Segment := ([48129299,48951120,49346206,50105641,52150866,53875367,54134120,54628497,54864433,55937684,56132090,56677426],[402998536,401593718,397305903,388505966,373327635,353083671,327523631,298276400,263277576,220184786])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState04 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState03 lowStep04.1 lowStep04.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge04 : FourthWindowCheckpoint.advance swaps lowState03 lowStep04.1 lowStep04.2 = lowState04 := by
+  decide +kernel
+
+private def lowStep05 : Segment := ([23397722,29701152,33683664,34431199,35879116,37936445,38592554,40474903,42232737,43871672,46353853,46814661],[402998536,401593718,397305903,388505966,373327635,353083671,327523631,298276400,263277576,220184786])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState05 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState04 lowStep05.1 lowStep05.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge05 : FourthWindowCheckpoint.advance swaps lowState04 lowStep05.1 lowStep05.2 = lowState05 := by
+  decide +kernel
+
+private def lowStep06 : Segment := ([0,6668373,10394644,18334534,20418343,21430731],[402998536,401593718,397305903,388505966,373327635,353083671,327523631,298276400,263277576,220184786])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState06 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState05 lowStep06.1 lowStep06.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge06 : FourthWindowCheckpoint.advance swaps lowState05 lowStep06.1 lowStep06.2 = lowState06 := by
+  decide +kernel
+
+private def lowSteps : List Segment := [lowStep01,lowStep02,lowStep03,lowStep04,lowStep05,lowStep06]
+
+set_option maxHeartbeats 2000000 in
+private theorem lowPath : Chain swaps seed lowSteps lowState06 := by
+  exact Chain.step lowEdge01 (Chain.step lowEdge02 (Chain.step lowEdge03 (Chain.step lowEdge04 (Chain.step lowEdge05 (Chain.step lowEdge06 (Chain.nil _))))))
+
+private def highStep01 : Segment := ([68013906,56185857,47327643,43092790,34998824,29247231,25560040,20243964,15178331,8799937,4287815,1404818],[0,0,0,0,0,68741365,163087434,249144925,332515016,402998536])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState06) highStep01.1 highStep01.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge01 : FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState06) highStep01.1 highStep01.2 = highState01 := by
+  decide +kernel
+
+private def highStep02 : Segment := ([173961697,158936855,137768686,131065587,127778534,121331573,108935983,100063928,94346069,86057491,83370091,70483520],[0,0,0,0,0,0,0,23311486,221241364,402998536])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState02 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState01 highStep02.1 highStep02.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge02 : FourthWindowCheckpoint.advance swaps highState01 highStep02.1 highStep02.2 = highState02 := by
+  decide +kernel
+
+private def highStep03 : Segment := ([382518360,376345241,358212582,340650478,312615410,296516002,251332444,246591205,219269322,206313445,197929878,181757172],[0,0,0,0,0,0,0,0,1567737,402998536])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState03 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState02 highStep03.1 highStep03.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge03 : FourthWindowCheckpoint.advance swaps highState02 highStep03.1 highStep03.2 = highState03 := by
+  decide +kernel
+
+private def highStep04 : Segment := ([401430799],[0,0,0,0,0,0,0,0,0,402998536])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState04 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState03 highStep04.1 highStep04.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge04 : FourthWindowCheckpoint.advance swaps highState03 highStep04.1 highStep04.2 = highState04 := by
+  decide +kernel
+
+private def highSteps : List Segment := [highStep01,highStep02,highStep03,highStep04]
+
+set_option maxHeartbeats 2000000 in
+private theorem highPath : Chain swaps (reverseSaved swaps lowState06) highSteps highState04 := by
+  exact Chain.step highEdge01 (Chain.step highEdge02 (Chain.step highEdge03 (Chain.step highEdge04 (Chain.nil _))))
+
+private def retained : List Window :=
+  runFrom swaps (BalancedWindows.reverseTable swaps (PureReverse.firstTable 66 swaps cap))
+    (weights highSteps) (fronts swaps heavy (PureReverse.lastNeed 66 swaps cap))
 
 set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem low_shape : weights lowSteps = PureReverse.lowWs 66 := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem high_shape : PureReverse.highWs 66 = heavy ++ weights highSteps := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem low_compatible : compatible swaps lowStart lowSteps (PureReverse.firstNeed 66 swaps cap) = true := by
+  decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem high_compatible :
+    compatible swaps (BalancedWindows.reverseLimits swaps (PureReverse.firstNeed 66 swaps cap)) highSteps
+      (fronts swaps heavy (PureReverse.lastNeed 66 swaps cap)) = true := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem certified : highState04 = pack retained := by
+  have lo := checked_from lowPath [⟨0,1⟩] [] lowStart _ (by rfl) low_compatible
+  rw [List.append_nil, low_shape] at lo
+  have hi := checked_from highPath (BalancedWindows.reverseTable swaps (PureReverse.firstTable 66 swaps cap))
+    [] _ _ (by rw [lo, reverse_pack] <;> rfl) high_compatible
+  rw [List.append_nil] at hi
+  exact hi
+
+private theorem unpack_retained : unpack highState04 = retained := by
+  rw [certified, unpack_pack]
+
+private def bitmap : ℕ := expanded (row (unpack highState04) swaps)
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem archived_final :
+    PureReverse.finalTable 66 swaps cap =
+      runFrom swaps retained heavy (PureReverse.lastNeed 66 swaps cap) := by
+  rw [PureReverse.finalTable, high_shape, Numeric.append_from] <;> rfl
+
 private theorem base_eq : Limits.initial 66 = base := by decide +kernel
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
-private theorem bound_check : Limits.checkBounds 66 9 cap = true := by decide +kernel
+private theorem bound_check : Limits.checkBounds 66 swaps cap = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 private theorem high_iff (q : ℕ) (in_range : q < cut) :
     FourthRep.Reach 66 q ↔ base ≤ q ∧ bitmap.testBit (q-base)=true := by
-  have firstChain : Chain 9 seed firstSteps first := by
-    rw [first_eq]
-    exact replay_chain 9 seed firstSteps
-  have secondChain : Chain 9 (reverseSaved 9 first) (secondSteps.take 37) second := by
-    rw [second_eq]
-    exact replay_chain 9 (reverseSaved 9 first) (secondSteps.take 37)
-  have table := PureReverse.table_with_heavy 66 9 cap firstSteps (secondSteps.take 37)
-    secondW38 firstStart secondStart (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) first second firstChain secondChain
-  have original := PureReverse.upper_bit 66 9 cap q bound_check (by omega)
-  rw [PureReverse.upper, table, expand_shift, Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq, base_eq] at original
-  have heavyEnough : ∀ w ∈ secondW38, 402998536 ≤ w := by decide +kernel
-  have need : q-base < limit (PureReverse.lastNeed 66 9 cap) 9 := by
-    change q-base < limit (needs (cap-Limits.initial 66+1) 9 [(9,0)]) 9
-    rw [need_get _ _ _ _ (by decide : 9 ≤ 9), base_eq]
-    simp [FourthWindow.need] <;> omega
-  have same := PureReverse.heavy_rows 9 402998536 9 (q-base) secondW38 (unpack second)
-    (PureReverse.lastNeed 66 9 cap) heavyEnough (by decide) (by omega) need
-  rw [same] at original
-  exact original.symm
-
+  change q < 1072227193 at in_range
+  have kept : q-base < limit (PureReverse.lastNeed 66 swaps cap) swaps := by
+    change q-base < limit (needs (cap-Limits.initial 66+1) swaps [(swaps,0)]) swaps
+    rw [need_get _ _ _ _ (by decide : swaps ≤ swaps), base_eq]
+    change q - 669228657 < 402998536
+    omega
+  have large : ∀ w ∈ heavy, 402998536 ≤ w := by decide +kernel
+  have around : q-base < 402998536 := by
+    change q - 669228657 < 402998536
+    omega
+  have same := PureReverse.heavy_rows swaps 402998536 swaps (q-base) heavy retained
+    (PureReverse.lastNeed 66 swaps cap) large (by decide) around kept
+  have in_cap : q ≤ cap := by
+    change q ≤ 1072227192
+    omega
+  have hi := PureReverse.upper_bit 66 swaps cap q bound_check in_cap
+  rw [PureReverse.upper, archived_final, expand_shift, Nat.testBit_shiftLeft, Bool.and_eq_true,
+    decide_eq_true_eq, base_eq, same] at hi
+  rw [bitmap, unpack_retained]
+  exact hi.symm
 
 open FourthQuotientCount.DAG.Audit.Data
 
@@ -2298,7 +2437,13 @@ private def highBit (q : ℕ) : Bool := decide (base ≤ q) && bitmap.testBit (q
 
 private theorem representable (q : ℕ) (in_range : q < cut) :
     FourthRep.BRep (240*q+82) ↔ q ∈ singles ∨ highBit q = true := by
-  have bound : 240*q+82 ≤ FourthRep.B := by omega
+  change q < 1072227193 at in_range
+  have bound : 240*q+82 ≤ FourthRep.B := by
+    change 240*q+82 ≤ 340250525752
+    omega
+  have quotient_bound : q ≤ FourthRep.B/240 := by
+    change q ≤ 1417710523
+    omega
   have high : FourthRep.Reach 66 q ↔ highBit q = true := by
     simpa [highBit, Bool.and_eq_true] using high_iff q in_range
   constructor
@@ -2307,12 +2452,14 @@ private theorem representable (q : ℕ) (in_range : q < cut) :
     simp only [FourthRep.offsets,Finset.mem_insert,Finset.mem_singleton] at he
     have choices : (k=1 ∧ t=q) ∨ (k=66 ∧ t=q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
-    rcases choices with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-    · exact Or.inl ((low_iff q).mp found)
-    · exact Or.inr (high.mp found)
+    rcases choices with ⟨low_card, index_eq⟩ | ⟨high_card, index_eq⟩
+    · rw [low_card,index_eq] at found
+      exact Or.inl ((low_iff q).mp found)
+    · rw [high_card,index_eq] at found
+      exact Or.inr (high.mp found)
   · rintro (low|upper)
-    · exact (FourthRep.rep_iff bound).mpr ⟨81,by decide,1,by decide,q,by omega,by omega,(low_iff q).mpr low⟩
-    · exact (FourthRep.rep_iff bound).mpr ⟨16,by decide,66,by decide,q,by omega,by omega,high.mpr upper⟩
+    · exact (FourthRep.rep_iff bound).mpr ⟨81,by decide,1,by decide,q,quotient_bound,by omega,(low_iff q).mpr low⟩
+    · exact (FourthRep.rep_iff bound).mpr ⟨16,by decide,66,by decide,q,quotient_bound,by omega,high.mpr upper⟩
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 1000000 in
@@ -2679,14 +2826,14 @@ private theorem gaps_card : gaps.card=890916918 := by
         apply sum_congr rfl
         intro q hq
         have small := mem_range.mp hq
-        simp [highBit, show ¬ base ≤ q by omega]
+        simp [highBit, Nat.not_le.mpr small]
       _ = _ := by simp
   have upper : (∑ q ∈ range 402998536, (if highBit (base+q)=false then 1 else 0 : ℕ)) =
       missingSum bitmap 402998536 := by
     unfold missingSum
     apply sum_congr rfl
     intro q hq
-    simp [highBit, show base≤base+q by omega, show base+q-base=q by omega]
+    simp [highBit, Nat.le_add_right base q, Nat.add_sub_cancel_left base q]
   rw [lower,upper,tally]
 
 private theorem prefix_count :

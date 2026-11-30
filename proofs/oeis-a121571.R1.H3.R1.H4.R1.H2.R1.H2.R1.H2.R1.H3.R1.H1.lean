@@ -589,7 +589,7 @@ private theorem upUnique : ∀ i ∈ Limits.high 49, ∀ j ∈ Limits.high 49,
   let a : Fin 132 := ⟨i,il⟩
   let b : Fin 132 := ⟨j,jl⟩
   let pivot : Fin 132 := ⟨48,by decide⟩
-  have ha : pivot≤a := by change 48≤i; omega
+  have ha : pivot≤a := by change 48 ≤ i; omega
   have hb : pivot≤b := by change 48≤j; omega
   have wa : weight 48≤weight i := weightStrict.monotone ha
   have wb : weight 48≤weight j := weightStrict.monotone hb
