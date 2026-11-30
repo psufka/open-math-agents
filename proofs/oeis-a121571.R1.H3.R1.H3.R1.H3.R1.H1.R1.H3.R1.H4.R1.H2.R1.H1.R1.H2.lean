@@ -3692,16 +3692,468 @@ set_option maxHeartbeats 0 in
 private theorem anchor41MaskEq :
     paint FiveBand.terminal 1396705280 15360 anchor41=anchor41Mask := by decide +kernel
 
-private def anchors := anchor0 ++ anchor1 ++ anchor2 ++ anchor3 ++ anchor4 ++ anchor5 ++ anchor6 ++ anchor7 ++ anchor8 ++ anchor9 ++ anchor10 ++ anchor11 ++ anchor12 ++ anchor13 ++ anchor14 ++ anchor15 ++ anchor16 ++ anchor17 ++ anchor18 ++ anchor19 ++ anchor20 ++ anchor21 ++ anchor22 ++ anchor23 ++ anchor24 ++ anchor25 ++ anchor26 ++ anchor27 ++ anchor28 ++ anchor29 ++ anchor30 ++ anchor31 ++ anchor32 ++ anchor33 ++ anchor34 ++ anchor35 ++ anchor36 ++ anchor37 ++ anchor38 ++ anchor39 ++ anchor40 ++ anchor41
-private theorem anchorsOK : anchors.all soundAnchor=true := by
-  simp only [anchors,List.all_append,anchor0OK,anchor1OK,anchor2OK,anchor3OK,anchor4OK,anchor5OK,anchor6OK,anchor7OK,anchor8OK,anchor9OK,anchor10OK,anchor11OK,anchor12OK,anchor13OK,anchor14OK,anchor15OK,anchor16OK,anchor17OK,anchor18OK,anchor19OK,anchor20OK,anchor21OK,anchor22OK,anchor23OK,anchor24OK,anchor25OK,anchor26OK,anchor27OK,anchor28OK,anchor29OK,anchor30OK,anchor31OK,anchor32OK,anchor33OK,anchor34OK,anchor35OK,anchor36OK,anchor37OK,anchor38OK,anchor39OK,anchor40OK,anchor41OK,Bool.and_self]
+private theorem pairAll {as bs : List Anchor}
+    (left : as.all soundAnchor = true) (right : bs.all soundAnchor = true) :
+    (as ++ bs).all soundAnchor = true := by
+  rw [List.all_append, left, right]
+  rfl
 
-private def unionMask : ℕ := anchor0Mask ||| anchor1Mask ||| anchor2Mask ||| anchor3Mask ||| anchor4Mask ||| anchor5Mask ||| anchor6Mask ||| anchor7Mask ||| anchor8Mask ||| anchor9Mask ||| anchor10Mask ||| anchor11Mask ||| anchor12Mask ||| anchor13Mask ||| anchor14Mask ||| anchor15Mask ||| anchor16Mask ||| anchor17Mask ||| anchor18Mask ||| anchor19Mask ||| anchor20Mask ||| anchor21Mask ||| anchor22Mask ||| anchor23Mask ||| anchor24Mask ||| anchor25Mask ||| anchor26Mask ||| anchor27Mask ||| anchor28Mask ||| anchor29Mask ||| anchor30Mask ||| anchor31Mask ||| anchor32Mask ||| anchor33Mask ||| anchor34Mask ||| anchor35Mask ||| anchor36Mask ||| anchor37Mask ||| anchor38Mask ||| anchor39Mask ||| anchor40Mask ||| anchor41Mask
+private theorem pairPaint {as bs : List Anchor} {left right : ℕ}
+    (h₁ : paint FiveBand.terminal 1396705280 15360 as = left)
+    (h₂ : paint FiveBand.terminal 1396705280 15360 bs = right) :
+    paint FiveBand.terminal 1396705280 15360 (as ++ bs) = left ||| right := by
+  rw [paint_append, h₁, h₂]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
-private theorem unionEq : paint FiveBand.terminal 1396705280 15360 anchors=unionMask := by
-  simp only [anchors,unionMask,paint_append,anchor0MaskEq,anchor1MaskEq,anchor2MaskEq,anchor3MaskEq,anchor4MaskEq,anchor5MaskEq,anchor6MaskEq,anchor7MaskEq,anchor8MaskEq,anchor9MaskEq,anchor10MaskEq,anchor11MaskEq,anchor12MaskEq,anchor13MaskEq,anchor14MaskEq,anchor15MaskEq,anchor16MaskEq,anchor17MaskEq,anchor18MaskEq,anchor19MaskEq,anchor20MaskEq,anchor21MaskEq,anchor22MaskEq,anchor23MaskEq,anchor24MaskEq,anchor25MaskEq,anchor26MaskEq,anchor27MaskEq,anchor28MaskEq,anchor29MaskEq,anchor30MaskEq,anchor31MaskEq,anchor32MaskEq,anchor33MaskEq,anchor34MaskEq,anchor35MaskEq,anchor36MaskEq,anchor37MaskEq,anchor38MaskEq,anchor39MaskEq,anchor40MaskEq,anchor41MaskEq,Nat.or_assoc]
+private def agg0_2 : List Anchor := anchor0 ++ anchor1
+private def agg0_2Mask : ℕ := anchor0Mask ||| anchor1Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg0_2OK : agg0_2.all soundAnchor = true :=
+  pairAll (as := anchor0) (bs := anchor1) anchor0OK anchor1OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg0_2MaskEq : paint FiveBand.terminal 1396705280 15360 agg0_2 = agg0_2Mask :=
+  pairPaint (as := anchor0) (bs := anchor1) (left := anchor0Mask) (right := anchor1Mask) anchor0MaskEq anchor1MaskEq
+
+private def agg3_5 : List Anchor := anchor3 ++ anchor4
+private def agg3_5Mask : ℕ := anchor3Mask ||| anchor4Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg3_5OK : agg3_5.all soundAnchor = true :=
+  pairAll (as := anchor3) (bs := anchor4) anchor3OK anchor4OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg3_5MaskEq : paint FiveBand.terminal 1396705280 15360 agg3_5 = agg3_5Mask :=
+  pairPaint (as := anchor3) (bs := anchor4) (left := anchor3Mask) (right := anchor4Mask) anchor3MaskEq anchor4MaskEq
+
+private def agg2_5 : List Anchor := anchor2 ++ agg3_5
+private def agg2_5Mask : ℕ := anchor2Mask ||| agg3_5Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg2_5OK : agg2_5.all soundAnchor = true :=
+  pairAll (as := anchor2) (bs := agg3_5) anchor2OK agg3_5OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg2_5MaskEq : paint FiveBand.terminal 1396705280 15360 agg2_5 = agg2_5Mask :=
+  pairPaint (as := anchor2) (bs := agg3_5) (left := anchor2Mask) (right := agg3_5Mask) anchor2MaskEq agg3_5MaskEq
+
+private def agg0_5 : List Anchor := agg0_2 ++ agg2_5
+private def agg0_5Mask : ℕ := agg0_2Mask ||| agg2_5Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg0_5OK : agg0_5.all soundAnchor = true :=
+  pairAll (as := agg0_2) (bs := agg2_5) agg0_2OK agg2_5OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg0_5MaskEq : paint FiveBand.terminal 1396705280 15360 agg0_5 = agg0_5Mask :=
+  pairPaint (as := agg0_2) (bs := agg2_5) (left := agg0_2Mask) (right := agg2_5Mask) agg0_2MaskEq agg2_5MaskEq
+
+private def agg5_7 : List Anchor := anchor5 ++ anchor6
+private def agg5_7Mask : ℕ := anchor5Mask ||| anchor6Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg5_7OK : agg5_7.all soundAnchor = true :=
+  pairAll (as := anchor5) (bs := anchor6) anchor5OK anchor6OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg5_7MaskEq : paint FiveBand.terminal 1396705280 15360 agg5_7 = agg5_7Mask :=
+  pairPaint (as := anchor5) (bs := anchor6) (left := anchor5Mask) (right := anchor6Mask) anchor5MaskEq anchor6MaskEq
+
+private def agg8_10 : List Anchor := anchor8 ++ anchor9
+private def agg8_10Mask : ℕ := anchor8Mask ||| anchor9Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg8_10OK : agg8_10.all soundAnchor = true :=
+  pairAll (as := anchor8) (bs := anchor9) anchor8OK anchor9OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg8_10MaskEq : paint FiveBand.terminal 1396705280 15360 agg8_10 = agg8_10Mask :=
+  pairPaint (as := anchor8) (bs := anchor9) (left := anchor8Mask) (right := anchor9Mask) anchor8MaskEq anchor9MaskEq
+
+private def agg7_10 : List Anchor := anchor7 ++ agg8_10
+private def agg7_10Mask : ℕ := anchor7Mask ||| agg8_10Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg7_10OK : agg7_10.all soundAnchor = true :=
+  pairAll (as := anchor7) (bs := agg8_10) anchor7OK agg8_10OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg7_10MaskEq : paint FiveBand.terminal 1396705280 15360 agg7_10 = agg7_10Mask :=
+  pairPaint (as := anchor7) (bs := agg8_10) (left := anchor7Mask) (right := agg8_10Mask) anchor7MaskEq agg8_10MaskEq
+
+private def agg5_10 : List Anchor := agg5_7 ++ agg7_10
+private def agg5_10Mask : ℕ := agg5_7Mask ||| agg7_10Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg5_10OK : agg5_10.all soundAnchor = true :=
+  pairAll (as := agg5_7) (bs := agg7_10) agg5_7OK agg7_10OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg5_10MaskEq : paint FiveBand.terminal 1396705280 15360 agg5_10 = agg5_10Mask :=
+  pairPaint (as := agg5_7) (bs := agg7_10) (left := agg5_7Mask) (right := agg7_10Mask) agg5_7MaskEq agg7_10MaskEq
+
+private def agg0_10 : List Anchor := agg0_5 ++ agg5_10
+private def agg0_10Mask : ℕ := agg0_5Mask ||| agg5_10Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg0_10OK : agg0_10.all soundAnchor = true :=
+  pairAll (as := agg0_5) (bs := agg5_10) agg0_5OK agg5_10OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg0_10MaskEq : paint FiveBand.terminal 1396705280 15360 agg0_10 = agg0_10Mask :=
+  pairPaint (as := agg0_5) (bs := agg5_10) (left := agg0_5Mask) (right := agg5_10Mask) agg0_5MaskEq agg5_10MaskEq
+
+private def agg10_12 : List Anchor := anchor10 ++ anchor11
+private def agg10_12Mask : ℕ := anchor10Mask ||| anchor11Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg10_12OK : agg10_12.all soundAnchor = true :=
+  pairAll (as := anchor10) (bs := anchor11) anchor10OK anchor11OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg10_12MaskEq : paint FiveBand.terminal 1396705280 15360 agg10_12 = agg10_12Mask :=
+  pairPaint (as := anchor10) (bs := anchor11) (left := anchor10Mask) (right := anchor11Mask) anchor10MaskEq anchor11MaskEq
+
+private def agg13_15 : List Anchor := anchor13 ++ anchor14
+private def agg13_15Mask : ℕ := anchor13Mask ||| anchor14Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg13_15OK : agg13_15.all soundAnchor = true :=
+  pairAll (as := anchor13) (bs := anchor14) anchor13OK anchor14OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg13_15MaskEq : paint FiveBand.terminal 1396705280 15360 agg13_15 = agg13_15Mask :=
+  pairPaint (as := anchor13) (bs := anchor14) (left := anchor13Mask) (right := anchor14Mask) anchor13MaskEq anchor14MaskEq
+
+private def agg12_15 : List Anchor := anchor12 ++ agg13_15
+private def agg12_15Mask : ℕ := anchor12Mask ||| agg13_15Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg12_15OK : agg12_15.all soundAnchor = true :=
+  pairAll (as := anchor12) (bs := agg13_15) anchor12OK agg13_15OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg12_15MaskEq : paint FiveBand.terminal 1396705280 15360 agg12_15 = agg12_15Mask :=
+  pairPaint (as := anchor12) (bs := agg13_15) (left := anchor12Mask) (right := agg13_15Mask) anchor12MaskEq agg13_15MaskEq
+
+private def agg10_15 : List Anchor := agg10_12 ++ agg12_15
+private def agg10_15Mask : ℕ := agg10_12Mask ||| agg12_15Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg10_15OK : agg10_15.all soundAnchor = true :=
+  pairAll (as := agg10_12) (bs := agg12_15) agg10_12OK agg12_15OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg10_15MaskEq : paint FiveBand.terminal 1396705280 15360 agg10_15 = agg10_15Mask :=
+  pairPaint (as := agg10_12) (bs := agg12_15) (left := agg10_12Mask) (right := agg12_15Mask) agg10_12MaskEq agg12_15MaskEq
+
+private def agg16_18 : List Anchor := anchor16 ++ anchor17
+private def agg16_18Mask : ℕ := anchor16Mask ||| anchor17Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg16_18OK : agg16_18.all soundAnchor = true :=
+  pairAll (as := anchor16) (bs := anchor17) anchor16OK anchor17OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg16_18MaskEq : paint FiveBand.terminal 1396705280 15360 agg16_18 = agg16_18Mask :=
+  pairPaint (as := anchor16) (bs := anchor17) (left := anchor16Mask) (right := anchor17Mask) anchor16MaskEq anchor17MaskEq
+
+private def agg15_18 : List Anchor := anchor15 ++ agg16_18
+private def agg15_18Mask : ℕ := anchor15Mask ||| agg16_18Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg15_18OK : agg15_18.all soundAnchor = true :=
+  pairAll (as := anchor15) (bs := agg16_18) anchor15OK agg16_18OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg15_18MaskEq : paint FiveBand.terminal 1396705280 15360 agg15_18 = agg15_18Mask :=
+  pairPaint (as := anchor15) (bs := agg16_18) (left := anchor15Mask) (right := agg16_18Mask) anchor15MaskEq agg16_18MaskEq
+
+private def agg19_21 : List Anchor := anchor19 ++ anchor20
+private def agg19_21Mask : ℕ := anchor19Mask ||| anchor20Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg19_21OK : agg19_21.all soundAnchor = true :=
+  pairAll (as := anchor19) (bs := anchor20) anchor19OK anchor20OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg19_21MaskEq : paint FiveBand.terminal 1396705280 15360 agg19_21 = agg19_21Mask :=
+  pairPaint (as := anchor19) (bs := anchor20) (left := anchor19Mask) (right := anchor20Mask) anchor19MaskEq anchor20MaskEq
+
+private def agg18_21 : List Anchor := anchor18 ++ agg19_21
+private def agg18_21Mask : ℕ := anchor18Mask ||| agg19_21Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg18_21OK : agg18_21.all soundAnchor = true :=
+  pairAll (as := anchor18) (bs := agg19_21) anchor18OK agg19_21OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg18_21MaskEq : paint FiveBand.terminal 1396705280 15360 agg18_21 = agg18_21Mask :=
+  pairPaint (as := anchor18) (bs := agg19_21) (left := anchor18Mask) (right := agg19_21Mask) anchor18MaskEq agg19_21MaskEq
+
+private def agg15_21 : List Anchor := agg15_18 ++ agg18_21
+private def agg15_21Mask : ℕ := agg15_18Mask ||| agg18_21Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg15_21OK : agg15_21.all soundAnchor = true :=
+  pairAll (as := agg15_18) (bs := agg18_21) agg15_18OK agg18_21OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg15_21MaskEq : paint FiveBand.terminal 1396705280 15360 agg15_21 = agg15_21Mask :=
+  pairPaint (as := agg15_18) (bs := agg18_21) (left := agg15_18Mask) (right := agg18_21Mask) agg15_18MaskEq agg18_21MaskEq
+
+private def agg10_21 : List Anchor := agg10_15 ++ agg15_21
+private def agg10_21Mask : ℕ := agg10_15Mask ||| agg15_21Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg10_21OK : agg10_21.all soundAnchor = true :=
+  pairAll (as := agg10_15) (bs := agg15_21) agg10_15OK agg15_21OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg10_21MaskEq : paint FiveBand.terminal 1396705280 15360 agg10_21 = agg10_21Mask :=
+  pairPaint (as := agg10_15) (bs := agg15_21) (left := agg10_15Mask) (right := agg15_21Mask) agg10_15MaskEq agg15_21MaskEq
+
+private def agg0_21 : List Anchor := agg0_10 ++ agg10_21
+private def agg0_21Mask : ℕ := agg0_10Mask ||| agg10_21Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg0_21OK : agg0_21.all soundAnchor = true :=
+  pairAll (as := agg0_10) (bs := agg10_21) agg0_10OK agg10_21OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg0_21MaskEq : paint FiveBand.terminal 1396705280 15360 agg0_21 = agg0_21Mask :=
+  pairPaint (as := agg0_10) (bs := agg10_21) (left := agg0_10Mask) (right := agg10_21Mask) agg0_10MaskEq agg10_21MaskEq
+
+private def agg21_23 : List Anchor := anchor21 ++ anchor22
+private def agg21_23Mask : ℕ := anchor21Mask ||| anchor22Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg21_23OK : agg21_23.all soundAnchor = true :=
+  pairAll (as := anchor21) (bs := anchor22) anchor21OK anchor22OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg21_23MaskEq : paint FiveBand.terminal 1396705280 15360 agg21_23 = agg21_23Mask :=
+  pairPaint (as := anchor21) (bs := anchor22) (left := anchor21Mask) (right := anchor22Mask) anchor21MaskEq anchor22MaskEq
+
+private def agg24_26 : List Anchor := anchor24 ++ anchor25
+private def agg24_26Mask : ℕ := anchor24Mask ||| anchor25Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg24_26OK : agg24_26.all soundAnchor = true :=
+  pairAll (as := anchor24) (bs := anchor25) anchor24OK anchor25OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg24_26MaskEq : paint FiveBand.terminal 1396705280 15360 agg24_26 = agg24_26Mask :=
+  pairPaint (as := anchor24) (bs := anchor25) (left := anchor24Mask) (right := anchor25Mask) anchor24MaskEq anchor25MaskEq
+
+private def agg23_26 : List Anchor := anchor23 ++ agg24_26
+private def agg23_26Mask : ℕ := anchor23Mask ||| agg24_26Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg23_26OK : agg23_26.all soundAnchor = true :=
+  pairAll (as := anchor23) (bs := agg24_26) anchor23OK agg24_26OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg23_26MaskEq : paint FiveBand.terminal 1396705280 15360 agg23_26 = agg23_26Mask :=
+  pairPaint (as := anchor23) (bs := agg24_26) (left := anchor23Mask) (right := agg24_26Mask) anchor23MaskEq agg24_26MaskEq
+
+private def agg21_26 : List Anchor := agg21_23 ++ agg23_26
+private def agg21_26Mask : ℕ := agg21_23Mask ||| agg23_26Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg21_26OK : agg21_26.all soundAnchor = true :=
+  pairAll (as := agg21_23) (bs := agg23_26) agg21_23OK agg23_26OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg21_26MaskEq : paint FiveBand.terminal 1396705280 15360 agg21_26 = agg21_26Mask :=
+  pairPaint (as := agg21_23) (bs := agg23_26) (left := agg21_23Mask) (right := agg23_26Mask) agg21_23MaskEq agg23_26MaskEq
+
+private def agg26_28 : List Anchor := anchor26 ++ anchor27
+private def agg26_28Mask : ℕ := anchor26Mask ||| anchor27Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg26_28OK : agg26_28.all soundAnchor = true :=
+  pairAll (as := anchor26) (bs := anchor27) anchor26OK anchor27OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg26_28MaskEq : paint FiveBand.terminal 1396705280 15360 agg26_28 = agg26_28Mask :=
+  pairPaint (as := anchor26) (bs := anchor27) (left := anchor26Mask) (right := anchor27Mask) anchor26MaskEq anchor27MaskEq
+
+private def agg29_31 : List Anchor := anchor29 ++ anchor30
+private def agg29_31Mask : ℕ := anchor29Mask ||| anchor30Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg29_31OK : agg29_31.all soundAnchor = true :=
+  pairAll (as := anchor29) (bs := anchor30) anchor29OK anchor30OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg29_31MaskEq : paint FiveBand.terminal 1396705280 15360 agg29_31 = agg29_31Mask :=
+  pairPaint (as := anchor29) (bs := anchor30) (left := anchor29Mask) (right := anchor30Mask) anchor29MaskEq anchor30MaskEq
+
+private def agg28_31 : List Anchor := anchor28 ++ agg29_31
+private def agg28_31Mask : ℕ := anchor28Mask ||| agg29_31Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg28_31OK : agg28_31.all soundAnchor = true :=
+  pairAll (as := anchor28) (bs := agg29_31) anchor28OK agg29_31OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg28_31MaskEq : paint FiveBand.terminal 1396705280 15360 agg28_31 = agg28_31Mask :=
+  pairPaint (as := anchor28) (bs := agg29_31) (left := anchor28Mask) (right := agg29_31Mask) anchor28MaskEq agg29_31MaskEq
+
+private def agg26_31 : List Anchor := agg26_28 ++ agg28_31
+private def agg26_31Mask : ℕ := agg26_28Mask ||| agg28_31Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg26_31OK : agg26_31.all soundAnchor = true :=
+  pairAll (as := agg26_28) (bs := agg28_31) agg26_28OK agg28_31OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg26_31MaskEq : paint FiveBand.terminal 1396705280 15360 agg26_31 = agg26_31Mask :=
+  pairPaint (as := agg26_28) (bs := agg28_31) (left := agg26_28Mask) (right := agg28_31Mask) agg26_28MaskEq agg28_31MaskEq
+
+private def agg21_31 : List Anchor := agg21_26 ++ agg26_31
+private def agg21_31Mask : ℕ := agg21_26Mask ||| agg26_31Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg21_31OK : agg21_31.all soundAnchor = true :=
+  pairAll (as := agg21_26) (bs := agg26_31) agg21_26OK agg26_31OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg21_31MaskEq : paint FiveBand.terminal 1396705280 15360 agg21_31 = agg21_31Mask :=
+  pairPaint (as := agg21_26) (bs := agg26_31) (left := agg21_26Mask) (right := agg26_31Mask) agg21_26MaskEq agg26_31MaskEq
+
+private def agg31_33 : List Anchor := anchor31 ++ anchor32
+private def agg31_33Mask : ℕ := anchor31Mask ||| anchor32Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg31_33OK : agg31_33.all soundAnchor = true :=
+  pairAll (as := anchor31) (bs := anchor32) anchor31OK anchor32OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg31_33MaskEq : paint FiveBand.terminal 1396705280 15360 agg31_33 = agg31_33Mask :=
+  pairPaint (as := anchor31) (bs := anchor32) (left := anchor31Mask) (right := anchor32Mask) anchor31MaskEq anchor32MaskEq
+
+private def agg34_36 : List Anchor := anchor34 ++ anchor35
+private def agg34_36Mask : ℕ := anchor34Mask ||| anchor35Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg34_36OK : agg34_36.all soundAnchor = true :=
+  pairAll (as := anchor34) (bs := anchor35) anchor34OK anchor35OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg34_36MaskEq : paint FiveBand.terminal 1396705280 15360 agg34_36 = agg34_36Mask :=
+  pairPaint (as := anchor34) (bs := anchor35) (left := anchor34Mask) (right := anchor35Mask) anchor34MaskEq anchor35MaskEq
+
+private def agg33_36 : List Anchor := anchor33 ++ agg34_36
+private def agg33_36Mask : ℕ := anchor33Mask ||| agg34_36Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg33_36OK : agg33_36.all soundAnchor = true :=
+  pairAll (as := anchor33) (bs := agg34_36) anchor33OK agg34_36OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg33_36MaskEq : paint FiveBand.terminal 1396705280 15360 agg33_36 = agg33_36Mask :=
+  pairPaint (as := anchor33) (bs := agg34_36) (left := anchor33Mask) (right := agg34_36Mask) anchor33MaskEq agg34_36MaskEq
+
+private def agg31_36 : List Anchor := agg31_33 ++ agg33_36
+private def agg31_36Mask : ℕ := agg31_33Mask ||| agg33_36Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg31_36OK : agg31_36.all soundAnchor = true :=
+  pairAll (as := agg31_33) (bs := agg33_36) agg31_33OK agg33_36OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg31_36MaskEq : paint FiveBand.terminal 1396705280 15360 agg31_36 = agg31_36Mask :=
+  pairPaint (as := agg31_33) (bs := agg33_36) (left := agg31_33Mask) (right := agg33_36Mask) agg31_33MaskEq agg33_36MaskEq
+
+private def agg37_39 : List Anchor := anchor37 ++ anchor38
+private def agg37_39Mask : ℕ := anchor37Mask ||| anchor38Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg37_39OK : agg37_39.all soundAnchor = true :=
+  pairAll (as := anchor37) (bs := anchor38) anchor37OK anchor38OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg37_39MaskEq : paint FiveBand.terminal 1396705280 15360 agg37_39 = agg37_39Mask :=
+  pairPaint (as := anchor37) (bs := anchor38) (left := anchor37Mask) (right := anchor38Mask) anchor37MaskEq anchor38MaskEq
+
+private def agg36_39 : List Anchor := anchor36 ++ agg37_39
+private def agg36_39Mask : ℕ := anchor36Mask ||| agg37_39Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg36_39OK : agg36_39.all soundAnchor = true :=
+  pairAll (as := anchor36) (bs := agg37_39) anchor36OK agg37_39OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg36_39MaskEq : paint FiveBand.terminal 1396705280 15360 agg36_39 = agg36_39Mask :=
+  pairPaint (as := anchor36) (bs := agg37_39) (left := anchor36Mask) (right := agg37_39Mask) anchor36MaskEq agg37_39MaskEq
+
+private def agg40_42 : List Anchor := anchor40 ++ anchor41
+private def agg40_42Mask : ℕ := anchor40Mask ||| anchor41Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg40_42OK : agg40_42.all soundAnchor = true :=
+  pairAll (as := anchor40) (bs := anchor41) anchor40OK anchor41OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg40_42MaskEq : paint FiveBand.terminal 1396705280 15360 agg40_42 = agg40_42Mask :=
+  pairPaint (as := anchor40) (bs := anchor41) (left := anchor40Mask) (right := anchor41Mask) anchor40MaskEq anchor41MaskEq
+
+private def agg39_42 : List Anchor := anchor39 ++ agg40_42
+private def agg39_42Mask : ℕ := anchor39Mask ||| agg40_42Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg39_42OK : agg39_42.all soundAnchor = true :=
+  pairAll (as := anchor39) (bs := agg40_42) anchor39OK agg40_42OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg39_42MaskEq : paint FiveBand.terminal 1396705280 15360 agg39_42 = agg39_42Mask :=
+  pairPaint (as := anchor39) (bs := agg40_42) (left := anchor39Mask) (right := agg40_42Mask) anchor39MaskEq agg40_42MaskEq
+
+private def agg36_42 : List Anchor := agg36_39 ++ agg39_42
+private def agg36_42Mask : ℕ := agg36_39Mask ||| agg39_42Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg36_42OK : agg36_42.all soundAnchor = true :=
+  pairAll (as := agg36_39) (bs := agg39_42) agg36_39OK agg39_42OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg36_42MaskEq : paint FiveBand.terminal 1396705280 15360 agg36_42 = agg36_42Mask :=
+  pairPaint (as := agg36_39) (bs := agg39_42) (left := agg36_39Mask) (right := agg39_42Mask) agg36_39MaskEq agg39_42MaskEq
+
+private def agg31_42 : List Anchor := agg31_36 ++ agg36_42
+private def agg31_42Mask : ℕ := agg31_36Mask ||| agg36_42Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg31_42OK : agg31_42.all soundAnchor = true :=
+  pairAll (as := agg31_36) (bs := agg36_42) agg31_36OK agg36_42OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg31_42MaskEq : paint FiveBand.terminal 1396705280 15360 agg31_42 = agg31_42Mask :=
+  pairPaint (as := agg31_36) (bs := agg36_42) (left := agg31_36Mask) (right := agg36_42Mask) agg31_36MaskEq agg36_42MaskEq
+
+private def agg21_42 : List Anchor := agg21_31 ++ agg31_42
+private def agg21_42Mask : ℕ := agg21_31Mask ||| agg31_42Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg21_42OK : agg21_42.all soundAnchor = true :=
+  pairAll (as := agg21_31) (bs := agg31_42) agg21_31OK agg31_42OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem agg21_42MaskEq : paint FiveBand.terminal 1396705280 15360 agg21_42 = agg21_42Mask :=
+  pairPaint (as := agg21_31) (bs := agg31_42) (left := agg21_31Mask) (right := agg31_42Mask) agg21_31MaskEq agg31_42MaskEq
+
+private def anchors : List Anchor := agg0_21 ++ agg21_42
+private def unionMask : ℕ := agg0_21Mask ||| agg21_42Mask
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem anchorsOK : anchors.all soundAnchor = true :=
+  pairAll (as := agg0_21) (bs := agg21_42) agg0_21OK agg21_42OK
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2000000 in
+private theorem unionEq : paint FiveBand.terminal 1396705280 15360 anchors = unionMask :=
+  pairPaint (as := agg0_21) (bs := agg21_42) (left := agg0_21Mask) (right := agg21_42Mask) agg0_21MaskEq agg21_42MaskEq
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
