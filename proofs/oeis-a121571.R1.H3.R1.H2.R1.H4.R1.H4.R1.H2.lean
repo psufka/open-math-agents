@@ -8075,8 +8075,23 @@ private theorem public_count (n k count : ℕ)
     ((Finset.range n).filter (fun q => ¬ (∃ s ⊆ (Finset.range 764).filter
       (fun p => 7 ≤ p ∧ p.Prime), s.card = k ∧ (∑ p ∈ s, p^4/240) = q))).card = count := by
   classical
-  simpa only [FourthRep.Reach, FourthRep.primes, FourthRep.weight] using
-    (PrimeFourthCount.exact_count n k size bound).trans tally
+  refine Eq.trans ?_ ((PrimeFourthCount.exact_count n k size bound).trans tally)
+  apply congrArg Finset.card
+  ext q
+  simp only [Finset.mem_filter]
+  apply and_congr_right
+  intro _
+  apply not_congr
+  unfold FourthRep.Reach FourthRep.primes FourthRep.weight
+  constructor
+  · rintro ⟨s, subset, hs, hsum⟩
+    refine ⟨s, ?_, hs, hsum⟩
+    intro p hp
+    exact Finset.mem_filter.mpr (Finset.mem_filter.mp (subset hp))
+  · rintro ⟨s, subset, hs, hsum⟩
+    refine ⟨s, ?_, hs, hsum⟩
+    intro p hp
+    exact Finset.mem_filter.mpr (Finset.mem_filter.mp (subset hp))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
