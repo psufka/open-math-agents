@@ -5419,8 +5419,14 @@ private theorem coverage (q : ℕ) (lo : 976818672 ≤ q) (hi : q < 1417710524) 
   rw [card] at r
   have r' := (Index81.index_iff 65 q).mpr (on_larger_prefix nCount r)
   change FourthRep.BRep (240*q+81)
-  apply (FourthRep.rep_iff (by omega : 240*q+81 ≤ FourthRep.B)).mpr
-  exact ⟨16,by decide,65,by decide,q,by omega,by omega,r'⟩
+  have cap : 240*q+81 ≤ FourthRep.B := by
+    change 240*q+81 ≤ 340250525752
+    omega
+  have quotient : q ≤ FourthRep.B/240 := by
+    change q ≤ 1417710523
+    omega
+  exact (FourthRep.rep_iff cap).mpr
+    ⟨16,by decide,65,by decide,q,quotient,by omega,r'⟩
 
 end Tail81
 
