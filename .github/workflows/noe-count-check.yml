@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-family-third-explicit-page-third-page-two-exclusions-third-page-small-exchanges
+  group: noe-count-family-pair-prefix-four-ranges-seven-fourth-window-seven-three-counts
   cancel-in-progress: false
 jobs:
   parent_1:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["third-explicit-page"]
+        group: ["pair-prefix-four-ranges"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["third-page-low-count", "third-page-explicit-witnesses"]
+        group: ["only-small-prime-pairs"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -140,7 +140,6 @@ jobs:
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
   parent_2:
-    needs: parent_1
     if: github.repository == 'psufka/open-math-agents'
     runs-on: ubuntu-latest
     name: Count / ${{ matrix.group }}
@@ -149,7 +148,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["third-page-two-exclusions"]
+        group: ["seven-fourth-window"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -215,7 +214,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["third-page-max-exchange"]
+        group: ["seven-fourth-classification"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -281,7 +280,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["third-page-small-exchanges"]
+        group: ["seven-three-counts"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -347,7 +346,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["third-page-first-exchange"]
+        group: ["seven-first-small-count"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -412,7 +411,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["seven-next-part-2", "seven-next-part-3", "six-next-second-page"]
+        group: ["six-fixed-classifier", "two-final-rank-three", "second-small-rank-four"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
