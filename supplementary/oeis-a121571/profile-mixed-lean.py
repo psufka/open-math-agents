@@ -19,7 +19,7 @@ import time
 
 PARENT_ID = "oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1"
 SOURCE = Path(f"proofs/{PARENT_ID}.H1.lean")
-SOURCE_SHA = "e2792b78fd2a2204eb98bee167f9c45cb0de3feb146def975967c760a6946497"
+SOURCE_SHA = "dc8544a368ab193753bbd5124ba63e7017dadbeff7362a44a8d307d9f41981de"
 PARENT = Path(f"reductions/{PARENT_ID}.lean")
 PARENT_BLOB = "3284d85f23b9fd5b45d58709bce439cf0834d09b"
 PARENT_MODULE = "OMAReductions.R_" + re.sub(r"[^A-Za-z0-9]", "_", PARENT_ID)

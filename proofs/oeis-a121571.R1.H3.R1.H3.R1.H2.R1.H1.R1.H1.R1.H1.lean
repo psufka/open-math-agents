@@ -1378,11 +1378,12 @@ theorem index_iff (k q : ℕ) :
         obtain ⟨i,hi,rfl⟩ := mem_image.mp hp
         exact (mem_filter.mp hi).2
       · intro hp
-        have hi : p ∈ (range 132).image atPrime := by rw [prime_image]; exact sub hp
-        obtain ⟨i,hi,rfl⟩ := mem_image.mp hi
-        have indexed : i ∈ t := Finset.mem_filter.mpr
-          (show i ∈ range 132 ∧ atPrime i ∈ s from ⟨hi,hp⟩)
-        exact Finset.mem_image.mpr ⟨i,indexed,rfl⟩
+        have inImage : p ∈ (range 132).image atPrime := by rw [prime_image]; exact sub hp
+        obtain ⟨idx, idxRange, idxEq⟩ := Finset.mem_image.mp inImage
+        have inS : atPrime idx ∈ s := idxEq.symm ▸ hp
+        have idxT : idx ∈ t := Finset.mem_filter.mpr
+          (show idx ∈ range 132 ∧ atPrime idx ∈ s from ⟨idxRange,inS⟩)
+        exact Finset.mem_image.mpr ⟨idx,idxT,idxEq⟩
     have inj : Set.InjOn atPrime ↑t :=
       fun _ hi _ hj eq => prime_index_injective (within hi) (within hj) eq
     rw [← image,card_image_of_injOn inj] at count
