@@ -578,9 +578,11 @@ private theorem class146 (q : ℕ) (inside : q<212128782) :
     simp only [offsets,Finset.mem_insert,Finset.mem_singleton] at he
     have shape : (k=49 ∧ t=q) ∨ (k=1 ∧ 2≤q ∧ t=q-2) ∨ (62≤k ∧ t≤q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
-    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,two,rfl⟩ | ⟨size,below⟩
-    · exact Or.inl ((class65 q inside).mpr hit)
-    · exact Or.inr ((singleton_iff q inside).mpr ⟨two,hit⟩)
+    rcases shape with ⟨kEq,tEq⟩ | ⟨kEq,two,tEq⟩ | ⟨size,below⟩
+    · rw [kEq,tEq] at hit
+      exact Or.inl ((class65 q inside).mpr hit)
+    · rw [kEq,tEq] at hit
+      exact Or.inr ((singleton_iff q inside).mpr ⟨two,hit⟩)
     · exact (no_large size (by omega) hit).elim
   · rintro (high | extra)
     · have hit := (class65 q inside).mp high

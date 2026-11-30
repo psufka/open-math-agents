@@ -3,14 +3,24 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r146-nine-chunked": [
+    "r146-quotient-bridge": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.R1.H3.lean",
-        "sha256": "099a9065f4cbaeba7c4fe249da96e94e2a9fbd4b97d144fd3bb4285558e78be9",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+        "sha256": "1d1f5b7d628e3de5f9b840243760e4d46242966fdd37010b7fbbaf4ed97aab19",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.R1.lean",
         "parent_blob": "e0e3bbabc42e8959078e0fceb4da44db6f6913d8",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1_H2_R1.H3"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H2_R1_H2_R1.H1"
+      }
+    ],
+    "r147-quotient-bridge": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.H1.lean",
+        "sha256": "7cefcc84025e57ab89be717f5106a0f2b3b4d2ff565522c8e04fce634e51e952",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.lean",
+        "parent_blob": "b38ca0a23d2f0c81c4bb40cc1ee4523dd7917516",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H1_R1.H1"
       }
     ]
   },
@@ -38,5 +48,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "nine-absences-in-small-steps"
+  "verification_series": "two-explicit-quotient-bridges"
 }
