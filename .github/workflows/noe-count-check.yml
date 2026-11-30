@@ -1,0 +1,67 @@
+name: Noe count proofs on the contributor fork
+on:
+  push:
+    branches: [codex/noe-count-check]
+permissions:
+  contents: read
+concurrency:
+  group: noe-count-fork-replay
+  cancel-in-progress: false
+jobs:
+  count:
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/catalog.json
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Verify the nine paired residue counts
+        env:
+          FILE: proofs/oeis-a121571.R1.H3.R1.H3.R1.H1.lean
+        run: |
+          set -u
+          sha256sum "$FILE"
+          result=0
+          tools/check.sh "$FILE" "$RUNNER_TEMP/pairs.json" || result=$?
+          cat "$RUNNER_TEMP/pairs.json"
+          exit "$result"
+      - name: Verify the initial count for sizes 52 through 59
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        env:
+          FILE: proofs/oeis-a121571.R1.H3.R1.H2.R1.H3.R1.H1.lean
+        run: |
+          set -u
+          sha256sum "$FILE"
+          result=0
+          tools/check.sh "$FILE" "$RUNNER_TEMP/prefix.json" || result=$?
+          cat "$RUNNER_TEMP/prefix.json"
+          exit "$result"
