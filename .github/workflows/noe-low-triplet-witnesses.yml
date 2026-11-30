@@ -1,0 +1,36 @@
+name: Noe low triplet witness preflight
+on:
+  push:
+    branches: [codex/noe-low-triplet-witnesses]
+permissions:
+  contents: read
+jobs:
+  witnesses:
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover and check the four requested sparse pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=supplementary/oeis-a121571/r148-late-witness-preflight
+          mkdir -p results
+          cc -std=c17 -Wall -Wextra -Werror -O2 "$src/recover.c" -o "$RUNNER_TEMP/recover"
+          sha256sum "$src/recover.c" "$src"/page*.in > results/inputs.sha256
+          for i in 1 2 3 4; do
+            timeout 180 /usr/bin/time -v "$RUNNER_TEMP/recover" < "$src/page$i.in" > "results/page$i.out" 2> "results/page$i.log"
+            wc -l "results/page$i.out"
+            grep -E 'max_checkpoint_bank_bytes|Maximum resident set size' "results/page$i.log"
+          done
+          git rev-parse HEAD > results/head.txt
+          (cd results && sha256sum page*.out > outputs.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noe-r148-four-page-witnesses
+          path: results/
+          if-no-files-found: error
+          retention-days: 3
