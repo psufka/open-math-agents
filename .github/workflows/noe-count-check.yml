@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["lower-sparse-partition", "lower-sparse-r145", "lower-sparse-r146", "lower-sparse-r147"]
+        group: ["mixed-r81-partition", "mixed-r81-prefix", "mixed-r81-tail", "mixed-r82-partition", "mixed-r82-prefix", "mixed-r82-tail", "mixed-r83-partition", "mixed-r83-prefix", "mixed-r83-tail"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
