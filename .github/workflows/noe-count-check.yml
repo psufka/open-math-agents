@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-family-88-coverage-range-3-88-coverage-group-3
+  group: noe-count-family-88-coverage-range-4-88-coverage-group-1
   cancel-in-progress: false
 jobs:
   parent_1:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["88-coverage-range-3"]
+        group: ["88-coverage-range-4"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["88-coverage-group-3"]
+        group: ["88-coverage-group-1"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc

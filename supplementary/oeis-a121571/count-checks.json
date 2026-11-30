@@ -3,34 +3,34 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "88-coverage-range-3": [
+    "88-coverage-range-4": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H3.R1.lean",
-        "sha256": "c84bb1fcae75729ed3da1123d3b80a329e4673d4afbb29d539eb9cf26f0d4fc6",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.lean",
+        "sha256": "6c6337c316d1bea50546830c6683a8acc7401a8fcd7435d9038c0c966ba983be",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.lean",
         "parent_blob": "19f438b37faddd98e8fa304b3525112080fabb4b",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H3_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1.H3"
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H4_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1.H4"
       }
     ],
-    "88-coverage-group-3": [
+    "88-coverage-group-1": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H3.R1.H3.R1.lean",
-        "sha256": "7e601ce00ef2cbf100970e02a9a6c878f3a4674023620052a1140c419e36941f",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H3.R1.lean",
-        "parent_blob": "7fec28dcc70ca00caf5f63ce89a09ad4d01e3e64",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H3_R1_H3_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H3_R1.H3"
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.H1.R1.lean",
+        "sha256": "38e139b879b2a3c8323dedbf86253e335af4fb9f2697a6ba1c0a25b90065ef02",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.lean",
+        "parent_blob": "a1fcb8f6e7fee1c4a76d73cac6e1a25cd06ce1d0",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H4_R1_H1_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H4_R1.H1"
       }
     ],
     "88-coverage-tile-3": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H3.R1.H3.R1.H3.lean",
-        "sha256": "8210b3e762635e7344050755806a352bdecb5c75d0dd586e1a1d95d424967d76",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H3.R1.H3.R1.lean",
-        "parent_blob": "8ba5165a8f9bd2d0cabae849c26c329ec17bd94f",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.H1.R1.H3.lean",
+        "sha256": "3208e6bfa61c2f2bb1bf8d5865479f64b7c18e0a7a8b1fbbf89dd3a7554e1fcb",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H4.R1.H1.R1.lean",
+        "parent_blob": "1aa7207f00f82becba1a7a5a8e7ca214061b91c3",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H3_R1_H3_R1.H3"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H4_R1_H4_R1_H1_R1.H3"
       }
     ]
   },
@@ -58,5 +58,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "seven-prime-coverage-pilot-3"
+  "verification_series": "seven-prime-coverage-pilot-4"
 }
