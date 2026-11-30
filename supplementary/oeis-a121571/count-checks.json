@@ -3,14 +3,34 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "84-symbolic-two-pages": [
+    "84-tile-2": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H1.lean",
-        "sha256": "ab6c9e71d1cde3d30051f349ebb93529d348513b354ae17c624a11cc7f22cc0b",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H2.lean",
+        "sha256": "490cffef72e398641c77e343cb73c099aa02a347b304e16110f31cb7e81ec760",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.lean",
         "parent_blob": "037265481d4a9bee4f7867efd2c4e8bf2e36c623",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1.H2"
+      }
+    ],
+    "84-tile-3": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H3.lean",
+        "sha256": "d884d9e700a9c3118212fba23b3ceb5023d74a11dfb642039fd5989ce934b037",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "037265481d4a9bee4f7867efd2c4e8bf2e36c623",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1.H3"
+      }
+    ],
+    "84-tile-4": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.lean",
+        "sha256": "49fff506983fa37211f0e334cd562be0057b9fea602e44c771cc5bc125029e02",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "037265481d4a9bee4f7867efd2c4e8bf2e36c623",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1.H4"
       }
     ]
   },
@@ -38,5 +58,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "symbolic-two-page-triple-count"
+  "verification_series": "three-paired-triple-counts"
 }

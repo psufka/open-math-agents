@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-independent-symbolic-two-page-triple-count
+  group: noe-count-independent-three-paired-triple-counts
   cancel-in-progress: false
 jobs:
   count:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["84-symbolic-two-pages"]
+        group: ["84-tile-2", "84-tile-3", "84-tile-4"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
