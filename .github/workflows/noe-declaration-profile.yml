@@ -47,7 +47,7 @@ jobs:
       - name: Measure the exact mixed proof prefixes
         run: |
           set -euo pipefail
-          python3 -I supplementary/oeis-a121571/profile-mixed-lean.py --probe-helper supplementary/oeis-a121571/profile-lower-lean.py | tee "$RUNNER_TEMP/mixed-profile.jsonl"
+          python3 -I supplementary/oeis-a121571/profile-mixed-lean.py --focus-generic --probe-helper supplementary/oeis-a121571/profile-lower-lean.py | tee "$RUNNER_TEMP/mixed-profile.jsonl"
           python3 -I - "$RUNNER_TEMP/mixed-profile.jsonl" <<'PY'
           import json,sys
           rows=[json.loads(s.split(" ",1)[1]) for s in open(sys.argv[1]) if s.startswith("NOE_MIXED_PROFILE ")]
