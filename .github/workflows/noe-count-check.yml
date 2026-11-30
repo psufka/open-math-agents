@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-independent-remaining-exchange-sizes-and-scalar-tails
+  group: noe-count-independent-compact-prime-census-and-late-triplets
   cancel-in-progress: false
 jobs:
   count:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["146-four-exchanges", "146-five-or-six", "148-first-early-count", "82-scalar-tail", "83-scalar-tail"]
+        group: ["151-first-two-pages-compact", "152-first-quarter-compact", "148-first-late-no-sort"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
