@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r81-early"]
+        group: ["lower-generic-h2"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -32,6 +32,7 @@ jobs:
             /supplementary/oeis-a121571/count-checks.json
             /supplementary/oeis-a121571/check-group.py
             /supplementary/oeis-a121571/fork-check-phase.py
+            /supplementary/oeis-a121571/profile-lower-lean.py
             /statements/oeis-a121571.lean
             /reductions/oeis-a121571.R1*.lean
             /proofs/oeis-a121571.R1.H3*.lean
@@ -54,6 +55,7 @@ jobs:
           cd "$OMA_FC"
           lake exe cache get || lake exe cache get
       - name: Verify the assigned proofs with Lean
+        id: verify
         env:
           NOE_GROUP: ${{ matrix.group }}
         run: |
@@ -73,6 +75,21 @@ jobs:
           fi
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+      - name: Locate the declaration after a failed sample
+        id: profile
+        if: always() && matrix.group == 'lower-generic-h2' && steps.verify.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          python3 -I supplementary/oeis-a121571/profile-lower-lean.py | tee "$RUNNER_TEMP/lower-profile.jsonl"
+          grep -q '^NOE_LOWER_PROFILE {"event":"summary"' "$RUNNER_TEMP/lower-profile.jsonl"
+      - name: Preserve the public declaration measurements
+        if: always() && matrix.group == 'lower-generic-h2' && steps.verify.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: noe-lower-profile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lower-profile.jsonl
+          if-no-files-found: error
+          retention-days: 7
   count:
     needs: sample
     if: github.repository == 'psufka/open-math-agents'
@@ -83,7 +100,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["r81-split", "r81-middle", "r81-cover"]
+        group: ["lower-r145", "lower-r146", "lower-r147"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -98,6 +115,7 @@ jobs:
             /supplementary/oeis-a121571/count-checks.json
             /supplementary/oeis-a121571/check-group.py
             /supplementary/oeis-a121571/fork-check-phase.py
+            /supplementary/oeis-a121571/profile-lower-lean.py
             /statements/oeis-a121571.lean
             /reductions/oeis-a121571.R1*.lean
             /proofs/oeis-a121571.R1.H3*.lean
@@ -120,6 +138,7 @@ jobs:
           cd "$OMA_FC"
           lake exe cache get || lake exe cache get
       - name: Verify the assigned proofs with Lean
+        id: verify
         env:
           NOE_GROUP: ${{ matrix.group }}
         run: |
@@ -139,3 +158,18 @@ jobs:
           fi
           echo "Using unprivileged memory measurements for this proof"
           python3 -I supplementary/oeis-a121571/check-group.py "$NOE_GROUP"
+      - name: Locate the declaration after a failed sample
+        id: profile
+        if: always() && matrix.group == 'lower-generic-h2' && steps.verify.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          python3 -I supplementary/oeis-a121571/profile-lower-lean.py | tee "$RUNNER_TEMP/lower-profile.jsonl"
+          grep -q '^NOE_LOWER_PROFILE {"event":"summary"' "$RUNNER_TEMP/lower-profile.jsonl"
+      - name: Preserve the public declaration measurements
+        if: always() && matrix.group == 'lower-generic-h2' && steps.verify.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: noe-lower-profile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lower-profile.jsonl
+          if-no-files-found: error
+          retention-days: 7
