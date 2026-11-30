@@ -56,6 +56,30 @@ private theorem filter_membership (a : ℕ) (P Q : ℕ → Prop)
   ext q
   simp only [Finset.mem_filter,h q]
 
+private theorem combine_predicates
+    (A B C D F : ℕ → Prop)
+    [DecidablePred A] [DecidablePred B] [DecidablePred C] [DecidablePred D]
+    (resultDecidable : DecidablePred F)
+    (a b c d U V W X answer : ℕ)
+    (ab : a≤b) (bc : b≤c) (cd : c≤d)
+    (alignA : ∀ q, A q ↔ 0≤q ∧ F q)
+    (alignB : ∀ q, B q ↔ a≤q ∧ F q)
+    (alignC : ∀ q, C q ↔ b≤q ∧ F q)
+    (alignD : ∀ q, D q ↔ c≤q ∧ F q)
+    (u : ((range a).filter A).card=U)
+    (v : ((range b).filter B).card=V)
+    (w : ((range c).filter C).card=W)
+    (x : ((range d).filter D).card=X)
+    (total : U+V+W+X=answer) :
+    (@Finset.filter ℕ F resultDecidable (range d)).card=answer := by
+  have u' := (filter_membership a A (fun q => 0≤q ∧ F q) alignA).symm.trans u
+  have v' := (filter_membership b B (fun q => a≤q ∧ F q) alignB).symm.trans v
+  have w' := (filter_membership c C (fun q => b≤q ∧ F q) alignC).symm.trans w
+  have x' := (filter_membership d D (fun q => c≤q ∧ F q) alignD).symm.trans x
+  have count := combine F a b c d U V W X ab bc cd u' v' w' x'
+  have transport := @filter_membership d F F resultDecidable (fun q => Classical.propDecidable (F q)) (fun _ => Iff.rfl)
+  exact transport.trans (count.trans total)
+
 set_option maxRecDepth 4000 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1.H1 := by
   intro u v w x
@@ -63,22 +87,16 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_
   unfold H2 at v
   unfold H3 at w
   unfold H4 at x
-  let F (q : ℕ) : Prop := 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)
-  have u' : ((range 67108864).filter (fun q => 0≤q ∧ F q)).card=31631304 :=
-    (filter_membership 67108864 (fun q => 0≤q ∧ F q)
-      (fun q => 0≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) (fun _ => Iff.rfl)).trans u
-  have v' : ((range 134217728).filter (fun q => 67108864≤q ∧ F q)).card=21894346 :=
-    (filter_membership 134217728 (fun q => 67108864≤q ∧ F q)
-      (fun q => 67108864≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) (fun _ => Iff.rfl)).trans v
-  have w' : ((range 209715200).filter (fun q => 134217728≤q ∧ F q)).card=19388537 :=
-    (filter_membership 209715200 (fun q => 134217728≤q ∧ F q)
-      (fun q => 134217728≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) (fun _ => Iff.rfl)).trans w
-  have x' : ((range 349593503).filter (fun q => 209715200≤q ∧ F q)).card=20168743 :=
-    (filter_membership 349593503 (fun q => 209715200≤q ∧ F q)
-      (fun q => 209715200≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) (fun _ => Iff.rfl)).trans x
-  have total := combine F 67108864 134217728 209715200 349593503 31631304 21894346 19388537 20168743 (by decide) (by decide) (by decide) u' v' w' x'
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1.H1
-  exact (filter_membership 349593503 (fun q => 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151)) F (fun _ => Iff.rfl)).trans
-    (total.trans (show 31631304+21894346+19388537+20168743=93082930 by decide))
+  exact combine_predicates
+    (fun q => 0≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
+    (fun q => 67108864≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
+    (fun q => 134217728≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
+    (fun q => 209715200≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
+    (fun q => 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
+    inferInstance 67108864 134217728 209715200 349593503 31631304 21894346 19388537 20168743 93082930
+    (by decide) (by decide) (by decide)
+    (fun _ => Iff.rfl) (fun _ => Iff.rfl) (fun _ => Iff.rfl) (fun _ => Iff.rfl)
+    u v w x (by decide)
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1

@@ -2532,15 +2532,22 @@ private theorem bound_check : Limits.checkBounds 65 swaps cap = true := by decid
 
 private theorem high_iff (q : ℕ) (in_range : q < cut) :
     FourthRep.Reach 65 q ↔ base ≤ q ∧ bitmap.testBit (q-base)=true := by
+  change q < 751425296 at in_range
   have kept : q-base < limit (PureReverse.lastNeed 65 swaps cap) swaps := by
     change q-base < limit (needs (cap-Limits.initial 65+1) swaps [(swaps,0)]) swaps
     rw [need_get _ _ _ _ (by decide : swaps ≤ swaps), base_eq]
-    simp [FourthWindow.need] <;> omega
+    change q - 608818960 < 142606336
+    omega
   have large : ∀ w ∈ heavy, 142606336 ≤ w := by decide +kernel
-  have around : q-base < 142606336 := by omega
+  have around : q-base < 142606336 := by
+    change q - 608818960 < 142606336
+    omega
   have same := PureReverse.heavy_rows swaps 142606336 swaps (q-base) heavy retained
     (PureReverse.lastNeed 65 swaps cap) large (by decide) around kept
-  have hi := PureReverse.upper_bit 65 swaps cap q bound_check (by omega)
+  have in_cap : q ≤ cap := by
+    change q ≤ 751425295
+    omega
+  have hi := PureReverse.upper_bit 65 swaps cap q bound_check in_cap
   rw [PureReverse.upper, archived_final, expand_shift, Nat.testBit_shiftLeft, Bool.and_eq_true,
     decide_eq_true_eq, base_eq, same] at hi
   rw [bitmap, unpack_retained]
@@ -2552,19 +2559,27 @@ private theorem zero_iff (q : ℕ) : FourthRep.Reach 0 q ↔ q = 0 := by
 
 private theorem representable (q : ℕ) (in_range : q < cut) :
     FourthRep.BRep (240*q+81) ↔ q=0 ∨ (base≤q ∧ bitmap.testBit (q-base)=true) := by
-  have bound : 240*q+81 ≤ FourthRep.B := by omega
+  change q < 751425296 at in_range
+  have bound : 240*q+81 ≤ FourthRep.B := by
+    change 240*q+81 ≤ 340250525752
+    omega
+  have quotient_bound : q ≤ FourthRep.B/240 := by
+    change q ≤ 1417710523
+    omega
   constructor
   · intro h
     obtain ⟨e,he,k,hk,t,ht,eq,found⟩ := (FourthRep.rep_iff bound).mp h
     simp only [FourthRep.offsets,Finset.mem_insert,Finset.mem_singleton] at he
     have options : (k=0 ∧ t=q) ∨ (k=65 ∧ t=q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
-    rcases options with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-    · exact Or.inl ((zero_iff q).mp found)
-    · exact Or.inr ((high_iff q in_range).mp found)
+    rcases options with ⟨low_card, index_eq⟩ | ⟨high_card, index_eq⟩
+    · rw [low_card, index_eq] at found
+      exact Or.inl ((zero_iff q).mp found)
+    · rw [high_card, index_eq] at found
+      exact Or.inr ((high_iff q in_range).mp found)
   · rintro (zero|high)
-    · exact (FourthRep.rep_iff bound).mpr ⟨81,by decide,0,by decide,q,by omega,by omega,(zero_iff q).mpr zero⟩
-    · exact (FourthRep.rep_iff bound).mpr ⟨16,by decide,65,by decide,q,by omega,by omega,(high_iff q in_range).mpr high⟩
+    · exact (FourthRep.rep_iff bound).mpr ⟨81,by decide,0,by decide,q,quotient_bound,by omega,(zero_iff q).mpr zero⟩
+    · exact (FourthRep.rep_iff bound).mpr ⟨16,by decide,65,by decide,q,quotient_bound,by omega,(high_iff q in_range).mpr high⟩
 
 
 
@@ -2701,19 +2716,27 @@ private theorem count_base :
     ext q
     simp only [mem_filter, mem_range, mem_Ico]
     by_cases small : q<base
-    · rw [representable q (by omega)]
-      have ge : ¬ base≤q := by omega
+    · have in_cut : q<cut := by
+        change q<608818960 at small
+        change q<751425296
+        omega
+      rw [representable q in_cut]
+      have ge : ¬ base≤q := Nat.not_le.mpr small
       simp [small,ge] <;> omega
     · simp [small]
   rw [first,Nat.card_Ico]
+  change 608818960 - 1 = 608818959
+  decide
 
 private theorem above_base (q : ℕ) (around : base+q < cut) :
     (if ¬ FourthRep.BRep (240*(base+q)+81) then 1 else 0 : ℕ) =
       if bitmap.testBit q = false then 1 else 0 := by
   rw [representable (base+q) around]
-  have pos : ¬ base+q = 0 := by omega
-  have ge : base ≤ base+q := by omega
-  have same : base+q-base=q := by omega
+  have pos : ¬ base+q = 0 := by
+    change ¬ 608818960+q = 0
+    omega
+  have ge : base ≤ base+q := Nat.le_add_right base q
+  have same : base+q-base=q := Nat.add_sub_cancel_left base q
   cases h : bitmap.testBit q <;> simp [pos,ge,same,h]
 
 private theorem first_count :
@@ -2730,7 +2753,9 @@ private theorem first_count :
     apply sum_congr rfl
     intro q hq
     have lim := mem_range.mp hq
-    exact above_base q (by omega)
+    exact above_base q (by
+      change 608818960+q < 751425296
+      omega)
   rw [low,high,tally] at partition
   exact partition
 
