@@ -68,7 +68,7 @@ namespace AbsenceRows
 
 def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
 
-def trim (v cap : ℕ) := if v.log2 ≤ cap then v else v % (1 <<< (cap+1))
+def trim (v cap : ℕ) := if v >>> (cap + 1) = 0 then v else v % (1 <<< (cap + 1))
 
 theorem trim_bit (v cap q : ℕ) (inside : q≤cap) : (trim v cap).testBit q=v.testBit q := by
   unfold trim
@@ -170,7 +170,7 @@ theorem minimum_sum (A T : Finset ℕ) (w : ℕ → ℕ) (cap : ℕ)
 
 private theorem minimumList (xs : List ℕ) (nodup : xs.Nodup) (f : ℕ → ℕ)
     (c k val : ℕ) (A : Finset ℕ)
-    (asc : ∀ i ∈ A, f i ≤ c) (high : ∀ i ∈ xs.toFinset  A, c≤f i)
+    (asc : ∀ i ∈ A, f i ≤ c) (high : ∀ i ∈ xs.toFinset \ A, c≤f i)
     (ac : A.card=k) (total : ∑ i ∈ A, f i = val)
     (s : List ℕ) (h : s∈xs.sublistsLen k) :
     val ≤ (s.map f).sum := by

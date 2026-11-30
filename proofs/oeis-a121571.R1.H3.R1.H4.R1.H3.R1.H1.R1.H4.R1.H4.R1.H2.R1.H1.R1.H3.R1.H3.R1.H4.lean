@@ -93,7 +93,7 @@ theorem minimum_sum (A T : Finset ℕ) (w : ℕ → ℕ) (cap : ℕ)
 
 private theorem minimumList (xs : List ℕ) (nodup : xs.Nodup) (f : ℕ → ℕ)
     (c k val : ℕ) (A : Finset ℕ)
-    (asc : ∀ i ∈ A, f i ≤ c) (high : ∀ i ∈ xs.toFinset  A, c≤f i)
+    (asc : ∀ i ∈ A, f i ≤ c) (high : ∀ i ∈ xs.toFinset \ A, c≤f i)
     (ac : A.card=k) (total : ∑ i ∈ A, f i = val)
     (s : List ℕ) (h : s∈xs.sublistsLen k) :
     val ≤ (s.map f).sum := by

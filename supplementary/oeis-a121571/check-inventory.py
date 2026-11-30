@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 import re
-import signal
 import subprocess
 import tempfile
 import time
@@ -16,7 +15,9 @@ MANIFEST = Path("supplementary/oeis-a121571/inventory-checks.json")
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 SOURCE = re.compile(r"(?:statements|proofs|reductions)/oeis-a121571(?:\.[A-Za-z0-9]+)*\.lean\Z")
-SUBMISSION_SECONDS = 780
+SUBMISSION_SECONDS = 1800
+NORMAL_MEMORY = "6G"
+ISOLATED_MEMORY = "8G"
 SHARD_SECONDS = 13900
 
 
@@ -62,46 +63,90 @@ def axioms(report, theorem):
     return sorted({part.strip() for result in results for part in result.split(",") if part.strip()})
 
 
-def terminate(process):
-    # check.sh uses nested GNU timeout groups. Kill its descendants even if they
-    # have a separate process group, while keeping other runner jobs untouched.
-    parent = process.pid
-    try:
-        os.kill(parent, signal.SIGSTOP)
-    except ProcessLookupError:
-        process.wait()
-        return
-    rows = subprocess.check_output(["ps", "-eo", "pid=,ppid="], text=True).splitlines()
-    pending = [parent]
-    child_map = {}
-    for row in rows:
-        child, ancestor = map(int, row.split())
-        child_map.setdefault(ancestor, []).append(child)
-    for pid in pending:
-        pending.extend(child_map.get(pid, ()))
-    for pid in reversed(pending):
-        try:
-            os.kill(pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-    process.wait(timeout=15)
+def host_memory():
+    match = re.search(r"^MemTotal:\s+(\d+) kB$", Path("/proc/meminfo").read_text(), re.M)
+    require(match and int(match[1]) >= 13 * 1024 * 1024, "Linux runner lacks memory isolation headroom")
 
 
-def check(item, result, budget):
+def service_action(*command):
+    return subprocess.run(
+        ["sudo", "-n", *command], capture_output=True, text=True, timeout=15, check=False
+    )
+
+
+def service_state(unit):
+    response = service_action(
+        "systemctl", "show", unit, "-p", "Result", "-p", "MemoryPeak", "-p", "MemoryMax",
+        "-p", "OOMPolicy", "-p", "ExecMainStatus",
+    )
+    return dict(line.split("=", 1) for line in response.stdout.splitlines() if "=" in line)
+
+
+def command_for(unit, memory, budget, item, report_path, isolation_path):
+    # The runner, journal, and Python receipt writer are outside this service's
+    # cgroup. Lean and nested Lake/coreutils children all inherit its cap.
+    settings = {"MemoryAccounting": "yes", "MemoryMax": memory, "MemorySwapMax": "0",
+                "OOMPolicy": "kill", "RuntimeMaxSec": str(max(1, int(budget))),
+                "TimeoutStopSec": "15", "KillMode": "control-group"}
+    # systemd's caller runs as root via sudo, but the verified submission runs
+    # as the ordinary Actions account with only the required Lean environment.
+    keys = ("PATH", "HOME", "ELAN_HOME", "OMA_FC", "LEAN_NUM_THREADS")
+    guard = r'''
+set -euo pipefail
+group=
+while IFS=: read -r hierarchy controllers path; do
+  if [ "$hierarchy" = 0 ] && [ -z "$controllers" ]; then group="$path"; fi
+done < /proc/self/cgroup
+test -n "$group"
+test "$(cat "/sys/fs/cgroup$group/memory.max")" = "$1"
+test "$(cat "/sys/fs/cgroup$group/memory.swap.max")" = 0
+printf '%s\n' "$1" > "$2"
+exec /usr/bin/bash tools/check.sh "$3" "$4"
+'''
+    return [
+        "sudo", "-n", "systemd-run", "--quiet", "--wait", "--pipe",
+        f"--unit={unit}", f"--uid={os.getuid()}", f"--gid={os.getgid()}",
+        f"--working-directory={Path.cwd()}",
+        *(f"--property={key}={value}" for key, value in settings.items()),
+        *(f"--setenv={key}={os.environ[key]}" for key in keys),
+        "/usr/bin/bash", "-c", guard, "isolated-checker", str(int(memory[:-1]) * 2**30),
+        str(isolation_path), item["file"], str(report_path),
+    ]
+
+
+def check(item, result, budget, memory):
     with tempfile.TemporaryDirectory(prefix="noe-inventory-check-") as workspace:
         tmp = Path(workspace)
         report_path = tmp / "verdict.json"
+        isolation_path = tmp / "memory-limit"
+        unit = (f"noe-inventory-{result['run_id']}-{result['run_attempt']}-"
+                f"{result['group']}-{item['sha256'][:12]}.service")
         with (tmp / "checker.log").open("wb") as log:
-            process = subprocess.Popen(
-                ["bash", "tools/check.sh", item["file"], str(report_path)],
-                stdout=log, stderr=subprocess.STDOUT, start_new_session=True
-            )
             try:
-                result["returncode"] = process.wait(timeout=budget)
+                process = subprocess.run(
+                    command_for(unit, memory, budget, item, report_path, isolation_path),
+                    stdout=log, stderr=subprocess.STDOUT, timeout=budget + 30, check=False,
+                )
+                result["returncode"] = process.returncode
+                isolation = service_state(unit)
+                result["isolation"] = isolation
+                expected = int(memory[:-1]) * 2**30
+                require(isolation_path.is_file() and isolation_path.read_text().strip() == str(expected),
+                        "Checker did not verify the hard memory and swap limits before launch")
+                isolation["verified_memory_limit_bytes"] = expected
+                if isolation.get("Result") == "oom-kill":
+                    result["reason"] = f"Lean exceeded the isolated {memory} memory limit"
+                    return
+                if isolation.get("Result") == "timeout":
+                    result.update(verdict="timeout", reason=f"Isolated checker exceeded {budget:.0f} seconds")
+                    return
             except subprocess.TimeoutExpired:
-                terminate(process)
-                result.update(verdict="timeout", reason=f"Per-file checker exceeded {budget:.0f} seconds")
+                service_action("systemctl", "kill", "--signal=KILL", unit)
+                result.update(verdict="timeout", reason=f"Checker service exceeded {budget:.0f} seconds")
                 return
+            finally:
+                service_action("systemctl", "stop", unit)
+                service_action("systemctl", "reset-failed", unit)
         if not report_path.is_file():
             result["reason"] = f"Checker produced no verdict (exit {result['returncode']})"
             return
@@ -127,7 +172,7 @@ def main():
     args = parser.parse_args()
     manifest = json.loads(MANIFEST.read_bytes())
     group = os.environ["NOE_GROUP"]
-    require(re.fullmatch(r"shard-[0-9]{2}", group), "Invalid shard name")
+    require(re.fullmatch(r"shard-[0-9]{2,3}", group), "Invalid shard name")
     items = manifest["groups"][group]
     if args.sparse:
         paths = set(manifest["tooling"]) | {item["file"] for item in items}
@@ -143,21 +188,27 @@ def main():
     try:
         require(os.environ["NOE_SETUP"] == "success", "Pinned Lean setup did not succeed")
         validate(manifest, items)
+        host_memory()
     except (ValueError, OSError) as exc:
         failure = str(exc)
+    isolated = group in manifest["repair"]["isolated"]
+    require(not isolated or len(items) == 1, "Hard source assigned to a shared shard")
+    elevated = set(manifest["repair"]["elevated_memory"])
     deadline = time.monotonic() + SHARD_SECONDS
     failures = 0
     with (Path(os.environ["RUNNER_TEMP"]) / "receipt.jsonl").open("w") as output:
         for item in items:
             start = time.monotonic()
+            memory = ISOLATED_MEMORY if isolated or item["file"] in elevated else NORMAL_MEMORY
             result = dict(item, **base, verdict="fault", reason=failure, returncode=None,
                           axioms=None, checker_report=None)
             budget = min(SUBMISSION_SECONDS, deadline - start)
             if failure is None and budget <= 10:
                 result.update(verdict="timeout", reason="Shard time budget exhausted before this file")
             elif failure is None:
+                print(f"checking {item['file']} {item['sha256']} {memory} limit", flush=True)
                 try:
-                    check(item, result, budget)
+                    check(item, result, budget, memory)
                 except (ValueError, OSError, subprocess.SubprocessError) as exc:
                     result["reason"] = str(exc)
             result["seconds"] = round(time.monotonic() - start, 3)
