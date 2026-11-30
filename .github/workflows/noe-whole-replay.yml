@@ -1,0 +1,79 @@
+name: Noe source-only replay on the contributor fork
+on:
+  push:
+    branches: [codex/noe-whole-replay]
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [pilot, full]
+        default: pilot
+      workers:
+        type: choice
+        options: ['1', '2']
+        default: '1'
+permissions:
+  contents: read
+concurrency:
+  group: noe-source-only-replay
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+      SOURCE_COMMIT: e4c1923cb1ab3457018a83c832c214b6a21326de
+      FC_COMMIT: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+      MODE: ${{ inputs.mode || 'pilot' }}
+      WORKERS: ${{ inputs.workers || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /supplementary/oeis-a121571/replay_noe.py
+      - name: Fetch the immutable publication and pinned dependencies
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://raw.githubusercontent.com/psufka/open-math-agents/$SOURCE_COMMIT/supplementary/oeis-a121571/A121571-proof.zip" \
+            -o "$RUNNER_TEMP/noe-bundle.zip"
+          echo "56ee1f28a3a4eb9644b8b84c0cda15b542377f1f135072ee0f11b49298f0b68b  $RUNNER_TEMP/noe-bundle.zip" | sha256sum -c -
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" fetch -q --depth=1 https://github.com/google-deepmind/formal-conjectures.git "$FC_COMMIT"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$FC_COMMIT"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
+          lake exe cache get || lake exe cache get
+          df -h /mnt/oma
+      - name: Replay clean sources
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            pilot) deadline=1500 ;;
+            full) deadline=19200 ;;
+            *) exit 2 ;;
+          esac
+          python3 -I supplementary/oeis-a121571/replay_noe.py "$RUNNER_TEMP/noe-bundle.zip" "$OMA_FC" /mnt/oma/noe-replay --mode "$MODE" --workers "$WORKERS" --seconds "$deadline"
+      - name: Preserve small replay receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noe-replay-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            /mnt/oma/noe-replay/receipts.jsonl
+            /mnt/oma/noe-replay/logs/axioms.log
+          if-no-files-found: ignore
+          retention-days: 1
