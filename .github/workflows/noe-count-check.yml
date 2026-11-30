@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-independent-remaining-three-low-triple-counts
+  group: noe-count-independent-three-middle-counts
   cancel-in-progress: false
 jobs:
   count:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["148-late-subinterval-2", "148-late-subinterval-3", "148-late-subinterval-4"]
+        group: ["81-middle-2", "81-middle-3", "81-middle-4"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
