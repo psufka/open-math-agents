@@ -901,6 +901,14 @@ set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 private def count2 : FourthWinFast.pop 8388608 (slice terminal.bits terminal.offset 8388608 8388608) = 8382370 := by decide +kernel
 
+private theorem combine (missing : Nat → Nat → Nat) (a step b len u v total : Nat)
+    (additive : missing a (step+step) = missing a step + missing (a+step) step)
+    (endpoint : a+step = b) (twice : step+step = len) (sum : u+v = total)
+    (first : missing a step = u) (second : missing b step = v) : missing a len = total := by
+  subst b
+  subst len
+  rw [additive, first, second, sum]
+
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 private theorem tally : missingBand terminal 0 16777216 = 16759843 := by
@@ -908,7 +916,8 @@ private theorem tally : missingBand terminal 0 16777216 = 16759843 := by
   have right := page terminal 8388608 8388608 (by decide)
   rw [count1] at left
   rw [count2] at right
-  exact (add terminal 0 8388608).trans (congrArg₂ Nat.add left right)
+  exact combine (missingBand terminal) 0 8388608 8388608 16777216 8377473 8382370 16759843
+    (add terminal 0 8388608) (by decide) (by decide) (by decide) left right
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
