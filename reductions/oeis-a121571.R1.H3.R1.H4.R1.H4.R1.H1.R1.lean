@@ -13,72 +13,96 @@ def H3 : Prop := ((range 209715200).filter (fun q => 134217728≤q ∧ 240*q+151
 def H4 : Prop := ((range 349593503).filter (fun q => 209715200≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))).card=20168743
 
 section Proof
-private theorem filter_cut (F : ℕ → Prop) (a b : ℕ) (ab : a≤b) :
-    ((range b).filter F).card = ((range a).filter F).card +
-      ((range b).filter (fun q => a≤q ∧ F q)).card := by
-  classical
-  have join : (range a).filter F ∪ (range b).filter (fun q => a≤q ∧ F q) =
-      (range b).filter F := by
-    ext q
-    simp only [mem_union,mem_filter,mem_range]
+private theorem union_card (A B C D T : Finset ℕ) (F : ℕ → Prop)
+    (a b c d : ℕ) (ab : a≤b) (bc : b≤c) (cd : c≤d)
+    (ma : ∀ q, q∈A ↔ q<a ∧ F q)
+    (mb : ∀ q, q∈B ↔ a≤q ∧ q<b ∧ F q)
+    (mc : ∀ q, q∈C ↔ b≤q ∧ q<c ∧ F q)
+    (md : ∀ q, q∈D ↔ c≤q ∧ q<d ∧ F q)
+    (mt : ∀ q, q∈T ↔ q<d ∧ F q) :
+    T.card = A.card+B.card+C.card+D.card := by
+  have mAB (q : ℕ) : q∈A ∪ B ↔ q<b ∧ F q := by
+    simp only [mem_union,ma q,mb q]
     by_cases h : F q
     · simp only [h,and_true]
       omega
     · simp [h]
-  have sep : Disjoint ((range a).filter F) ((range b).filter (fun q => a≤q ∧ F q)) := by
-    apply disjoint_left.mpr
-    intro q l r
-    have lo := mem_range.mp (mem_filter.mp l).1
-    have hi := (mem_filter.mp r).2.1
-    omega
-  exact (congrArg card join).symm.trans (card_union_of_disjoint sep)
+  have mABC (q : ℕ) : q∈(A ∪ B) ∪ C ↔ q<c ∧ F q := by
+    simp only [mem_union,ma q,mb q,mc q]
+    by_cases h : F q
+    · simp only [h,and_true]
+      omega
+    · simp [h]
+  have all : T = ((A ∪ B) ∪ C) ∪ D := by
+    apply Finset.ext
+    intro q
+    rw [mem_union,mABC,md,mt]
+    by_cases h : F q
+    · simp only [h,and_true]
+      omega
+    · simp [h]
+  have dAB : Disjoint A B := disjoint_left.mpr (by
+    intro q h k
+    have lo := ((ma q).mp h).1
+    have hi := ((mb q).mp k).1
+    omega)
+  have dABC : Disjoint (A ∪ B) C := disjoint_left.mpr (by
+    intro q h k
+    have lo := ((mAB q).mp h).1
+    have hi := ((mc q).mp k).1
+    omega)
+  have dABCD : Disjoint ((A ∪ B) ∪ C) D := disjoint_left.mpr (by
+    intro q h k
+    have lo := ((mABC q).mp h).1
+    have hi := ((md q).mp k).1
+    omega)
+  rw [all,card_union_of_disjoint dABCD,card_union_of_disjoint dABC,card_union_of_disjoint dAB]
 
-private theorem combine (F : ℕ → Prop) (a b c d U V W X : ℕ)
-    (ab : a≤b) (bc : b≤c) (cd : c≤d)
-    (u : ((range a).filter (fun q => 0≤q ∧ F q)).card=U)
-    (v : ((range b).filter (fun q => a≤q ∧ F q)).card=V)
-    (w : ((range c).filter (fun q => b≤q ∧ F q)).card=W)
-    (x : ((range d).filter (fun q => c≤q ∧ F q)).card=X) :
-    ((range d).filter F).card=U+V+W+X := by
-  simp only [Nat.zero_le,true_and] at u
-  have e1 := filter_cut F a b ab
-  have e2 := filter_cut F b c bc
-  have e3 := filter_cut F c d cd
-  rw [u,v] at e1
-  rw [e1,w] at e2
-  rw [e2,x] at e3
-  exact e3
-
-private theorem filter_membership (a : ℕ) (P Q : ℕ → Prop)
-    [DecidablePred P] [DecidablePred Q] (h : ∀ q, P q ↔ Q q) :
-    ((range a).filter P).card=((range a).filter Q).card := by
-  apply congrArg Finset.card
-  ext q
-  simp only [Finset.mem_filter,h q]
-
-private theorem combine_predicates
-    (A B C D F : ℕ → Prop)
-    [DecidablePred A] [DecidablePred B] [DecidablePred C] [DecidablePred D]
-    (resultDecidable : DecidablePred F)
-    (a b c d U V W X answer : ℕ)
-    (ab : a≤b) (bc : b≤c) (cd : c≤d)
-    (alignA : ∀ q, A q ↔ 0≤q ∧ F q)
-    (alignB : ∀ q, B q ↔ a≤q ∧ F q)
-    (alignC : ∀ q, C q ↔ b≤q ∧ F q)
-    (alignD : ∀ q, D q ↔ c≤q ∧ F q)
-    (u : ((range a).filter A).card=U)
-    (v : ((range b).filter B).card=V)
-    (w : ((range c).filter C).card=W)
-    (x : ((range d).filter D).card=X)
+private theorem combine_filters (P Q R S G F : ℕ → Prop)
+    (dP : DecidablePred P) (dQ : DecidablePred Q) (dR : DecidablePred R)
+    (dS : DecidablePred S) (dG : DecidablePred G)
+    (a b c d n U V W X answer : ℕ) (ab : a≤b) (bc : b≤c) (cd : c≤d)
+    (mp : ∀ q, P q ↔ 0≤q ∧ F q)
+    (mq : ∀ q, Q q ↔ a≤q ∧ F q)
+    (mr : ∀ q, R q ↔ b≤q ∧ F q)
+    (ms : ∀ q, S q ↔ c≤q ∧ F q)
+    (mg : ∀ q, (q<n ∧ G q) ↔ q<d ∧ F q)
+    (pu : (@Finset.filter ℕ P dP (range a)).card=U)
+    (qv : (@Finset.filter ℕ Q dQ (range b)).card=V)
+    (rw' : (@Finset.filter ℕ R dR (range c)).card=W)
+    (sx : (@Finset.filter ℕ S dS (range d)).card=X)
     (total : U+V+W+X=answer) :
-    (@Finset.filter ℕ F resultDecidable (range d)).card=answer := by
-  have u' := (filter_membership a A (fun q => 0≤q ∧ F q) alignA).symm.trans u
-  have v' := (filter_membership b B (fun q => a≤q ∧ F q) alignB).symm.trans v
-  have w' := (filter_membership c C (fun q => b≤q ∧ F q) alignC).symm.trans w
-  have x' := (filter_membership d D (fun q => c≤q ∧ F q) alignD).symm.trans x
-  have count := combine F a b c d U V W X ab bc cd u' v' w' x'
-  have transport := @filter_membership d F F resultDecidable (fun q => Classical.propDecidable (F q)) (fun _ => Iff.rfl)
-  exact transport.trans (count.trans total)
+    (@Finset.filter ℕ G dG (range n)).card=answer := by
+  let A := @Finset.filter ℕ P dP (range a)
+  let B := @Finset.filter ℕ Q dQ (range b)
+  let C := @Finset.filter ℕ R dR (range c)
+  let D := @Finset.filter ℕ S dS (range d)
+  let T := @Finset.filter ℕ G dG (range n)
+  have ma (q : ℕ) : q∈A ↔ q<a ∧ F q := by
+    simp only [A,mem_filter,mem_range,mp q,Nat.zero_le,true_and]
+  have mb (q : ℕ) : q∈B ↔ a≤q ∧ q<b ∧ F q := by
+    simp only [B,mem_filter,mem_range,mq q]
+    tauto
+  have mc (q : ℕ) : q∈C ↔ b≤q ∧ q<c ∧ F q := by
+    simp only [C,mem_filter,mem_range,mr q]
+    tauto
+  have md (q : ℕ) : q∈D ↔ c≤q ∧ q<d ∧ F q := by
+    simp only [D,mem_filter,mem_range,ms q]
+    tauto
+  have mt (q : ℕ) : q∈T ↔ q<d ∧ F q := by
+    simpa only [T,mem_filter,mem_range] using mg q
+  have together := union_card A B C D T F a b c d ab bc cd ma mb mc md mt
+  have aCard : A.card=U := pu
+  have bCard : B.card=V := qv
+  have cCard : C.card=W := rw'
+  have dCard : D.card=X := sx
+  rw [aCard,bCard,cCard,dCard] at together
+  exact together.trans total
+
+private theorem restrict_target (F : ℕ → Prop) (q d n : ℕ) (bound : d≤n) :
+    (q<n ∧ (q<d ∧ F q)) ↔ q<d ∧ F q :=
+  ⟨fun h => h.2, fun h => ⟨lt_of_lt_of_le h.1 bound,h⟩⟩
+
 
 set_option maxRecDepth 4000 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1.H1 := by
@@ -88,15 +112,16 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_
   unfold H3 at w
   unfold H4 at x
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1.H1
-  exact combine_predicates
+  exact combine_filters
     (fun q => 0≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
     (fun q => 67108864≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
     (fun q => 134217728≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
     (fun q => 209715200≤q ∧ 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
     (fun q => 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
-    inferInstance 67108864 134217728 209715200 349593503 31631304 21894346 19388537 20168743 93082930
+    (fun q => 240*q+151 ≤ 340250525752 ∧ 0 < 240*q+151 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+151))
+    _ _ _ _ _ 67108864 134217728 209715200 349593503 349593503 31631304 21894346 19388537 20168743 93082930
     (by decide) (by decide) (by decide)
     (fun _ => Iff.rfl) (fun _ => Iff.rfl) (fun _ => Iff.rfl) (fun _ => Iff.rfl)
-    u v w x (by decide)
+    (fun _ => Iff.rfl) u v w x (by decide)
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1

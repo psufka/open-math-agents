@@ -3,6 +3,8 @@ import Mathlib.Tactic
 import Mathlib.Tactic.Eval
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.Nat.ModEq
+
+
 namespace FourthQuotientCount
 open Finset
 
@@ -1099,13 +1101,473 @@ end FourthRep
 
 
 namespace FourthQuotientCount.DAG.Audit.Data
-def primes : Array ℕ := #[7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823]
+def primes : Array ℕ := #[7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761]
 def atPrime (i : ℕ) := primes[i]?.getD 0
 def weight (i : ℕ) := (atPrime i)^4/240
 end FourthQuotientCount.DAG.Audit.Data
 
-namespace Index88
+
+
+
+namespace FourthWindowCheckpoint
+open FourthWindow
+
+abbrev Saved := List (Nat × Nat)
+def pack (rows : List Window) : Saved := rows.map fun a => (a.offset,a.bits)
+def unpack (rows : Saved) : List Window := rows.map fun a => ⟨a.1,a.2⟩
+def seed : Saved := [(0,1)]
+
+def fronts (c : Nat) : List Nat → List Nat → List Nat
+  | [], after => after
+  | w::ws, after => fronts c ws (before c w after)
+
+def runFrom (c : Nat) (old : List Window) : List Nat → List Nat → List Window
+  | [], _ => old
+  | w::ws, after => (List.range (c+1)).map (next w (runFrom c old ws (before c w after)) after)
+
+def strictFrom {β : Type} (c : Nat) (old : List Window) : List Nat → List Nat → (List Window → β) → β
+  | [], _, ret => ret old
+  | w::ws, after, ret => forceNats (before c w after) [] (fun pre => strictFrom c old ws pre (fun tbl =>
+      FourthWinFast.build w tbl after (List.range (c+1)) [] ret))
+
+def advance (c : Nat) (old : Saved) (ws after : List Nat) : Saved :=
+  strictFrom c (unpack old) ws after pack
+
+def finish (n : Nat) (s : Saved) (opts : List (Nat × Nat)) : Nat :=
+  FourthWindow.forceWindows [merged (unpack s) opts] [] (fun out =>
+    let a := row out 0
+    min n a.offset + FourthWinFast.pop (n-a.offset) a.bits)
+
+end FourthWindowCheckpoint
+
+
+namespace FourthWindowCheckpoint
+open FourthWindow
+
+@[simp] theorem unpack_pack (xs : List Window) : unpack (pack xs) = xs := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => cases a; simp only [pack,unpack,List.map_cons,List.cons.injEq,true_and] at ih ⊢; exact ih
+
+theorem strictFrom_eq {β : Type} (c : ℕ) (old : List Window) (ws after : List ℕ) (ret : List Window → β) :
+    strictFrom c old ws after ret = ret (runFrom c old ws after) := by
+  induction ws generalizing after ret with
+  | nil => rfl
+  | cons w ws ih => simp [strictFrom,runFrom,forceNats_eq,ih,FourthWinFast.build_eq]
+
+theorem append_run (c : ℕ) (more prev after : List ℕ) :
+    run c (more ++ prev) after = runFrom c (run c prev (fronts c more after)) more after := by
+  induction more generalizing after with
+  | nil => rfl
+  | cons w more ih => simp only [List.cons_append,run,runFrom,fronts,ih]
+
+theorem join (c : ℕ) (prev more before after : List ℕ) (old : Saved)
+    (prior : old = pack (run c prev before)) (bounds : fronts c more after = before) :
+    advance c old more after = pack (run c (more ++ prev) after) := by
+  rw [advance,strictFrom_eq,prior,unpack_pack,append_run,bounds]
+
+theorem complete (n c : ℕ) (ws : List ℕ) (opts : List (ℕ × ℕ)) (s : Saved)
+    (last : s = pack (run c ws (needs n c opts))) :
+    FourthWindow.strictCount n c ws opts = finish n s opts := by
+  rw [last,strictCount_eq]
+  simp [finish,unpack_pack,forceWindows_eq,FourthWinFast.pop_eq,count,row,missingCount]
+
+end FourthWindowCheckpoint
+
+
+namespace FourthExchange
+open Finset FourthQuotientCount
+
+private theorem exchange_cost {w : ℕ → ℕ} {v : ℕ} {a b : Finset ℕ}
+    (size : a.card = b.card) (low : ∀ p ∈ a, w p ≤ v) (high : ∀ p ∈ b, v ≤ w p) :
+    (∑ p ∈ a, w p) + (∑ p ∈ a, (v-w p)) + (∑ p ∈ b, (w p-v)) = ∑ p ∈ b, w p := by
+  have left : (∑ p ∈ a, w p) + (∑ p ∈ a, (v-w p)) = a.card*v := by
+    rw [← sum_add_distrib]
+    calc
+      _ = ∑ _p ∈ a, v := sum_congr rfl (fun p hp => by have := low p hp; omega)
+      _ = _ := by simp
+  rw [left,size]
+  calc
+    b.card*v + (∑ p ∈ b, (w p-v)) = (∑ _p ∈ b, v)+(∑ p ∈ b,(w p-v)) := by simp
+    _ = ∑ p ∈ b, (v+(w p-v)) := sum_add_distrib.symm
+    _ = _ := sum_congr rfl (fun p hp => by have := high p hp; omega)
+
+private theorem parts {w : ℕ → ℕ} {L H a b : Finset ℕ} (sep : Disjoint L H)
+    (left : a ⊆ L) (right : b ⊆ H) :
+    ((L\a)∪b).card+a.card=L.card+b.card ∧
+    (∑ p ∈ (L\a)∪b, w p) + (∑ p ∈ a, w p) = (∑ p ∈ L, w p) + (∑ p ∈ b, w p) := by
+  have dis : Disjoint (L\a) b := sep.mono sdiff_subset right
+  have ca := card_sdiff_add_card_eq_card left
+  have wt := sum_sdiff (f:=w) left
+  rw [card_union_of_disjoint dis, sum_union dis]
+  omega
+
+/-- Starting with the whole lower prime set, a set of the same size removes
+and adds equal numbers of primes. All costs relative to the pivot are nonnegative. -/
+theorem reach_iff_swaps (w : ℕ → ℕ) (v : ℕ) (L H : Finset ℕ) (sep : Disjoint L H)
+    (low : ∀ p ∈ L, w p ≤ v) (high : ∀ p ∈ H, v ≤ w p) (q : ℕ) :
+    Reach w (L∪H) L.card q ↔
+      ∃ a ⊆ L, ∃ b ⊆ H, a.card=b.card ∧
+        q = (∑ p ∈ L,w p) + (∑ p ∈ a,(v-w p)) + (∑ p ∈ b,(w p-v)) := by
+  constructor
+  · rintro ⟨s,sub,card,total⟩
+    let a := L\s
+    let b := s\L
+    have la : a ⊆ L := sdiff_subset
+    have hb : b ⊆ H := by
+      intro p hp
+      exact (mem_union.mp (sub (mem_sdiff.mp hp).1)).resolve_left (mem_sdiff.mp hp).2
+    have rebuild : (L\a)∪b=s := by
+      ext p
+      by_cases pl : p∈L <;> simp [a,b,pl]
+    obtain ⟨cs,ts⟩ := parts (w:=w) sep la hb
+    rw [rebuild,card] at cs
+    rw [rebuild,total] at ts
+    have eq_count : a.card=b.card := by omega
+    have cost := exchange_cost eq_count (fun p hp => low p (la hp)) (fun p hp => high p (hb hp))
+    exact ⟨a,la,b,hb,eq_count,by omega⟩
+  · rintro ⟨a,la,b,hb,size,hq⟩
+    obtain ⟨cs,ts⟩ := parts (w:=w) sep la hb
+    have cost := exchange_cost size (fun p hp => low p (la hp)) (fun p hp => high p (hb hp))
+    refine ⟨(L\a)∪b,?_,by omega,by omega⟩
+    exact union_subset_union sdiff_subset hb
+
+end FourthExchange
+
+
+namespace FourthExchange.Limits
 open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
+
+def low (k : ℕ) := range k
+def high (k : ℕ) := range 132 \ low k
+def pivot (k : ℕ) := weight (k-1)
+def down (k i : ℕ) := pivot k-weight i
+def up (k i : ℕ) := weight i-pivot k
+def initial (k : ℕ) := ∑ i ∈ low k, weight i
+
+/-- The cheapest `c+1` omissions and additions bound the price of any larger exchange. -/
+def cheapLow (k c : ℕ) := low k \ range (k-(c+1))
+def cheapHigh (k c : ℕ) := range (k+(c+1)) \ low k
+
+def checkBounds (k c cap : ℕ) : Bool :=
+  let l := cheapLow k c
+  let h := cheapHigh k c
+  let lc := down k (k-(c+1))
+  let hc := up k (k+c)
+  decide (k ≤ 132 ∧ (∀ i ∈ low k, weight i ≤ pivot k) ∧
+    (∀ i ∈ high k, pivot k ≤ weight i) ∧ l.card = c+1 ∧ h.card = c+1 ∧
+    (∀ i ∈ l, down k i ≤ lc) ∧ (∀ i ∈ low k \ l, lc ≤ down k i) ∧
+    (∀ i ∈ h, up k i ≤ hc) ∧ (∀ i ∈ high k \ h, hc ≤ up k i) ∧
+    cap < initial k + (∑ i ∈ l, down k i) + (∑ i ∈ h, up k i))
+
+theorem bounded (k c cap q : ℕ) (checked : checkBounds k c cap=true) (bound : q ≤ cap) :
+    Reach weight (range 132) k q ↔
+      ∃ a ⊆ low k, ∃ b ⊆ high k, a.card=b.card ∧ b.card ≤ c ∧
+        q = initial k + (∑ i ∈ a, down k i) + (∑ i ∈ b, up k i) := by
+  unfold checkBounds at checked
+  obtain ⟨kr,small,large,cl,ch,ll,lr,hl,hr,limit⟩ := of_decide_eq_true checked
+  have whole : low k ∪ high k=range 132 := Finset.union_sdiff_of_subset (range_mono kr)
+  have sep : Disjoint (low k) (high k) := by
+    exact disjoint_left.mpr fun _ h hm => (mem_sdiff.mp hm).2 h
+  have eq := FourthExchange.reach_iff_swaps weight (pivot k) (low k) (high k) sep small large q
+  rw [whole,show (low k).card=k by simp [low]] at eq
+  constructor
+  · intro hit
+    obtain ⟨a,al,b,bh,same,tot⟩ := eq.mp hit
+    refine ⟨a,al,b,bh,same,?_,tot⟩
+    by_contra! tooMany
+    have alen : (cheapLow k c).card ≤ a.card := by omega
+    have blen : (cheapHigh k c).card ≤ b.card := by omega
+    have costA := FourthRep.minimum_sum (cheapLow k c) a (down k) _ ll
+      (fun i hi => lr i (mem_sdiff.mpr ⟨al (mem_sdiff.mp hi).1,(mem_sdiff.mp hi).2⟩)) alen
+    have costB := FourthRep.minimum_sum (cheapHigh k c) b (up k) _ hl
+      (fun i hi => hr i (mem_sdiff.mpr ⟨bh (mem_sdiff.mp hi).1,(mem_sdiff.mp hi).2⟩)) blen
+    change q=initial k+(∑ i ∈ a,down k i)+(∑ i ∈ b,up k i) at tot
+    omega
+  · rintro ⟨a,al,b,bh,same,_,tot⟩
+    exact eq.mpr ⟨a,al,b,bh,same,tot⟩
+
+end FourthExchange.Limits
+
+
+namespace FourthExchange.Balanced
+open Finset FourthQuotientCount
+
+/-- An omitted low prime advances an index which initially equals the cap
+minus the number of selected high primes. Equal counts end at the cap. -/
+def Mix (down up : ℕ → ℕ) (P H : Finset ℕ) (c j q : ℕ) : Prop :=
+  ∃ a ⊆ P, ∃ b ⊆ H, b.card ≤ c ∧ c+a.card=j+b.card ∧
+    (∑ i ∈ a, down i)+(∑ i ∈ b, up i)=q
+
+theorem initial {down up : ℕ → ℕ} {H : Finset ℕ} {c j q : ℕ} (le : j ≤ c) :
+    Mix down up ∅ H c j q ↔ Reach up H (c-j) q := by
+  constructor
+  · rintro ⟨a,sub,b,bh,_,balance,wt⟩
+    have ha : a=∅ := subset_empty.mp sub
+    subst a
+    simp only [card_empty,add_zero,sum_empty,zero_add] at balance wt
+    exact ⟨b,bh,by omega,wt⟩
+  · rintro ⟨b,bh,size,wt⟩
+    exact ⟨∅,by simp,b,bh,by omega,by simp;omega,by simpa using wt⟩
+
+theorem zero {down up : ℕ → ℕ} {P H : Finset ℕ} {c q : ℕ} :
+    Mix down up P H c 0 q ↔ Reach up H c q := by
+  constructor
+  · rintro ⟨a,_,b,bh,le,balance,wt⟩
+    have ha : a=∅ := card_eq_zero.mp (by omega)
+    subst a
+    simp only [card_empty,add_zero,zero_add,sum_empty] at balance wt
+    exact ⟨b,bh,balance.symm,wt⟩
+  · rintro ⟨b,bh,size,wt⟩
+    exact ⟨∅,empty_subset _,b,bh,by omega,by simpa using size.symm,by simpa using wt⟩
+
+theorem step {down up : ℕ → ℕ} {P H : Finset ℕ} {p c j q : ℕ} (fresh : p ∉ P) :
+    Mix down up (insert p P) H c (j+1) q ↔
+       Mix down up P H c (j+1) q ∨ (down p ≤ q ∧ Mix down up P H c j (q-down p)) := by
+  constructor
+  · rintro ⟨a,sub,b,bh,cap,size,wt⟩
+    by_cases used : p ∈ a
+    · have cost := add_sum_erase a down used
+      have card := card_erase_of_mem used
+      have positive : 0 < a.card := card_pos.mpr ⟨p,used⟩
+      right
+      refine ⟨by omega,a.erase p,?_,b,bh,cap,by omega,by omega⟩
+      intro i hi
+      obtain ⟨different,member⟩ := mem_erase.mp hi
+      exact (mem_insert.mp (sub member)).resolve_left different
+    · left
+      refine ⟨a,?_,b,bh,cap,size,wt⟩
+      intro i hi
+      exact (mem_insert.mp (sub hi)).resolve_left (fun eq => used (eq ▸ hi))
+  · rintro (⟨a,sub,b,bh,le,card,wt⟩ | ⟨cost,a,sub,b,bh,le,card,wt⟩)
+    · exact ⟨a,sub.trans (subset_insert _ _),b,bh,le,card,wt⟩
+    · have absent : p ∉ a := fun h => fresh (sub h)
+      refine ⟨insert p a,insert_subset_insert p sub,b,bh,le,?_,?_⟩
+      · rw [card_insert_of_notMem absent];omega
+      · rw [sum_insert absent];omega
+
+def Exact (down up : ℕ → ℕ) (P H : Finset ℕ) (c d : ℕ) (rows : List ℕ) : Prop :=
+  ∀ j q, j ≤ c → q ≤ d → ((lookup rows j).testBit q=true ↔ Mix down up P H c j q)
+
+def reverseRows (c : ℕ) (rows : List ℕ) := (List.range (c+1)).map (fun j => lookup rows (c-j))
+
+theorem start {down up : ℕ → ℕ} {H : Finset ℕ} {c d : ℕ} {hi : List ℕ}
+    (prev : ExactRows up H c d hi) : Exact down up ∅ H c d (reverseRows c hi) := by
+  intro j q jBound qBound
+  have idx : j < c+1 := by omega
+  have get : lookup (reverseRows c hi) j=lookup hi (c-j) := by
+    simp [reverseRows,lookup,List.getElem?_range idx]
+  rw [get,prev _ q (by omega) qBound,initial jBound]
+
+theorem one_step {down up : ℕ → ℕ} {P H : Finset ℕ} {c d p : ℕ} {old : List ℕ}
+    (prev : Exact down up P H c d old) (fresh : p ∉ P) :
+    Exact down up (insert p P) H c d (advance c d (down p) old) := by
+  intro j q cardBound qBound
+  have idx : j < c+1 := by omega
+  have get : lookup (advance c d (down p) old) j=newCell d (down p) old j := by
+    simp [advance,lookup,List.getElem?_range idx]
+  rw [get]
+  cases j with
+  | zero =>
+    change ((lookup old 0).testBit q=true ↔ _)
+    rw [prev 0 q (Nat.zero_le _) qBound,zero,zero]
+  | succ j =>
+    rw [step fresh]
+    by_cases fits : down p ≤ d
+    · simp only [newCell,if_pos fits,Nat.testBit_lor,Bool.or_eq_true,Nat.testBit_shiftLeft,
+        Bool.and_eq_true,decide_eq_true_eq]
+      rw [prev (j+1) q cardBound qBound]
+      by_cases reached : down p ≤ q
+      · rw [trim_bit _ _ _ (show q-down p ≤ d-down p by omega),prev j (q-down p) (by omega) (by omega)]
+      · simp [reached]
+    · have under : ¬ down p ≤ q := by omega
+      simp [newCell,fits,under,prev (j+1) q cardBound qBound]
+
+def runRows (w : ℕ → ℕ) (c d : ℕ) (startRows : List ℕ) : List ℕ → List ℕ
+  | [] => startRows
+  | p::ps => strictRows (runRows w c d startRows ps) (advance c d (w p))
+
+theorem high_exact (w : ℕ → ℕ) (c d : ℕ) (ps : List ℕ) (nd : ps.Nodup) :
+    ExactRows w ps.toFinset c d (runRows w c d [1] ps) := by
+  induction ps with
+  | nil => simpa [runRows] using start_exact w c d
+  | cons p tail ih =>
+    rw [runRows,strictRows_eq,List.toFinset_cons]
+    apply advance_exact (ih (List.nodup_cons.mp nd).2)
+    simpa using (List.nodup_cons.mp nd).1
+
+theorem low_exact (down up : ℕ → ℕ) (H : Finset ℕ) (c d : ℕ) (hi ps : List ℕ)
+    (nd : ps.Nodup) (good : ExactRows up H c d hi) :
+    Exact down up ps.toFinset H c d (runRows down c d (reverseRows c hi) ps) := by
+  induction ps with
+  | nil => simpa [runRows] using (start (down:=down) good)
+  | cons p tail ih =>
+    rw [runRows,strictRows_eq,List.toFinset_cons]
+    apply one_step (ih (List.nodup_cons.mp nd).2)
+    simpa using (List.nodup_cons.mp nd).1
+
+def highList (k : ℕ) := (List.range 132).filter (fun j => decide (k ≤ j))
+
+theorem high_set (k : ℕ) : (highList k).toFinset=Limits.high k := by
+  ext i
+  simp [highList,Limits.high,Limits.low]
+
+def bitmap (k c cap : ℕ) : ℕ :=
+  let d := cap-Limits.initial k
+  let highs := runRows (Limits.up k) c d [1] (highList k)
+  lookup (runRows (Limits.down k) c d (reverseRows c highs) (List.range k)) c
+
+theorem evaluated (k c cap q : ℕ) (checked : Limits.checkBounds k c cap=true) (bound : q ≤ cap) :
+    FourthQuotientCount.Reach FourthQuotientCount.DAG.Audit.Data.weight (range 132) k q ↔
+    Limits.initial k ≤ q ∧ (bitmap k c cap).testBit (q-Limits.initial k)=true := by
+  let d := cap-Limits.initial k
+  let hi := runRows (Limits.up k) c d [1] (highList k)
+  have hgood : ExactRows (Limits.up k) (Limits.high k) c d hi := by
+    rw [← high_set]
+    exact high_exact _ _ _ _ (List.nodup_range.filter _)
+  have good := low_exact (Limits.down k) (Limits.up k) (Limits.high k) c d hi (List.range k) List.nodup_range hgood
+  have b := good c (q-Limits.initial k) (le_refl _) (Nat.sub_le_sub_right bound _)
+  change ((bitmap k c cap).testBit (q-Limits.initial k)=true ↔ _) at b
+  simp only [List.toFinset_range] at b
+  rw [Limits.bounded k c cap q checked bound,b]
+  constructor
+  · rintro ⟨a,al,s,sh,same,C,sum⟩
+    exact ⟨by omega,a,al,s,sh,C,by omega,by omega⟩
+  · rintro ⟨lower,a,al,s,sh,C,same,sum⟩
+    exact ⟨a,al,s,sh,by omega,C,by omega⟩
+
+end FourthExchange.Balanced
+
+
+namespace FourthExchange.BalancedWindows
+open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint
+
+def Corr (c d : ℕ) (table : List Window) (dense bounds : List ℕ) :=
+  ∀ j q, j ≤ c → q ≤ d → q < limit bounds j →
+     (expanded (row table j)).testBit q=(lookup dense j).testBit q
+
+theorem step (c d w : ℕ) (tab : List Window) (dense after : List ℕ)
+    (prior : Corr c d tab dense (before c w after)) :
+    Corr c d ((List.range (c+1)).map (next w tab after)) (FourthQuotientCount.advance c d w dense) after := by
+  intro j q cj dq need
+  have ix : j < c+1 := by omega
+  have old := prior j q cj dq (by rw [before_get _ _ _ _ cj];omega)
+  simp only [row,FourthQuotientCount.advance,lookup,List.getElem?_map,List.getElem?_range ix,Option.map_some,
+    Option.getD_some]
+  cases j with
+  | zero =>
+    rw [next,crop_bit _ _ _ need]
+    exact old
+  | succ j =>
+    rw [next,expand_union,Nat.testBit_lor,crop_bit _ _ _ need,crop_bit _ _ _ need,expand_shift]
+    by_cases fits : w ≤ d
+    · simp only [newCell,if_pos fits,Nat.testBit_lor,Nat.testBit_shiftLeft,old]
+      by_cases reaches : w ≤ q
+      · have jr : j ≤ c := by omega
+        have clip : q-w ≤ d-w := by omega
+        have smaller := prior j (q-w) jr (by omega) (by rw [before_get _ _ _ _ jr];omega)
+        rw [FourthQuotientCount.trim_bit _ _ _ clip,smaller]
+      · simp [reaches]
+    · simp [newCell,fits,Nat.testBit_shiftLeft,show ¬w ≤ q by omega,old]
+
+theorem propagate (cost : ℕ → ℕ) (c d : ℕ) (start : List Window) (base : List ℕ) (items after : List ℕ)
+    (prior : Corr c d start base (fronts c (items.map cost) after)) :
+    Corr c d (runFrom c start (items.map cost) after) (Balanced.runRows cost c d base items) after := by
+  induction items generalizing after with
+  | nil => exact prior
+  | cons i rest ih =>
+    rw [List.map_cons,runFrom,Balanced.runRows,strictRows_eq]
+    exact step c d (cost i) _ _ after (ih _ prior)
+
+def reverseTable (c : ℕ) (tab : List Window) := (List.range (c+1)).map (fun i => row tab (c-i))
+def reverseLimits (c : ℕ) (bounds : List ℕ) := (List.range (c+1)).map (fun i => limit bounds (c-i))
+
+theorem reverse (c d : ℕ) (tab : List Window) (dense bounds : List ℕ)
+    (checked : Corr c d tab dense (reverseLimits c bounds)) :
+    Corr c d (reverseTable c tab) (Balanced.reverseRows c dense) bounds := by
+  intro i q lim bound need
+  have ix : i < c+1 := by omega
+  have j : c-i < c+1 := by omega
+  have again : c-(c-i)=i := by omega
+  have same : limit (reverseLimits c bounds) (c-i)=limit bounds i := by
+    simp [limit,reverseLimits,List.getElem?_range j,again]
+  have w := checked (c-i) q (by omega) bound (by rwa [same])
+  simpa [reverseTable,Balanced.reverseRows,row,lookup,List.getElem?_range ix] using w
+
+def lowWeights (k : ℕ) := (List.range k).map (Limits.down k)
+def highWeights (k : ℕ) := (Balanced.highList k).map (Limits.up k)
+def demand (k c cap : ℕ) := needs (cap-Limits.initial k+1) c [(c,0)]
+def highDemand (k c cap : ℕ) := reverseLimits c (fronts c (lowWeights k) (demand k c cap))
+
+def highTable (k c cap : ℕ) := runFrom c [⟨0,1⟩] (highWeights k) (highDemand k c cap)
+def table (k c cap : ℕ) := runFrom c (reverseTable c (highTable k c cap)) (lowWeights k) (demand k c cap)
+
+theorem correlate (k c cap : ℕ) : Corr c (cap-Limits.initial k) (table k c cap)
+    (Balanced.runRows (Limits.down k) c (cap-Limits.initial k)
+      (Balanced.reverseRows c (Balanced.runRows (Limits.up k) c (cap-Limits.initial k) [1] (Balanced.highList k)))
+      (List.range k)) (demand k c cap) := by
+  apply propagate
+  apply reverse
+  apply propagate
+  intro j q _ _ _
+  cases j <;> simp [row,lookup,expanded,empty]
+
+theorem captures (k c cap q : ℕ) (bound : q ≤ cap-Limits.initial k) :
+    (expanded (row (table k c cap) c)).testBit q=(Balanced.bitmap k c cap).testBit q := by
+  apply correlate k c cap c q (le_refl _) bound
+  have ix : c < c+1 := by omega
+  simp [demand,needs,limit,List.getElem?_range ix,need]
+  omega
+
+end FourthExchange.BalancedWindows
+
+namespace FourthWindow
+open Finset
+def missingSum (x n : ℕ) := ∑ q ∈ range n, (if x.testBit q=false then 1 else 0 : ℕ)
+end FourthWindow
+
+namespace SevenCount.Tally
+open Finset FourthWindow
+
+def slice (v start len : ℕ) := (v >>> start) &&& ((1 <<< len)-1)
+
+theorem slice_bit (v start len i : ℕ) (hi : i<len) :
+    (slice v start len).testBit i = v.testBit (start+i) := by
+  simp [slice,Nat.one_shiftLeft,Nat.testBit_shiftRight,hi]
+
+theorem add_slice (v start len : ℕ) :
+    missingSum v (start+len) = missingSum v start + missingSum (slice v start len) len := by
+  unfold missingSum
+  rw [sum_range_add]
+  congr 1
+  apply sum_congr rfl
+  intro j hj
+  rw [slice_bit _ _ _ _ (mem_range.mp hj)]
+
+theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
+    FourthWinFast.pop len v = missingSum v len := by
+  calc
+    _ = missingCount (⟨0,v⟩ : Window) len := by
+      rw [FourthWinFast.pop_eq]
+      simp [missingCount]
+    _ = missingSum (expanded (⟨0,v⟩ : Window)) len := FourthWindow.missing_eq _ _ small
+    _ = _ := by simp [expanded]
+
+theorem extend {v start len a b : ℕ} (prev : missingSum v start=a)
+    (ok : FourthWinFast.pop len (slice v start len)=b) (small : (len+31)/32<4294967295) :
+    missingSum v (start+len)=a+b := by
+  rw [add_slice,prev,←pop_eq_sum _ _ small,ok]
+end SevenCount.Tally
+
+
+namespace MixedRowPackage
+
+open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint
+open FourthQuotientCount.DAG.Audit.Data
+open FourthExchange
+open SevenCount.Tally (slice add_slice pop_eq_sum)
+open scoped Classical
+
 namespace PrimeImageBlocks
 def valid (b len : ℕ) (options : List ℕ) := (List.range len).all (fun x =>
   let p := b+x
@@ -1364,7 +1826,8 @@ private theorem prime_index_injective : Set.InjOn atPrime (↑(range 132) : Set 
   have eq : (⟨i,mem_range.mp hi⟩ : Fin 132) = ⟨j,mem_range.mp hj⟩ := increasing.injective same
   exact congrArg Fin.val eq
 
-theorem index_iff (k q : ℕ) :
+set_option maxRecDepth 20000 in
+private theorem index_iff (k q : ℕ) :
     FourthRep.Reach k q ↔ Reach weight (range 132) k q := by
   constructor
   · rintro ⟨s,sub,count,total⟩
@@ -1377,9 +1840,12 @@ theorem index_iff (k q : ℕ) :
         obtain ⟨i,hi,rfl⟩ := mem_image.mp hp
         exact (mem_filter.mp hi).2
       · intro hp
-        have hi : p ∈ (range 132).image atPrime := by rw [prime_image]; exact sub hp
-        obtain ⟨i,hi,rfl⟩ := mem_image.mp hi
-        exact mem_image.mpr ⟨i,mem_filter.mpr ⟨hi,hp⟩,rfl⟩
+        have inImage : p ∈ (range 132).image atPrime := by rw [prime_image]; exact sub hp
+        obtain ⟨idx, idxRange, idxEq⟩ := Finset.mem_image.mp inImage
+        have inS : atPrime idx ∈ s := idxEq.symm ▸ hp
+        have idxT : idx ∈ t := Finset.mem_filter.mpr
+          (show idx ∈ range 132 ∧ atPrime idx ∈ s from ⟨idxRange,inS⟩)
+        exact Finset.mem_image.mpr ⟨idx,idxT,idxEq⟩
     have inj : Set.InjOn atPrime ↑t :=
       fun _ hi _ hj eq => prime_index_injective (within hi) (within hj) eq
     rw [← image,card_image_of_injOn inj] at count
@@ -1395,1956 +1861,717 @@ theorem index_iff (k q : ℕ) :
     · rw [sum_image (by intro i hi j hj eq; exact inj hi hj eq)]
       exact total
 
-end Index88
-
-
-namespace SevenCount
-open Finset FourthQuotientCount
-open FourthQuotientCount.DAG.Audit.Data
-
-/-- The index cutoff for the strict pure-seven count. -/
-def bound : ℕ := 716306294
-
-def Exact (n k v : ℕ) : Prop := ∀ q < bound,
-  v.testBit q = true ↔ Reach weight (range n) k q
-
-structure Cell (n k : ℕ) where
-  bits : ℕ
-  exact : Exact n k bits
-
-def unitCell (n : ℕ) : Cell n 0 := ⟨1,by
-  intro q hq
-  exact Nat.testBit_one_eq_true_iff_self_eq_zero.trans empty_card.symm⟩
-
-def zeroCell (n k : ℕ) (h : n<k) : Cell n k := ⟨0,by
-  intro q hq
-  simp only [Nat.zero_testBit,Bool.false_eq_true,false_iff]
-  rintro ⟨s,hs,card,_⟩
-  have t := Finset.card_le_card hs
-  rw [card,Finset.card_range] at t
-  omega⟩
-
-def addPrime {n k : ℕ} (s : Cell n (k+1)) (t : Cell n k) : Cell (n+1) (k+1) :=
-  ⟨s.bits ||| (t.bits <<< weight n),by
-    intro q hq
-    rw [Finset.range_add_one,reach_step (by simp)]
-    simp only [Nat.testBit_lor,Nat.testBit_shiftLeft,Bool.or_eq_true,Bool.and_eq_true,
-      decide_eq_true_eq]
-    rw [s.exact q hq,t.exact (q-weight n) (by omega)]⟩
-
-def capBits {n k : ℕ} (c : Cell n k) : Cell n k :=
-  ⟨c.bits &&& ((1 <<< bound)-1),by
-    intro q hq
-    simp only [Nat.testBit_land,Nat.one_shiftLeft,Nat.testBit_two_pow_sub_one,hq,
-      decide_true,Bool.and_true]
-    exact c.exact q hq⟩
-
-def checkpoint {n k : ℕ} (c : Cell n k) (v : ℕ) (h : v=c.bits) : Cell n k :=
-  ⟨v,h.symm ▸ c.exact⟩
-
-def propose (n k cap : ℕ) : ℕ := Id.run do
-  let mut row := (Array.replicate (k+1) 0).set! 0 1
-  let mask := (1 <<< cap)-1
-  for i in [:n] do
-    let d := weight i
-    if d < cap then
-      for j in [:min k (i+1)] do
-        let u := min k (i+1)-j
-        row := row.set! u ((row[u]?.getD 0) ||| (((row[u-1]?.getD 0) <<< d) &&& mask))
-  return row[k]?.getD 0
-
-end SevenCount
-
-
-namespace SevenCount
-
-structure Limited (n k cap : ℕ) where
-  bits : ℕ
-  exact : ∀ q < cap, bits.testBit q = true ↔ FourthQuotientCount.Reach
-    FourthQuotientCount.DAG.Audit.Data.weight (Finset.range n) k q
-
-open Finset FourthQuotientCount
-open FourthQuotientCount.DAG.Audit.Data
-
-def lowBits (v c : ℕ) : ℕ := if v >>> c = 0 then v else v &&& ((1 <<< c)-1)
-
-theorem lowBits_bit (v c q : ℕ) (hc : q<c) : (lowBits v c).testBit q = v.testBit q := by
-  unfold lowBits
-  split
-  · rfl
-  · simp [Nat.testBit_land,Nat.one_shiftLeft,Nat.testBit_two_pow_sub_one,hc]
-
-def limitExact {n k : ℕ} (old : Cell n k) (cap : ℕ) (le : cap≤bound) : Limited n k cap :=
-  ⟨lowBits old.bits cap,by
-    intro q hq
-    rw [lowBits_bit _ _ _ hq]
-    exact old.exact q (lt_of_lt_of_le hq le)⟩
-
-def blank (n k : ℕ) : Limited n k 0 := ⟨0,by intro q h; omega⟩
-
-def combineLimit (s t d c : ℕ) :=
-  lowBits s c ||| (if d<c then (lowBits t (c-d)) <<< d else 0)
-
-def limitedNext {n k a b : ℕ} (s : Limited n (k+1) a) (t : Limited n k b) (d c : ℕ)
-    (weightOK : weight n=d) (skipOK : c≤a) (takeOK : c-d≤b) : Limited (n+1) (k+1) c :=
-  ⟨combineLimit s.bits t.bits d c,by
-    intro q hq
-    rw [Finset.range_add_one,reach_step (by simp),weightOK]
-    simp only [combineLimit,Nat.testBit_lor,Bool.or_eq_true,lowBits_bit _ _ _ hq,s.exact q (by omega)]
-    by_cases within : d<c
-    · simp only [if_pos within,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq]
-      by_cases reached : d≤q
-      · rw [lowBits_bit _ _ _ (by omega),t.exact _ (by omega)]
-      · simp [reached]
-    · simp [within,show ¬ d≤q by omega]⟩
-
-def limitedCheckpoint {n k cap : ℕ} (old : Limited n k cap) (v : ℕ) (eq : v=old.bits) : Limited n k cap :=
-  ⟨v,eq.symm ▸ old.exact⟩
-
-/-- Build a proposed numerical checkpoint while discarding weights that
-cannot contribute to a final sum below the requested bound. -/
-def proposedLimit (n k cap : ℕ) : ℕ := Id.run do
-  let mut row := (Array.replicate (k+1) 0).set! 0 1
-  for i in [:n] do
-    let w := weight i
-    for j in [:min k (i+1)] do
-      let u := min k (i+1)-j
-      let remaining := k-u
-      if n-(i+1) < remaining then
-        row := row.set! u 0
-      else
-        let mut extra := 0
-        for a in [:remaining] do
-          extra := extra+weight (i+1+a)
-        let c := cap-extra
-        row := row.set! u (combineLimit (row[u]?.getD 0) (row[u-1]?.getD 0) w c)
-  return row[k]?.getD 0
-
-end SevenCount
-
-namespace SevenCount.Direct
-noncomputable def v114_7 : ℕ := eval% (proposedLimit 114 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v111_6 : ℕ := eval% (proposedLimit 111 6 55755536)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v108_6 : ℕ := eval% (proposedLimit 108 6 127963205)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v104_6 : ℕ := eval% (proposedLimit 104 6 201068714)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v100_6 : ℕ := eval% (proposedLimit 100 6 279551356)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v96_6 : ℕ := eval% (proposedLimit 96 6 359380595)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v93_5 : ℕ := eval% (proposedLimit 93 5 129626373)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v90_5 : ℕ := eval% (proposedLimit 90 5 215799850)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v87_4 : ℕ := eval% (proposedLimit 87 4 64409965)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v84_4 : ℕ := eval% (proposedLimit 84 4 154901509)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v82_3 : ℕ := eval% (proposedLimit 82 3 16557488)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v80_3 : ℕ := eval% (proposedLimit 80 3 85264035)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v78_3 : ℕ := eval% (proposedLimit 78 3 140410335)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v76_2 : ℕ := eval% (proposedLimit 76 2 50146944)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v74_2 : ℕ := eval% (proposedLimit 74 2 129154093)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v72_1 : ℕ := eval% (proposedLimit 72 1 74981861)
-end SevenCount.Direct
-
-namespace SevenCount.Numerical
-noncomputable section
-def c1_1 : Cell 1 1 := addPrime (zeroCell 0 1 (by decide)) (unitCell 0)
-def c2_1 : Cell 2 1 := addPrime c1_1 (unitCell 1)
-def c2_2 : Cell 2 2 := addPrime (zeroCell 1 2 (by decide)) c1_1
-def c3_1 : Cell 3 1 := addPrime c2_1 (unitCell 2)
-def c3_2 : Cell 3 2 := addPrime c2_2 c2_1
-def c3_3 : Cell 3 3 := addPrime (zeroCell 2 3 (by decide)) c2_2
-def c4_1 : Cell 4 1 := addPrime c3_1 (unitCell 3)
-def c4_2 : Cell 4 2 := addPrime c3_2 c3_1
-def c4_3 : Cell 4 3 := addPrime c3_3 c3_2
-def c4_4 : Cell 4 4 := addPrime (zeroCell 3 4 (by decide)) c3_3
-def c5_1 : Cell 5 1 := addPrime c4_1 (unitCell 4)
-def c5_2 : Cell 5 2 := addPrime c4_2 c4_1
-def c5_3 : Cell 5 3 := addPrime c4_3 c4_2
-def c5_4 : Cell 5 4 := addPrime c4_4 c4_3
-def c5_5 : Cell 5 5 := addPrime (zeroCell 4 5 (by decide)) c4_4
-def c6_1 : Cell 6 1 := addPrime c5_1 (unitCell 5)
-def c6_2 : Cell 6 2 := addPrime c5_2 c5_1
-def c6_3 : Cell 6 3 := addPrime c5_3 c5_2
-def c6_4 : Cell 6 4 := addPrime c5_4 c5_3
-def c6_5 : Cell 6 5 := addPrime c5_5 c5_4
-def c6_6 : Cell 6 6 := addPrime (zeroCell 5 6 (by decide)) c5_5
-def c7_1 : Cell 7 1 := addPrime c6_1 (unitCell 6)
-def c7_2 : Cell 7 2 := addPrime c6_2 c6_1
-def c7_3 : Cell 7 3 := addPrime c6_3 c6_2
-def c7_4 : Cell 7 4 := addPrime c6_4 c6_3
-def c7_5 : Cell 7 5 := addPrime c6_5 c6_4
-def c7_6 : Cell 7 6 := addPrime c6_6 c6_5
-def c7_7 : Cell 7 7 := addPrime (zeroCell 6 7 (by decide)) c6_6
-def c8_1 : Cell 8 1 := addPrime c7_1 (unitCell 7)
-def c8_2 : Cell 8 2 := addPrime c7_2 c7_1
-def c8_3 : Cell 8 3 := addPrime c7_3 c7_2
-def c8_4 : Cell 8 4 := addPrime c7_4 c7_3
-def c8_5 : Cell 8 5 := addPrime c7_5 c7_4
-def c8_6 : Cell 8 6 := addPrime c7_6 c7_5
-def c8_7 : Cell 8 7 := addPrime c7_7 c7_6
-def c9_1 : Cell 9 1 := addPrime c8_1 (unitCell 8)
-def c9_2 : Cell 9 2 := addPrime c8_2 c8_1
-def c9_3 : Cell 9 3 := addPrime c8_3 c8_2
-def c9_4 : Cell 9 4 := addPrime c8_4 c8_3
-def c9_5 : Cell 9 5 := addPrime c8_5 c8_4
-def c9_6 : Cell 9 6 := addPrime c8_6 c8_5
-def c9_7 : Cell 9 7 := addPrime c8_7 c8_6
-def c10_1 : Cell 10 1 := addPrime c9_1 (unitCell 9)
-def c10_2 : Cell 10 2 := addPrime c9_2 c9_1
-def c10_3 : Cell 10 3 := addPrime c9_3 c9_2
-def c10_4 : Cell 10 4 := addPrime c9_4 c9_3
-def c10_5 : Cell 10 5 := addPrime c9_5 c9_4
-def c10_6 : Cell 10 6 := addPrime c9_6 c9_5
-def c10_7 : Cell 10 7 := addPrime c9_7 c9_6
-def c11_1 : Cell 11 1 := addPrime c10_1 (unitCell 10)
-def c11_2 : Cell 11 2 := addPrime c10_2 c10_1
-def c11_3 : Cell 11 3 := addPrime c10_3 c10_2
-def c11_4 : Cell 11 4 := addPrime c10_4 c10_3
-def c11_5 : Cell 11 5 := addPrime c10_5 c10_4
-def c11_6 : Cell 11 6 := addPrime c10_6 c10_5
-def c11_7 : Cell 11 7 := addPrime c10_7 c10_6
-def c12_1 : Cell 12 1 := addPrime c11_1 (unitCell 11)
-def c12_2 : Cell 12 2 := addPrime c11_2 c11_1
-def c12_3 : Cell 12 3 := addPrime c11_3 c11_2
-def c12_4 : Cell 12 4 := addPrime c11_4 c11_3
-def c12_5 : Cell 12 5 := addPrime c11_5 c11_4
-def c12_6 : Cell 12 6 := addPrime c11_6 c11_5
-def c12_7 : Cell 12 7 := addPrime c11_7 c11_6
-def c13_1 : Cell 13 1 := addPrime c12_1 (unitCell 12)
-def c13_2 : Cell 13 2 := addPrime c12_2 c12_1
-def c13_3 : Cell 13 3 := addPrime c12_3 c12_2
-def c13_4 : Cell 13 4 := addPrime c12_4 c12_3
-def c13_5 : Cell 13 5 := addPrime c12_5 c12_4
-def c13_6 : Cell 13 6 := addPrime c12_6 c12_5
-def c13_7 : Cell 13 7 := addPrime c12_7 c12_6
-def c14_1 : Cell 14 1 := addPrime c13_1 (unitCell 13)
-def c14_2 : Cell 14 2 := addPrime c13_2 c13_1
-def c14_3 : Cell 14 3 := addPrime c13_3 c13_2
-def c14_4 : Cell 14 4 := addPrime c13_4 c13_3
-def c14_5 : Cell 14 5 := addPrime c13_5 c13_4
-def c14_6 : Cell 14 6 := addPrime c13_6 c13_5
-def c14_7 : Cell 14 7 := addPrime c13_7 c13_6
-def c15_1 : Cell 15 1 := addPrime c14_1 (unitCell 14)
-def c15_2 : Cell 15 2 := addPrime c14_2 c14_1
-def c15_3 : Cell 15 3 := addPrime c14_3 c14_2
-def c15_4 : Cell 15 4 := addPrime c14_4 c14_3
-def c15_5 : Cell 15 5 := addPrime c14_5 c14_4
-def c15_6 : Cell 15 6 := addPrime c14_6 c14_5
-def c15_7 : Cell 15 7 := addPrime c14_7 c14_6
-def c16_1 : Cell 16 1 := addPrime c15_1 (unitCell 15)
-def c16_2 : Cell 16 2 := addPrime c15_2 c15_1
-def c16_3 : Cell 16 3 := addPrime c15_3 c15_2
-def c16_4 : Cell 16 4 := addPrime c15_4 c15_3
-def c16_5 : Cell 16 5 := addPrime c15_5 c15_4
-def c16_6 : Cell 16 6 := addPrime c15_6 c15_5
-def c16_7 : Cell 16 7 := addPrime c15_7 c15_6
-def c17_1 : Cell 17 1 := addPrime c16_1 (unitCell 16)
-def c17_2 : Cell 17 2 := addPrime c16_2 c16_1
-def c17_3 : Cell 17 3 := addPrime c16_3 c16_2
-def c17_4 : Cell 17 4 := addPrime c16_4 c16_3
-def c17_5 : Cell 17 5 := addPrime c16_5 c16_4
-def c17_6 : Cell 17 6 := addPrime c16_6 c16_5
-def c17_7 : Cell 17 7 := addPrime c16_7 c16_6
-def c18_1 : Cell 18 1 := addPrime c17_1 (unitCell 17)
-def c18_2 : Cell 18 2 := addPrime c17_2 c17_1
-def c18_3 : Cell 18 3 := addPrime c17_3 c17_2
-def c18_4 : Cell 18 4 := addPrime c17_4 c17_3
-def c18_5 : Cell 18 5 := addPrime c17_5 c17_4
-def c18_6 : Cell 18 6 := addPrime c17_6 c17_5
-def c18_7 : Cell 18 7 := addPrime c17_7 c17_6
-def c19_1 : Cell 19 1 := addPrime c18_1 (unitCell 18)
-def c19_2 : Cell 19 2 := addPrime c18_2 c18_1
-def c19_3 : Cell 19 3 := addPrime c18_3 c18_2
-def c19_4 : Cell 19 4 := addPrime c18_4 c18_3
-def c19_5 : Cell 19 5 := addPrime c18_5 c18_4
-def c19_6 : Cell 19 6 := addPrime c18_6 c18_5
-def c19_7 : Cell 19 7 := addPrime c18_7 c18_6
-def c20_1 : Cell 20 1 := addPrime c19_1 (unitCell 19)
-def c20_2 : Cell 20 2 := addPrime c19_2 c19_1
-def c20_3 : Cell 20 3 := addPrime c19_3 c19_2
-def c20_4 : Cell 20 4 := addPrime c19_4 c19_3
-def c20_5 : Cell 20 5 := addPrime c19_5 c19_4
-def c20_6 : Cell 20 6 := addPrime c19_6 c19_5
-def c20_7 : Cell 20 7 := addPrime c19_7 c19_6
-def c21_1 : Cell 21 1 := addPrime c20_1 (unitCell 20)
-def c21_2 : Cell 21 2 := addPrime c20_2 c20_1
-def c21_3 : Cell 21 3 := addPrime c20_3 c20_2
-def c21_4 : Cell 21 4 := addPrime c20_4 c20_3
-def c21_5 : Cell 21 5 := addPrime c20_5 c20_4
-def c21_6 : Cell 21 6 := addPrime c20_6 c20_5
-def c21_7 : Cell 21 7 := addPrime c20_7 c20_6
-def c22_1 : Cell 22 1 := addPrime c21_1 (unitCell 21)
-def c22_2 : Cell 22 2 := addPrime c21_2 c21_1
-def c22_3 : Cell 22 3 := addPrime c21_3 c21_2
-def c22_4 : Cell 22 4 := addPrime c21_4 c21_3
-def c22_5 : Cell 22 5 := addPrime c21_5 c21_4
-def c22_6 : Cell 22 6 := addPrime c21_6 c21_5
-def c22_7 : Cell 22 7 := addPrime c21_7 c21_6
-def c23_1 : Cell 23 1 := addPrime c22_1 (unitCell 22)
-def c23_2 : Cell 23 2 := addPrime c22_2 c22_1
-def c23_3 : Cell 23 3 := addPrime c22_3 c22_2
-def c23_4 : Cell 23 4 := addPrime c22_4 c22_3
-def c23_5 : Cell 23 5 := addPrime c22_5 c22_4
-def c23_6 : Cell 23 6 := addPrime c22_6 c22_5
-def c23_7 : Cell 23 7 := addPrime c22_7 c22_6
-def c24_1 : Cell 24 1 := addPrime c23_1 (unitCell 23)
-def c24_2 : Cell 24 2 := addPrime c23_2 c23_1
-def c24_3 : Cell 24 3 := addPrime c23_3 c23_2
-def c24_4 : Cell 24 4 := addPrime c23_4 c23_3
-def c24_5 : Cell 24 5 := addPrime c23_5 c23_4
-def c24_6 : Cell 24 6 := addPrime c23_6 c23_5
-def c24_7 : Cell 24 7 := addPrime c23_7 c23_6
-def c25_1 : Cell 25 1 := addPrime c24_1 (unitCell 24)
-def c25_2 : Cell 25 2 := addPrime c24_2 c24_1
-def c25_3 : Cell 25 3 := addPrime c24_3 c24_2
-def c25_4 : Cell 25 4 := addPrime c24_4 c24_3
-def c25_5 : Cell 25 5 := addPrime c24_5 c24_4
-def c25_6 : Cell 25 6 := addPrime c24_6 c24_5
-def c25_7 : Cell 25 7 := addPrime c24_7 c24_6
-def c26_1 : Cell 26 1 := addPrime c25_1 (unitCell 25)
-def c26_2 : Cell 26 2 := addPrime c25_2 c25_1
-def c26_3 : Cell 26 3 := addPrime c25_3 c25_2
-def c26_4 : Cell 26 4 := addPrime c25_4 c25_3
-def c26_5 : Cell 26 5 := addPrime c25_5 c25_4
-def c26_6 : Cell 26 6 := addPrime c25_6 c25_5
-def c26_7 : Cell 26 7 := addPrime c25_7 c25_6
-def c27_1 : Cell 27 1 := addPrime c26_1 (unitCell 26)
-def c27_2 : Cell 27 2 := addPrime c26_2 c26_1
-def c27_3 : Cell 27 3 := addPrime c26_3 c26_2
-def c27_4 : Cell 27 4 := addPrime c26_4 c26_3
-def c27_5 : Cell 27 5 := addPrime c26_5 c26_4
-def c27_6 : Cell 27 6 := addPrime c26_6 c26_5
-def c27_7 : Cell 27 7 := addPrime c26_7 c26_6
-def c28_1 : Cell 28 1 := addPrime c27_1 (unitCell 27)
-def c28_2 : Cell 28 2 := addPrime c27_2 c27_1
-def c28_3 : Cell 28 3 := addPrime c27_3 c27_2
-def c28_4 : Cell 28 4 := addPrime c27_4 c27_3
-def c28_5 : Cell 28 5 := addPrime c27_5 c27_4
-def c28_6 : Cell 28 6 := addPrime c27_6 c27_5
-def c28_7 : Cell 28 7 := addPrime c27_7 c27_6
-def c29_1 : Cell 29 1 := addPrime c28_1 (unitCell 28)
-def c29_2 : Cell 29 2 := addPrime c28_2 c28_1
-def c29_3 : Cell 29 3 := addPrime c28_3 c28_2
-def c29_4 : Cell 29 4 := addPrime c28_4 c28_3
-def c29_5 : Cell 29 5 := addPrime c28_5 c28_4
-def c29_6 : Cell 29 6 := addPrime c28_6 c28_5
-def c29_7 : Cell 29 7 := addPrime c28_7 c28_6
-def c30_1 : Cell 30 1 := addPrime c29_1 (unitCell 29)
-def c30_2 : Cell 30 2 := addPrime c29_2 c29_1
-def c30_3 : Cell 30 3 := addPrime c29_3 c29_2
-def c30_4 : Cell 30 4 := addPrime c29_4 c29_3
-def c30_5 : Cell 30 5 := addPrime c29_5 c29_4
-def c30_6 : Cell 30 6 := addPrime c29_6 c29_5
-def c30_7 : Cell 30 7 := addPrime c29_7 c29_6
-def c31_1 : Cell 31 1 := addPrime c30_1 (unitCell 30)
-def c31_2 : Cell 31 2 := addPrime c30_2 c30_1
-def c31_3 : Cell 31 3 := addPrime c30_3 c30_2
-def c31_4 : Cell 31 4 := addPrime c30_4 c30_3
-def c31_5 : Cell 31 5 := addPrime c30_5 c30_4
-def c31_6 : Cell 31 6 := addPrime c30_6 c30_5
-def c31_7 : Cell 31 7 := addPrime c30_7 c30_6
-def snapshot32_1 : ℕ := eval% (propose 32 1 2053686)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c32_1 : Cell 32 1 := checkpoint (addPrime c31_1 (unitCell 31)) snapshot32_1 (by decide +kernel)
-def snapshot32_2 : ℕ := eval% (propose 32 2 3609107)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c32_2 : Cell 32 2 := checkpoint (addPrime c31_2 c31_1) snapshot32_2 (by decide +kernel)
-def snapshot32_3 : ℕ := eval% (propose 32 3 5076921)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c32_3 : Cell 32 3 := checkpoint (addPrime c31_3 c31_2) snapshot32_3 (by decide +kernel)
-def snapshot32_4 : ℕ := eval% (propose 32 4 6304004)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c32_4 : Cell 32 4 := checkpoint (addPrime c31_4 c31_3) snapshot32_4 (by decide +kernel)
-def snapshot32_5 : ℕ := eval% (propose 32 5 7387940)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c32_5 : Cell 32 5 := checkpoint (addPrime c31_5 c31_4) snapshot32_5 (by decide +kernel)
-def snapshot32_6 : ℕ := eval% (propose 32 6 8067304)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c32_6 : Cell 32 6 := checkpoint (addPrime c31_6 c31_5) snapshot32_6 (by decide +kernel)
-def snapshot32_7 : ℕ := eval% (propose 32 7 8655463)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c32_7 : Cell 32 7 := checkpoint (addPrime c31_7 c31_6) snapshot32_7 (by decide +kernel)
-end
-end SevenCount.Numerical
-
-namespace SevenCount.Numerical
-noncomputable section
-def c33_1 : Cell 33 1 := addPrime c32_1 (unitCell 32)
-def c33_2 : Cell 33 2 := addPrime c32_2 c32_1
-def c33_3 : Cell 33 3 := addPrime c32_3 c32_2
-def c33_4 : Cell 33 4 := addPrime c32_4 c32_3
-def c33_5 : Cell 33 5 := addPrime c32_5 c32_4
-def c33_6 : Cell 33 6 := addPrime c32_6 c32_5
-def c33_7 : Cell 33 7 := addPrime c32_7 c32_6
-def c34_1 : Cell 34 1 := addPrime c33_1 (unitCell 33)
-def c34_2 : Cell 34 2 := addPrime c33_2 c33_1
-def c34_3 : Cell 34 3 := addPrime c33_3 c33_2
-def c34_4 : Cell 34 4 := addPrime c33_4 c33_3
-def c34_5 : Cell 34 5 := addPrime c33_5 c33_4
-def c34_6 : Cell 34 6 := addPrime c33_6 c33_5
-def c34_7 : Cell 34 7 := addPrime c33_7 c33_6
-def c35_1 : Cell 35 1 := addPrime c34_1 (unitCell 34)
-def c35_2 : Cell 35 2 := addPrime c34_2 c34_1
-def c35_3 : Cell 35 3 := addPrime c34_3 c34_2
-def c35_4 : Cell 35 4 := addPrime c34_4 c34_3
-def c35_5 : Cell 35 5 := addPrime c34_5 c34_4
-def c35_6 : Cell 35 6 := addPrime c34_6 c34_5
-def c35_7 : Cell 35 7 := addPrime c34_7 c34_6
-def c36_1 : Cell 36 1 := addPrime c35_1 (unitCell 35)
-def c36_2 : Cell 36 2 := addPrime c35_2 c35_1
-def c36_3 : Cell 36 3 := addPrime c35_3 c35_2
-def c36_4 : Cell 36 4 := addPrime c35_4 c35_3
-def c36_5 : Cell 36 5 := addPrime c35_5 c35_4
-def c36_6 : Cell 36 6 := addPrime c35_6 c35_5
-def c36_7 : Cell 36 7 := addPrime c35_7 c35_6
-def c37_1 : Cell 37 1 := addPrime c36_1 (unitCell 36)
-def c37_2 : Cell 37 2 := addPrime c36_2 c36_1
-def c37_3 : Cell 37 3 := addPrime c36_3 c36_2
-def c37_4 : Cell 37 4 := addPrime c36_4 c36_3
-def c37_5 : Cell 37 5 := addPrime c36_5 c36_4
-def c37_6 : Cell 37 6 := addPrime c36_6 c36_5
-def c37_7 : Cell 37 7 := addPrime c36_7 c36_6
-def c38_1 : Cell 38 1 := addPrime c37_1 (unitCell 37)
-def c38_2 : Cell 38 2 := addPrime c37_2 c37_1
-def c38_3 : Cell 38 3 := addPrime c37_3 c37_2
-def c38_4 : Cell 38 4 := addPrime c37_4 c37_3
-def c38_5 : Cell 38 5 := addPrime c37_5 c37_4
-def c38_6 : Cell 38 6 := addPrime c37_6 c37_5
-def c38_7 : Cell 38 7 := addPrime c37_7 c37_6
-def c39_1 : Cell 39 1 := addPrime c38_1 (unitCell 38)
-def c39_2 : Cell 39 2 := addPrime c38_2 c38_1
-def c39_3 : Cell 39 3 := addPrime c38_3 c38_2
-def c39_4 : Cell 39 4 := addPrime c38_4 c38_3
-def c39_5 : Cell 39 5 := addPrime c38_5 c38_4
-def c39_6 : Cell 39 6 := addPrime c38_6 c38_5
-def c39_7 : Cell 39 7 := addPrime c38_7 c38_6
-def c40_1 : Cell 40 1 := addPrime c39_1 (unitCell 39)
-def c40_2 : Cell 40 2 := addPrime c39_2 c39_1
-def c40_3 : Cell 40 3 := addPrime c39_3 c39_2
-def c40_4 : Cell 40 4 := addPrime c39_4 c39_3
-def c40_5 : Cell 40 5 := addPrime c39_5 c39_4
-def c40_6 : Cell 40 6 := addPrime c39_6 c39_5
-def c40_7 : Cell 40 7 := addPrime c39_7 c39_6
-def c41_1 : Cell 41 1 := addPrime c40_1 (unitCell 40)
-def c41_2 : Cell 41 2 := addPrime c40_2 c40_1
-def c41_3 : Cell 41 3 := addPrime c40_3 c40_2
-def c41_4 : Cell 41 4 := addPrime c40_4 c40_3
-def c41_5 : Cell 41 5 := addPrime c40_5 c40_4
-def c41_6 : Cell 41 6 := addPrime c40_6 c40_5
-def c41_7 : Cell 41 7 := addPrime c40_7 c40_6
-def snapshot42_1 : ℕ := eval% (propose 42 1 6275578)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c42_1 : Cell 42 1 := checkpoint (addPrime c41_1 (unitCell 41)) snapshot42_1 (by decide +kernel)
-def snapshot42_2 : ℕ := eval% (propose 42 2 12056778)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c42_2 : Cell 42 2 := checkpoint (addPrime c41_2 c41_1) snapshot42_2 (by decide +kernel)
-def snapshot42_3 : ℕ := eval% (propose 42 3 17602042)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c42_3 : Cell 42 3 := checkpoint (addPrime c41_3 c41_2) snapshot42_3 (by decide +kernel)
-def snapshot42_4 : ℕ := eval% (propose 42 4 22074055)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c42_4 : Cell 42 4 := checkpoint (addPrime c41_4 c41_3) snapshot42_4 (by decide +kernel)
-def snapshot42_5 : ℕ := eval% (propose 42 5 26351662)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c42_5 : Cell 42 5 := checkpoint (addPrime c41_5 c41_4) snapshot42_5 (by decide +kernel)
-def snapshot42_6 : ℕ := eval% (propose 42 6 30083933)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c42_6 : Cell 42 6 := checkpoint (addPrime c41_6 c41_5) snapshot42_6 (by decide +kernel)
-def snapshot42_7 : ℕ := eval% (propose 42 7 33324751)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c42_7 : Cell 42 7 := checkpoint (addPrime c41_7 c41_6) snapshot42_7 (by decide +kernel)
-end
-end SevenCount.Numerical
-
-namespace SevenCount.Numerical
-noncomputable section
-def c43_1 : Cell 43 1 := addPrime c42_1 (unitCell 42)
-def c43_2 : Cell 43 2 := addPrime c42_2 c42_1
-def c43_3 : Cell 43 3 := addPrime c42_3 c42_2
-def c43_4 : Cell 43 4 := addPrime c42_4 c42_3
-def c43_5 : Cell 43 5 := addPrime c42_5 c42_4
-def c43_6 : Cell 43 6 := addPrime c42_6 c42_5
-def c43_7 : Cell 43 7 := addPrime c42_7 c42_6
-def c44_1 : Cell 44 1 := addPrime c43_1 (unitCell 43)
-def c44_2 : Cell 44 2 := addPrime c43_2 c43_1
-def c44_3 : Cell 44 3 := addPrime c43_3 c43_2
-def c44_4 : Cell 44 4 := addPrime c43_4 c43_3
-def c44_5 : Cell 44 5 := addPrime c43_5 c43_4
-def c44_6 : Cell 44 6 := addPrime c43_6 c43_5
-def c44_7 : Cell 44 7 := addPrime c43_7 c43_6
-def c45_1 : Cell 45 1 := addPrime c44_1 (unitCell 44)
-def c45_2 : Cell 45 2 := addPrime c44_2 c44_1
-def c45_3 : Cell 45 3 := addPrime c44_3 c44_2
-def c45_4 : Cell 45 4 := addPrime c44_4 c44_3
-def c45_5 : Cell 45 5 := addPrime c44_5 c44_4
-def c45_6 : Cell 45 6 := addPrime c44_6 c44_5
-def c45_7 : Cell 45 7 := addPrime c44_7 c44_6
-def c46_1 : Cell 46 1 := addPrime c45_1 (unitCell 45)
-def c46_2 : Cell 46 2 := addPrime c45_2 c45_1
-def c46_3 : Cell 46 3 := addPrime c45_3 c45_2
-def c46_4 : Cell 46 4 := addPrime c45_4 c45_3
-def c46_5 : Cell 46 5 := addPrime c45_5 c45_4
-def c46_6 : Cell 46 6 := addPrime c45_6 c45_5
-def c46_7 : Cell 46 7 := addPrime c45_7 c45_6
-def c47_1 : Cell 47 1 := addPrime c46_1 (unitCell 46)
-def c47_2 : Cell 47 2 := addPrime c46_2 c46_1
-def c47_3 : Cell 47 3 := addPrime c46_3 c46_2
-def c47_4 : Cell 47 4 := addPrime c46_4 c46_3
-def c47_5 : Cell 47 5 := addPrime c46_5 c46_4
-def c47_6 : Cell 47 6 := addPrime c46_6 c46_5
-def c47_7 : Cell 47 7 := addPrime c46_7 c46_6
-def c48_1 : Cell 48 1 := addPrime c47_1 (unitCell 47)
-def c48_2 : Cell 48 2 := addPrime c47_2 c47_1
-def c48_3 : Cell 48 3 := addPrime c47_3 c47_2
-def c48_4 : Cell 48 4 := addPrime c47_4 c47_3
-def c48_5 : Cell 48 5 := addPrime c47_5 c47_4
-def c48_6 : Cell 48 6 := addPrime c47_6 c47_5
-def c48_7 : Cell 48 7 := addPrime c47_7 c47_6
-def c49_1 : Cell 49 1 := addPrime c48_1 (unitCell 48)
-def c49_2 : Cell 49 2 := addPrime c48_2 c48_1
-def c49_3 : Cell 49 3 := addPrime c48_3 c48_2
-def c49_4 : Cell 49 4 := addPrime c48_4 c48_3
-def c49_5 : Cell 49 5 := addPrime c48_5 c48_4
-def c49_6 : Cell 49 6 := addPrime c48_6 c48_5
-def c49_7 : Cell 49 7 := addPrime c48_7 c48_6
-def snapshot50_1 : ℕ := eval% (propose 50 1 14055845)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c50_1 : Cell 50 1 := checkpoint (addPrime c49_1 (unitCell 49)) snapshot50_1 (by decide +kernel)
-def snapshot50_2 : ℕ := eval% (propose 50 2 27650881)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c50_2 : Cell 50 2 := checkpoint (addPrime c49_2 c49_1) snapshot50_2 (by decide +kernel)
-def snapshot50_3 : ℕ := eval% (propose 50 3 39931279)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c50_3 : Cell 50 3 := checkpoint (addPrime c49_3 c49_2) snapshot50_3 (by decide +kernel)
-def snapshot50_4 : ℕ := eval% (propose 50 4 51389856)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c50_4 : Cell 50 4 := checkpoint (addPrime c49_4 c49_3) snapshot50_4 (by decide +kernel)
-def snapshot50_5 : ℕ := eval% (propose 50 5 62453347)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c50_5 : Cell 50 5 := checkpoint (addPrime c49_5 c49_4) snapshot50_5 (by decide +kernel)
-def snapshot50_6 : ℕ := eval% (propose 50 6 72757403)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c50_6 : Cell 50 6 := checkpoint (addPrime c49_6 c49_5) snapshot50_6 (by decide +kernel)
-def snapshot50_7 : ℕ := eval% (propose 50 7 81016234)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c50_7 : Cell 50 7 := checkpoint (addPrime c49_7 c49_6) snapshot50_7 (by decide +kernel)
-end
-end SevenCount.Numerical
-
-namespace SevenCount.Numerical
-noncomputable section
-def c51_1 : Cell 51 1 := addPrime c50_1 (unitCell 50)
-def c51_2 : Cell 51 2 := addPrime c50_2 c50_1
-def c51_3 : Cell 51 3 := addPrime c50_3 c50_2
-def c51_4 : Cell 51 4 := addPrime c50_4 c50_3
-def c51_5 : Cell 51 5 := addPrime c50_5 c50_4
-def c51_6 : Cell 51 6 := addPrime c50_6 c50_5
-def c51_7 : Cell 51 7 := addPrime c50_7 c50_6
-def c52_1 : Cell 52 1 := addPrime c51_1 (unitCell 51)
-def c52_2 : Cell 52 2 := addPrime c51_2 c51_1
-def c52_3 : Cell 52 3 := addPrime c51_3 c51_2
-def c52_4 : Cell 52 4 := addPrime c51_4 c51_3
-def c52_5 : Cell 52 5 := addPrime c51_5 c51_4
-def c52_6 : Cell 52 6 := addPrime c51_6 c51_5
-def c52_7 : Cell 52 7 := addPrime c51_7 c51_6
-def c53_1 : Cell 53 1 := addPrime c52_1 (unitCell 52)
-def c53_2 : Cell 53 2 := addPrime c52_2 c52_1
-def c53_3 : Cell 53 3 := addPrime c52_3 c52_2
-def c53_4 : Cell 53 4 := addPrime c52_4 c52_3
-def c53_5 : Cell 53 5 := addPrime c52_5 c52_4
-def c53_6 : Cell 53 6 := addPrime c52_6 c52_5
-def c53_7 : Cell 53 7 := addPrime c52_7 c52_6
-def c54_1 : Cell 54 1 := addPrime c53_1 (unitCell 53)
-def c54_2 : Cell 54 2 := addPrime c53_2 c53_1
-def c54_3 : Cell 54 3 := addPrime c53_3 c53_2
-def c54_4 : Cell 54 4 := addPrime c53_4 c53_3
-def c54_5 : Cell 54 5 := addPrime c53_5 c53_4
-def c54_6 : Cell 54 6 := addPrime c53_6 c53_5
-def c54_7 : Cell 54 7 := addPrime c53_7 c53_6
-def snapshot55_1 : ℕ := eval% (propose 55 1 22473253)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c55_1 : Cell 55 1 := checkpoint (addPrime c54_1 (unitCell 54)) snapshot55_1 (by decide +kernel)
-def snapshot55_2 : ℕ := eval% (propose 55 2 44290396)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c55_2 : Cell 55 2 := checkpoint (addPrime c54_2 c54_1) snapshot55_2 (by decide +kernel)
-def snapshot55_3 : ℕ := eval% (propose 55 3 64225190)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c55_3 : Cell 55 3 := checkpoint (addPrime c54_3 c54_2) snapshot55_3 (by decide +kernel)
-def snapshot55_4 : ℕ := eval% (propose 55 4 82402150)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c55_4 : Cell 55 4 := checkpoint (addPrime c54_4 c54_3) snapshot55_4 (by decide +kernel)
-def snapshot55_5 : ℕ := eval% (propose 55 5 98940175)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c55_5 : Cell 55 5 := checkpoint (addPrime c54_5 c54_4) snapshot55_5 (by decide +kernel)
-def snapshot55_6 : ℕ := eval% (propose 55 6 112996019)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c55_6 : Cell 55 6 := checkpoint (addPrime c54_6 c54_5) snapshot55_6 (by decide +kernel)
-def snapshot55_7 : ℕ := eval% (propose 55 7 126591055)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c55_7 : Cell 55 7 := checkpoint (addPrime c54_7 c54_6) snapshot55_7 (by decide +kernel)
-end
-end SevenCount.Numerical
-
-namespace SevenCount.Numerical
-noncomputable section
-def c56_1 : Cell 56 1 := addPrime c55_1 (unitCell 55)
-def c56_2 : Cell 56 2 := addPrime c55_2 c55_1
-def c56_3 : Cell 56 3 := addPrime c55_3 c55_2
-def c56_4 : Cell 56 4 := addPrime c55_4 c55_3
-def c56_5 : Cell 56 5 := addPrime c55_5 c55_4
-def c56_6 : Cell 56 6 := addPrime c55_6 c55_5
-def c56_7 : Cell 56 7 := addPrime c55_7 c55_6
-def c57_1 : Cell 57 1 := addPrime c56_1 (unitCell 56)
-def c57_2 : Cell 57 2 := addPrime c56_2 c56_1
-def c57_3 : Cell 57 3 := addPrime c56_3 c56_2
-def c57_4 : Cell 57 4 := addPrime c56_4 c56_3
-def c57_5 : Cell 57 5 := addPrime c56_5 c56_4
-def c57_6 : Cell 57 6 := addPrime c56_6 c56_5
-def c57_7 : Cell 57 7 := addPrime c56_7 c56_6
-def c58_1 : Cell 58 1 := addPrime c57_1 (unitCell 57)
-def c58_2 : Cell 58 2 := addPrime c57_2 c57_1
-def c58_3 : Cell 58 3 := addPrime c57_3 c57_2
-def c58_4 : Cell 58 4 := addPrime c57_4 c57_3
-def c58_5 : Cell 58 5 := addPrime c57_5 c57_4
-def c58_6 : Cell 58 6 := addPrime c57_6 c57_5
-def c58_7 : Cell 58 7 := addPrime c57_7 c57_6
-def c59_1 : Cell 59 1 := addPrime c58_1 (unitCell 58)
-def c59_2 : Cell 59 2 := addPrime c58_2 c58_1
-def c59_3 : Cell 59 3 := addPrime c58_3 c58_2
-def c59_4 : Cell 59 4 := addPrime c58_4 c58_3
-def c59_5 : Cell 59 5 := addPrime c58_5 c58_4
-def c59_6 : Cell 59 6 := addPrime c58_6 c58_5
-def c59_7 : Cell 59 7 := addPrime c58_7 c58_6
-def snapshot60_1 : ℕ := eval% (propose 60 1 37011976)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c60_1 : Cell 60 1 := checkpoint (addPrime c59_1 (unitCell 59)) snapshot60_1 (by decide +kernel)
-def snapshot60_2 : ℕ := eval% (propose 60 2 67720521)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c60_2 : Cell 60 2 := checkpoint (addPrime c59_2 c59_1) snapshot60_2 (by decide +kernel)
-def snapshot60_3 : ℕ := eval% (propose 60 3 94446554)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c60_3 : Cell 60 3 := checkpoint (addPrime c59_3 c59_2) snapshot60_3 (by decide +kernel)
-def snapshot60_4 : ℕ := eval% (propose 60 4 120425052)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c60_4 : Cell 60 4 := checkpoint (addPrime c59_4 c59_3) snapshot60_4 (by decide +kernel)
-def snapshot60_5 : ℕ := eval% (propose 60 5 144955633)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c60_5 : Cell 60 5 := checkpoint (addPrime c59_5 c59_4) snapshot60_5 (by decide +kernel)
-def snapshot60_6 : ℕ := eval% (propose 60 6 167428885)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c60_6 : Cell 60 6 := checkpoint (addPrime c59_6 c59_5) snapshot60_6 (by decide +kernel)
-def snapshot60_7 : ℕ := eval% (propose 60 7 189246028)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c60_7 : Cell 60 7 := checkpoint (addPrime c59_7 c59_6) snapshot60_7 (by decide +kernel)
-end
-end SevenCount.Numerical
-
-namespace SevenCount.Numerical
-noncomputable section
-def c61_1 : Cell 61 1 := addPrime c60_1 (unitCell 60)
-def c61_2 : Cell 61 2 := addPrime c60_2 c60_1
-def c61_3 : Cell 61 3 := addPrime c60_3 c60_2
-def c61_4 : Cell 61 4 := addPrime c60_4 c60_3
-def c61_5 : Cell 61 5 := addPrime c60_5 c60_4
-def c61_6 : Cell 61 6 := addPrime c60_6 c60_5
-def c61_7 : Cell 61 7 := addPrime c60_7 c60_6
-def c62_1 : Cell 62 1 := addPrime c61_1 (unitCell 61)
-def c62_2 : Cell 62 2 := addPrime c61_2 c61_1
-def c62_3 : Cell 62 3 := addPrime c61_3 c61_2
-def c62_4 : Cell 62 4 := addPrime c61_4 c61_3
-def c62_5 : Cell 62 5 := addPrime c61_5 c61_4
-def c62_6 : Cell 62 6 := addPrime c61_6 c61_5
-def c62_7 : Cell 62 7 := addPrime c61_7 c61_6
-def c63_1 : Cell 63 1 := addPrime c62_1 (unitCell 62)
-def c63_2 : Cell 63 2 := addPrime c62_2 c62_1
-def c63_3 : Cell 63 3 := addPrime c62_3 c62_2
-def c63_4 : Cell 63 4 := addPrime c62_4 c62_3
-def c63_5 : Cell 63 5 := addPrime c62_5 c62_4
-def c63_6 : Cell 63 6 := addPrime c62_6 c62_5
-def c63_7 : Cell 63 7 := addPrime c62_7 c62_6
-def snapshot64_1 : ℕ := eval% (propose 64 1 50015054)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c64_1 : Cell 64 1 := checkpoint (addPrime c63_1 (unitCell 63)) snapshot64_1 (by decide +kernel)
-def snapshot64_2 : ℕ := eval% (propose 64 2 92090217)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c64_2 : Cell 64 2 := checkpoint (addPrime c63_2 c63_1) snapshot64_2 (by decide +kernel)
-def snapshot64_3 : ℕ := eval% (propose 64 3 132081571)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c64_3 : Cell 64 3 := checkpoint (addPrime c63_3 c63_2) snapshot64_3 (by decide +kernel)
-def snapshot64_4 : ℕ := eval% (propose 64 4 171060537)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c64_4 : Cell 64 4 := checkpoint (addPrime c63_4 c63_3) snapshot64_4 (by decide +kernel)
-def snapshot64_5 : ℕ := eval% (propose 64 5 208072512)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c64_5 : Cell 64 5 := checkpoint (addPrime c63_5 c63_4) snapshot64_5 (by decide +kernel)
-def snapshot64_6 : ℕ := eval% (propose 64 6 238781057)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c64_6 : Cell 64 6 := checkpoint (addPrime c63_6 c63_5) snapshot64_6 (by decide +kernel)
-def snapshot64_7 : ℕ := eval% (propose 64 7 265507090)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c64_7 : Cell 64 7 := checkpoint (addPrime c63_7 c63_6) snapshot64_7 (by decide +kernel)
-end
-end SevenCount.Numerical
-
-namespace SevenCount.Numerical
-noncomputable section
-def c65_1 : Cell 65 1 := addPrime c64_1 (unitCell 64)
-def c65_2 : Cell 65 2 := addPrime c64_2 c64_1
-def c65_3 : Cell 65 3 := addPrime c64_3 c64_2
-def c65_4 : Cell 65 4 := addPrime c64_4 c64_3
-def c65_5 : Cell 65 5 := addPrime c64_5 c64_4
-def c65_6 : Cell 65 6 := addPrime c64_6 c64_5
-def c65_7 : Cell 65 7 := addPrime c64_7 c64_6
-def c66_1 : Cell 66 1 := addPrime c65_1 (unitCell 65)
-def c66_2 : Cell 66 2 := addPrime c65_2 c65_1
-def c66_3 : Cell 66 3 := addPrime c65_3 c65_2
-def c66_4 : Cell 66 4 := addPrime c65_4 c65_3
-def c66_5 : Cell 66 5 := addPrime c65_5 c65_4
-def c66_6 : Cell 66 6 := addPrime c65_6 c65_5
-def c66_7 : Cell 66 7 := addPrime c65_7 c65_6
-def snapshot67_1 : ℕ := eval% (propose 67 1 61814516)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c67_1 : Cell 67 1 := checkpoint (addPrime c66_1 (unitCell 66)) snapshot67_1 (by decide +kernel)
-def snapshot67_2 : ℕ := eval% (propose 67 2 122224213)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c67_2 : Cell 67 2 := checkpoint (addPrime c66_2 c66_1) snapshot67_2 (by decide +kernel)
-def snapshot67_3 : ℕ := eval% (propose 67 3 175965537)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c67_3 : Cell 67 3 := checkpoint (addPrime c66_3 c66_2) snapshot67_3 (by decide +kernel)
-def snapshot67_4 : ℕ := eval% (propose 67 4 225980590)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c67_4 : Cell 67 4 := checkpoint (addPrime c66_4 c66_3) snapshot67_4 (by decide +kernel)
-def snapshot67_5 : ℕ := eval% (propose 67 5 268055753)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c67_5 : Cell 67 5 := checkpoint (addPrime c66_5 c66_4) snapshot67_5 (by decide +kernel)
-def snapshot67_6 : ℕ := eval% (propose 67 6 308047107)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c67_6 : Cell 67 6 := checkpoint (addPrime c66_6 c66_5) snapshot67_6 (by decide +kernel)
-def snapshot67_7 : ℕ := eval% (propose 67 7 347026073)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c67_7 : Cell 67 7 := checkpoint (addPrime c66_7 c66_6) snapshot67_7 (by decide +kernel)
-end
-end SevenCount.Numerical
-
-namespace SevenCount.Numerical
-noncomputable section
-def c68_1 : Cell 68 1 := addPrime c67_1 (unitCell 67)
-def c68_2 : Cell 68 2 := addPrime c67_2 c67_1
-def c68_3 : Cell 68 3 := addPrime c67_3 c67_2
-def c68_4 : Cell 68 4 := addPrime c67_4 c67_3
-def c68_5 : Cell 68 5 := addPrime c67_5 c67_4
-def c68_6 : Cell 68 6 := addPrime c67_6 c67_5
-def c68_7 : Cell 68 7 := addPrime c67_7 c67_6
-def c69_1 : Cell 69 1 := addPrime c68_1 (unitCell 68)
-def c69_2 : Cell 69 2 := addPrime c68_2 c68_1
-def c69_3 : Cell 69 3 := addPrime c68_3 c68_2
-def c69_4 : Cell 69 4 := addPrime c68_4 c68_3
-def c69_5 : Cell 69 5 := addPrime c68_5 c68_4
-def c69_6 : Cell 69 6 := addPrime c68_6 c68_5
-def c69_7 : Cell 69 7 := addPrime c68_7 c68_6
-def snapshot70_1 : ℕ := eval% (propose 70 1 75588029)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c70_1 : Cell 70 1 := checkpoint (addPrime c69_1 (unitCell 69)) snapshot70_1 (by decide +kernel)
-def snapshot70_2 : ℕ := eval% (propose 70 2 144797663)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c70_2 : Cell 70 2 := checkpoint (addPrime c69_2 c69_1) snapshot70_2 (by decide +kernel)
-def snapshot70_3 : ℕ := eval% (propose 70 3 209495175)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c70_3 : Cell 70 3 := checkpoint (addPrime c69_3 c69_2) snapshot70_3 (by decide +kernel)
-def snapshot70_4 : ℕ := eval% (propose 70 4 271309690)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c70_4 : Cell 70 4 := checkpoint (addPrime c69_4 c69_3) snapshot70_4 (by decide +kernel)
-def snapshot70_5 : ℕ := eval% (propose 70 5 331719387)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c70_5 : Cell 70 5 := checkpoint (addPrime c69_5 c69_4) snapshot70_5 (by decide +kernel)
-def snapshot70_6 : ℕ := eval% (propose 70 6 385460711)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c70_6 : Cell 70 6 := checkpoint (addPrime c69_6 c69_5) snapshot70_6 (by decide +kernel)
-def snapshot70_7 : ℕ := eval% (propose 70 7 435475764)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 3000000 in
-def c70_7 : Cell 70 7 := checkpoint (addPrime c69_7 c69_6) snapshot70_7 (by decide +kernel)
-end
-end SevenCount.Numerical
-
-
-namespace SevenCount
-open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
-
-def borrow {n k : ℕ} (old : Cell n k) (cap : ℕ) (le : cap≤bound) : Limited n k cap :=
-  ⟨old.bits,fun q h => old.exact q (lt_of_lt_of_le h le)⟩
-
-def wideNext {n k a b : ℕ} (s : Limited n (k+1) a) (t : Limited n k b) (d c : ℕ)
-    (weightOK : weight n=d) (skipOK : c≤a) (takeOK : c-d≤b) : Limited (n+1) (k+1) c :=
-  ⟨if d<c then s.bits ||| (t.bits <<< d) else s.bits,by
-    intro q hq
-    rw [Finset.range_add_one,reach_step (by simp),weightOK]
-    by_cases may : d<c
-    · simp only [if_pos may,Nat.testBit_lor,Nat.testBit_shiftLeft,Bool.or_eq_true,
-        Bool.and_eq_true,decide_eq_true_eq,s.exact q (by omega)]
-      by_cases pos : d≤q
-      · rw [t.exact _ (by omega)]
-      · simp [pos]
-    · simp [may,show ¬ d≤q by omega,s.exact q (by omega)]⟩
-
-def narrow {n k c : ℕ} (old : Limited n k c) : Limited n k c :=
-  ⟨old.bits &&& ((1 <<< c)-1),by
-    intro q hq
-    simp only [Nat.testBit_land,Nat.one_shiftLeft,Nat.testBit_two_pow_sub_one,hq,
-      decide_true,Bool.and_true]
-    exact old.exact q hq⟩
-
-end SevenCount
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-noncomputable def l70_1 : Limited 70 1 153377620 := borrow Numerical.c70_1 153377620 (by decide)
-noncomputable def l70_2 : Limited 70 2 261114960 := borrow Numerical.c70_2 261114960 (by decide)
-noncomputable def l70_3 : Limited 70 3 364617447 := borrow Numerical.c70_3 364617447 (by decide)
-noncomputable def l70_4 : Limited 70 4 460025968 := borrow Numerical.c70_4 460025968 (by decide)
-noncomputable def l70_5 : Limited 70 5 549682896 := borrow Numerical.c70_5 549682896 (by decide)
-noncomputable def l70_6 : Limited 70 6 635652633 := borrow Numerical.c70_6 635652633 (by decide)
-noncomputable def l70_7 : Limited 70 7 716306294 := borrow Numerical.c70_7 716306294 (by decide)
-theorem wt70 : weight 70=80653661 := by decide +kernel
-noncomputable def l71_1 : Limited 71 1 117435727 := wideNext l70_1 (borrow (unitCell 70) 716306294 (by decide)) 80653661 117435727 wt70 (by decide) (by decide)
-noncomputable def l71_2 : Limited 71 2 234031281 := wideNext l70_2 l70_1 80653661 234031281 wt70 (by decide) (by decide)
-noncomputable def l71_3 : Limited 71 3 341768621 := wideNext l70_3 l70_2 80653661 341768621 wt70 (by decide) (by decide)
-noncomputable def l71_4 : Limited 71 4 445271108 := wideNext l70_4 l70_3 80653661 445271108 wt70 (by decide) (by decide)
-noncomputable def l71_5 : Limited 71 5 540679629 := wideNext l70_5 l70_4 80653661 540679629 wt70 (by decide) (by decide)
-noncomputable def l71_6 : Limited 71 6 630336557 := wideNext l70_6 l70_5 80653661 630336557 wt70 (by decide) (by decide)
-noncomputable def l71_7 : Limited 71 7 716306294 := wideNext l70_7 l70_6 80653661 716306294 wt70 (by decide) (by decide)
-theorem wt71 : weight 71=85969737 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l72_1 : Limited 72 1 74981861 := limitedCheckpoint (narrow (wideNext l71_1 (borrow (unitCell 71) 716306294 (by decide)) 85969737 74981861 wt71 (by decide) (by decide))) v72_1 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v72_2 : ℕ := eval% (proposedLimit 72 2 166623399)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l72_2 : Limited 72 2 203405464 := limitedCheckpoint (wideNext l71_2 l71_1 85969737 203405464 wt71 (by decide) (by decide)) v72_2 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v72_3 : ℕ := eval% (proposedLimit 72 3 242211427)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l72_3 : Limited 72 3 320001018 := limitedCheckpoint (wideNext l71_3 l71_2 85969737 320001018 wt71 (by decide) (by decide)) v72_3 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v72_4 : ℕ := eval% (proposedLimit 72 4 311421061)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l72_4 : Limited 72 4 427738358 := limitedCheckpoint (wideNext l71_4 l71_3 85969737 427738358 wt71 (by decide) (by decide)) v72_4 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v72_5 : ℕ := eval% (proposedLimit 72 5 376118573)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l72_5 : Limited 72 5 531240845 := limitedCheckpoint (wideNext l71_5 l71_4 85969737 531240845 wt71 (by decide) (by decide)) v72_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v72_6 : ℕ := eval% (proposedLimit 72 6 437933088)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l72_6 : Limited 72 6 626649366 := limitedCheckpoint (wideNext l71_6 l71_5 85969737 626649366 wt71 (by decide) (by decide)) v72_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v72_7 : ℕ := eval% (proposedLimit 72 7 498342785)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l72_7 : Limited 72 7 716306294 := limitedCheckpoint (wideNext l71_7 l71_6 85969737 716306294 wt71 (by decide) (by decide)) v72_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt72 : weight 72=89656928 := by decide +kernel
-noncomputable def l73_1 : Limited 73 1 33745572 := wideNext l72_1 (borrow (unitCell 72) 716306294 (by decide)) 89656928 33745572 wt72 (by decide) (by decide)
-noncomputable def l73_2 : Limited 73 2 164638789 := wideNext l72_2 l72_1 89656928 164638789 wt72 (by decide) (by decide)
-noncomputable def l73_3 : Limited 73 3 293062392 := wideNext l72_3 l72_2 89656928 293062392 wt72 (by decide) (by decide)
-noncomputable def l73_4 : Limited 73 4 409657946 := wideNext l72_4 l72_3 89656928 409657946 wt72 (by decide) (by decide)
-noncomputable def l73_5 : Limited 73 5 517395286 := wideNext l72_5 l72_4 89656928 517395286 wt72 (by decide) (by decide)
-noncomputable def l73_6 : Limited 73 6 620897773 := wideNext l72_6 l72_5 89656928 620897773 wt72 (by decide) (by decide)
-noncomputable def l73_7 : Limited 73 7 716306294 := wideNext l72_7 l72_6 89656928 716306294 wt72 (by decide) (by decide)
-theorem wt73 : weight 73=95408521 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l74_2 : Limited 74 2 129154093 := limitedCheckpoint (narrow (wideNext l73_2 l73_1 95408521 129154093 wt73 (by decide) (by decide))) v74_2 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v74_3 : ℕ := eval% (proposedLimit 74 3 260047310)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l74_3 : Limited 74 3 260047310 := limitedCheckpoint (narrow (wideNext l73_3 l73_2 95408521 260047310 wt73 (by decide) (by decide))) v74_3 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v74_4 : ℕ := eval% (proposedLimit 74 4 351688848)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l74_4 : Limited 74 4 388470913 := limitedCheckpoint (wideNext l73_4 l73_3 95408521 388470913 wt73 (by decide) (by decide)) v74_4 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v74_5 : ℕ := eval% (proposedLimit 74 5 427276876)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l74_5 : Limited 74 5 505066467 := limitedCheckpoint (wideNext l73_5 l73_4 95408521 505066467 wt73 (by decide) (by decide)) v74_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v74_6 : ℕ := eval% (proposedLimit 74 6 496486510)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l74_6 : Limited 74 6 612803807 := limitedCheckpoint (wideNext l73_6 l73_5 95408521 612803807 wt73 (by decide) (by decide)) v74_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v74_7 : ℕ := eval% (proposedLimit 74 7 561184022)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l74_7 : Limited 74 7 716306294 := limitedCheckpoint (wideNext l73_7 l73_6 95408521 716306294 wt73 (by decide) (by decide)) v74_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt74 : weight 74=103502487 := by decide +kernel
-noncomputable def l75_2 : Limited 75 2 88876792 := wideNext l74_2 (blank 74 1) 103502487 88876792 wt74 (by decide) (by decide)
-noncomputable def l75_3 : Limited 75 3 232656580 := wideNext l74_3 l74_2 103502487 232656580 wt74 (by decide) (by decide)
-noncomputable def l75_4 : Limited 75 4 363549797 := wideNext l74_4 l74_3 103502487 363549797 wt74 (by decide) (by decide)
-noncomputable def l75_5 : Limited 75 5 491973400 := wideNext l74_5 l74_4 103502487 491973400 wt74 (by decide) (by decide)
-noncomputable def l75_6 : Limited 75 6 608568954 := wideNext l74_6 l74_5 103502487 608568954 wt74 (by decide) (by decide)
-noncomputable def l75_7 : Limited 75 7 716306294 := wideNext l74_7 l74_6 103502487 716306294 wt74 (by decide) (by decide)
-theorem wt75 : weight 75=107737340 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l76_2 : Limited 76 2 50146944 := limitedCheckpoint (narrow (wideNext l75_2 (blank 75 1) 107737340 50146944 wt75 (by decide) (by decide))) v76_2 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v76_3 : ℕ := eval% (proposedLimit 76 3 196614132)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l76_3 : Limited 76 3 196614132 := limitedCheckpoint (narrow (wideNext l75_3 l75_2 107737340 196614132 wt75 (by decide) (by decide))) v76_3 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v76_4 : ℕ := eval% (proposedLimit 76 4 340393920)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l76_4 : Limited 76 4 340393920 := limitedCheckpoint (narrow (wideNext l75_4 l75_3 107737340 340393920 wt75 (by decide) (by decide))) v76_4 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v76_5 : ℕ := eval% (proposedLimit 76 5 471287137)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l76_5 : Limited 76 5 471287137 := limitedCheckpoint (narrow (wideNext l75_5 l75_4 107737340 471287137 wt75 (by decide) (by decide))) v76_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v76_6 : ℕ := eval% (proposedLimit 76 6 562928675)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l76_6 : Limited 76 6 599710740 := limitedCheckpoint (wideNext l75_6 l75_5 107737340 599710740 wt75 (by decide) (by decide)) v76_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v76_7 : ℕ := eval% (proposedLimit 76 7 638516703)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l76_7 : Limited 76 7 716306294 := limitedCheckpoint (wideNext l75_7 l75_6 107737340 716306294 wt75 (by decide) (by decide)) v76_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt76 : weight 76=116595554 := by decide +kernel
-noncomputable def l77_2 : Limited 77 2 11986732 := wideNext l76_2 (blank 76 1) 116595554 11986732 wt76 (by decide) (by decide)
-noncomputable def l77_3 : Limited 77 3 166742498 := wideNext l76_3 l76_2 116595554 166742498 wt76 (by decide) (by decide)
-noncomputable def l77_4 : Limited 77 4 313209686 := wideNext l76_4 l76_3 116595554 313209686 wt76 (by decide) (by decide)
-noncomputable def l77_5 : Limited 77 5 456989474 := wideNext l76_5 l76_4 116595554 456989474 wt76 (by decide) (by decide)
-noncomputable def l77_6 : Limited 77 6 587882691 := wideNext l76_6 l76_5 116595554 587882691 wt76 (by decide) (by decide)
-noncomputable def l77_7 : Limited 77 7 716306294 := wideNext l76_7 l76_6 116595554 716306294 wt76 (by decide) (by decide)
-theorem wt77 : weight 77=128423603 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l78_3 : Limited 78 3 140410335 := limitedCheckpoint (narrow (wideNext l77_3 l77_2 128423603 140410335 wt77 (by decide) (by decide))) v78_3 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v78_4 : ℕ := eval% (proposedLimit 78 4 295166101)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l78_4 : Limited 78 4 295166101 := limitedCheckpoint (narrow (wideNext l77_4 l77_3 128423603 295166101 wt77 (by decide) (by decide))) v78_4 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v78_5 : ℕ := eval% (proposedLimit 78 5 441633289)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l78_5 : Limited 78 5 441633289 := limitedCheckpoint (narrow (wideNext l77_5 l77_4 128423603 441633289 wt77 (by decide) (by decide))) v78_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v78_6 : ℕ := eval% (proposedLimit 78 6 585413077)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l78_6 : Limited 78 6 585413077 := limitedCheckpoint (narrow (wideNext l77_6 l77_5 128423603 585413077 wt77 (by decide) (by decide))) v78_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v78_7 : ℕ := eval% (proposedLimit 78 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l78_7 : Limited 78 7 716306294 := limitedCheckpoint (narrow (wideNext l77_7 l77_6 128423603 716306294 wt77 (by decide) (by decide))) v78_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt78 : weight 78=130893217 := by decide +kernel
-noncomputable def l79_3 : Limited 79 3 110829927 := wideNext l78_3 (blank 78 2) 130893217 110829927 wt78 (by decide) (by decide)
-noncomputable def l79_4 : Limited 79 4 271303552 := wideNext l78_4 l78_3 130893217 271303552 wt78 (by decide) (by decide)
-noncomputable def l79_5 : Limited 79 5 426059318 := wideNext l78_5 l78_4 130893217 426059318 wt78 (by decide) (by decide)
-noncomputable def l79_6 : Limited 79 6 572526506 := wideNext l78_6 l78_5 130893217 572526506 wt78 (by decide) (by decide)
-noncomputable def l79_7 : Limited 79 7 716306294 := wideNext l78_7 l78_6 130893217 716306294 wt78 (by decide) (by decide)
-theorem wt79 : weight 79=143779788 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l80_3 : Limited 80 3 85264035 := limitedCheckpoint (narrow (wideNext l79_3 (blank 79 2) 143779788 85264035 wt79 (by decide) (by decide))) v80_3 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v80_4 : ℕ := eval% (proposedLimit 80 4 254609715)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l80_4 : Limited 80 4 254609715 := limitedCheckpoint (narrow (wideNext l79_4 l79_3 143779788 254609715 wt79 (by decide) (by decide))) v80_4 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v80_5 : ℕ := eval% (proposedLimit 80 5 415083340)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l80_5 : Limited 80 5 415083340 := limitedCheckpoint (narrow (wideNext l79_5 l79_4 143779788 415083340 wt79 (by decide) (by decide))) v80_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v80_6 : ℕ := eval% (proposedLimit 80 6 569839106)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l80_6 : Limited 80 6 569839106 := limitedCheckpoint (narrow (wideNext l79_6 l79_5 143779788 569839106 wt79 (by decide) (by decide))) v80_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v80_7 : ℕ := eval% (proposedLimit 80 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l80_7 : Limited 80 7 716306294 := limitedCheckpoint (narrow (wideNext l79_7 l79_6 143779788 716306294 wt79 (by decide) (by decide))) v80_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt80 : weight 80=146467188 := by decide +kernel
-noncomputable def l81_3 : Limited 81 3 49989953 := wideNext l80_3 (blank 80 2) 146467188 49989953 wt80 (by decide) (by decide)
-noncomputable def l81_4 : Limited 81 4 231731223 := wideNext l80_4 l80_3 146467188 231731223 wt80 (by decide) (by decide)
-noncomputable def l81_5 : Limited 81 5 401076903 := wideNext l80_5 l80_4 146467188 401076903 wt80 (by decide) (by decide)
-noncomputable def l81_6 : Limited 81 6 561550528 := wideNext l80_6 l80_5 146467188 561550528 wt80 (by decide) (by decide)
-noncomputable def l81_7 : Limited 81 7 716306294 := wideNext l80_7 l80_6 146467188 716306294 wt80 (by decide) (by decide)
-theorem wt81 : weight 81=154755766 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l82_3 : Limited 82 3 16557488 := limitedCheckpoint (narrow (wideNext l81_3 (blank 81 2) 154755766 16557488 wt81 (by decide) (by decide))) v82_3 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v82_4 : ℕ := eval% (proposedLimit 82 4 204745719)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l82_4 : Limited 82 4 204745719 := limitedCheckpoint (narrow (wideNext l81_4 l81_3 154755766 204745719 wt81 (by decide) (by decide))) v82_4 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v82_5 : ℕ := eval% (proposedLimit 82 5 386486989)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l82_5 : Limited 82 5 386486989 := limitedCheckpoint (narrow (wideNext l81_5 l81_4 154755766 386486989 wt81 (by decide) (by decide))) v82_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v82_6 : ℕ := eval% (proposedLimit 82 6 555832669)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l82_6 : Limited 82 6 555832669 := limitedCheckpoint (narrow (wideNext l81_6 l81_5 154755766 555832669 wt81 (by decide) (by decide))) v82_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v82_7 : ℕ := eval% (proposedLimit 82 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l82_7 : Limited 82 7 716306294 := limitedCheckpoint (narrow (wideNext l81_7 l81_6 154755766 716306294 wt81 (by decide) (by decide))) v82_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt82 : weight 82=160473625 := by decide +kernel
-noncomputable def l83_4 : Limited 83 4 177031113 := wideNext l82_4 l82_3 160473625 177031113 wt82 (by decide) (by decide)
-noncomputable def l83_5 : Limited 83 5 365219344 := wideNext l82_5 l82_4 160473625 365219344 wt82 (by decide) (by decide)
-noncomputable def l83_6 : Limited 83 6 546960614 := wideNext l82_6 l82_5 160473625 546960614 wt82 (by decide) (by decide)
-noncomputable def l83_7 : Limited 83 7 716306294 := wideNext l82_7 l82_6 160473625 716306294 wt82 (by decide) (by decide)
-theorem wt83 : weight 83=169345680 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l84_4 : Limited 84 4 154901509 := limitedCheckpoint (narrow (wideNext l83_4 (blank 83 3) 169345680 154901509 wt83 (by decide) (by decide))) v84_4 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v84_5 : ℕ := eval% (proposedLimit 84 5 346376793)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l84_5 : Limited 84 5 346376793 := limitedCheckpoint (narrow (wideNext l83_5 l83_4 169345680 346376793 wt83 (by decide) (by decide))) v84_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v84_6 : ℕ := eval% (proposedLimit 84 6 534565024)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l84_6 : Limited 84 6 534565024 := limitedCheckpoint (narrow (wideNext l83_6 l83_5 169345680 534565024 wt83 (by decide) (by decide))) v84_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v84_7 : ℕ := eval% (proposedLimit 84 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l84_7 : Limited 84 7 716306294 := limitedCheckpoint (narrow (wideNext l83_7 l83_6 169345680 716306294 wt83 (by decide) (by decide))) v84_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt84 : weight 84=181741270 := by decide +kernel
-noncomputable def l85_4 : Limited 85 4 138464396 := wideNext l84_4 (blank 84 3) 181741270 138464396 wt84 (by decide) (by decide)
-noncomputable def l85_5 : Limited 85 5 336642779 := wideNext l84_5 l84_4 181741270 336642779 wt84 (by decide) (by decide)
-noncomputable def l85_6 : Limited 85 6 528118063 := wideNext l84_6 l84_5 181741270 528118063 wt84 (by decide) (by decide)
-noncomputable def l85_7 : Limited 85 7 716306294 := wideNext l84_7 l84_6 181741270 716306294 wt84 (by decide) (by decide)
-theorem wt85 : weight 85=188188231 := by decide +kernel
-noncomputable def l86_4 : Limited 86 4 107306075 := wideNext l85_4 (blank 85 3) 188188231 107306075 wt85 (by decide) (by decide)
-noncomputable def l86_5 : Limited 86 5 326652627 := wideNext l85_5 l85_4 188188231 326652627 wt85 (by decide) (by decide)
-noncomputable def l86_6 : Limited 86 6 524831010 := wideNext l85_6 l85_5 188188231 524831010 wt85 (by decide) (by decide)
-noncomputable def l86_7 : Limited 86 7 716306294 := wideNext l85_7 l85_6 188188231 716306294 wt85 (by decide) (by decide)
-theorem wt86 : weight 86=191475284 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l87_4 : Limited 87 4 64409965 := limitedCheckpoint (narrow (wideNext l86_4 (blank 86 3) 191475284 64409965 wt86 (by decide) (by decide))) v87_4 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v87_5 : ℕ := eval% (proposedLimit 87 5 298781359)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l87_5 : Limited 87 5 298781359 := limitedCheckpoint (narrow (wideNext l86_5 l86_4 191475284 298781359 wt86 (by decide) (by decide))) v87_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v87_6 : ℕ := eval% (proposedLimit 87 6 518127911)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l87_6 : Limited 87 6 518127911 := limitedCheckpoint (narrow (wideNext l86_6 l86_5 191475284 518127911 wt86 (by decide) (by decide))) v87_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v87_7 : ℕ := eval% (proposedLimit 87 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l87_7 : Limited 87 7 716306294 := limitedCheckpoint (narrow (wideNext l86_7 l86_6 191475284 716306294 wt86 (by decide) (by decide))) v87_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt87 : weight 87=198178383 := by decide +kernel
-noncomputable def l88_4 : Limited 88 4 20421479 := wideNext l87_4 (blank 87 3) 198178383 20421479 wt87 (by decide) (by decide)
-noncomputable def l88_5 : Limited 88 5 262588348 := wideNext l87_5 l87_4 198178383 262588348 wt87 (by decide) (by decide)
-noncomputable def l88_6 : Limited 88 6 496959742 := wideNext l87_6 l87_5 198178383 496959742 wt87 (by decide) (by decide)
-noncomputable def l88_7 : Limited 88 7 716306294 := wideNext l87_7 l87_6 198178383 716306294 wt87 (by decide) (by decide)
-theorem wt88 : weight 88=219346552 := by decide +kernel
-noncomputable def l89_5 : Limited 89 5 239768031 := wideNext l88_5 l88_4 219346552 239768031 wt88 (by decide) (by decide)
-noncomputable def l89_6 : Limited 89 6 481934900 := wideNext l88_6 l88_5 219346552 481934900 wt88 (by decide) (by decide)
-noncomputable def l89_7 : Limited 89 7 716306294 := wideNext l88_7 l88_6 219346552 716306294 wt88 (by decide) (by decide)
-theorem wt89 : weight 89=234371394 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l90_5 : Limited 90 5 215799850 := limitedCheckpoint (narrow (wideNext l89_5 (blank 89 4) 234371394 215799850 wt89 (by decide) (by decide))) v90_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v90_6 : ℕ := eval% (proposedLimit 90 6 474139425)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l90_6 : Limited 90 6 474139425 := limitedCheckpoint (narrow (wideNext l89_6 l89_5 234371394 474139425 wt89 (by decide) (by decide))) v90_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v90_7 : ℕ := eval% (proposedLimit 90 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l90_7 : Limited 90 7 716306294 := limitedCheckpoint (narrow (wideNext l89_7 l89_6 234371394 716306294 wt89 (by decide) (by decide))) v90_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt90 : weight 90=242166869 := by decide +kernel
-noncomputable def l91_5 : Limited 91 5 191243577 := wideNext l90_5 (blank 90 4) 242166869 191243577 wt90 (by decide) (by decide)
-noncomputable def l91_6 : Limited 91 6 457966719 := wideNext l90_6 l90_5 242166869 457966719 wt90 (by decide) (by decide)
-noncomputable def l91_7 : Limited 91 7 716306294 := wideNext l90_7 l90_6 242166869 716306294 wt90 (by decide) (by decide)
-theorem wt91 : weight 91=258339575 := by decide +kernel
-noncomputable def l92_5 : Limited 92 5 169904133 := wideNext l91_5 (blank 91 4) 258339575 169904133 wt91 (by decide) (by decide)
-noncomputable def l92_6 : Limited 92 6 449583152 := wideNext l91_6 l91_5 258339575 449583152 wt91 (by decide) (by decide)
-noncomputable def l92_7 : Limited 92 7 716306294 := wideNext l91_7 l91_6 258339575 716306294 wt91 (by decide) (by decide)
-theorem wt92 : weight 92=266723142 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l93_5 : Limited 93 5 129626373 := limitedCheckpoint (narrow (wideNext l92_5 (blank 92 4) 266723142 129626373 wt92 (by decide) (by decide))) v93_5 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v93_6 : ℕ := eval% (proposedLimit 93 6 436627275)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l93_6 : Limited 93 6 436627275 := limitedCheckpoint (narrow (wideNext l92_6 l92_5 266723142 436627275 wt92 (by decide) (by decide))) v93_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v93_7 : ℕ := eval% (proposedLimit 93 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l93_7 : Limited 93 7 716306294 := limitedCheckpoint (narrow (wideNext l92_7 l92_6 266723142 716306294 wt92 (by decide) (by decide))) v93_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt93 : weight 93=279679019 := by decide +kernel
-noncomputable def l94_5 : Limited 94 5 97563251 := wideNext l93_5 (blank 93 4) 279679019 97563251 wt93 (by decide) (by decide)
-noncomputable def l94_6 : Limited 94 6 409305392 := wideNext l93_6 l93_5 279679019 409305392 wt93 (by decide) (by decide)
-noncomputable def l94_7 : Limited 94 7 716306294 := wideNext l93_7 l93_6 279679019 716306294 wt93 (by decide) (by decide)
-theorem wt94 : weight 94=307000902 := by decide +kernel
-noncomputable def l95_5 : Limited 95 5 47638454 := wideNext l94_5 (blank 94 4) 307000902 47638454 wt94 (by decide) (by decide)
-noncomputable def l95_6 : Limited 95 6 404564153 := wideNext l94_6 l94_5 307000902 404564153 wt94 (by decide) (by decide)
-noncomputable def l95_7 : Limited 95 7 716306294 := wideNext l94_7 l94_6 307000902 716306294 wt94 (by decide) (by decide)
-theorem wt95 : weight 95=311742141 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l96_6 : Limited 96 6 359380595 := limitedCheckpoint (narrow (wideNext l95_6 l95_5 311742141 359380595 wt95 (by decide) (by decide))) v96_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v96_7 : ℕ := eval% (proposedLimit 96 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l96_7 : Limited 96 7 716306294 := limitedCheckpoint (narrow (wideNext l95_7 l95_6 311742141 716306294 wt95 (by decide) (by decide))) v96_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt96 : weight 96=356925699 := by decide +kernel
-noncomputable def l97_6 : Limited 97 6 343281187 := wideNext l96_6 (blank 96 5) 356925699 343281187 wt96 (by decide) (by decide)
-noncomputable def l97_7 : Limited 97 7 716306294 := wideNext l96_7 l96_6 356925699 716306294 wt96 (by decide) (by decide)
-theorem wt97 : weight 97=373025107 := by decide +kernel
-noncomputable def l98_6 : Limited 98 6 315246119 := wideNext l97_6 (blank 97 5) 373025107 315246119 wt97 (by decide) (by decide)
-noncomputable def l98_7 : Limited 98 7 716306294 := wideNext l97_7 l97_6 373025107 716306294 wt97 (by decide) (by decide)
-theorem wt98 : weight 98=401060175 := by decide +kernel
-noncomputable def l99_6 : Limited 99 6 297684015 := wideNext l98_6 (blank 98 5) 401060175 297684015 wt98 (by decide) (by decide)
-noncomputable def l99_7 : Limited 99 7 716306294 := wideNext l98_7 l98_6 401060175 716306294 wt98 (by decide) (by decide)
-theorem wt99 : weight 99=418622279 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l100_6 : Limited 100 6 279551356 := limitedCheckpoint (narrow (wideNext l99_6 (blank 99 5) 418622279 279551356 wt99 (by decide) (by decide))) v100_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v100_7 : ℕ := eval% (proposedLimit 100 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l100_7 : Limited 100 7 716306294 := limitedCheckpoint (narrow (wideNext l99_7 l99_6 418622279 716306294 wt99 (by decide) (by decide))) v100_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt100 : weight 100=436754938 := by decide +kernel
-noncomputable def l101_6 : Limited 101 6 273378237 := wideNext l100_6 (blank 100 5) 436754938 273378237 wt100 (by decide) (by decide)
-noncomputable def l101_7 : Limited 101 7 716306294 := wideNext l100_7 l100_6 436754938 716306294 wt100 (by decide) (by decide)
-theorem wt101 : weight 101=442928057 := by decide +kernel
-noncomputable def l102_6 : Limited 102 6 254465798 := wideNext l101_6 (blank 101 5) 442928057 254465798 wt101 (by decide) (by decide)
-noncomputable def l102_7 : Limited 102 7 716306294 := wideNext l101_7 l101_6 442928057 716306294 wt101 (by decide) (by decide)
-theorem wt102 : weight 102=461840496 := by decide +kernel
-noncomputable def l103_6 : Limited 103 6 221607145 := wideNext l102_6 (blank 102 5) 461840496 221607145 wt102 (by decide) (by decide)
-noncomputable def l103_7 : Limited 103 7 716306294 := wideNext l102_7 l102_6 461840496 716306294 wt102 (by decide) (by decide)
-theorem wt103 : weight 103=494699149 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l104_6 : Limited 104 6 201068714 := limitedCheckpoint (narrow (wideNext l103_6 (blank 103 5) 494699149 201068714 wt103 (by decide) (by decide))) v104_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v104_7 : ℕ := eval% (proposedLimit 104 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l104_7 : Limited 104 7 716306294 := limitedCheckpoint (narrow (wideNext l103_7 l103_6 494699149 716306294 wt103 (by decide) (by decide))) v104_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt104 : weight 104=515237580 := by decide +kernel
-noncomputable def l105_6 : Limited 105 6 179897304 := wideNext l104_6 (blank 104 5) 515237580 179897304 wt104 (by decide) (by decide)
-noncomputable def l105_7 : Limited 105 7 716306294 := wideNext l104_7 l104_6 515237580 716306294 wt104 (by decide) (by decide)
-theorem wt105 : weight 105=536408990 := by decide +kernel
-noncomputable def l106_6 : Limited 106 6 172697284 := wideNext l105_6 (blank 105 5) 536408990 172697284 wt105 (by decide) (by decide)
-noncomputable def l106_7 : Limited 106 7 716306294 := wideNext l105_7 l105_6 536408990 716306294 wt105 (by decide) (by decide)
-theorem wt106 : weight 106=543609010 := by decide +kernel
-noncomputable def l107_6 : Limited 107 6 150661854 := wideNext l106_6 (blank 106 5) 543609010 150661854 wt106 (by decide) (by decide)
-noncomputable def l107_7 : Limited 107 7 716306294 := wideNext l106_7 l106_6 543609010 716306294 wt106 (by decide) (by decide)
-theorem wt107 : weight 107=565644440 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l108_6 : Limited 108 6 127963205 := limitedCheckpoint (narrow (wideNext l107_6 (blank 107 5) 565644440 127963205 wt107 (by decide) (by decide))) v108_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v108_7 : ℕ := eval% (proposedLimit 108 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l108_7 : Limited 108 7 716306294 := limitedCheckpoint (narrow (wideNext l107_7 l107_6 565644440 716306294 wt107 (by decide) (by decide))) v108_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt108 : weight 108=588343089 := by decide +kernel
-noncomputable def l109_6 : Limited 109 6 112455816 := wideNext l108_6 (blank 108 5) 588343089 112455816 wt108 (by decide) (by decide)
-noncomputable def l109_7 : Limited 109 7 716306294 := wideNext l108_7 l108_6 588343089 716306294 wt108 (by decide) (by decide)
-theorem wt109 : weight 109=603850478 := by decide +kernel
-noncomputable def l110_6 : Limited 110 6 104588161 := wideNext l109_6 (blank 109 5) 603850478 104588161 wt109 (by decide) (by decide)
-noncomputable def l110_7 : Limited 110 7 716306294 := wideNext l109_7 l109_6 603850478 716306294 wt109 (by decide) (by decide)
-theorem wt110 : weight 110=611718133 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l111_6 : Limited 111 6 55755536 := limitedCheckpoint (narrow (wideNext l110_6 (blank 110 5) 611718133 55755536 wt110 (by decide) (by decide))) v111_6 (by decide +kernel)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-noncomputable def v111_7 : ℕ := eval% (proposedLimit 111 7 716306294)
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l111_7 : Limited 111 7 716306294 := limitedCheckpoint (narrow (wideNext l110_7 l110_6 611718133 716306294 wt110 (by decide) (by decide))) v111_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-namespace SevenCount.Direct
-open FourthQuotientCount.DAG.Audit.Data
-noncomputable section
-theorem wt111 : weight 111=660550758 := by decide +kernel
-noncomputable def l112_6 : Limited 112 6 12876310 := wideNext l111_6 (blank 111 5) 660550758 12876310 wt111 (by decide) (by decide)
-noncomputable def l112_7 : Limited 112 7 716306294 := wideNext l111_7 l111_6 660550758 716306294 wt111 (by decide) (by decide)
-theorem wt112 : weight 112=703429984 := by decide +kernel
-noncomputable def l113_6 : Limited 113 6 4055979 := wideNext l112_6 (blank 112 5) 703429984 4055979 wt112 (by decide) (by decide)
-noncomputable def l113_7 : Limited 113 7 716306294 := wideNext l112_7 l112_6 703429984 716306294 wt112 (by decide) (by decide)
-theorem wt113 : weight 113=712250315 := by decide +kernel
-end
-end SevenCount.Direct
-
-namespace SevenCount.Direct
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-noncomputable def l114_7 : Limited 114 7 716306294 := limitedCheckpoint (narrow (wideNext l113_7 l113_6 712250315 716306294 wt113 (by decide) (by decide))) v114_7 (by decide +kernel)
-end SevenCount.Direct
-
-
-
-
-namespace SevenCount
-open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
-
-private theorem lastWeights : (List.range 18).all (fun j => decide (bound ≤ weight (114+j)))=true :=
-  by decide +kernel
-
-theorem active_primes (k q : ℕ) (hq : q<bound) :
-    FourthRep.Reach k q ↔ Reach weight (range 114) k q := by
-  rw [Index88.index_iff]
-  have lower (j : ℕ) (hj : j ≤ 18) : Reach weight (range (114+j)) k q ↔ Reach weight (range 114) k q := by
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      have big := of_decide_eq_true (List.all_eq_true.mp lastWeights j (List.mem_range.mpr (by omega)))
-      have low : ¬ weight (114+j) ≤ q := by omega
-      have prior := ih (by omega)
-      change Reach weight (range ((114+j)+1)) k q ↔ _
-      cases k with
-      | zero => rw [empty_card,empty_card]
-      | succ k =>
-        have changed : Reach weight (range ((114+j)+1)) (k+1) q ↔ Reach weight (range (114+j)) (k+1) q := by
-          rw [Finset.range_add_one,reach_step (p:=114+j) (by simp)]
-          simp [low]
-        exact changed.trans prior
-  exact lower 18 (by decide)
-
-end SevenCount
-
-namespace FourthWindow
-open Finset
-def missingSum (x n : ℕ) := ∑ q ∈ range n, (if x.testBit q=false then 1 else 0 : ℕ)
-end FourthWindow
-
-namespace SevenCount.Tally
-open Finset FourthWindow
-
-def slice (v start len : ℕ) := (v >>> start) &&& ((1 <<< len)-1)
-
-theorem slice_bit (v start len i : ℕ) (hi : i<len) :
-    (slice v start len).testBit i = v.testBit (start+i) := by
-  simp [slice,Nat.one_shiftLeft,Nat.testBit_shiftRight,hi]
-
-theorem add_slice (v start len : ℕ) :
-    missingSum v (start+len) = missingSum v start + missingSum (slice v start len) len := by
-  unfold missingSum
-  rw [sum_range_add]
-  congr 1
+private def items : List ℕ := (List.range 132).reverse
+
+def smallFast (k cap : ℕ) : ℕ :=
+  strictFrom k [⟨0,1⟩] (items.map weight) (needs (cap+1) k [(k,0)])
+    (fun out => expanded (row out k))
+
+private theorem small_sound (k cap q : ℕ) (bound : q ≤ cap) :
+    (smallFast k cap).testBit q = true ↔ FourthRep.Reach k q := by
+  let after := needs (cap+1) k [(k,0)]
+  have nd : items.Nodup := List.nodup_reverse.mpr List.nodup_range
+  have sup : items.toFinset = range 132 := by ext; simp [items]
+  have exp := Balanced.high_exact weight k cap items nd k q (le_refl _) bound
+  rw [sup] at exp
+  have seed : BalancedWindows.Corr k cap [⟨0,1⟩] [1] (fronts k (items.map weight) after) := by
+    intro j q _ _ _
+    cases j <;> simp [row,lookup,expanded,empty]
+  have needed : q < limit after k := by
+    change q < limit (needs (cap+1) k [(k,0)]) k
+    rw [need_get _ _ _ _ (le_refl _)]
+    simp [need] <;> omega
+  have hit := BalancedWindows.propagate weight k cap [⟨0,1⟩] [1] items after seed
+    k q (le_refl _) bound needed
+  rw [smallFast, strictFrom_eq, hit, exp, index_iff]
+
+def highFast (k c cap : ℕ) : ℕ :=
+  strictFrom c [⟨0,1⟩] (BalancedWindows.highWeights k) (BalancedWindows.highDemand k c cap)
+    (fun high => forceWindows (BalancedWindows.reverseTable c high) [] (fun start =>
+      strictFrom c start (BalancedWindows.lowWeights k) (BalancedWindows.demand k c cap)
+        (fun out => expanded (row out c) <<< Limits.initial k)))
+
+private theorem high_sound (k c cap q : ℕ) (bound : q ≤ cap)
+    (checked : Limits.checkBounds k c cap = true) :
+    (highFast k c cap).testBit q = true ↔ FourthRep.Reach k q := by
+  rw [highFast,strictFrom_eq,forceWindows_eq,strictFrom_eq]
+  change ((expanded (row (BalancedWindows.table k c cap) c) <<< Limits.initial k).testBit q = true) ↔ _
+  rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq,
+      BalancedWindows.captures k c cap (q-Limits.initial k) (Nat.sub_le_sub_right bound _)]
+  exact ((index_iff k q).trans (Balanced.evaluated k c cap q checked bound)).symm
+
+def tallyPieces (v start : ℕ) : List ℕ → ℕ
+  | [] => 0
+  | len::rest => FourthPaged.forceNat (FourthWinFast.pop len (slice v start len)) fun a =>
+      FourthPaged.forceNat (tallyPieces v (start+len) rest) fun b => a+b
+
+private theorem tallyPieces_eq (v start : ℕ) (parts : List ℕ)
+    (small : ∀ n ∈ parts, (n+31)/32 < 4294967295) :
+    missingSum v (start+parts.sum) = missingSum v start + tallyPieces v start parts := by
+  induction parts generalizing start with
+  | nil => simp [tallyPieces]
+  | cons len rest ih =>
+      have checkTail : ∀ n ∈ rest, (n+31)/32 < 4294967295 :=
+        fun n hn => small n (List.mem_cons_of_mem _ hn)
+      have checkHead := small len List.mem_cons_self
+      calc
+        _ = missingSum v ((start+len)+rest.sum) := by simp [Nat.add_assoc]
+        _ = missingSum v (start+len) + tallyPieces v (start+len) rest := ih _ checkTail
+        _ = _ := by rw [add_slice, ← pop_eq_sum _ _ checkHead]; simp [tallyPieces,Nat.add_assoc]
+
+end MixedRowPackage
+
+
+
+namespace FourthWindowWitness
+open FourthWindowCheckpoint
+
+abbrev Segment := List Nat × List Nat
+
+inductive Chain (c : Nat) : Saved → List Segment → Saved → Prop
+  | nil (s) : Chain c s [] s
+  | step {a b z : Saved} {w h : List Nat} {tail : List Segment} :
+    advance c a w h = b → Chain c b tail z → Chain c a ((w,h)::tail) z
+
+abbrev Accepted (n c : Nat) (opts : List (Nat × Nat)) (blocks : List Segment) (ans : Nat) : Prop :=
+  ∃ s, Chain c seed blocks s ∧ finish n s opts = ans
+
+theorem extend {c : Nat} {a x y : Saved} {ss : List Segment} {w h : List Nat}
+    (path : Chain c a ss x) (edge : advance c x w h=y) : Chain c a (ss++[(w,h)]) y := by
+  induction path with
+  | nil s => exact Chain.step edge (Chain.nil _)
+  | step first rest ih => exact Chain.step first (ih edge)
+
+end FourthWindowWitness
+
+
+namespace FourthExchange.Numeric
+open FourthWindow FourthWindowCheckpoint FourthWindowWitness
+
+abbrev reverseSaved (c : Nat) (s : Saved) : Saved :=
+  (List.range (c+1)).map (fun j => s[c-j]?.getD (0,0))
+
+abbrev finishMixed (small bigSwaps baseline n : Nat) (lo hi : Saved) :=
+  let final := union (row (unpack lo) small) (shift (row (unpack hi) bigSwaps) baseline)
+  let width := n-final.offset
+  min n final.offset + FourthWinFast.pop width final.bits
+
+abbrev Accepted (small bigSwaps baseline n ans : Nat)
+    (addHigh omitLow normal : List Segment) : Prop :=
+  ∃ hi down lo, Chain bigSwaps seed addHigh hi ∧
+    Chain bigSwaps (reverseSaved bigSwaps hi) omitLow down ∧
+    Chain small seed normal lo ∧ finishMixed small bigSwaps baseline n lo down=ans
+
+end FourthExchange.Numeric
+
+namespace FourthWindowWitness
+open FourthWindowCheckpoint FourthWindow
+def weights : List Segment → List ℕ
+  | [] => []
+  | (w,_)::rest => weights rest ++ w
+
+def compatible (c : ℕ) : List ℕ → List Segment → List ℕ → Bool
+  | now, [], final => decide (now=final)
+  | now,(w,nxt)::rest,final => decide (fronts c w nxt=now) && compatible c nxt rest final
+
+end FourthWindowWitness
+
+namespace FourthExchange.Numeric
+open FourthWindow FourthWindowCheckpoint FourthWindowWitness
+
+theorem append_from (c : ℕ) (base : List Window) (more prev after : List ℕ) :
+    runFrom c base (more ++ prev) after=runFrom c (runFrom c base prev (fronts c more after)) more after := by
+  induction more generalizing after with
+  | nil => rfl
+  | cons w ws ih => simp only [List.cons_append,runFrom,fronts,ih]
+
+theorem checked_from {c : ℕ} {a z : Saved} {ss : List Segment} (chain : Chain c a ss z)
+    (base : List Window) (prev before final : List ℕ) (prior : a=pack (runFrom c base prev before))
+    (ok : compatible c before ss final=true) :
+    z=pack (runFrom c base (FourthWindowWitness.weights ss ++ prev) final) := by
+  induction chain generalizing prev before with
+  | nil s =>
+    simp only [compatible,decide_eq_true_eq] at ok
+    simpa [FourthWindowWitness.weights,← ok] using prior
+  | @step a b z w h tail edge rest ih =>
+    have guard := Bool.and_eq_true_iff.mp ok
+    have rangeEq : fronts c w h=before := of_decide_eq_true guard.1
+    have bv : b=pack (runFrom c base (w++prev) h) := by
+      rw [← edge,FourthWindowCheckpoint.advance,strictFrom_eq,prior,unpack_pack,append_from,rangeEq]
+    simpa [FourthWindowWitness.weights,List.append_assoc] using ih (w++prev) h bv guard.2
+
+theorem reverse_pack (c : ℕ) (xs : List Window) : reverseSaved c (pack xs)=pack (BalancedWindows.reverseTable c xs) := by
+  unfold reverseSaved pack BalancedWindows.reverseTable
+  rw [List.map_map]
+  apply List.map_congr_left
+  intro i _
+  simp only [List.getElem?_map,Function.comp_apply,row]
+  cases xs[c-i]? with
+  | none => rfl
+  | some w => cases w; rfl
+
+end FourthExchange.Numeric
+
+namespace FourthExchange.PureReverse
+open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint FourthWindowWitness
+open FourthExchange.Numeric
+
+def lowIds (k : ℕ) := (List.range k).reverse
+def highIds (k : ℕ) := (Balanced.highList k).reverse
+def lowWs (k : ℕ) := (lowIds k).map (Limits.down k)
+def highWs (k : ℕ) := (highIds k).map (Limits.up k)
+def lastNeed (k c cap : ℕ) := BalancedWindows.demand k c cap
+def firstNeed (k c cap : ℕ) := BalancedWindows.reverseLimits c (fronts c (highWs k) (lastNeed k c cap))
+def firstTable (k c cap : ℕ) := runFrom c [⟨0,1⟩] (lowWs k) (firstNeed k c cap)
+def finalTable (k c cap : ℕ) := runFrom c (BalancedWindows.reverseTable c (firstTable k c cap)) (highWs k) (lastNeed k c cap)
+
+def denseRows (k c cap : ℕ) :=
+  let d := cap-Limits.initial k
+  let lows := Balanced.runRows (Limits.down k) c d [1] (lowIds k)
+  Balanced.runRows (Limits.up k) c d (Balanced.reverseRows c lows) (highIds k)
+
+theorem dense_bit (k c cap q : ℕ) (check : Limits.checkBounds k c cap=true) (bound : q≤cap) :
+    FourthRep.Reach k q ↔ Limits.initial k≤q ∧ (lookup (denseRows k c cap) c).testBit (q-Limits.initial k)=true := by
+  let d := cap-Limits.initial k
+  let lows := Balanced.runRows (Limits.down k) c d [1] (lowIds k)
+  have ok : ExactRows (Limits.down k) (Limits.low k) c d lows := by
+    have good := Balanced.high_exact (Limits.down k) c d (lowIds k) (List.nodup_reverse.mpr List.nodup_range)
+    simpa only [lowIds,List.toFinset_reverse,List.toFinset_range,Limits.low,lows] using good
+  have good := Balanced.low_exact (Limits.up k) (Limits.down k) (Limits.low k) c d lows (highIds k)
+    (List.nodup_reverse.mpr (List.nodup_range.filter _)) ok
+  have row := good c (q-Limits.initial k) (le_refl c) (Nat.sub_le_sub_right bound _)
+  change ((lookup (denseRows k c cap) c).testBit (q-Limits.initial k)=true ↔ _) at row
+  rw [highIds,List.toFinset_reverse,Balanced.high_set] at row
+  rw [MixedRowPackage.index_iff,Limits.bounded k c cap q check bound,row]
+  constructor
+  · rintro ⟨a,al,b,bh,card,small,wt⟩
+    exact ⟨by omega,b,bh,a,al,by omega,by omega,by omega⟩
+  · rintro ⟨lo,b,bh,a,al,small,card,wt⟩
+    exact ⟨a,al,b,bh,by omega,by omega,by omega⟩
+
+theorem corresponds (k c cap : ℕ) :
+    BalancedWindows.Corr c (cap-Limits.initial k) (finalTable k c cap) (denseRows k c cap) (lastNeed k c cap) := by
+  apply BalancedWindows.propagate
+  apply BalancedWindows.reverse
+  apply BalancedWindows.propagate
+  intro j q _ _ _
+  cases j <;> simp [row,lookup,expanded,empty]
+
+def upper (k c cap : ℕ) := shift (row (finalTable k c cap) c) (Limits.initial k)
+
+theorem upper_bit (k c cap q : ℕ) (check : Limits.checkBounds k c cap=true) (bound : q≤cap) :
+    (expanded (upper k c cap)).testBit q=true ↔ FourthRep.Reach k q := by
+  have need : q-Limits.initial k < limit (lastNeed k c cap) c := by
+    simp [lastNeed,BalancedWindows.demand,needs,limit,need]
+    omega
+  have same := corresponds k c cap c (q-Limits.initial k) (le_refl _) (Nat.sub_le_sub_right bound _) need
+  rw [upper,expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq,same,dense_bit k c cap q check bound]
+
+end FourthExchange.PureReverse
+
+namespace FourthExchange.PureReverse
+open Finset FourthWindow FourthWindowCheckpoint FourthWindowWitness FourthExchange.Numeric
+
+/-- A suffix of outside primes whose costs exceed the whole requested width
+cannot alter a bit in the final row. -/
+theorem heavy_rows (c width j q : ℕ) (ws : List ℕ) (old : List Window) (after : List ℕ)
+    (large : ∀ w∈ws, width≤w) (card_ok : j≤c) (in_request : q<width) (need : q<limit after j) :
+    (expanded (row (runFrom c old ws after) j)).testBit q=(expanded (row old j)).testBit q := by
+  induction ws generalizing j after with
+  | nil => rfl
+  | cons w ws ih =>
+    have wq : ¬w≤q := by have := large w (by simp);omega
+    have rest : ∀ v∈ws, width≤v := fun v hv => large v (List.mem_cons_of_mem _ hv)
+    have prev : q<limit (before c w after) j := by rw [before_get _ _ _ _ card_ok];omega
+    have eq := ih j (before c w after) rest card_ok prev
+    have index : j<c+1 := by omega
+    change (expanded (row ((List.range (c+1)).map (next w (runFrom c old ws (before c w after)) after)) j)).testBit q=_
+    simp only [row,List.getElem?_map,List.getElem?_range index,Option.map_some,Option.getD_some]
+    cases j with
+    | zero => rw [next,crop_bit _ _ _ need];exact eq
+    | succ j =>
+      rw [next,expand_union,Nat.testBit_lor,crop_bit _ _ _ need,crop_bit _ _ _ need,expand_shift,Nat.testBit_shiftLeft]
+      simp only [decide_eq_false wq,Bool.false_and,Bool.or_false]
+      exact eq
+
+theorem heavy_missing (n c j width base : ℕ) (ws : List ℕ) (old : List Window) (after : List ℕ)
+    (large : ∀ w∈ws, width≤w) (card_ok : j≤c) (covers : n≤base+width) (need : width≤limit after j)
+    (small : (n+31)/32<4294967295) :
+    missingCount (shift (row (runFrom c old ws after) j) base) n=missingCount (shift (row old j) base) n := by
+  rw [missing_eq _ _ small,missing_eq _ _ small]
   apply sum_congr rfl
-  intro j hj
-  rw [slice_bit _ _ _ _ (mem_range.mp hj)]
+  intro q hq
+  have under := mem_range.mp hq
+  simp only [expand_shift,Nat.testBit_shiftLeft]
+  by_cases active : base≤q
+  · rw [heavy_rows c width j (q-base) ws old after large card_ok (by omega) (by omega)]
+  · simp [active]
 
-theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
-    FourthWinFast.pop len v = missingSum v len := by
-  calc
-    _ = missingCount (⟨0,v⟩ : Window) len := by
-      rw [FourthWinFast.pop_eq]
-      simp [missingCount]
-    _ = missingSum (expanded (⟨0,v⟩ : Window)) len := FourthWindow.missing_eq _ _ small
-    _ = _ := by simp [expanded]
+theorem table_with_heavy (k c cap : ℕ) (ls hs : List Segment) (heavy lstart hstart : List ℕ)
+    (lowShape : FourthWindowWitness.weights ls=lowWs k)
+    (highShape : highWs k=heavy++FourthWindowWitness.weights hs)
+    (lowGood : compatible c lstart ls (firstNeed k c cap)=true)
+    (highGood : compatible c hstart hs (fronts c heavy (lastNeed k c cap))=true)
+    (lo hi : Saved) (ltrace : Chain c seed ls lo) (htrace : Chain c (reverseSaved c lo) hs hi) :
+    finalTable k c cap=runFrom c (unpack hi) heavy (lastNeed k c cap) := by
+  have l := checked_from ltrace [⟨0,1⟩] [] lstart _ (by rfl) lowGood
+  rw [List.append_nil,lowShape] at l
+  have h := checked_from htrace (BalancedWindows.reverseTable c (firstTable k c cap))
+    [] hstart _ (by rw [l,reverse_pack];rfl) highGood
+  rw [List.append_nil] at h
+  rw [finalTable,highShape,Numeric.append_from,h,unpack_pack]
 
-theorem extend {v start len a b : ℕ} (prev : missingSum v start=a)
-    (ok : FourthWinFast.pop len (slice v start len)=b) (small : (len+31)/32<4294967295) :
-    missingSum v (start+len)=a+b := by
-  rw [add_slice,prev,←pop_eq_sum _ _ small,ok]
-end SevenCount.Tally
+end FourthExchange.PureReverse
 
 
-namespace Prefix88
 
-open Finset FourthWindow
-open SevenCount.Tally (slice extend)
+namespace SevenClipped
+open Finset OMA.S_oeis_a121571
+
+open FourthQuotientCount FourthWindow FourthWindowCheckpoint FourthWindowWitness
+
+open FourthExchange FourthExchange.Numeric FourthQuotientCount.DAG.Audit.Data
 open scoped Classical
 
-abbrev cut : ℕ := 716306294
-abbrev width : ℕ := 1417710524
-abbrev bitmap := SevenCount.Direct.v114_7
+open Finset FourthWindow
 
-private theorem bitmap_exact (q : ℕ) (lo : q < cut) :
-    bitmap.testBit q = true ↔ FourthRep.Reach 7 q :=
-  (SevenCount.Direct.l114_7.exact q lo).trans (SevenCount.active_primes 7 q lo).symm
+private theorem missing_card_of_slice (P : ℕ → Prop) (v start width : ℕ)
+    (sound : ∀ i < width, v.testBit i = true ↔ P (start+i))
+    (safe : (width+31)/32 < 4294967295) :
+    ((range width).filter (fun i => ¬ P (start+i))).card = FourthWinFast.pop width v := by
+  rw [SevenCount.Tally.pop_eq_sum _ _ safe, Finset.card_filter]
+  unfold missingSum
+  apply sum_congr rfl
+  intro i hi
+  have eq := sound i (mem_range.mp hi)
+  by_cases hit : v.testBit i = true
+  · have present := eq.mp hit
+    simp [hit,present]
+  · have missing := mt eq.mpr hit
+    have flag := Bool.eq_false_iff.mpr hit
+    simp [flag,missing]
+
+private theorem tally_join (P : ℕ → Prop) (begin doneLength len endIndex width a b answer : ℕ)
+    (atBlock : begin+doneLength = endIndex) (sizes : doneLength+len = width) (total : a+b=answer)
+    (first : ((range doneLength).filter (fun i => ¬ P (begin+i))).card = a)
+    (lastPart : ((range len).filter (fun i => ¬ P (endIndex+i))).card = b) :
+    ((range width).filter (fun i => ¬ P (begin+i))).card = answer := by
+  simp only [Finset.card_filter] at first lastPart ⊢
+  simpa only [← sizes, Finset.sum_range_add, ← Nat.add_assoc, atBlock, first, lastPart] using total
 
 
-set_option maxRecDepth 100000 in
+
+private def heavyLow : List ℕ := [1397421386,1368271485,1325404700,1269825410,1242700611,1202831123,1163928766,1113536148,1052867449,1006145595,949950439,906716613,875272801,854769496,795416501,785833279,757602647,730139562,712250315,703429984,660550758,611718133,603850478,588343089,565644440,543609010,536408990,515237580,494699149,461840496,442928057,436754938,418622279,401060175]
+
+private def lowStart : List ℕ := [385870774,385873721,385874887,385875430,385875778,385875897,385875958,385875968]
+
+private def lowStep01 : Segment := ([468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10],[378728026,380283447,381751261,382978344,384062280,384741644,385329803,385875968])
+
 set_option maxHeartbeats 0 in
-private theorem lower_mass :
-    (FourthRep.primes 353).card = 67 ∧
-    (∑ p ∈ FourthRep.primes 353, FourthRep.weight p) = 731043172 := by decide +kernel
+set_option maxRecDepth 1000000 in
+private def lowState01 : Saved := eval% (FourthWindowCheckpoint.advance 7 seed lowStep01.1 lowStep01.2)
 
-private theorem high_card (k q : ℕ) (enough : 67 ≤ k) (h : FourthRep.Reach k q) :
-    731043172 ≤ q := by
-  obtain ⟨s,sub,size,weight_sum⟩ := h
-  have left (p : ℕ) (hp : p ∈ FourthRep.primes 353) :
-      FourthRep.weight p ≤ FourthRep.weight 353 := by
-    have small := mem_range.mp (mem_filter.mp hp).1
-    exact Nat.div_le_div_right (Nat.pow_le_pow_left (by omega) 4)
-  have right (p : ℕ) (hp : p ∈ s \ FourthRep.primes 353) :
-      FourthRep.weight 353 ≤ FourthRep.weight p := by
-    have mem := mem_sdiff.mp hp
-    have props := (mem_filter.mp (sub mem.1)).2
-    have ge : 353 ≤ p := by
-      by_contra no
-      exact mem.2 (mem_filter.mpr ⟨mem_range.mpr (by omega), props⟩)
-    exact Nat.div_le_div_right (Nat.pow_le_pow_left ge 4)
-  have size_le' : (FourthRep.primes 353).card ≤ s.card := by rw [lower_mass.1, size]; exact enough
-  have bound := FourthRep.minimum_sum (FourthRep.primes 353) s
-    FourthRep.weight (FourthRep.weight 353) left right size_le'
-  rwa [lower_mass.2, weight_sum] at bound
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowEdge01 : FourthWindowCheckpoint.advance 7 seed lowStep01.1 lowStep01.2 = lowState01 := by decide +kernel
 
-private theorem of_seven (q : ℕ) (within : q < width) (h : FourthRep.Reach 7 q) :
-    FourthRep.BRep (240*q+88) := by
-  have small : 240*q+88 ≤ FourthRep.B := by omega
-  exact (FourthRep.rep_iff small).mpr ⟨81, by decide, 7, by decide, q, by omega, by omega, h⟩
+private def lowStep02 : Segment := ([12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165],[259284914,281758166,303575309,323510103,341687063,358225088,372280932,385875968])
 
-private theorem low_exact (q : ℕ) (lo : q < cut) :
-    FourthRep.BRep (240*q+88) ↔ FourthRep.Reach 7 q := by
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowState02 : Saved := eval% (FourthWindowCheckpoint.advance 7 lowState01 lowStep02.1 lowStep02.2)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowEdge02 : FourthWindowCheckpoint.advance 7 lowState01 lowStep02.1 lowStep02.2 = lowState02 := by decide +kernel
+
+private def lowStep03 : Segment := ([85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036],[0,0,0,0,97308032,200810519,296219040,385875968])
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowState03 : Saved := eval% (FourthWindowCheckpoint.advance 7 lowState02 lowStep03.1 lowStep03.2)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowEdge03 : FourthWindowCheckpoint.advance 7 lowState02 lowStep03.1 lowStep03.2 = lowState03 := by decide +kernel
+
+private def lowStep04 : Segment := ([311742141,307000902,279679019,266723142,258339575,242166869,234371394,219346552,198178383,191475284,188188231,181741270,169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928],[0,0,0,0,0,0,28950269,385875968])
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowState04 : Saved := eval% (FourthWindowCheckpoint.advance 7 lowState03 lowStep04.1 lowStep04.2)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowEdge04 : FourthWindowCheckpoint.advance 7 lowState03 lowStep04.1 lowStep04.2 = lowState04 := by decide +kernel
+
+private def lowStep05 : Segment := ([373025107,356925699],[0,0,0,0,0,0,0,385875968])
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowState05 : Saved := eval% (FourthWindowCheckpoint.advance 7 lowState04 lowStep05.1 lowStep05.2)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def lowEdge05 : FourthWindowCheckpoint.advance 7 lowState04 lowStep05.1 lowStep05.2 = lowState05 := by decide +kernel
+
+private def lowSteps : List Segment := [lowStep01,lowStep02,lowStep03,lowStep04,lowStep05]
+
+private theorem lowPath : Chain 7 seed lowSteps lowState05 := Chain.step lowEdge01 (Chain.step lowEdge02 (Chain.step lowEdge03 (Chain.step lowEdge04 (Chain.step lowEdge05 (Chain.nil _)))))
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem low_exact (q : ℕ) (bounded : q < 385875968) :
+    (expanded (row (unpack lowState05) 7)).testBit q=true ↔ FourthRep.Reach 7 q := by
+  let after := needs 385875968 7 [(7,0)]
+  have lowShape' : MixedRowPackage.items.map weight = heavyLow ++ weights lowSteps := by
+    decide +kernel
+  have compatibleLow : compatible 7 lowStart lowSteps (fronts 7 heavyLow after) = true := by
+    decide +kernel
+  have last := checked_from lowPath [⟨0,1⟩] [] lowStart _ (by rfl) compatibleLow
+  rw [List.append_nil] at last
+  have table : runFrom 7 [⟨0,1⟩] (MixedRowPackage.items.map weight) after =
+      runFrom 7 (unpack lowState05) heavyLow after := by
+    rw [lowShape', Numeric.append_from, last, unpack_pack]
+  have big : ∀ w ∈ heavyLow, 385875968 ≤ w := by decide +kernel
+  have needed : q < limit after 7 := by
+    change q < limit (needs 385875968 7 [(7,0)]) 7
+    rw [need_get _ _ _ _ (by decide : 7 ≤ 7)]
+    simpa [FourthWindow.need] using bounded
+  have exactSuffix := PureReverse.heavy_rows 7 385875968 7 q heavyLow (unpack lowState05) after
+    big (by decide) bounded needed
+  have sound := MixedRowPackage.small_sound 7 (385875968-1) q (by omega)
+  rw [MixedRowPackage.smallFast, strictFrom_eq] at sound
+  change (expanded (row (runFrom 7 [⟨0,1⟩] (MixedRowPackage.items.map weight) after) 7)).testBit q = true ↔ _ at sound
+  rw [table,exactSuffix] at sound
+  exact sound
+
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem no_large (q : ℕ) (small : q < 385875968) : ¬ FourthRep.Reach 72 q := by
+  intro reached
+  have cap : Limits.checkBounds 72 0 (385875968-1)=true := by decide +kernel
+  have base : Limits.initial 72=1107161744 := by decide +kernel
+  have asIndices := (MixedRowPackage.index_iff 72 q).mp reached
+  obtain ⟨a,_,b,_,same,size,total⟩ := (Limits.bounded 72 0 (385875968-1) q cap (by omega)).mp asIndices
+  omega
+
+private theorem classify (q : ℕ) (small : q < 385875968) :
+    Rep (240*q+88) ↔ FourthRep.Reach 7 q := by
+  have within : 240*q+88 ≤ FourthRep.B := by omega
+  change FourthRep.BRep (240*q+88) ↔ _
   constructor
   · intro rep
-    have small : 240*q+88 ≤ FourthRep.B := by omega
-    obtain ⟨e,he,k,hk,t,ht,eq,found⟩ := (FourthRep.rep_iff small).mp rep
+    obtain ⟨e,he,k,hk,t,ht,eq,found⟩ := (FourthRep.rep_iff within).mp rep
     simp only [FourthRep.offsets, mem_insert, mem_singleton] at he
-    have alternatives : (k=7 ∧ t=q) ∨ (k=72 ∧ t=q) := by
-      rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
-    rcases alternatives with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    have choices : (k=7 ∧ t=q) ∨ (k=72 ∧ t=q) := by
+      rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
+    rcases choices with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
     · exact found
-    · have beyond := high_card 72 q (by decide) found
-      omega
-  · exact of_seven q (by omega)
+    · exact (no_large q small found).elim
+  · intro found
+    exact (FourthRep.rep_iff within).mpr ⟨81,by decide,7,by decide,q,by omega,by omega,found⟩
 
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop0 : FourthWinFast.pop 16777216 (slice bitmap 0 16777216) = 2715315 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop1 : FourthWinFast.pop 16777216 (slice bitmap 16777216 16777216) = 209768 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop2 : FourthWinFast.pop 16777216 (slice bitmap 33554432 16777216) = 55304 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop3 : FourthWinFast.pop 16777216 (slice bitmap 50331648 16777216) = 28494 := by decide +kernel
+private def bitmap := expanded (row (unpack lowState05) 7)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop4 : FourthWinFast.pop 16777216 (slice bitmap 67108864 16777216) = 12534 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop5 : FourthWinFast.pop 16777216 (slice bitmap 83886080 16777216) = 5682 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop6 : FourthWinFast.pop 16777216 (slice bitmap 100663296 16777216) = 2739 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop7 : FourthWinFast.pop 16777216 (slice bitmap 117440512 16777216) = 1720 := by decide +kernel
+private def P (q : ℕ) : Prop := Rep (240*q+88)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop8 : FourthWinFast.pop 16777216 (slice bitmap 134217728 16777216) = 1163 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop9 : FourthWinFast.pop 16777216 (slice bitmap 150994944 16777216) = 608 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop10 : FourthWinFast.pop 16777216 (slice bitmap 167772160 16777216) = 285 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop11 : FourthWinFast.pop 16777216 (slice bitmap 184549376 16777216) = 173 := by decide +kernel
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop12 : FourthWinFast.pop 16777216 (slice bitmap 201326592 16777216) = 100 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop13 : FourthWinFast.pop 16777216 (slice bitmap 218103808 16777216) = 89 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop14 : FourthWinFast.pop 16777216 (slice bitmap 234881024 16777216) = 44 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop15 : FourthWinFast.pop 16777216 (slice bitmap 251658240 16777216) = 41 := by decide +kernel
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop16 : FourthWinFast.pop 16777216 (slice bitmap 268435456 16777216) = 19 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop17 : FourthWinFast.pop 16777216 (slice bitmap 285212672 16777216) = 25 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop18 : FourthWinFast.pop 16777216 (slice bitmap 301989888 16777216) = 6 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop19 : FourthWinFast.pop 16777216 (slice bitmap 318767104 16777216) = 13 := by decide +kernel
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop20 : FourthWinFast.pop 16777216 (slice bitmap 335544320 16777216) = 12 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop21 : FourthWinFast.pop 16777216 (slice bitmap 352321536 16777216) = 10 := by decide +kernel
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
-theorem pop22 : FourthWinFast.pop 16777216 (slice bitmap 369098752 16777216) = 11 := by decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-theorem prefix_tally : missingSum bitmap 385875968 = 3034155 := by
-  have h0 : missingSum bitmap 0=0 := by simp [missingSum]
-  have h1 : missingSum bitmap 16777216 = 2715315 := @extend bitmap 0 16777216 0 2715315 h0 pop0 (by decide)
-  have h2 : missingSum bitmap 33554432 = 2925083 := @extend bitmap 16777216 16777216 2715315 209768 h1 pop1 (by decide)
-  have h3 : missingSum bitmap 50331648 = 2980387 := @extend bitmap 33554432 16777216 2925083 55304 h2 pop2 (by decide)
-  have h4 : missingSum bitmap 67108864 = 3008881 := @extend bitmap 50331648 16777216 2980387 28494 h3 pop3 (by decide)
-  have h5 : missingSum bitmap 83886080 = 3021415 := @extend bitmap 67108864 16777216 3008881 12534 h4 pop4 (by decide)
-  have h6 : missingSum bitmap 100663296 = 3027097 := @extend bitmap 83886080 16777216 3021415 5682 h5 pop5 (by decide)
-  have h7 : missingSum bitmap 117440512 = 3029836 := @extend bitmap 100663296 16777216 3027097 2739 h6 pop6 (by decide)
-  have h8 : missingSum bitmap 134217728 = 3031556 := @extend bitmap 117440512 16777216 3029836 1720 h7 pop7 (by decide)
-  have h9 : missingSum bitmap 150994944 = 3032719 := @extend bitmap 134217728 16777216 3031556 1163 h8 pop8 (by decide)
-  have h10 : missingSum bitmap 167772160 = 3033327 := @extend bitmap 150994944 16777216 3032719 608 h9 pop9 (by decide)
-  have h11 : missingSum bitmap 184549376 = 3033612 := @extend bitmap 167772160 16777216 3033327 285 h10 pop10 (by decide)
-  have h12 : missingSum bitmap 201326592 = 3033785 := @extend bitmap 184549376 16777216 3033612 173 h11 pop11 (by decide)
-  have h13 : missingSum bitmap 218103808 = 3033885 := @extend bitmap 201326592 16777216 3033785 100 h12 pop12 (by decide)
-  have h14 : missingSum bitmap 234881024 = 3033974 := @extend bitmap 218103808 16777216 3033885 89 h13 pop13 (by decide)
-  have h15 : missingSum bitmap 251658240 = 3034018 := @extend bitmap 234881024 16777216 3033974 44 h14 pop14 (by decide)
-  have h16 : missingSum bitmap 268435456 = 3034059 := @extend bitmap 251658240 16777216 3034018 41 h15 pop15 (by decide)
-  have h17 : missingSum bitmap 285212672 = 3034078 := @extend bitmap 268435456 16777216 3034059 19 h16 pop16 (by decide)
-  have h18 : missingSum bitmap 301989888 = 3034103 := @extend bitmap 285212672 16777216 3034078 25 h17 pop17 (by decide)
-  have h19 : missingSum bitmap 318767104 = 3034109 := @extend bitmap 301989888 16777216 3034103 6 h18 pop18 (by decide)
-  have h20 : missingSum bitmap 335544320 = 3034122 := @extend bitmap 318767104 16777216 3034109 13 h19 pop19 (by decide)
-  have h21 : missingSum bitmap 352321536 = 3034134 := @extend bitmap 335544320 16777216 3034122 12 h20 pop20 (by decide)
-  have h22 : missingSum bitmap 369098752 = 3034144 := @extend bitmap 352321536 16777216 3034134 10 h21 pop21 (by decide)
-  have h23 : missingSum bitmap 385875968 = 3034155 := @extend bitmap 369098752 16777216 3034144 11 h22 pop22 (by decide)
-  exact h23
-
-private theorem as_filter :
-    ((range 385875968).filter (fun q => ¬ FourthRep.BRep (240*q+88))) =
-    ((range 385875968).filter (fun q => bitmap.testBit q = false)) := by
-  ext q
-  simp only [mem_filter, mem_range]
-  constructor
-  · rintro ⟨inside, missing⟩
-    exact ⟨inside, Bool.eq_false_iff.mpr
-      (fun hit => missing ((low_exact q (by change q<716306294; omega)).mpr ((bitmap_exact q (by change q<716306294; omega)).mp hit)))⟩
-  · rintro ⟨inside, gap⟩
-    refine ⟨inside, ?_⟩
-    intro rep
-    have hit := (bitmap_exact q (by change q<716306294; omega)).mpr ((low_exact q (by change q<716306294; omega)).mp rep)
-    simp [gap] at hit
-
-end Prefix88
+private theorem slice_exact (start len i : ℕ) (inSlice : i < len)
+    (bounded : start+i < 385875968) :
+    (SevenCount.Tally.slice bitmap start len).testBit i = true ↔ P (start+i) := by
+  rw [SevenCount.Tally.slice_bit _ _ _ _ inSlice]
+  exact (low_exact (start+i) bounded).trans (classify (start+i) bounded).symm
 
 
-set_option maxRecDepth 12000 in
-theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1.H1 := by
-  classical
-  change ((Finset.range 385875968).filter (fun q => ¬ FourthRep.BRep (240*q+88))).card = 3034155
-  rw [Prefix88.as_filter]
-  simpa [FourthWindow.missingSum] using Prefix88.prefix_tally
+private theorem tally00 : ((range 0).filter (fun i => ¬ P (0+i))).card = 0 := by simp
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop01 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 0 16777216) =
+    2715315 := by decide +kernel
+
+private theorem tally01 :
+    ((range 16777216).filter (fun i => ¬ P (0+i))).card = 2715315 :=
+  tally_join P 0 0 16777216 0 16777216 0 2715315 2715315
+    (by decide) (by decide) (by decide) tally00
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop01)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop02 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 16777216 16777216) =
+    209768 := by decide +kernel
+
+private theorem tally02 :
+    ((range 33554432).filter (fun i => ¬ P (0+i))).card = 2925083 :=
+  tally_join P 0 16777216 16777216 16777216 33554432 2715315 209768 2925083
+    (by decide) (by decide) (by decide) tally01
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop02)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop03 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 33554432 16777216) =
+    55304 := by decide +kernel
+
+private theorem tally03 :
+    ((range 50331648).filter (fun i => ¬ P (0+i))).card = 2980387 :=
+  tally_join P 0 33554432 16777216 33554432 50331648 2925083 55304 2980387
+    (by decide) (by decide) (by decide) tally02
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop03)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop04 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 50331648 16777216) =
+    28494 := by decide +kernel
+
+private theorem tally04 :
+    ((range 67108864).filter (fun i => ¬ P (0+i))).card = 3008881 :=
+  tally_join P 0 50331648 16777216 50331648 67108864 2980387 28494 3008881
+    (by decide) (by decide) (by decide) tally03
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop04)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop05 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 67108864 16777216) =
+    12534 := by decide +kernel
+
+private theorem tally05 :
+    ((range 83886080).filter (fun i => ¬ P (0+i))).card = 3021415 :=
+  tally_join P 0 67108864 16777216 67108864 83886080 3008881 12534 3021415
+    (by decide) (by decide) (by decide) tally04
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop05)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop06 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 83886080 16777216) =
+    5682 := by decide +kernel
+
+private theorem tally06 :
+    ((range 100663296).filter (fun i => ¬ P (0+i))).card = 3027097 :=
+  tally_join P 0 83886080 16777216 83886080 100663296 3021415 5682 3027097
+    (by decide) (by decide) (by decide) tally05
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop06)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop07 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 100663296 16777216) =
+    2739 := by decide +kernel
+
+private theorem tally07 :
+    ((range 117440512).filter (fun i => ¬ P (0+i))).card = 3029836 :=
+  tally_join P 0 100663296 16777216 100663296 117440512 3027097 2739 3029836
+    (by decide) (by decide) (by decide) tally06
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop07)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop08 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 117440512 16777216) =
+    1720 := by decide +kernel
+
+private theorem tally08 :
+    ((range 134217728).filter (fun i => ¬ P (0+i))).card = 3031556 :=
+  tally_join P 0 117440512 16777216 117440512 134217728 3029836 1720 3031556
+    (by decide) (by decide) (by decide) tally07
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop08)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop09 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 134217728 16777216) =
+    1163 := by decide +kernel
+
+private theorem tally09 :
+    ((range 150994944).filter (fun i => ¬ P (0+i))).card = 3032719 :=
+  tally_join P 0 134217728 16777216 134217728 150994944 3031556 1163 3032719
+    (by decide) (by decide) (by decide) tally08
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop09)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop10 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 150994944 16777216) =
+    608 := by decide +kernel
+
+private theorem tally10 :
+    ((range 167772160).filter (fun i => ¬ P (0+i))).card = 3033327 :=
+  tally_join P 0 150994944 16777216 150994944 167772160 3032719 608 3033327
+    (by decide) (by decide) (by decide) tally09
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop10)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop11 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 167772160 16777216) =
+    285 := by decide +kernel
+
+private theorem tally11 :
+    ((range 184549376).filter (fun i => ¬ P (0+i))).card = 3033612 :=
+  tally_join P 0 167772160 16777216 167772160 184549376 3033327 285 3033612
+    (by decide) (by decide) (by decide) tally10
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop11)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop12 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 184549376 16777216) =
+    173 := by decide +kernel
+
+private theorem tally12 :
+    ((range 201326592).filter (fun i => ¬ P (0+i))).card = 3033785 :=
+  tally_join P 0 184549376 16777216 184549376 201326592 3033612 173 3033785
+    (by decide) (by decide) (by decide) tally11
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop12)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop13 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 201326592 16777216) =
+    100 := by decide +kernel
+
+private theorem tally13 :
+    ((range 218103808).filter (fun i => ¬ P (0+i))).card = 3033885 :=
+  tally_join P 0 201326592 16777216 201326592 218103808 3033785 100 3033885
+    (by decide) (by decide) (by decide) tally12
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop13)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop14 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 218103808 16777216) =
+    89 := by decide +kernel
+
+private theorem tally14 :
+    ((range 234881024).filter (fun i => ¬ P (0+i))).card = 3033974 :=
+  tally_join P 0 218103808 16777216 218103808 234881024 3033885 89 3033974
+    (by decide) (by decide) (by decide) tally13
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop14)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop15 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 234881024 16777216) =
+    44 := by decide +kernel
+
+private theorem tally15 :
+    ((range 251658240).filter (fun i => ¬ P (0+i))).card = 3034018 :=
+  tally_join P 0 234881024 16777216 234881024 251658240 3033974 44 3034018
+    (by decide) (by decide) (by decide) tally14
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop15)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop16 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 251658240 16777216) =
+    41 := by decide +kernel
+
+private theorem tally16 :
+    ((range 268435456).filter (fun i => ¬ P (0+i))).card = 3034059 :=
+  tally_join P 0 251658240 16777216 251658240 268435456 3034018 41 3034059
+    (by decide) (by decide) (by decide) tally15
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop16)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop17 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 268435456 16777216) =
+    19 := by decide +kernel
+
+private theorem tally17 :
+    ((range 285212672).filter (fun i => ¬ P (0+i))).card = 3034078 :=
+  tally_join P 0 268435456 16777216 268435456 285212672 3034059 19 3034078
+    (by decide) (by decide) (by decide) tally16
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop17)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop18 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 285212672 16777216) =
+    25 := by decide +kernel
+
+private theorem tally18 :
+    ((range 301989888).filter (fun i => ¬ P (0+i))).card = 3034103 :=
+  tally_join P 0 285212672 16777216 285212672 301989888 3034078 25 3034103
+    (by decide) (by decide) (by decide) tally17
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop18)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop19 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 301989888 16777216) =
+    6 := by decide +kernel
+
+private theorem tally19 :
+    ((range 318767104).filter (fun i => ¬ P (0+i))).card = 3034109 :=
+  tally_join P 0 301989888 16777216 301989888 318767104 3034103 6 3034109
+    (by decide) (by decide) (by decide) tally18
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop19)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop20 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 318767104 16777216) =
+    13 := by decide +kernel
+
+private theorem tally20 :
+    ((range 335544320).filter (fun i => ¬ P (0+i))).card = 3034122 :=
+  tally_join P 0 318767104 16777216 318767104 335544320 3034109 13 3034122
+    (by decide) (by decide) (by decide) tally19
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop20)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop21 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 335544320 16777216) =
+    12 := by decide +kernel
+
+private theorem tally21 :
+    ((range 352321536).filter (fun i => ¬ P (0+i))).card = 3034134 :=
+  tally_join P 0 335544320 16777216 335544320 352321536 3034122 12 3034134
+    (by decide) (by decide) (by decide) tally20
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop21)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop22 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 352321536 16777216) =
+    10 := by decide +kernel
+
+private theorem tally22 :
+    ((range 369098752).filter (fun i => ¬ P (0+i))).card = 3034144 :=
+  tally_join P 0 352321536 16777216 352321536 369098752 3034134 10 3034144
+    (by decide) (by decide) (by decide) tally21
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop22)
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+private def pop23 : FourthWinFast.pop 16777216 (SevenCount.Tally.slice bitmap 369098752 16777216) =
+    11 := by decide +kernel
+
+private theorem tally23 :
+    ((range 385875968).filter (fun i => ¬ P (0+i))).card = 3034155 :=
+  tally_join P 0 369098752 16777216 369098752 385875968 3034144 11 3034155
+    (by decide) (by decide) (by decide) tally22
+    ((missing_card_of_slice P _ _ _ (fun i h => slice_exact _ _ i h (by omega)) (by decide)).trans pop23)
+
+
+private theorem zero_start (F : ℕ → Prop) (n c : ℕ)
+    (h : ((range n).filter (fun i => ¬ F (0+i))).card = c) :
+    ((range n).filter (fun i => ¬ F i)).card = c := by
+  simpa only [Nat.zero_add] using h
+
+theorem answer : ((range 385875968).filter (fun i => ¬ Rep (240*i+88))).card = 3034155 :=
+  zero_start P 385875968 3034155 tally23
+
+
+end SevenClipped
+
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1.H1 := SevenClipped.answer
