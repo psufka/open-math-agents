@@ -3435,7 +3435,7 @@ private theorem class67 (q : ℕ) (inside : q<260055827) :
   rw [rep_iff bound]
   constructor
   · rintro ⟨e,he,k,hk,t,ht,eq,hit⟩
-    simp only [offsets, Finset.mem_insert, Finset.mem_singleton] at he
+    simp only [FourthRep.offsets, Finset.mem_insert, Finset.mem_singleton] at he
     have shape : (k=51 ∧ t=q) ∨ (62≤k ∧ t≤q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
     rcases shape with ⟨rfl,rfl⟩ | ⟨size,below⟩
@@ -3489,7 +3489,7 @@ private theorem bit_reaches (hi c z q : ℕ) (within : q<hi) (bound : hi≤26005
         (needs hi c [(c,z)]))) :
     (expanded (merged (unpack s) [(c,z)])).testBit q=true ↔ z≤q ∧ FourthRep.Reach c (q-z) := by
   rw [window_point hi c z q within valid s state]
-  simp only [rawMerge,Nat.lor_zero,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq]
+  simp only [rawMerge,Nat.or_zero,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq]
   exact and_congr Iff.rfl (dense_reaches c (q-z) valid (by omega))
 
 private def slice (v offset start width : ℕ) : ℕ :=
@@ -3503,14 +3503,14 @@ private theorem slice_bit (v offset start width q : ℕ) (hq : q < width) :
   by_cases before : offset ≤ start
   · simp only [if_pos before,trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
     have reaches : offset ≤ start+q := by omega
-    simp [reaches, show q+(start-offset)=start+q-offset by omega]
+    simp [reaches, show start-offset+q=start+q-offset by omega]
   · simp only [if_neg before]
     by_cases reach : offset-start ≤ q
     · have within : ¬ width < offset-start := by omega
       have later : offset ≤ start+q := by omega
       simp only [if_neg within,trim_bit _ _ _ hq,Nat.testBit_shiftLeft]
-      simp [reach,later,trim_bit _ _ _ (show q-(offset-start)<width by omega),
-        show q-(offset-start)=start+q-offset by omega]
+      have beforeEnd : start+q-offset<width := by omega
+      simp [reach,later,show q-(offset-start)=start+q-offset by omega,trim_bit _ _ _ beforeEnd]
     · have earlier : ¬ offset ≤ start+q := by omega
       by_cases far : width < offset-start
       · simp [far, Nat.testBit_shiftLeft, earlier]
@@ -3544,7 +3544,9 @@ private theorem cells (lo hi : Window) (a w : ℕ) (small : w≤8388608) :
     intro i h
     have narrow := mem_range.mp h
     simp only [block,Nat.testBit_land,FourthAssembly.bit_missing,decide_eq_true narrow,
-      Bool.true_and,slice_bit _ _ _ _ _ narrow,atPoint,expanded]
+      Bool.true_and,slice_bit _ _ _ _ _ narrow,atPoint,expanded] <;>
+      cases h₁ : (lo.bits <<< lo.offset).testBit (a+i) <;>
+      cases h₂ : (hi.bits <<< hi.offset).testBit (a+i) <;> simp [h₁,h₂]
   · intro i _ neg
     have wide : ¬ i<w := fun h => neg (mem_range.mpr h)
     simp [block,Nat.testBit_land,FourthAssembly.bit_missing,wide]
@@ -3580,6 +3582,19 @@ private theorem interval (lo hi : Window) (a b : ℕ) (ab : a≤b) (F : ℕ → 
   exact (card_union_of_disjoint sep).symm.trans (congrArg Finset.card joined)
 
 
+private theorem interval_result (lo hi : Window) (a b target : ℕ) (ab : a≤b)
+    (F : ℕ → Prop) (D : DecidablePred (fun q => a≤q ∧ F q))
+    (equiv : ∀ q<b, F q ↔ atPoint lo hi q=true)
+    (tally : pref lo hi b = pref lo hi a + target) :
+    (@Finset.filter ℕ (fun q => a≤q ∧ F q) D (range b)).card=target := by
+  have same : @Finset.filter ℕ (fun q => a≤q ∧ F q) D (range b) =
+      (range b).filter (fun q => a≤q ∧ F q) := by
+    ext q
+    simp only [Finset.mem_filter]
+  rw [same]
+  have pieces := interval lo hi a b ab F equiv
+  exact Nat.add_right_cancel (pieces.trans (tally.trans (Nat.add_comm _ _)))
+
 private abbrev lowW : Window := LowBank.terminal
 private abbrev highW : Window := empty
 
@@ -3593,7 +3608,7 @@ private theorem points (q : ℕ) (bound : q<41943040) :
   have absence : ¬ OMA.S_oeis_a121571.Rep (240*q+67) := noHighEarly q (by omega)
   have zero : (expanded highW).testBit q=false := by simp [highW,empty,expanded]
   rw [atPoint,zero]
-  change _ ↔ (expanded lowW).testBit q=true
+  simp only [Bool.not_false,Bool.and_true]
   exact ⟨fun h => lb.mpr h.1, fun h => ⟨lb.mp h,absence⟩⟩
 
 set_option maxRecDepth 30000 in
@@ -3663,9 +3678,8 @@ private theorem tally : pref lowW highW 41943040=pref lowW highW 0+32059 := by
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 theorem result : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1.H1 := by
-  let F (q : ℕ) := (2≤q ∧ FourthRep.Reach 3 (q-2)) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)
-  have eq := interval lowW highW 0 41943040 (by decide) F points
-  exact Nat.add_right_cancel (eq.trans (tally.trans (Nat.add_comm _ _)))
+  exact interval_result lowW highW 0 41943040 32059 (by decide)
+    (fun q => (2≤q ∧ FourthRep.Reach 3 (q-2)) ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+67)) inferInstance points tally
 
 end TripletPages
 

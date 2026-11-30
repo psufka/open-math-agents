@@ -95,10 +95,10 @@ theorem detects (hit : ℕ → Bool) (xs : List ℕ) (s : Finset ℕ) (k cap acc
 
 private theorem scan_reassemble (hit : ℕ → Bool) (x : ℕ) (xs : List ℕ) (k cap acc : ℕ)
     (notZero : k ≠ 0) (enough : ¬ cap < k*x)
-    (omit : scan hit xs k cap acc = false)
-    (take : scan hit xs (k-1) (cap-x) (acc+x) = false) :
+    (skipNoHit : scan hit xs k cap acc = false)
+    (takeNoHit : scan hit xs (k-1) (cap-x) (acc+x) = false) :
     scan hit (x::xs) k cap acc = false := by
-  rw [scan,if_neg notZero,if_neg enough,omit,take] <;> rfl
+  rw [scan,if_neg notZero,if_neg enough,skipNoHit,takeNoHit] <;> rfl
 
 def bucketHit (t : Array (List ℕ)) (q : ℕ) : Bool :=
   (t[q % 257]?.getD []).contains q

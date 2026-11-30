@@ -4085,7 +4085,7 @@ private theorem class67 (q : ℕ) (inside : q<260055827) :
   rw [rep_iff bound]
   constructor
   · rintro ⟨e,he,k,hk,t,ht,eq,hit⟩
-    simp only [offsets, Finset.mem_insert, Finset.mem_singleton] at he
+    simp only [FourthRep.offsets, Finset.mem_insert, Finset.mem_singleton] at he
     have shape : (k=51 ∧ t=q) ∨ (62≤k ∧ t≤q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
     rcases shape with ⟨rfl,rfl⟩ | ⟨size,below⟩
@@ -4139,7 +4139,7 @@ private theorem bit_reaches (hi c z q : ℕ) (within : q<hi) (bound : hi≤26005
         (needs hi c [(c,z)]))) :
     (expanded (merged (unpack s) [(c,z)])).testBit q=true ↔ z≤q ∧ FourthRep.Reach c (q-z) := by
   rw [window_point hi c z q within valid s state]
-  simp only [rawMerge,Nat.lor_zero,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq]
+  simp only [rawMerge,Nat.or_zero,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq]
   exact and_congr Iff.rfl (dense_reaches c (q-z) valid (by omega))
 
 private def slice (v offset start width : ℕ) : ℕ :=
@@ -4153,14 +4153,14 @@ private theorem slice_bit (v offset start width q : ℕ) (hq : q < width) :
   by_cases before : offset ≤ start
   · simp only [if_pos before,trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
     have reaches : offset ≤ start+q := by omega
-    simp [reaches, show q+(start-offset)=start+q-offset by omega]
+    simp [reaches, show start-offset+q=start+q-offset by omega]
   · simp only [if_neg before]
     by_cases reach : offset-start ≤ q
     · have within : ¬ width < offset-start := by omega
       have later : offset ≤ start+q := by omega
       simp only [if_neg within,trim_bit _ _ _ hq,Nat.testBit_shiftLeft]
-      simp [reach,later,trim_bit _ _ _ (show q-(offset-start)<width by omega),
-        show q-(offset-start)=start+q-offset by omega]
+      have beforeEnd : start+q-offset<width := by omega
+      simp [reach,later,show q-(offset-start)=start+q-offset by omega,trim_bit _ _ _ beforeEnd]
     · have earlier : ¬ offset ≤ start+q := by omega
       by_cases far : width < offset-start
       · simp [far, Nat.testBit_shiftLeft, earlier]
