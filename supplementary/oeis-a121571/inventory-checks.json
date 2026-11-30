@@ -8219,5 +8219,6 @@
       "head": "e63ae79bf993f0b78381cc0f24946a080f6e2ff3",
       "manifest_sha256": "35adfb2c32994b73edb9b6d5de03a777d62b52bd75478a675a80853a7015e759"
     }
-  }
+  },
+  "execution": "grouped-per-file-cgroups-v1"
 }
