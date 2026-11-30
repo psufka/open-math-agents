@@ -1,0 +1,191 @@
+name: Check bounded Noe high-fill group 3 after direct attempt
+on:
+  push:
+    branches: [codex/noe-count-inventory-highgroup3-full]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: noe-count-inventory-memory
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.repository == 'psufka/open-math-agents'
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.read.outputs.groups }}
+      should_check: ${{ steps.read.outputs.should_check }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /supplementary/oeis-a121571/inventory-checks.json
+      - id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY_GATE'
+          from hashlib import sha256
+          from io import BytesIO
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import time
+          from zipfile import ZipFile
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          assert repository == "psufka/open-math-agents"
+          manifest = json.loads(Path("supplementary/oeis-a121571/inventory-checks.json").read_bytes())
+          primary = manifest["alternate"]["primary"]
+          run_id = primary["run"]
+          group = primary["group"]
+          prefix = f"repos/{repository}/actions"
+
+
+          def get(path):
+              for attempt in range(4):
+                  try:
+                      return subprocess.check_output(["gh", "api", f"{prefix}/{path}"], timeout=45)
+                  except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                      if attempt == 3:
+                          raise
+                      time.sleep(5 * (attempt + 1))
+
+
+          def verified_pass():
+              run = json.loads(get(f"runs/{run_id}"))
+              assert run["id"] == run_id and run["head_sha"] == primary["head"]
+              assert run["head_branch"] == primary["branch"] and run["path"] == primary["workflow"]
+              assert run["repository"]["full_name"] == run["head_repository"]["full_name"] == repository
+              assert run["status"] == "completed"
+              number = run["run_attempt"]
+              job_result = json.loads(get(f"runs/{run_id}/attempts/{number}/jobs?per_page=100"))
+              jobs = [job for job in job_result["jobs"] if job["name"] == f"Inventory / {group}"]
+              assert len(jobs) <= 1
+              if not jobs or jobs[0]["conclusion"] != "success":
+                  return False
+              job = jobs[0]
+              assert job["status"] == "completed" and job["head_sha"] == primary["head"]
+              assert job["run_id"] == run_id and job.get("run_attempt", number) == number
+              products = json.loads(get(f"runs/{run_id}/artifacts?per_page=100"))
+              artifact, = [item for item in products["artifacts"]
+                           if item["name"] == f"noe-inventory-{run_id}-{number}-{group}"]
+              evidence = artifact["workflow_run"]
+              assert evidence["id"] == run_id and evidence["head_sha"] == primary["head"]
+              assert evidence["head_branch"] == primary["branch"]
+              assert evidence["repository_id"] == evidence["head_repository_id"] == run["repository"]["id"]
+              assert not artifact["expired"] and 0 < artifact["size_in_bytes"] <= 2_000_000
+              archive = get(f"artifacts/{artifact['id']}/zip")
+              assert len(archive) <= 2_000_000 and artifact["digest"] == "sha256:" + sha256(archive).hexdigest()
+              with ZipFile(BytesIO(archive)) as product:
+                  entry, = product.infolist()
+                  assert entry.filename == "receipt.jsonl" and entry.file_size <= 2_000_000
+                  line, = product.read(entry).splitlines()
+              receipt = json.loads(line)
+              expected = primary["row"]
+              match = ("file", "target", "theorem", "parent", "parent_blob", "sha256", "ancestors")
+              assert all(receipt[key] == expected[key] for key in match)
+              assert receipt["head"] == primary["head"] and receipt["run_id"] == run_id
+              assert receipt["run_attempt"] == number and receipt["group"] == group and receipt["schema"] == 1
+              assert receipt["verdict"] == "accepted" and type(receipt["returncode"]) is int and receipt["returncode"] == 0
+              report = receipt["checker_report"]
+              assert report["verdict"] == "accepted" and report["ok"] is True and report["errors"] == []
+              assert report["type"] == "step" and report["prerequisite"] == receipt["parent"]
+              assert all(report[key] == receipt[key] for key in ("file", "target", "theorem"))
+              logs = re.findall(r"'" + re.escape(receipt["theorem"]) + r"' depends on axioms: \[([^\]]*)\]", report["log"])
+              assert len(logs) == 1
+              axioms = sorted(name.strip() for name in logs[0].split(",") if name.strip())
+              assert axioms == receipt["axioms"] and set(axioms) <= {"Classical.choice", "propext", "Quot.sound"}
+              measurement = receipt["isolation"]
+              assert measurement["host_available_before_bytes"] >= 13 * 2**30
+              assert measurement["verified_memory_limit_bytes"] == 10 * 2**30
+              assert 0 < int(measurement["MemoryPeak"]) <= 10 * 2**30
+              return True
+
+
+          accepted = verified_pass()
+          print("Direct exact proof already accepted." if accepted else "Dispatching the reviewed bounded alternative.")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as out:
+              print("should_check=" + ("no" if accepted else "yes"), file=out)
+              print("groups=" + json.dumps(sorted(manifest["groups"])), file=out)
+          PY_GATE
+  shard:
+    needs: plan
+    if: needs.plan.outputs.should_check == 'yes'
+    runs-on: ubuntu-latest
+    name: Inventory / ${{ matrix.group }}
+    timeout-minutes: 255
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    env:
+      NOE_GROUP: ${{ matrix.group }}
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+      LEAN_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /supplementary/oeis-a121571/inventory-checks.json
+            /supplementary/oeis-a121571/check-inventory.py
+      - name: Checkout exact assigned sources and ancestor closure
+        run: |
+          set -euo pipefail
+          # The checkout token has read-only permissions and is not written to disk.
+          python3 -I supplementary/oeis-a121571/check-inventory.py --sparse |
+            git sparse-checkout add --stdin
+      - name: Prepare pinned Lean and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          test "$(cat "$OMA_FC/lean-toolchain")" = leanprover/lean4:v4.33.1
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          test -r /sys/fs/cgroup/cgroup.controllers
+          for cap in 6 8; do
+            sudo -n systemd-run --quiet --wait --collect --pipe \
+              --uid="$(id -u)" --gid="$(id -g)" \
+              "--property=MemoryMax=${cap}G" --property=MemorySwapMax=0 --property=OOMPolicy=kill \
+              /usr/bin/bash -euc '
+                group=$(sed -n "s/^0:://p" /proc/self/cgroup)
+                test -n "$group"
+                test "$(cat "/sys/fs/cgroup$group/memory.max")" = "$1"
+                test "$(cat "/sys/fs/cgroup$group/memory.swap.max")" = 0
+              ' memory-preflight "$((cap * 1024 * 1024 * 1024))"
+          done
+          cd "$OMA_FC"
+          echo "c8ffc0d59f492007162fe54c68396e4b9f2f305fcf69210a7fbaf0b18fcd8cd9  lake-manifest.json" | sha256sum -c -
+          lean --version | grep -E 'version 4\.33\.1.*819816b2e0a3'
+          lake exe cache get || lake exe cache get
+      - name: Check exact submissions in a single Lean lane
+        if: ${{ !cancelled() }}
+        env:
+          NOE_SETUP: ${{ steps.prepare.outcome }}
+        run: python3 -I supplementary/oeis-a121571/check-inventory.py
+      - name: Upload per-file checker receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: noe-inventory-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.group }}
+          path: ${{ runner.temp }}/receipt.jsonl
+          if-no-files-found: error
