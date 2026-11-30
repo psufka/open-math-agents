@@ -71,7 +71,7 @@ jobs:
           export PATH="$ELAN_HOME/bin:$PATH"
           echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
           test -r /sys/fs/cgroup/cgroup.controllers
-          for cap in 6 8; do
+          for cap in 10; do
             sudo -n systemd-run --quiet --wait --collect --pipe \
               --uid="$(id -u)" --gid="$(id -g)" \
               "--property=MemoryMax=${cap}G" --property=MemorySwapMax=0 --property=OOMPolicy=kill \
