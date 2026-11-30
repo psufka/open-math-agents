@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-balanced-full
+  group: noe-count-inventory-balanced-w3-bulk
   cancel-in-progress: false
 jobs:
   plan:
@@ -27,7 +27,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     name: Inventory / ${{ matrix.group }}
-    timeout-minutes: 120
+    timeout-minutes: 175
     strategy:
       fail-fast: false
       max-parallel: 2
