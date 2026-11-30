@@ -3,14 +3,14 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r81-prime-blocks": [
+    "mixed-final-pair": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H1.lean",
-        "sha256": "0c18f13a68e79cfdfe925433f4a7284046c4765fd73bb94ae9428e7641547274",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.lean",
-        "parent_blob": "3284d85f23b9fd5b45d58709bce439cf0834d09b",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H4.lean",
+        "sha256": "fbfd760c49e0c4c8ae9eb3a8ff2f50ae97c4f51368d0a2d5936985237d3a891d",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.lean",
+        "parent_blob": "ae7824ca26cfe20f31feb7cf3074b4e75c1cfef7",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1.H4"
       }
     ]
   },
@@ -38,5 +38,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "mixed-r81-small-prime-blocks"
+  "verification_series": "mixed-last-two-isolated"
 }
