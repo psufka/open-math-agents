@@ -345,6 +345,9 @@ def check_entry(item, head):
         if hasattr(exc, "resources"):
             result["resources"] = exc.resources
             result["last_phase"] = exc.resources["last_phase"]
+            events = exc.resources.get("memory.events", {})
+            if events.get("oom_kill", 0) or events.get("oom_group_kill", 0):
+                result["failure_kind"] = "resource_limit"
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         result["reason"] = str(exc)
     if result.get("failure_kind") == "resource_limit":
