@@ -563,39 +563,59 @@ private theorem weightOrdered : ∀ i∈range 131, weight i < weight (i+1) := by
 private theorem weightStrict : StrictMono (fun v : Fin 132 => weight v.val) :=
   Fin.strictMono_iff_lt_succ.mpr (fun v => weightOrdered v.val (mem_range.mpr v.isLt))
 
+private theorem lower_difference_unique {n : ℕ} (f : Fin n → ℕ) (strict : StrictMono f)
+    (a b pivot : Fin n) (ha : a ≤ pivot) (hb : b ≤ pivot)
+    (same : f pivot - f a = f pivot - f b) : a = b := by
+  have fa : f a ≤ f pivot := strict.monotone ha
+  have fb : f b ≤ f pivot := strict.monotone hb
+  have equal : f a = f b := by omega
+  exact strict.injective equal
+
+private theorem upper_difference_unique {n : ℕ} (f : Fin n → ℕ) (strict : StrictMono f)
+    (a b pivot : Fin n) (ha : pivot ≤ a) (hb : pivot ≤ b)
+    (same : f a - f pivot = f b - f pivot) : a = b := by
+  have fa : f pivot ≤ f a := strict.monotone ha
+  have fb : f pivot ≤ f b := strict.monotone hb
+  have equal : f a = f b := by omega
+  exact strict.injective equal
+
 private theorem downUnique : ∀ i ∈ Limits.low 49, ∀ j ∈ Limits.low 49,
-    Limits.down 49 i = Limits.down 49 j → i=j := by
+    Limits.down 49 i = Limits.down 49 j → i = j := by
   intro i hi j hj same
-  have il : i<49 := mem_range.mp hi
-  have jl : j<49 := mem_range.mp hj
+  have il : i < 49 := mem_range.mp hi
+  have jl : j < 49 := mem_range.mp hj
+  have ib : i ≤ 48 := by omega
+  have jb : j ≤ 48 := by omega
   let a : Fin 132 := ⟨i, by omega⟩
   let b : Fin 132 := ⟨j, by omega⟩
   let pivot : Fin 132 := ⟨48, by decide⟩
-  have ha : a≤pivot := by change i≤48; omega
-  have hb : b≤pivot := by change j≤48; omega
-  have wa : weight i≤weight 48 := weightStrict.monotone ha
-  have wb : weight j≤weight 48 := weightStrict.monotone hb
-  change weight 48-weight i = weight 48-weight j at same
-  have eq : weight i=weight j := by omega
-  exact congrArg Fin.val (weightStrict.injective (show weight a.val=weight b.val from eq))
+  let f (v : Fin 132) : ℕ := weight v.val
+  have ordered : StrictMono f := weightStrict
+  have ha : a ≤ pivot := ib
+  have hb : b ≤ pivot := jb
+  have sameCost : f pivot - f a = f pivot - f b := same
+  have indices : a = b := lower_difference_unique f ordered a b pivot ha hb sameCost
+  exact congrArg (fun v : Fin 132 => v.val) indices
 
 private theorem upUnique : ∀ i ∈ Limits.high 49, ∀ j ∈ Limits.high 49,
-    Limits.up 49 i = Limits.up 49 j → i=j := by
+    Limits.up 49 i = Limits.up 49 j → i = j := by
   intro i hi j hj same
-  have il : i<132 := mem_range.mp (mem_sdiff.mp hi).1
-  have jl : j<132 := mem_range.mp (mem_sdiff.mp hj).1
-  have iu : ¬i<49 := fun h => (mem_sdiff.mp hi).2 (mem_range.mpr h)
-  have ju : ¬j<49 := fun h => (mem_sdiff.mp hj).2 (mem_range.mpr h)
-  let a : Fin 132 := ⟨i,il⟩
-  let b : Fin 132 := ⟨j,jl⟩
-  let pivot : Fin 132 := ⟨48,by decide⟩
-  have ha : pivot≤a := by change 48 ≤ i; omega
-  have hb : pivot≤b := by change 48≤j; omega
-  have wa : weight 48≤weight i := weightStrict.monotone ha
-  have wb : weight 48≤weight j := weightStrict.monotone hb
-  change weight i-weight 48 = weight j-weight 48 at same
-  have eq : weight i=weight j := by omega
-  exact congrArg Fin.val (weightStrict.injective (show weight a.val=weight b.val from eq))
+  have il : i < 132 := mem_range.mp (mem_sdiff.mp hi).1
+  have jl : j < 132 := mem_range.mp (mem_sdiff.mp hj).1
+  have iu : ¬ i < 49 := fun h => (mem_sdiff.mp hi).2 (mem_range.mpr h)
+  have ju : ¬ j < 49 := fun h => (mem_sdiff.mp hj).2 (mem_range.mpr h)
+  have ib : 48 ≤ i := by omega
+  have jb : 48 ≤ j := by omega
+  let a : Fin 132 := ⟨i, il⟩
+  let b : Fin 132 := ⟨j, jl⟩
+  let pivot : Fin 132 := ⟨48, by decide⟩
+  let f (v : Fin 132) : ℕ := weight v.val
+  have ordered : StrictMono f := weightStrict
+  have ha : pivot ≤ a := ib
+  have hb : pivot ≤ b := jb
+  have sameCost : f a - f pivot = f b - f pivot := same
+  have indices : a = b := upper_difference_unique f ordered a b pivot ha hb sameCost
+  exact congrArg (fun v : Fin 132 => v.val) indices
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 5000000 in

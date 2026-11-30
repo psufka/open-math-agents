@@ -902,7 +902,7 @@ private theorem describes (q : ℕ) (below : q < 15976560) :
     simpa using (show k = 8 ∧ z = 0 from by simpa using h).1.le
   unfold window
   rw [run_merged 8 8 15976560 q _ _ below (by decide) cardBounds]
-  simp only [rawMerge,Nat.shiftLeft_zero,Nat.lor_zero]
+  simp only [rawMerge,Nat.shiftLeft_zero,Nat.or_zero]
   rw [FourthPaged.dense_limited 8 15976559 _ 8 q (by decide) (by omega)]
   exact (eight_iff q below).trans exactBit.symm
 
