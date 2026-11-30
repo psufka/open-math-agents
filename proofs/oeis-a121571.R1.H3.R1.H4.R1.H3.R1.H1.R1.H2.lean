@@ -394,9 +394,11 @@ private theorem bridge (q : ℕ) (inside : q<260055827) :
     simp only [offsets,Finset.mem_insert,Finset.mem_singleton] at he
     have shape : (k=51 ∧ t=q) ∨ (k=3 ∧ 2≤q ∧ t=q-2) ∨ (62≤k ∧ t≤q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
-    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,two,rfl⟩ | ⟨size,below⟩
-    · exact Or.inl ((class67 q inside).mpr hit)
-    · exact Or.inr ⟨two,hit⟩
+    rcases shape with ⟨kEq,tEq⟩ | ⟨kEq,two,tEq⟩ | ⟨size,below⟩
+    · rw [kEq,tEq] at hit
+      exact Or.inl ((class67 q inside).mpr hit)
+    · rw [kEq,tEq] at hit
+      exact Or.inr ⟨two,hit⟩
     · exact (no_large size (by omega) hit).elim
   · rintro (old | ⟨two,hit⟩)
     · exact ⟨97,by decide,51,by decide,q,(by change q≤1417710523; omega),by omega,(class67 q inside).mp old⟩
