@@ -68,22 +68,32 @@ def output_tail(stream):
     return stream.read().decode("utf-8", errors="replace")
 
 
-def report_compiler_errors(trace, item, head):
-    trace.seek(0)
-    errors = {}
-    current = None
+def compiler_log_lines(trace):
     in_compiler_output = False
-    location = re.compile(r"OMASubmission_\d+\.lean:(\d+):(\d+): (error(?:\([^)]*\))?:.*)")
+    escapes = {"n": "\n", "r": "\r", "t": "\t", "'": "'", "\\": "\\"}
+    trace.seek(0)
     for raw in trace:
-        text = raw.decode("utf-8", "replace").rstrip()
+        text = raw.decode("utf-8", "replace").rstrip("\r\n")
         if text.startswith("+ LOG="):
-            in_compiler_output = True
-            text = text[6:].lstrip("'")
+            value = text[6:]
+            if value.startswith("$'") and value.endswith("'"):
+                value = re.sub(r"\\([nrt'\\])", lambda m: escapes[m[1]], value[2:-1])
+                yield from value.splitlines()
+                in_compiler_output = False
+            else:
+                in_compiler_output = True
+                yield value.removeprefix("'")
         elif text.startswith("+"):
             in_compiler_output = False
-            current = None
-        if not in_compiler_output:
-            continue
+        elif in_compiler_output:
+            yield text
+
+
+def report_compiler_errors(trace, item, head):
+    errors = {}
+    current = None
+    location = re.compile(r"OMASubmission_\d+\.lean:(\d+):(\d+): (error(?:\([^)]*\))?:.*)")
+    for text in compiler_log_lines(trace):
         match = location.search(text)
         if match:
             key = (int(match[1]),int(match[2]),match[3][:900])

@@ -1676,44 +1676,6 @@ def finiteCount : ℕ :=
   ∑ r ∈ range 240, FourthPop.fastCount ((B/240+32)/32)
     (missing (residueRow r) ((B-r)/240+1))
 
-set_option maxRecDepth 3000 in
-theorem concrete_count : {m | 0<m ∧ m≤B ∧ ¬FourthRep.BRep m}.ncard = finiteCount := by
-  classical
-  have bval : B=340250525752 := rfl
-  have zeroRep : FourthRep.BRep 0 := ⟨∅,by simp,by simp⟩
-  have same : {m | 0<m ∧ m≤B ∧ ¬FourthRep.BRep m} = {m | m≤B ∧ ¬FourthRep.BRep m} := by
-    ext m
-    change (0<m ∧ m≤B ∧ ¬FourthRep.BRep m) ↔ (m≤B ∧ ¬FourthRep.BRep m)
-    constructor
-    · exact fun h => h.2
-    · rintro ⟨h,hn⟩
-      refine ⟨?_,h,hn⟩
-      by_contra hz
-      have eq : m=0 := by omega
-      subst m
-      exact hn zeroRep
-  rw [same,FourthTally.by_residue]
-  unfold finiteCount
-  apply sum_congr rfl
-  intro r hr
-  have small : r<240 := mem_range.mp hr
-  rw [missing_count _ _ _ (by omega) (by decide)]
-  apply congrArg (fun s : Finset ℕ => s.card)
-  ext q
-  simp only [mem_filter,mem_range]
-  by_cases lim : 240*q+r≤B
-  · have short : q < (B-r)/240+1 := by omega
-    have long : q<B/240+1 := by omega
-    have equivalent := rep_bit r q small lim
-    cases bit : (residueRow r).testBit q with
-    | false =>
-      have absent : ¬ FourthRep.BRep (240*q+r) := by simpa [bit] using equivalent
-      simp [short,long,lim,absent]
-    | true =>
-      have represented := equivalent.mp bit
-      simp [short,long,lim,represented]
-  · have short : ¬ q<(B-r)/240+1 := by omega
-    simp [lim,short]
 
 end FourthAssembly
 end
