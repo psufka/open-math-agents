@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-family-eight-pair-split
+  group: noe-count-family-r152-split
   cancel-in-progress: false
 jobs:
   parent_1:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: ["eight-pair-split"]
+        group: ["r152-split"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["eight-classification", "eight-small-tally", "eight-central", "eight-late"]
+        group: ["r152-classes", "r152-low-count", "r152-gap-list", "r152-high-fills"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
