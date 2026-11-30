@@ -1351,7 +1351,8 @@ private theorem prime_image :
     obtain ⟨i, hi, rfl⟩ := mem_image.mp hp
     obtain ⟨bound, large, prime⟩ := primeImageGood i (mem_range.mp hi)
     exact mem_filter.mpr ⟨mem_range.mpr bound, large, prime⟩
-  · exact PrimeImageBlocks.cover
+  · intro hp
+    exact PrimeImageBlocks.cover hp
 
 private theorem prime_index_injective : Set.InjOn atPrime (↑(range 132) : Set ℕ) := by
   have checked : (List.range 131).all (fun j => decide (atPrime j < atPrime (j+1))) = true := by

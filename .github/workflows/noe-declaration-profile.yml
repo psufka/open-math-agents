@@ -52,7 +52,7 @@ jobs:
           import json,sys
           rows=[json.loads(s.split(" ",1)[1]) for s in open(sys.argv[1]) if s.startswith("NOE_MIXED_PROFILE ")]
           end=[r for r in rows if r.get("event")=="end"]
-          assert end and all(r["source_sha256"]=="0c18f13a68e79cfdfe925433f4a7284046c4765fd73bb94ae9428e7641547274" for r in rows)
+          assert end and all(r["source_sha256"]=="ef464ae784987796980adecf023c4c26778ff202c060a284d9ef335ae834098b" for r in rows)
           assert all(r.get("output_olean") is True and r.get("returncode")==0 for r in end if r["outcome"]=="passed")
           assert rows[-1]["event"]=="summary" and rows[-1]["outcome"] in ("milestones_measured",), rows[-1]
           PY
