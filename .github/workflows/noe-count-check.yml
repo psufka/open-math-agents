@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-independent-finish-other-small-upper-witness-ranges
+  group: noe-count-independent-check-largest-four-prime-grid-with-bounded-rows
   cancel-in-progress: false
 jobs:
   count:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["r152-mask18-tile1-explicit-256000-258048-ordered-fast", "r152-mask18-tile1-explicit-258048-260096-ordered-fast"]
+        group: ["r85-range1-shard1-ordered-grid-cell2"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
