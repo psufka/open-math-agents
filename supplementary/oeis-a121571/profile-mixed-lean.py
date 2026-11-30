@@ -19,7 +19,7 @@ import time
 
 PARENT_ID = "oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1"
 SOURCE = Path(f"proofs/{PARENT_ID}.H1.lean")
-SOURCE_SHA = "2400a559840d081f63300eafa92426bc032132cec359f67b62efe77c7a3d8620"
+SOURCE_SHA = "0c18f13a68e79cfdfe925433f4a7284046c4765fd73bb94ae9428e7641547274"
 PARENT = Path(f"reductions/{PARENT_ID}.lean")
 PARENT_BLOB = "3284d85f23b9fd5b45d58709bce439cf0834d09b"
 PARENT_MODULE = "OMAReductions.R_" + re.sub(r"[^A-Za-z0-9]", "_", PARENT_ID)
@@ -70,7 +70,17 @@ def verified_source(path):
     return raw
 
 
-def checkpoints(raw, focus_generic=False):
+REPAIRED_MILESTONES = {
+    "Index81.prime_image": "prime_list",
+    "Prefix81.raw_eq": "logical_replay",
+    "Prefix81.bitmap": "bitmap_materialization",
+    "Prefix81.bitmap_eq": "kernel_replay",
+    "Prefix81.n0": "first_popcount",
+    "OMA.solution": "full_original",
+}
+
+
+def checkpoints(raw, focus_generic=False, milestones=False):
     # This recognizer is restricted to the exact source above. Lean proof
     # continuation lines in this file are indented. Comments and scoped
     # options begin the following command and stay outside the earlier cut.
@@ -91,11 +101,12 @@ def checkpoints(raw, focus_generic=False):
     if scope or declarations[-1][1] != "OMA.solution":
         raise ValueError("unexpected r81 early-prefix declaration layout")
 
+    selected = REPAIRED_MILESTONES if milestones else SELECTED
     result = [Checkpoint(None, "imports", None, 5)]
     for start, name, enclosing in declarations:
-        if not focus_generic and name not in SELECTED:
+        if not focus_generic and name not in selected:
             continue
-        phase = "generic_declaration" if focus_generic else SELECTED[name]
+        phase = "generic_declaration" if focus_generic else selected[name]
         if name == "OMA.solution":
             checkpoint = Checkpoint(name, phase, start+1, len(lines))
         else:
@@ -112,7 +123,7 @@ def checkpoints(raw, focus_generic=False):
         if (result[-1].declaration != GENERIC_ENDPOINT or result[-1].stop != GENERIC_ENDPOINT_LINE
                 or len(result)-1 > 2**(FOCUSED_PROBES-2)):
             raise ValueError("focused generic interval differs from the known guard endpoint")
-    elif {item.declaration for item in result[1:]} != set(SELECTED):
+    elif {item.declaration for item in result[1:]} != set(selected):
         raise ValueError("curated declarations are missing or changed")
     if not all(a.stop < b.stop for a, b in zip(result, result[1:])):
         raise ValueError("overlapping checkpoint boundaries")
@@ -358,7 +369,7 @@ def run_direct(fc, command, output, timeout, **context):
     return outcome
 
 
-def run_profile(fc, raw, points, helper, focus_generic=False):
+def run_profile(fc, raw, points, helper, focus_generic=False, milestones=False):
     parent = PARENT.read_bytes()
     if hashlib.sha1(f"blob {len(parent)}\0".encode()+parent).hexdigest() != PARENT_BLOB:
         raise ValueError(f"{PARENT} does not match the fixed prerequisite")
@@ -390,10 +401,21 @@ def run_profile(fc, raw, points, helper, focus_generic=False):
             return run_direct(fc, command, output, 180, sequence=sequence, recheck=recheck,
                               **checkpoint.metadata())
 
-        search = profile_generic if focus_generic else profile_search
-        report = search(points, probe)
+        if milestones:
+            last_passed = None
+            for sequence, checkpoint in enumerate(points, 1):
+                observed = probe(checkpoint, sequence, False)
+                if observed != "passed":
+                    break
+                last_passed = checkpoint.metadata()
+            report = dict(outcome="milestones_measured" if observed in BLOCKING | {"passed"} else "infrastructure",
+                          last_passing=last_passed, observed=observed, last_probe=checkpoint.metadata(),
+                          probes=sequence)
+        else:
+            search = profile_generic if focus_generic else profile_search
+            report = search(points, probe)
     emit(event="summary", **report)
-    return 0 if report["outcome"] in {"completed", "bracketed", "bounded_but_unresolved"} else 1
+    return 0 if report["outcome"] in {"completed", "bracketed", "bounded_but_unresolved", "milestones_measured"} else 1
 
 
 def main():
@@ -401,18 +423,21 @@ def main():
     parser.add_argument("--list-prefixes", action="store_true", help="offline source and boundary audit")
     parser.add_argument("--focus-generic", action="store_true",
                         help="narrow the previously observed generic guard endpoint (lines 5–1773)")
+    parser.add_argument("--milestones", action="store_true", help="measure the prime-list repair and later calculations")
     parser.add_argument("--source", type=Path, default=SOURCE, help="path to exact pinned source copy")
     parser.add_argument("--probe-helper", type=Path,
                         default=Path(__file__).resolve().parent.parent / "profile-lower-lean.py")
     args = parser.parse_args()
     try:
         raw = verified_source(args.source)
-        points = checkpoints(raw, args.focus_generic)
+        if args.focus_generic and args.milestones:
+            raise ValueError("choose one diagnostic mode")
+        points = checkpoints(raw, args.focus_generic, args.milestones)
         if args.list_prefixes:
             emit(event="prefixes", declarations=[point.metadata() for point in points])
             return 0
         return run_profile(Path(os.environ["OMA_FC"]).resolve(), raw, points,
-                           load_probe_helper(args.probe_helper), args.focus_generic)
+                           load_probe_helper(args.probe_helper), args.focus_generic, args.milestones)
     except (KeyError, OSError, ValueError, subprocess.SubprocessError) as exc:
         emit(event="summary", outcome="infrastructure", reason=str(exc))
         return 1
