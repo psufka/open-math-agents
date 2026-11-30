@@ -2858,18 +2858,34 @@ private theorem bitAsFalse (b : Bool) : (¬b=true) ↔ b=false := by
   cases b <;> simp
 
 set_option maxRecDepth 10000 in
+set_option maxHeartbeats 1500000 in
+private theorem answerPoint (i : ℕ) (hi : i<828612209-820223601) :
+    (¬ ((fun q : ℕ => ∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4) (820223601+i))) ↔ windowBits.testBit i=false := by
+  dsimp only
+  have within : 820223601+i<828612209 := by omega
+  have offset : 820223601+i-669228657=150994944+i := by omega
+  have iSmall : i<8388608 := by omega
+  have raw := sevenWindowSlice_bit terminal.bits terminal.offset 150994944 8388608 i iSmall
+  change windowBits.testBit i=(expanded terminal).testBit (150994944+i) at raw
+  rw [← physical (820223601+i),has66 _ (by omega) within,offset,←raw]
+  exact bitAsFalse _
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 1500000 in
+private theorem answerTally : missingSum windowBits (828612209-820223601)=8197582 := by
+  exact (pop_eq_sum windowBits 8388608 (by decide)).symm.trans checked
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 1500000 in
 theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1_H3_R1_H2_R1_H1_R1.H1 := by
+  let P (q : ℕ) : Prop := ∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4
+  have count := count_filter P (fun q => Classical.propDecidable (¬ P q))
+    820223601 828612209 8197582 windowBits answerPoint answerTally
   unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H2_R1_H1_R1_H3_R1_H2_R1_H1_R1.H1
-  refine count_filter (fun q => ∃ s ⊆ ((range 764).filter (fun p => 7 ≤ p ∧ p.Prime)), s.card = 66 ∧ 240*q+66 = ∑ p ∈ s, p^4) _ 820223601 828612209 8197582 windowBits ?_ ?_
-  · intro i hi
-    have within : 820223601+i<828612209 := by omega
-    have offset : 820223601+i-669228657=150994944+i := by omega
-    have iSmall : i<8388608 := by omega
-    have raw := sevenWindowSlice_bit terminal.bits terminal.offset 150994944 8388608 i iSmall
-    change windowBits.testBit i=(expanded terminal).testBit (150994944+i) at raw
-    rw [← physical (820223601+i),has66 _ (by omega) within,offset,←raw]
-    exact bitAsFalse _
-  · exact (pop_eq_sum windowBits 8388608 (by decide)).symm.trans checked
+  refine (congrArg Finset.card ?_).trans count
+  apply Finset.ext
+  intro q
+  simp only [Finset.mem_filter, P]
 
 end R82Coverage
 

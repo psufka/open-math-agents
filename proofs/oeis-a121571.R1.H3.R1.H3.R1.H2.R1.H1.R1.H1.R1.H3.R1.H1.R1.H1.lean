@@ -2214,7 +2214,7 @@ private theorem clip_bit (win : Window) {lo hi q : ℕ} (inside : lo≤q) (under
     have small : q-max lo win.offset < hi-max lo win.offset := by omega
     simp only [clip,expanded,Nat.testBit_shiftLeft,decide_eq_true reach,decide_eq_true here,
       Bool.true_and,FourthWindow.trim_bit _ _ _ small,Nat.testBit_shiftRight]
-    rw [show q-(max lo win.offset)+(max lo win.offset-win.offset)=q-win.offset by omega]
+    rw [show max lo win.offset-win.offset+(q-max lo win.offset)=q-win.offset by omega]
   · have outside : ¬ max lo win.offset≤q := by omega
     simp [clip,expanded,Nat.testBit_shiftLeft,here,outside]
 
@@ -2332,9 +2332,17 @@ theorem start (lo hi : List ℕ) : Corr seed [1] lo hi := by
   | zero => simp [seed,row,unpack,expanded,lookup]
   | succ k => simp [seed,row,unpack,expanded,empty,lookup]
 
+private theorem pack_unpack_local (s : Saved) : pack (unpack s) = s := by
+  induction s with
+  | nil => rfl
+  | cons w rest ih =>
+    obtain ⟨a,b⟩ := w
+    change (a,b) :: pack (unpack rest) = (a,b) :: rest
+    rw [ih]
+
 theorem flip (s : Saved) (dense lo hi : List ℕ) (prior : Corr s dense
     (BalancedWindows.reverseLimits 9 lo) (BalancedWindows.reverseLimits 9 hi)) :
-    Corr (reverseSaved 9 s) (Balanced.reverseRows 9 dense) lo hi := by
+    Corr (FourthExchange.Numeric.reverseSaved 9 s) (Balanced.reverseRows 9 dense) lo hi := by
   intro k q hk hq lower upper
   have ix : k<10 := by omega
   have rk : 9-k<10 := by omega
@@ -2343,11 +2351,13 @@ theorem flip (s : Saved) (dense lo hi : List ℕ) (prior : Corr s dense
     simp [limit,BalancedWindows.reverseLimits,List.getElem?_range rk,again]
   have hit := prior (9-k) q (by omega) hq
     (by rw [reverse_limit]; exact lower) (by rw [reverse_limit]; exact upper)
-  have same : pack (unpack s) = s := by
-    induction s with
-    | nil => rfl
-    | cons a more ih => cases a; simp [pack,unpack,ih]
-  rw [← same, FourthExchange.Numeric.reverse_pack, unpack_pack]
+  have table : unpack (FourthExchange.Numeric.reverseSaved 9 s) =
+      BalancedWindows.reverseTable 9 (unpack s) := by
+    calc
+      _ = unpack (FourthExchange.Numeric.reverseSaved 9 (pack (unpack s))) :=
+        congrArg (fun t => unpack (FourthExchange.Numeric.reverseSaved 9 t)) (pack_unpack_local s).symm
+      _ = _ := by rw [FourthExchange.Numeric.reverse_pack, unpack_pack]
+  rw [table]
   simpa [BalancedWindows.reverseTable,Balanced.reverseRows,row,lookup,List.getElem?_range ix] using hit
 
 private def around (load : ℕ → Window) (t : Step) : ℕ → Window
@@ -2963,7 +2973,7 @@ private theorem low10Good : Corr low10State low10Dense low10Lo low10Hi := by
 
 private def pivotLo : List ℕ := [0,0,0,0,0,0,0,0,35600463,293601280]
 private def pivotHi : List ℕ := [102253571,143920768,179836372,212064785,238977122,260823826,276292136,287248324,295321515,301989888]
-private def pivotState : Saved := reverseSaved 9 low10State
+private def pivotState : Saved := FourthExchange.Numeric.reverseSaved 9 low10State
 private def pivotDense : List ℕ := Balanced.reverseRows 9 low10Dense
 private theorem pivotGood : Corr pivotState pivotDense pivotLo pivotHi := flip _ _ _ _ low10Good
 

@@ -352,7 +352,7 @@ set_option maxRecDepth 10000 in
 private theorem first49 : (primes 240).card=49 ∧
     (∑ p ∈ primes 240, weight p)=126065450 := by decide +kernel
 
-private theorem no_large {k q : ℕ} (size : 49≤k) (below : q<16777216) :
+private theorem no_large {k q : ℕ} (size : 49≤k) (below : q<126065450) :
     ¬ FourthRep.Reach k q := by
   intro yes
   have need := lower_weight (t:=240) yes (by rw [first49.1]; exact size)

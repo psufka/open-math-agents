@@ -687,7 +687,7 @@ theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
 private theorem dense_at (k : ℕ) (h : k≤5) (w : ℕ) (ws : List ℕ) :
     lookup (FourthPaged.dense 5 (w::ws)) k =
       FourthPaged.denseCell w (FourthPaged.dense 5 ws) k := by
-  simp [FourthPaged.dense,FourthPaged.denseUp,lookup,List.getElem?_range (show k<7 by omega)]
+  simp [FourthPaged.dense,FourthPaged.denseUp,lookup,List.getElem?_range (show k<6 by omega)]
 
 private theorem dense_reach (f : ℕ → ℕ) (ps : List ℕ) (nd : ps.Nodup)
     (k q : ℕ) (within : k≤5) :
