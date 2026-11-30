@@ -5438,5 +5438,6 @@
       "head": "20f32ce0d5b87644b2076f85766c9ae21b9c1678",
       "manifest_sha256": "34ecadff3d226e0ae0c8ce0b896732b1af931580bf5185f6e0c84dd373fc5480"
     }
-  }
+  },
+  "execution": "grouped-per-file-cgroups-v1"
 }
