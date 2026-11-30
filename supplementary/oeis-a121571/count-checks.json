@@ -3,64 +3,14 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "148-last-window": [
+    "147-corrected-cardinalities": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean",
-        "sha256": "176a9214b5e235ab9626b8e07fb7e87fbf5f3dcff0d2407d643fcbf14bd27a27",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.lean",
-        "parent_blob": "ef757e26554b68aff7b637ee4a4622f25b8f30fd",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1.H4"
-      }
-    ],
-    "148-classification": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H1.lean",
-        "sha256": "902c6d81de37d331312bb58e589a61f541a1ad8774ba106941cbaf93e0451aae",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean",
-        "parent_blob": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H4.R1.H2.R1.H1.lean",
+        "sha256": "f52c7bf3a8a734ac069ce5459a0db8737d692bf403f15f8a57a7393e7d1f0571",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H4.R1.H2.R1.lean",
+        "parent_blob": "f88aacbd998aedf7bcac134545009a3843627a22",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1.H1"
-      }
-    ],
-    "148-page-join": [
-      {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean",
-        "sha256": "5aff7afeb8dfaf655270330116a25c8c7b572d3ac418a8d9ba0662b2f293f61a",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.lean",
-        "parent_blob": "b22ed4695a0bcf862994ff35a19e26e34af8786e",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1.H2"
-      }
-    ],
-    "148-last-page-join": [
-      {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H4.R1.lean",
-        "sha256": "e9bad5fefd04ba6e6e087d1dcb0a4c407c925165b3b4afe58a157743b293ee69",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.lean",
-        "parent_blob": "45e7bfc6a5d4ee4db5b8bcbe9a0bd1c5c58bcc5b",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H4_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1.H4"
-      }
-    ],
-    "148-exact-low-tally": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H4.R1.H1.lean",
-        "sha256": "ffe69f8856b47f9f1ff059a9b9d9c0d438b3119879938327bb491adfcb255645",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H4.R1.lean",
-        "parent_blob": "330ca35b178f8fafba541ba549944e4522052b45",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H4_R1.H1"
-      }
-    ],
-    "148-concrete-positive-witnesses": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H4.R1.H2.lean",
-        "sha256": "73bb6bb4279c1bc0c5f263ce58f54cf1ea71dba40234e88f169fdf4fe943c08a",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H3.R1.H1.R1.H4.R1.H4.R1.H2.R1.H4.R1.lean",
-        "parent_blob": "330ca35b178f8fafba541ba549944e4522052b45",
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H4_R1_H2_R1_H4_R1.H2"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_H2_R1.H1"
       }
     ]
   },
@@ -88,5 +38,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "constructive-final-three-prime-page"
+  "verification_series": "two-exceptional-pair-cardinalities"
 }

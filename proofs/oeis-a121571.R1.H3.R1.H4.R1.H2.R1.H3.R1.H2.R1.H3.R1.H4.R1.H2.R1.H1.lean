@@ -676,7 +676,13 @@ theorem shape : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_
     have yz := Finset.card_eq_zero.mp (yc.trans z)
     simp [xz,yz] at total
     omega
-  exact ⟨x,y,xs,ys,xc.trans yc.symm,nonzero,lim,total⟩
+  have nonzero_y : 1 ≤ y.card := by
+    rw [yc]
+    exact nonzero
+  have limit_y : y.card ≤ 7 := by
+    rw [yc]
+    exact lim
+  exact ⟨x,y,xs,ys,xc.trans yc.symm,nonzero_y,limit_y,total⟩
 
 end SparseExchangePoints
 
