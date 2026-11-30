@@ -36,12 +36,12 @@ def H2 : Prop := ∀ x y : Finset ℕ, x ⊆ ([460808,1775446,2597267,2992353,37
   y.card = x.card + 1 → 3 ≤ y.card → y.card ≤ 3 → ∀ q ∈ ([216570283,220883324] : List ℕ), ¬ (q = 140121294 + (∑ i ∈ x, i) + (∑ i ∈ y, i))
 
 theorem main : H1 → H2 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_H2_R1_H2_R1.H2 := by
-  intro omit take x y hx hy same lower upper q hq bad
+  intro onSkip onPick x y hx hy same lower upper q hq bad
   obtain ⟨rest,size,total⟩ := removeHead 0 ([460808,1775446,2597267,2992353,3751788,5797013,7521514,7780267,8274644,8510580,9583831,9778237,10323573,10815026,11114545,11524289,11889654,12002159,12500423,12588030,12828761,12971908,13376480,13467685,13509679,13586882,13622259,13686972,13794418,13858101,13893552,13937518,13949962,13971881,13998153,14005355,14022967,14035512,14041599,14044070,14048035,14051996,14052897,14054678,14055301,14055496,14055725,14055783,14055834] : List ℕ) x hx
   by_cases fixed : 0 ∈ x
   · simp only [if_pos fixed] at size total
-    exact take _ y rest hy (by omega) lower upper q hq (by omega)
+    exact onPick _ y rest hy (by omega) lower upper q hq (by omega)
   · simp only [if_neg fixed, Nat.add_zero] at size total
-    exact omit _ y rest hy (by omega) lower upper q hq (by omega)
+    exact onSkip _ y rest hy (by omega) lower upper q hq (by omega)
 
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_H2_R1_H2_R1_H2_R1
