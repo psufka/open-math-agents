@@ -2199,7 +2199,8 @@ end FourthExchange.Mixed
 
 namespace Tail88
 open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
-open FourthExchange.Mixed OMA.FourthBoundary (align mask)
+open FourthExchange.Mixed
+open OMA.FourthBoundary (align mask)
 
 private def kinds : Array (ℕ × ℕ) :=
   #[(54,2),(54,3),(54,4),(64,4),(64,5),(64,6),(70,5),(70,6)]

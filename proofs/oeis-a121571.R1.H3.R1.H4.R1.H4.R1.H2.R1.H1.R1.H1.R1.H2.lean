@@ -737,15 +737,15 @@ set_option maxHeartbeats 0 in
 theorem count : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H1_R1.H2 := by
   unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H1_R1.H2
   refine (congrArg Finset.card ?_).trans tally_exact
-  unfold holesBefore
   apply Finset.ext
   intro q
   simp only [mem_filter, mem_range]
   by_cases h : q < 100663296
   · simp only [h, true_and]
     change ¬ represents q ↔ (expanded win).testBit q = false
-    rw [correct q h]
-    cases (expanded win).testBit q <;> simp
+    have boolCheck (b : Bool) : (¬ b = true) ↔ b = false := by
+      cases b <;> simp
+    exact (not_congr (correct q h)).trans (boolCheck ((expanded win).testBit q))
   · simp only [h, false_and]
 
 end Pilot

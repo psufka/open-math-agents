@@ -1086,7 +1086,9 @@ private theorem row1 (x y : Finset ℕ) (hx : x ⊆ downCost.toFinset)
     have good := List.all_eq_true.mp allGood q qm
     have ge : ¬q<140121294+h := by omega
     have flag := List.contains_iff_mem.mpr hit
-    simp only [ge, decide_eq_false ge, flag, Bool.not_true, Bool.false_or] at good
+    have impossible : false = true := by
+      simpa only [decide_eq_false ge, flag, Bool.not_true, Bool.false_or] using good
+    cases impossible
   · exact hx
   · exact hy
   · exact cx
@@ -1154,7 +1156,9 @@ private theorem row2 (x y : Finset ℕ) (hx : x ⊆ downCost.toFinset)
     have good := List.all_eq_true.mp allGood q qm
     have ge : ¬q<140121294+h := by omega
     have flag := List.contains_iff_mem.mpr hit
-    simp only [ge, decide_eq_false ge, flag, Bool.not_true, Bool.false_or] at good
+    have impossible : false = true := by
+      simpa only [decide_eq_false ge, flag, Bool.not_true, Bool.false_or] using good
+    cases impossible
   · exact hx
   · exact hy
   · exact cx
@@ -1205,13 +1209,13 @@ open FourthRep
 
 private theorem lower_weight {k q t : ℕ} (rep : Reach k q)
     (small_card : (primes t).card ≤ k) :
-    (∑ p ∈ primes t, weight p) ≤ q := by
+    (∑ p ∈ primes t, FourthRep.weight p) ≤ q := by
   obtain ⟨s,hs,card,sum⟩ := rep
-  have left : ∀ p ∈ primes t, weight p≤weight t := by
+  have left : ∀ p ∈ primes t, FourthRep.weight p≤FourthRep.weight t := by
     intro p hp
     have range := Finset.mem_range.mp (Finset.mem_filter.mp hp).1
     exact Nat.div_le_div_right (Nat.pow_le_pow_left (by omega) 4)
-  have right : ∀ p ∈ s \ primes t, weight t≤weight p := by
+  have right : ∀ p ∈ s \ primes t, FourthRep.weight t≤FourthRep.weight p := by
     intro p hp
     have present := Finset.mem_sdiff.mp hp
     have good := (Finset.mem_filter.mp (hs present.1)).2
@@ -1219,12 +1223,12 @@ private theorem lower_weight {k q t : ℕ} (rep : Reach k q)
       by_contra! h
       exact present.2 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr h,good⟩)
     exact Nat.div_le_div_right (Nat.pow_le_pow_left ge 4)
-  have compared := minimum_sum (primes t) s weight (weight t) left right (by simpa only [card] using small_card)
+  have compared := FourthRep.minimum_sum (primes t) s FourthRep.weight (FourthRep.weight t) left right (by simpa only [card] using small_card)
   simpa only [sum] using compared
 
 set_option maxRecDepth 10000 in
 private theorem first62 : (primes 317).card=62 ∧
-    (∑ p ∈ primes 317, weight p)=462987420 := by decide +kernel
+    (∑ p ∈ primes 317, FourthRep.weight p)=462987420 := by decide +kernel
 
 private theorem no_large {k q : ℕ} (size : 62≤k) (below : q<236760139) : ¬ Reach k q := by
   intro yes

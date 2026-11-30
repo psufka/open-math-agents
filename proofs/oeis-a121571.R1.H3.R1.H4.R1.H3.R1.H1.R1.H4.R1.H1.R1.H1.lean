@@ -936,8 +936,8 @@ private theorem packed {xs : List ℕ} (nd : xs.Nodup) (w : ℕ → ℕ) (k q : 
   constructor
   · rintro ⟨s,sub,size,tot⟩
     let t := xs.filter (fun i => decide (i ∈ s))
-    have sublist : t <+ xs := List.filter_sublist
-    have nodup := nd.sublist sublist
+    have sublist : List.Sublist t xs := List.filter_sublist
+    have nodup := List.Sublist.nodup sublist nd
     have same : t.toFinset = s := by
       ext i
       simp only [t,List.mem_toFinset,List.mem_filter,decide_eq_true_eq]
@@ -949,7 +949,7 @@ private theorem packed {xs : List ℕ} (nd : xs.Nodup) (w : ℕ → ℕ) (k q : 
     exact ⟨t,List.mem_sublistsLen.mpr ⟨sublist,length⟩,sum.symm⟩
   · rintro ⟨t,mem,eq⟩
     obtain ⟨sub,len⟩ := List.mem_sublistsLen.mp mem
-    have nodup := nd.sublist sub
+    have nodup := List.Sublist.nodup sub nd
     refine ⟨t.toFinset, fun i hi => List.mem_toFinset.mpr (sub.subset (List.mem_toFinset.mp hi)), ?_, ?_⟩
     · rwa [List.toFinset_card_of_nodup nodup]
     · rwa [List.sum_toFinset w nodup]
@@ -973,7 +973,8 @@ private theorem lowCut (q : ℕ) (bound : q < 181825143) :
     by_contra! outside
     have ge := lowTail i (sub hi) outside
     have le : v i ≤ ∑ j ∈ s, v j := Finset.single_le_sum (fun j _ => Nat.zero_le (v j)) hi
-    omega
+    rw [total] at le
+    exact (Nat.not_lt.mpr (le_trans ge le)) bound
   · rintro ⟨s,sub,size,total⟩
     apply (ThinIndex.iff_index 3 q).mpr
     refine ⟨s, ?_,size,total⟩
@@ -1013,7 +1014,7 @@ private theorem highCut (q : ℕ) (bound : q < 181825143) :
       have high := highTail i mem.1 outside
       have low : Limits.up 51 i ≤ ∑ j ∈ b, Limits.up 51 j :=
         Finset.single_le_sum (fun j _ => Nat.zero_le (Limits.up 51 j)) hi
-      omega
+      exact (Nat.not_lt.mpr (by omega : 181825143 ≤ q)) bound
     have ald := (packed (List.nodup_range (n := 51)) (Limits.down 51) b.card _).mp ⟨a,down,same,rfl⟩
     have blu := (packed (List.nodup_range' (s := 51) (n := 11)) (Limits.up 51) b.card _).mp ⟨b,up,rfl,rfl⟩
     obtain ⟨x,hx,ex⟩ := ald
@@ -1029,15 +1030,29 @@ private theorem highCut (q : ℕ) (bound : q < 181825143) :
       exact mem_sdiff.mpr ⟨mem_range.mpr (by omega),fun il => (Nat.not_lt.mpr h.1) (mem_range.mp il)⟩
     exact ⟨a,al,b,bh,ac.trans bc.symm,by omega,by simpa only [ad,bu] using total⟩
 
+set_option maxRecDepth 12000 in
 theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H3_R1_H1_R1_H4_R1_H1_R1.H1 := by
   intro q lo hi
-  have q2 : 2 ≤ q := by omega
-  have cut := lowCut (q-2) (by omega : q-2 < 181825143)
-  have high := highCut q hi
+  change
+    (FourthRep.Reach 3 (q-2) ↔
+      ∃ t ∈ (List.range 85).sublistsLen 3, q = (t.map v).sum + 2) ∧
+    (FourthRep.BRep (240*q+67) ↔
+      ∃ k ≤ 3, ∃ a ∈ (List.range 51).sublistsLen k, ∃ b ∈ (List.range' 51 11).sublistsLen k,
+        q = 156659319 + (a.map (Limits.down 51)).sum + (b.map (Limits.up 51)).sum)
+  have q2 : 2≤q := by omega
   constructor
-  · exact cut.trans ⟨by rintro ⟨t,ht,total⟩; exact ⟨t,ht,by omega⟩,
-                     by rintro ⟨t,ht,total⟩; exact ⟨t,ht,by omega⟩⟩
-  · exact (Sparse148Class67.class67 q (by omega)).trans high
+  · rw [lowCut (q-2) (by omega : q-2<181825143)]
+    constructor
+    · rintro ⟨t,ht,total⟩
+      refine ⟨t,ht,?_⟩
+      exact (Nat.sub_add_cancel q2).symm.trans (congrArg (·+2) total.symm)
+    · rintro ⟨t,ht,total⟩
+      refine ⟨t,ht,?_⟩
+      calc
+        (t.map v).sum = ((t.map v).sum + 2)-2 := (Nat.add_sub_cancel _ _).symm
+        _ = q-2 := congrArg (·-2) total.symm
+  · exact (Sparse148Class67.class67 q (lt_trans hi (by decide))).trans (highCut q hi)
+
 
 end Sparse148Classify
 
