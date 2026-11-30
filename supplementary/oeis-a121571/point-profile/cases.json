@@ -1,19 +1,13 @@
 {
-  "base": "ce47eddfad1d6770a1bff8ea3c739211101132d2",
+  "base": "95bf2e355bd928dfa965b825b19c93da5b480dbf",
   "cases": {
-    "84-first-sparse-triples": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.lean",
-      "sha256": "252d20a265e9d32a17a9ae7142d3e580cf33b8261928efd7032cd9956bb5fc52",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.lean",
-      "parent_blob": "223fd9814b76e6a74bbb3e75099ab0d126e9760a",
-      "last": "OMA.solution"
-    },
-    "147-first-exclusions": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H1.R1.H1.lean",
-      "sha256": "e3e4f7193453853109224f0f836fa875093618a77c2d5e7cf47b069dbaa989ae",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H1.R1.lean",
-      "parent_blob": "c62c3b70a9c001f3ee537958c788556d445f1655",
-      "last": "OMA.solution"
+    "88-compact-coverage-errors": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H2.R1.H1.lean",
+      "sha256": "6d3a5bfab258de9c9d5ef41c12b05265b4bb5021074c8b1e6b14cadc2c4223a6",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H2.R1.lean",
+      "parent_blob": "ebd22903c4d19e92a14a65bbf89c916c1e510858",
+      "last": "OMA.solution",
+      "first_errors_only": true
     }
   }
 }
