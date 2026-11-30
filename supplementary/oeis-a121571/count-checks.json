@@ -3,34 +3,44 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "147-separate-small-swaps": [
+    "six-prime-tile-two": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H4.R1.H2.R1.H2.R1.lean",
-        "sha256": "bb6653dcb3f77e0fa42fc0385effb88f0cf4311a8258fe37c0fed827274868d5",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H4.R1.H2.R1.lean",
-        "parent_blob": "f88aacbd998aedf7bcac134545009a3843627a22",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_H2_R1_H2_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_H2_R1.H2"
+        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H2.R1.lean",
+        "sha256": "89070f2595ee52b887cfc5e34dfe3208a30bd1c5424998bf3b301926f5f646e5",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "8612641b726eba218f5c5fdadca829c0ae8c43c6",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H2_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1.H2"
       }
     ],
-    "147-one-two-ranks": [
+    "six-prime-classification": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H4.R1.H2.R1.H2.R1.H1.lean",
-        "sha256": "b96c761a8b1c795a078c1dffe553c22a02aa7c774257275c4e347b7f7cad5eb5",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H4.R1.H2.R1.H2.R1.lean",
-        "parent_blob": "38dae226d0d40853d2d785d6a57bb6fc17e2539a",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H2.R1.H1.lean",
+        "sha256": "e033b539f78c2d85e5831f1d63f547816e7e6bad84bfd3be1d1d1666aa16a72a",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "8f66804d109cd32e79247c2f12efb4734a99a370",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_H2_R1_H2_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H2_R1.H1"
       }
     ],
-    "147-three-rank-split": [
+    "six-prime-4090237": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H4.R1.H2.R1.H2.R1.H2.R1.lean",
-        "sha256": "656bdfe6fe41d6fb3a9a18451b2904b213ce998e173397b7bf42a326b408b863",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H3.R1.H4.R1.H2.R1.H2.R1.lean",
-        "parent_blob": "38dae226d0d40853d2d785d6a57bb6fc17e2539a",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_H2_R1_H2_R1_H2_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1_H3_R1_H4_R1_H2_R1_H2_R1.H2"
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H2.R1.H2.lean",
+        "sha256": "ab2129907caee52f383d8e2631150b4346e0ed4ab1a0a92bd6799e24f28331b1",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "8f66804d109cd32e79247c2f12efb4734a99a370",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H2_R1.H2"
+      }
+    ],
+    "six-prime-3565934": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H2.R1.H3.lean",
+        "sha256": "7e34874f8e40a6ef2a46698c2be1581b080a98d86e4721b83b9b1a621731519d",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H1.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "8f66804d109cd32e79247c2f12efb4734a99a370",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H2_R1.H3"
       }
     ]
   },
@@ -58,5 +68,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "two-exceptional-pair-swap-count"
+  "verification_series": "second-six-prime-tile"
 }
