@@ -2591,7 +2591,8 @@ private def overlay (start len : ℕ) : ℕ := GlobalLow.slice lowRow.bits lowRo
 
 set_option maxRecDepth 20000 in
 private theorem overlay_sound (start len i : ℕ) (inSlice : i < len)
-    (lower : 130023424≤start+i) (bounded : start+i < 134217728) :
+    (lower : (130023424 : ℕ) ≤ (start+i : ℕ))
+    (bounded : (start+i : ℕ) < (134217728 : ℕ)) :
     (overlay start len).testBit i = true ↔ Rep (240*(start+i)+86) := by
   have lo := low_exact (start+i) lower bounded
   have finish := public_rep (start+i) (by omega)
@@ -2617,10 +2618,10 @@ set_option maxRecDepth 1000000 in
 private def pop01 : FourthWinFast.pop 4194304 (overlay 130023424 4194304) = 3740098 := by decide +kernel
 
 private theorem tally01 :
-    ((range 4194304).filter (fun i => ¬ P (130023424+i))).card = 3740098 :=
-  tally_join P 130023424 0 4194304 130023424 4194304 0 3740098 3740098
-    (by decide) (by decide) (by decide) tally00
-    ((missing_card_of_slice P _ _ _ (fun i h => overlay_sound _ _ i h (by omega) (by omega)) (by decide)).trans pop01)
+    ((range 4194304).filter (fun i => ¬ P (130023424+i))).card = 3740098 := by
+  have reflected := missing_card_of_slice P (overlay 130023424 4194304) 130023424 4194304
+    (fun i h => overlay_sound 130023424 4194304 i h (by omega) (by omega)) (by decide)
+  exact reflected.trans pop01
 
 
 end Row84Proof

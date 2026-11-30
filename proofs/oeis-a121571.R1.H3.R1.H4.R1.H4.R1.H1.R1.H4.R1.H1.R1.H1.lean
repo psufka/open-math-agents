@@ -459,9 +459,9 @@ private theorem classified (q : ℕ) (inside : q<218103808) :
       exact ⟨by omega,(clipped (q-2) (by omega)).mp hit⟩
     · rw [k54,index] at hit
       rcases high_points q inside hit with base | swap
-      · subst q
+      · rw [base]
         exact ⟨by decide,witness_base⟩
-      · subst q
+      · rw [swap]
         exact ⟨by decide,witness_swap⟩
     · have beforeLarge := lower_weight (t:=277) hit (by rw [smallest55.1]; exact large)
       rw [smallest55.2] at beforeLarge

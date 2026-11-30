@@ -1190,7 +1190,151 @@ set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem batch34OK : batch34.all valid=true := by decide +kernel
 
-private def rows : List Row := batch0 ++ batch1 ++ batch2 ++ batch3 ++ batch4 ++ batch5 ++ batch6 ++ batch7 ++ batch8 ++ batch9 ++ batch10 ++ batch11 ++ batch12 ++ batch13 ++ batch14 ++ batch15 ++ batch16 ++ batch17 ++ batch18 ++ batch19 ++ batch20 ++ batch21 ++ batch22 ++ batch23 ++ batch24 ++ batch25 ++ batch26 ++ batch27 ++ batch28 ++ batch29 ++ batch30 ++ batch31 ++ batch32 ++ batch33 ++ batch34
+private theorem allAppendOK {α : Type} (check : α → Bool) (left right : List α)
+    (l : left.all check=true) (r : right.all check=true) :
+    (left ++ right).all check=true := by
+  simp only [List.all_append,l,r,Bool.and_self]
+
+private def suffix34 : List Row := batch34
+private theorem suffix34OK : suffix34.all valid=true := batch34OK
+
+private def suffix33 : List Row := batch33 ++ suffix34
+private theorem suffix33OK : suffix33.all valid=true :=
+  allAppendOK valid batch33 suffix34 batch33OK suffix34OK
+
+private def suffix32 : List Row := batch32 ++ suffix33
+private theorem suffix32OK : suffix32.all valid=true :=
+  allAppendOK valid batch32 suffix33 batch32OK suffix33OK
+
+private def suffix31 : List Row := batch31 ++ suffix32
+private theorem suffix31OK : suffix31.all valid=true :=
+  allAppendOK valid batch31 suffix32 batch31OK suffix32OK
+
+private def suffix30 : List Row := batch30 ++ suffix31
+private theorem suffix30OK : suffix30.all valid=true :=
+  allAppendOK valid batch30 suffix31 batch30OK suffix31OK
+
+private def suffix29 : List Row := batch29 ++ suffix30
+private theorem suffix29OK : suffix29.all valid=true :=
+  allAppendOK valid batch29 suffix30 batch29OK suffix30OK
+
+private def suffix28 : List Row := batch28 ++ suffix29
+private theorem suffix28OK : suffix28.all valid=true :=
+  allAppendOK valid batch28 suffix29 batch28OK suffix29OK
+
+private def suffix27 : List Row := batch27 ++ suffix28
+private theorem suffix27OK : suffix27.all valid=true :=
+  allAppendOK valid batch27 suffix28 batch27OK suffix28OK
+
+private def suffix26 : List Row := batch26 ++ suffix27
+private theorem suffix26OK : suffix26.all valid=true :=
+  allAppendOK valid batch26 suffix27 batch26OK suffix27OK
+
+private def suffix25 : List Row := batch25 ++ suffix26
+private theorem suffix25OK : suffix25.all valid=true :=
+  allAppendOK valid batch25 suffix26 batch25OK suffix26OK
+
+private def suffix24 : List Row := batch24 ++ suffix25
+private theorem suffix24OK : suffix24.all valid=true :=
+  allAppendOK valid batch24 suffix25 batch24OK suffix25OK
+
+private def suffix23 : List Row := batch23 ++ suffix24
+private theorem suffix23OK : suffix23.all valid=true :=
+  allAppendOK valid batch23 suffix24 batch23OK suffix24OK
+
+private def suffix22 : List Row := batch22 ++ suffix23
+private theorem suffix22OK : suffix22.all valid=true :=
+  allAppendOK valid batch22 suffix23 batch22OK suffix23OK
+
+private def suffix21 : List Row := batch21 ++ suffix22
+private theorem suffix21OK : suffix21.all valid=true :=
+  allAppendOK valid batch21 suffix22 batch21OK suffix22OK
+
+private def suffix20 : List Row := batch20 ++ suffix21
+private theorem suffix20OK : suffix20.all valid=true :=
+  allAppendOK valid batch20 suffix21 batch20OK suffix21OK
+
+private def suffix19 : List Row := batch19 ++ suffix20
+private theorem suffix19OK : suffix19.all valid=true :=
+  allAppendOK valid batch19 suffix20 batch19OK suffix20OK
+
+private def suffix18 : List Row := batch18 ++ suffix19
+private theorem suffix18OK : suffix18.all valid=true :=
+  allAppendOK valid batch18 suffix19 batch18OK suffix19OK
+
+private def suffix17 : List Row := batch17 ++ suffix18
+private theorem suffix17OK : suffix17.all valid=true :=
+  allAppendOK valid batch17 suffix18 batch17OK suffix18OK
+
+private def suffix16 : List Row := batch16 ++ suffix17
+private theorem suffix16OK : suffix16.all valid=true :=
+  allAppendOK valid batch16 suffix17 batch16OK suffix17OK
+
+private def suffix15 : List Row := batch15 ++ suffix16
+private theorem suffix15OK : suffix15.all valid=true :=
+  allAppendOK valid batch15 suffix16 batch15OK suffix16OK
+
+private def suffix14 : List Row := batch14 ++ suffix15
+private theorem suffix14OK : suffix14.all valid=true :=
+  allAppendOK valid batch14 suffix15 batch14OK suffix15OK
+
+private def suffix13 : List Row := batch13 ++ suffix14
+private theorem suffix13OK : suffix13.all valid=true :=
+  allAppendOK valid batch13 suffix14 batch13OK suffix14OK
+
+private def suffix12 : List Row := batch12 ++ suffix13
+private theorem suffix12OK : suffix12.all valid=true :=
+  allAppendOK valid batch12 suffix13 batch12OK suffix13OK
+
+private def suffix11 : List Row := batch11 ++ suffix12
+private theorem suffix11OK : suffix11.all valid=true :=
+  allAppendOK valid batch11 suffix12 batch11OK suffix12OK
+
+private def suffix10 : List Row := batch10 ++ suffix11
+private theorem suffix10OK : suffix10.all valid=true :=
+  allAppendOK valid batch10 suffix11 batch10OK suffix11OK
+
+private def suffix9 : List Row := batch9 ++ suffix10
+private theorem suffix9OK : suffix9.all valid=true :=
+  allAppendOK valid batch9 suffix10 batch9OK suffix10OK
+
+private def suffix8 : List Row := batch8 ++ suffix9
+private theorem suffix8OK : suffix8.all valid=true :=
+  allAppendOK valid batch8 suffix9 batch8OK suffix9OK
+
+private def suffix7 : List Row := batch7 ++ suffix8
+private theorem suffix7OK : suffix7.all valid=true :=
+  allAppendOK valid batch7 suffix8 batch7OK suffix8OK
+
+private def suffix6 : List Row := batch6 ++ suffix7
+private theorem suffix6OK : suffix6.all valid=true :=
+  allAppendOK valid batch6 suffix7 batch6OK suffix7OK
+
+private def suffix5 : List Row := batch5 ++ suffix6
+private theorem suffix5OK : suffix5.all valid=true :=
+  allAppendOK valid batch5 suffix6 batch5OK suffix6OK
+
+private def suffix4 : List Row := batch4 ++ suffix5
+private theorem suffix4OK : suffix4.all valid=true :=
+  allAppendOK valid batch4 suffix5 batch4OK suffix5OK
+
+private def suffix3 : List Row := batch3 ++ suffix4
+private theorem suffix3OK : suffix3.all valid=true :=
+  allAppendOK valid batch3 suffix4 batch3OK suffix4OK
+
+private def suffix2 : List Row := batch2 ++ suffix3
+private theorem suffix2OK : suffix2.all valid=true :=
+  allAppendOK valid batch2 suffix3 batch2OK suffix3OK
+
+private def suffix1 : List Row := batch1 ++ suffix2
+private theorem suffix1OK : suffix1.all valid=true :=
+  allAppendOK valid batch1 suffix2 batch1OK suffix2OK
+
+private def suffix0 : List Row := batch0 ++ suffix1
+private theorem suffix0OK : suffix0.all valid=true :=
+  allAppendOK valid batch0 suffix1 batch0OK suffix1OK
+
+private def rows : List Row := suffix0
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
@@ -1198,8 +1342,7 @@ private theorem exactKeys : rows.map Row.offset = (((List.range 553).foldl (fun 
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
-private theorem allOK : rows.all valid=true := by
-  simp only [rows,List.all_append,batch0OK,batch1OK,batch2OK,batch3OK,batch4OK,batch5OK,batch6OK,batch7OK,batch8OK,batch9OK,batch10OK,batch11OK,batch12OK,batch13OK,batch14OK,batch15OK,batch16OK,batch17OK,batch18OK,batch19OK,batch20OK,batch21OK,batch22OK,batch23OK,batch24OK,batch25OK,batch26OK,batch27OK,batch28OK,batch29OK,batch30OK,batch31OK,batch32OK,batch33OK,batch34OK,Bool.and_self]
+private theorem allOK : rows.all valid=true := suffix0OK
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
