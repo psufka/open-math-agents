@@ -2148,7 +2148,7 @@ private theorem tally0 : ((range 0).filter (fun q => ¬represented (0+q))).card=
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support1 : tally 12 (candidates 0 8388608)=11135 := by decide +kernel
+private def support1 : tally 12 (candidates 0 8388608)=11135 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally1 :
@@ -2159,7 +2159,7 @@ private theorem tally1 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support2 : tally 12 (candidates 8388608 16777216)=6238 := by decide +kernel
+private def support2 : tally 12 (candidates 8388608 16777216)=6238 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally2 :
@@ -2170,7 +2170,7 @@ private theorem tally2 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support3 : tally 12 (candidates 16777216 25165824)=5629 := by decide +kernel
+private def support3 : tally 12 (candidates 16777216 25165824)=5629 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally3 :
@@ -2181,7 +2181,7 @@ private theorem tally3 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support4 : tally 12 (candidates 25165824 33554432)=5044 := by decide +kernel
+private def support4 : tally 12 (candidates 25165824 33554432)=5044 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally4 :
@@ -2192,7 +2192,7 @@ private theorem tally4 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support5 : tally 12 (candidates 33554432 41943040)=4013 := by decide +kernel
+private def support5 : tally 12 (candidates 33554432 41943040)=4013 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally5 :
@@ -2203,7 +2203,7 @@ private theorem tally5 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support6 : tally 12 (candidates 41943040 50331648)=3595 := by decide +kernel
+private def support6 : tally 12 (candidates 41943040 50331648)=3595 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally6 :
@@ -2214,7 +2214,7 @@ private theorem tally6 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support7 : tally 12 (candidates 50331648 58720256)=3181 := by decide +kernel
+private def support7 : tally 12 (candidates 50331648 58720256)=3181 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally7 :
@@ -2225,7 +2225,7 @@ private theorem tally7 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support8 : tally 12 (candidates 58720256 67108864)=3902 := by decide +kernel
+private def support8 : tally 12 (candidates 58720256 67108864)=3902 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally8 :
@@ -2236,7 +2236,7 @@ private theorem tally8 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support9 : tally 12 (candidates 67108864 75497472)=3010 := by decide +kernel
+private def support9 : tally 12 (candidates 67108864 75497472)=3010 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally9 :
@@ -2247,7 +2247,7 @@ private theorem tally9 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support10 : tally 12 (candidates 75497472 83886080)=3433 := by decide +kernel
+private def support10 : tally 12 (candidates 75497472 83886080)=3433 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally10 :
@@ -2258,7 +2258,7 @@ private theorem tally10 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support11 : tally 12 (candidates 83886080 92274688)=3459 := by decide +kernel
+private def support11 : tally 12 (candidates 83886080 92274688)=3459 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally11 :
@@ -2269,7 +2269,7 @@ private theorem tally11 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support12 : tally 12 (candidates 92274688 100663296)=2939 := by decide +kernel
+private def support12 : tally 12 (candidates 92274688 100663296)=2939 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally12 :
@@ -2280,7 +2280,7 @@ private theorem tally12 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support13 : tally 12 (candidates 100663296 109051904)=3234 := by decide +kernel
+private def support13 : tally 12 (candidates 100663296 109051904)=3234 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally13 :
@@ -2291,7 +2291,7 @@ private theorem tally13 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support14 : tally 12 (candidates 109051904 117440512)=2763 := by decide +kernel
+private def support14 : tally 12 (candidates 109051904 117440512)=2763 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally14 :
@@ -2302,7 +2302,7 @@ private theorem tally14 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support15 : tally 12 (candidates 117440512 125829120)=2292 := by decide +kernel
+private def support15 : tally 12 (candidates 117440512 125829120)=2292 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally15 :
@@ -2313,7 +2313,7 @@ private theorem tally15 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support16 : tally 12 (candidates 125829120 134217728)=3090 := by decide +kernel
+private def support16 : tally 12 (candidates 125829120 134217728)=3090 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally16 :
@@ -2324,7 +2324,7 @@ private theorem tally16 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support17 : tally 12 (candidates 134217728 142606336)=2132 := by decide +kernel
+private def support17 : tally 12 (candidates 134217728 142606336)=2132 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally17 :
@@ -2335,7 +2335,7 @@ private theorem tally17 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support18 : tally 12 (candidates 142606336 150994944)=3212 := by decide +kernel
+private def support18 : tally 12 (candidates 142606336 150994944)=3212 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally18 :
@@ -2346,7 +2346,7 @@ private theorem tally18 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support19 : tally 12 (candidates 150994944 159383552)=2805 := by decide +kernel
+private def support19 : tally 12 (candidates 150994944 159383552)=2805 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally19 :
@@ -2357,7 +2357,7 @@ private theorem tally19 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support20 : tally 12 (candidates 159383552 167772160)=2679 := by decide +kernel
+private def support20 : tally 12 (candidates 159383552 167772160)=2679 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally20 :
@@ -2368,7 +2368,7 @@ private theorem tally20 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support21 : tally 12 (candidates 167772160 176160768)=2886 := by decide +kernel
+private def support21 : tally 12 (candidates 167772160 176160768)=2886 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally21 :
@@ -2379,7 +2379,7 @@ private theorem tally21 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support22 : tally 12 (candidates 176160768 184549376)=2428 := by decide +kernel
+private def support22 : tally 12 (candidates 176160768 184549376)=2428 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally22 :
@@ -2390,7 +2390,7 @@ private theorem tally22 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support23 : tally 12 (candidates 184549376 192937984)=3098 := by decide +kernel
+private def support23 : tally 12 (candidates 184549376 192937984)=3098 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally23 :
@@ -2401,7 +2401,7 @@ private theorem tally23 :
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 0 in
-private theorem support24 : tally 12 (candidates 192937984 201326592)=3190 := by decide +kernel
+private def support24 : tally 12 (candidates 192937984 201326592)=3190 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 private theorem tally24 :
