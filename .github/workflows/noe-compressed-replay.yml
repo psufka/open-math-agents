@@ -78,8 +78,8 @@ jobs:
           PYCODE
           sudo btrfs filesystem sync "$volume"
           sudo compsize -b "$volume/compression.fixture" | tee "$RUNNER_TEMP/noe-storage/fixture.txt"
-          grep -Eq '^zstd[[:space:]]' "$RUNNER_TEMP/noe-storage/fixture.txt"
-          test "$(($(stat -c %b "$volume/compression.fixture") * 512))" -lt "$(stat -c %s "$volume/compression.fixture")"
+          awk '$1 == "zstd" && $3 > 0 && $4 > $3 { found = 1 } END { exit !found }' "$RUNNER_TEMP/noe-storage/fixture.txt"
+          stat --format='Logical bytes %s, reported 512-byte blocks %b' "$volume/compression.fixture"
           rm "$volume/compression.fixture"
           python3 -I supplementary/oeis-a121571/storage_report.py "$volume" "$IMAGE" \
             "$RUNNER_TEMP/noe-storage/storage-before.json" before
