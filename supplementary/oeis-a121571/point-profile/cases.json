@@ -1,23 +1,23 @@
 {
-  "base": "5843a035a9e1a8290d816e5797425923503ac23f",
+  "base": "fcdda6cbefeb9bd60411d96be737dbffa1798c96",
   "cases": {
-    "r147-relational-bridge": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.H1.lean",
-      "sha256": "482a83b8a7d08439822f2a1f14e2518a4ab77fda707fff317de3a2207a83ab5b",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.lean",
-      "parent_blob": "b38ca0a23d2f0c81c4bb40cc1ee4523dd7917516",
+    "r152-seven-capped": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.lean",
+      "sha256": "50549fb9ebdfbc287657651572014ac2833175a815b3a8cfb5339e9adc6c4f28",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.lean",
+      "parent_blob": "cbd3bdeb34f101b319fb18713bfa85db6cc1cbcc",
       "last": "OMA.solution"
     },
-    "r88-coverage": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H2.lean",
-      "sha256": "22aa0c4efb0713c2d9e7f1e2adeb2c3e864e2a1f1326ce6e37c2b81f6b17e727",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.lean",
-      "parent_blob": "19f438b37faddd98e8fa304b3525112080fabb4b",
+    "r81-middle-checkpoints": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.lean",
+      "sha256": "17cd3fcb1deb976f6d1718614411d4169d1e66475e87c8956639e6f073f4fb61",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.lean",
+      "parent_blob": "3284d85f23b9fd5b45d58709bce439cf0834d09b",
       "last": "OMA.solution"
     },
-    "r82-prefix": {
+    "r82-prefix-checkpoints": {
       "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H2.R1.H1.lean",
-      "sha256": "9aa8906ca8ceedfa91d9e2c30ac8eb9f5de7f528c6caa0c326d7404b9306d251",
+      "sha256": "ac672c1b3e5e18d99cf14f64386e0226dc13a0076519c7bbed18462af0fc8fc2",
       "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H2.R1.lean",
       "parent_blob": "ba95d6fca1bb66ee046a1d66855900d3f31b00f6",
       "last": "OMA.solution"

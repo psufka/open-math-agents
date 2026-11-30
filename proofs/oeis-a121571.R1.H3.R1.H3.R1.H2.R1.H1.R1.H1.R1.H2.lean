@@ -1106,10 +1106,253 @@ end FourthQuotientCount.DAG.Audit.Data
 
 namespace Index81
 open Finset FourthQuotientCount FourthQuotientCount.DAG.Audit.Data
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
+namespace PrimeImageBlocks
+def valid (b len : ℕ) (options : List ℕ) := (List.range len).all (fun x =>
+  let p := b+x
+  options.any (fun j => decide (j < 132 ∧ atPrime j=p)) || decide (p < 7 ∨ ¬p.Prime))
+
+theorem covers {b len p : ℕ} (options : List ℕ) (checked : valid b len options=true)
+    (lo : b ≤ p) (hi : p < b+len) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, atPrime j=p := by
+  have flag := List.all_eq_true.mp checked (p-b) (List.mem_range.mpr (by omega))
+  rw [show b+(p-b)=p by omega] at flag
+  rw [Bool.or_eq_true] at flag
+  rcases flag with yes | impossible
+  · obtain ⟨j,_,h⟩ := List.any_eq_true.mp yes
+    obtain ⟨small,right⟩ := of_decide_eq_true h
+    exact ⟨j,small,right⟩
+  · rcases of_decide_eq_true impossible with less | composite
+    · omega
+    · exact (composite prime).elim
+
+theorem b0 {p : ℕ} (lo : 0 ≤ p) (hi : p < 32) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=0) (len:=32) [0,1,2,3,4,5,6,7] (by decide +kernel) lo hi large prime
+
+theorem b32 {p : ℕ} (lo : 32 ≤ p) (hi : p < 64) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=32) (len:=32) [8,9,10,11,12,13,14] (by decide +kernel) lo hi large prime
+
+theorem b64 {p : ℕ} (lo : 64 ≤ p) (hi : p < 96) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=64) (len:=32) [15,16,17,18,19,20] (by decide +kernel) lo hi large prime
+
+theorem b96 {p : ℕ} (lo : 96 ≤ p) (hi : p < 128) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=96) (len:=32) [21,22,23,24,25,26,27] (by decide +kernel) lo hi large prime
+
+theorem b128 {p : ℕ} (lo : 128 ≤ p) (hi : p < 160) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=128) (len:=32) [28,29,30,31,32,33] (by decide +kernel) lo hi large prime
+
+theorem b160 {p : ℕ} (lo : 160 ≤ p) (hi : p < 192) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=160) (len:=32) [34,35,36,37,38,39] (by decide +kernel) lo hi large prime
+
+theorem b192 {p : ℕ} (lo : 192 ≤ p) (hi : p < 224) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=192) (len:=32) [40,41,42,43,44] (by decide +kernel) lo hi large prime
+
+theorem b224 {p : ℕ} (lo : 224 ≤ p) (hi : p < 256) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=224) (len:=32) [45,46,47,48,49,50] (by decide +kernel) lo hi large prime
+
+theorem b256 {p : ℕ} (lo : 256 ≤ p) (hi : p < 288) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=256) (len:=32) [51,52,53,54,55,56,57] (by decide +kernel) lo hi large prime
+
+theorem b288 {p : ℕ} (lo : 288 ≤ p) (hi : p < 320) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=288) (len:=32) [58,59,60,61,62] (by decide +kernel) lo hi large prime
+
+theorem b320 {p : ℕ} (lo : 320 ≤ p) (hi : p < 352) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=320) (len:=32) [63,64,65,66] (by decide +kernel) lo hi large prime
+
+theorem b352 {p : ℕ} (lo : 352 ≤ p) (hi : p < 384) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=352) (len:=32) [67,68,69,70,71,72] (by decide +kernel) lo hi large prime
+
+theorem b384 {p : ℕ} (lo : 384 ≤ p) (hi : p < 416) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=384) (len:=32) [73,74,75,76] (by decide +kernel) lo hi large prime
+
+theorem b416 {p : ℕ} (lo : 416 ≤ p) (hi : p < 448) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=416) (len:=32) [77,78,79,80,81,82] (by decide +kernel) lo hi large prime
+
+theorem b448 {p : ℕ} (lo : 448 ≤ p) (hi : p < 480) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=448) (len:=32) [83,84,85,86,87,88] (by decide +kernel) lo hi large prime
+
+theorem b480 {p : ℕ} (lo : 480 ≤ p) (hi : p < 512) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=480) (len:=32) [89,90,91,92,93] (by decide +kernel) lo hi large prime
+
+theorem b512 {p : ℕ} (lo : 512 ≤ p) (hi : p < 544) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=512) (len:=32) [94,95,96] (by decide +kernel) lo hi large prime
+
+theorem b544 {p : ℕ} (lo : 544 ≤ p) (hi : p < 576) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=544) (len:=32) [97,98,99,100,101] (by decide +kernel) lo hi large prime
+
+theorem b576 {p : ℕ} (lo : 576 ≤ p) (hi : p < 608) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=576) (len:=32) [102,103,104,105,106,107] (by decide +kernel) lo hi large prime
+
+theorem b608 {p : ℕ} (lo : 608 ≤ p) (hi : p < 640) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=608) (len:=32) [108,109,110,111] (by decide +kernel) lo hi large prime
+
+theorem b640 {p : ℕ} (lo : 640 ≤ p) (hi : p < 672) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=640) (len:=32) [112,113,114,115,116,117] (by decide +kernel) lo hi large prime
+
+theorem b672 {p : ℕ} (lo : 672 ≤ p) (hi : p < 704) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=672) (len:=32) [118,119,120,121,122] (by decide +kernel) lo hi large prime
+
+theorem b704 {p : ℕ} (lo : 704 ≤ p) (hi : p < 736) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=704) (len:=32) [123,124,125,126] (by decide +kernel) lo hi large prime
+
+theorem b736 {p : ℕ} (lo : 736 ≤ p) (hi : p < 764) (large : 7 ≤ p) (prime : p.Prime) : ∃ j < 132, FourthQuotientCount.DAG.Audit.Data.atPrime j=p :=
+  covers (b:=736) (len:=28) [127,128,129,130,131] (by decide +kernel) lo hi large prime
+
+private theorem cover : FourthRep.primes 764 ⊆ (range 132).image atPrime := by
+  intro p hp
+  obtain ⟨bound,large,prime⟩ := mem_filter.mp hp
+  have lim := mem_range.mp bound
+  suffices existsHere : ∃ j < 132, atPrime j=p by
+    obtain ⟨j,hi,eq⟩ := existsHere
+    exact mem_image.mpr ⟨j,mem_range.mpr hi,eq⟩
+  by_cases h0 : p < 32
+  · exact PrimeImageBlocks.b0 (by omega) h0 large prime
+  by_cases h32 : p < 64
+  · exact PrimeImageBlocks.b32 (by omega) h32 large prime
+  by_cases h64 : p < 96
+  · exact PrimeImageBlocks.b64 (by omega) h64 large prime
+  by_cases h96 : p < 128
+  · exact PrimeImageBlocks.b96 (by omega) h96 large prime
+  by_cases h128 : p < 160
+  · exact PrimeImageBlocks.b128 (by omega) h128 large prime
+  by_cases h160 : p < 192
+  · exact PrimeImageBlocks.b160 (by omega) h160 large prime
+  by_cases h192 : p < 224
+  · exact PrimeImageBlocks.b192 (by omega) h192 large prime
+  by_cases h224 : p < 256
+  · exact PrimeImageBlocks.b224 (by omega) h224 large prime
+  by_cases h256 : p < 288
+  · exact PrimeImageBlocks.b256 (by omega) h256 large prime
+  by_cases h288 : p < 320
+  · exact PrimeImageBlocks.b288 (by omega) h288 large prime
+  by_cases h320 : p < 352
+  · exact PrimeImageBlocks.b320 (by omega) h320 large prime
+  by_cases h352 : p < 384
+  · exact PrimeImageBlocks.b352 (by omega) h352 large prime
+  by_cases h384 : p < 416
+  · exact PrimeImageBlocks.b384 (by omega) h384 large prime
+  by_cases h416 : p < 448
+  · exact PrimeImageBlocks.b416 (by omega) h416 large prime
+  by_cases h448 : p < 480
+  · exact PrimeImageBlocks.b448 (by omega) h448 large prime
+  by_cases h480 : p < 512
+  · exact PrimeImageBlocks.b480 (by omega) h480 large prime
+  by_cases h512 : p < 544
+  · exact PrimeImageBlocks.b512 (by omega) h512 large prime
+  by_cases h544 : p < 576
+  · exact PrimeImageBlocks.b544 (by omega) h544 large prime
+  by_cases h576 : p < 608
+  · exact PrimeImageBlocks.b576 (by omega) h576 large prime
+  by_cases h608 : p < 640
+  · exact PrimeImageBlocks.b608 (by omega) h608 large prime
+  by_cases h640 : p < 672
+  · exact PrimeImageBlocks.b640 (by omega) h640 large prime
+  by_cases h672 : p < 704
+  · exact PrimeImageBlocks.b672 (by omega) h672 large prime
+  by_cases h704 : p < 736
+  · exact PrimeImageBlocks.b704 (by omega) h704 large prime
+  exact PrimeImageBlocks.b736 (by omega) lim large prime
+
+end PrimeImageBlocks
+
+private theorem primeImageGood0 :
+    ∀ i ∈ range 12,
+      atPrime (0+i) < 764 ∧ 7 ≤ atPrime (0+i) ∧ (atPrime (0+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood12 :
+    ∀ i ∈ range 12,
+      atPrime (12+i) < 764 ∧ 7 ≤ atPrime (12+i) ∧ (atPrime (12+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood24 :
+    ∀ i ∈ range 12,
+      atPrime (24+i) < 764 ∧ 7 ≤ atPrime (24+i) ∧ (atPrime (24+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood36 :
+    ∀ i ∈ range 12,
+      atPrime (36+i) < 764 ∧ 7 ≤ atPrime (36+i) ∧ (atPrime (36+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood48 :
+    ∀ i ∈ range 12,
+      atPrime (48+i) < 764 ∧ 7 ≤ atPrime (48+i) ∧ (atPrime (48+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood60 :
+    ∀ i ∈ range 12,
+      atPrime (60+i) < 764 ∧ 7 ≤ atPrime (60+i) ∧ (atPrime (60+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood72 :
+    ∀ i ∈ range 12,
+      atPrime (72+i) < 764 ∧ 7 ≤ atPrime (72+i) ∧ (atPrime (72+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood84 :
+    ∀ i ∈ range 12,
+      atPrime (84+i) < 764 ∧ 7 ≤ atPrime (84+i) ∧ (atPrime (84+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood96 :
+    ∀ i ∈ range 12,
+      atPrime (96+i) < 764 ∧ 7 ≤ atPrime (96+i) ∧ (atPrime (96+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood108 :
+    ∀ i ∈ range 12,
+      atPrime (108+i) < 764 ∧ 7 ≤ atPrime (108+i) ∧ (atPrime (108+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood120 :
+    ∀ i ∈ range 12,
+      atPrime (120+i) < 764 ∧ 7 ≤ atPrime (120+i) ∧ (atPrime (120+i)).Prime := by
+  decide +kernel
+
+private theorem primeImageGood (i : ℕ) (hi : i < 132) :
+    atPrime i < 764 ∧ 7 ≤ atPrime i ∧ (atPrime i).Prime := by
+  by_cases next0 : i < 12
+  · have h := primeImageGood0 (i-0) (mem_range.mpr (by omega))
+    rwa [show 0+(i-0)=i by omega] at h
+  by_cases next12 : i < 24
+  · have h := primeImageGood12 (i-12) (mem_range.mpr (by omega))
+    rwa [show 12+(i-12)=i by omega] at h
+  by_cases next24 : i < 36
+  · have h := primeImageGood24 (i-24) (mem_range.mpr (by omega))
+    rwa [show 24+(i-24)=i by omega] at h
+  by_cases next36 : i < 48
+  · have h := primeImageGood36 (i-36) (mem_range.mpr (by omega))
+    rwa [show 36+(i-36)=i by omega] at h
+  by_cases next48 : i < 60
+  · have h := primeImageGood48 (i-48) (mem_range.mpr (by omega))
+    rwa [show 48+(i-48)=i by omega] at h
+  by_cases next60 : i < 72
+  · have h := primeImageGood60 (i-60) (mem_range.mpr (by omega))
+    rwa [show 60+(i-60)=i by omega] at h
+  by_cases next72 : i < 84
+  · have h := primeImageGood72 (i-72) (mem_range.mpr (by omega))
+    rwa [show 72+(i-72)=i by omega] at h
+  by_cases next84 : i < 96
+  · have h := primeImageGood84 (i-84) (mem_range.mpr (by omega))
+    rwa [show 84+(i-84)=i by omega] at h
+  by_cases next96 : i < 108
+  · have h := primeImageGood96 (i-96) (mem_range.mpr (by omega))
+    rwa [show 96+(i-96)=i by omega] at h
+  by_cases next108 : i < 120
+  · have h := primeImageGood108 (i-108) (mem_range.mpr (by omega))
+    rwa [show 108+(i-108)=i by omega] at h
+  have h := primeImageGood120 (i-120) (mem_range.mpr (by omega))
+  rwa [show 120+(i-120)=i by omega] at h
+
 private theorem prime_image :
-    (range 132).image atPrime = FourthRep.primes 764 := by decide +kernel
+    (range 132).image atPrime = FourthRep.primes 764 := by
+  ext p
+  constructor
+  · intro hp
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hp
+    obtain ⟨bound, large, prime⟩ := primeImageGood i (mem_range.mp hi)
+    exact mem_filter.mpr ⟨mem_range.mpr bound, large, prime⟩
+  · intro hp
+    exact PrimeImageBlocks.cover hp
 
 private theorem prime_index_injective : Set.InjOn atPrime (↑(range 132) : Set ℕ) := by
   have checked : (List.range 131).all (fun j => decide (atPrime j < atPrime (j+1))) = true := by
@@ -1121,6 +1364,7 @@ private theorem prime_index_injective : Set.InjOn atPrime (↑(range 132) : Set 
   have eq : (⟨i,mem_range.mp hi⟩ : Fin 132) = ⟨j,mem_range.mp hj⟩ := increasing.injective same
   exact congrArg Fin.val eq
 
+set_option maxRecDepth 20000 in
 theorem index_iff (k q : ℕ) :
     FourthRep.Reach k q ↔ Reach weight (range 132) k q := by
   constructor
@@ -1134,9 +1378,12 @@ theorem index_iff (k q : ℕ) :
         obtain ⟨i,hi,rfl⟩ := mem_image.mp hp
         exact (mem_filter.mp hi).2
       · intro hp
-        have hi : p ∈ (range 132).image atPrime := by rw [prime_image]; exact sub hp
-        obtain ⟨i,hi,rfl⟩ := mem_image.mp hi
-        exact mem_image.mpr ⟨i,mem_filter.mpr ⟨hi,hp⟩,rfl⟩
+        have inImage : p ∈ (range 132).image atPrime := by rw [prime_image]; exact sub hp
+        obtain ⟨idx, idxRange, idxEq⟩ := Finset.mem_image.mp inImage
+        have inS : atPrime idx ∈ s := idxEq.symm ▸ hp
+        have idxT : idx ∈ t := Finset.mem_filter.mpr
+          (show idx ∈ range 132 ∧ atPrime idx ∈ s from ⟨idxRange,inS⟩)
+        exact Finset.mem_image.mpr ⟨idx,idxT,idxEq⟩
     have inj : Set.InjOn atPrime ↑t :=
       fun _ hi _ hj eq => prime_index_injective (within hi) (within hj) eq
     rw [← image,card_image_of_injOn inj] at count
@@ -1323,7 +1570,7 @@ theorem bounded (k c cap q : ℕ) (checked : checkBounds k c cap=true) (bound : 
   · intro hit
     obtain ⟨a,al,b,bh,same,tot⟩ := eq.mp hit
     refine ⟨a,al,b,bh,same,?_,tot⟩
-    by_contra! over
+    by_contra! tooMany
     have alen : (cheapLow k c).card ≤ a.card := by omega
     have blen : (cheapHigh k c).card ≤ b.card := by omega
     have costA := FourthRep.minimum_sum (cheapLow k c) a (down k) _ ll
@@ -1955,7 +2202,7 @@ end SevenCount.Tally
 
 namespace Prefix81
 open Finset FourthQuotientCount FourthWindow FourthWindowCheckpoint
-open FourthExchange
+open FourthExchange FourthWindowWitness FourthExchange.Numeric
 open SevenCount.Tally (slice pop_eq_sum add_slice)
 open scoped Classical
 
@@ -1964,23 +2211,209 @@ abbrev cut : ℕ := 902420240
 abbrev cap : ℕ := 902420239
 abbrev swaps : ℕ := 8
 
-private def raw {α : Type} (done : List Window → α) : α :=
-  strictFrom swaps [⟨0,1⟩] (PureReverse.lowWs 65) (PureReverse.firstNeed 65 swaps cap)
-    (fun first => forceWindows (BalancedWindows.reverseTable swaps first) [] (fun middle =>
-      strictFrom swaps middle (PureReverse.highWs 65) (PureReverse.lastNeed 65 swaps cap) done))
+private def heavy : List ℕ := [1343680062,1314530161,1271663376,1216084086,1188959287,1149089799,1110187442,1059794824,999126125,952404271,896209115,852975289,821531477,801028172,741675177,732091955,703861323,676398238,658508991,649688660,606809434,557976809,550109154,534601765,511903116,489867686,482667666,461496256,440957825,408099172,389186733,383013614,364880955,347318851,319283783,303184375]
 
-private theorem raw_eq {α : Type} (done : List Window → α) :
-    raw done = done (PureReverse.finalTable 65 swaps cap) := by
-  rw [raw,strictFrom_eq,forceWindows_eq,strictFrom_eq] <;> rfl
+private def lowStart : List ℕ := [293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160]
+
+private def lowStep01 : Segment := ([53737476,53738377,53740158,53740781,53740976,53741205,53741263,53741314],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-def bitmap : ℕ := eval% (raw (fun cols => expanded (row cols swaps)))
+private def lowState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps seed lowStep01.1 lowStep01.2)
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-private theorem bitmap_eq : bitmap = raw (fun cols => expanded (row cols swaps)) := by
+private theorem lowEdge01 : FourthWindowCheckpoint.advance swaps seed lowStep01.1 lowStep01.2 = lowState01 := by
   decide +kernel
+
+private def lowStep02 : Segment := ([53657361,53683633,53690835,53708447,53720992,53727079,53729550,53733515],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState02 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState01 lowStep02.1 lowStep02.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge02 : FourthWindowCheckpoint.advance swaps lowState01 lowStep02.1 lowStep02.2 = lowState02 := by
+  decide +kernel
+
+private def lowStep03 : Segment := ([53272362,53307739,53372452,53479898,53543581,53579032,53622998,53635442],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState03 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState02 lowStep03.1 lowStep03.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge03 : FourthWindowCheckpoint.advance swaps lowState02 lowStep03.1 lowStep03.2 = lowState03 := by
+  decide +kernel
+
+private def lowStep04 : Segment := ([51687639,52185903,52273510,52514241,52657388,53061960,53153165,53195159],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState04 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState03 lowStep04.1 lowStep04.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge04 : FourthWindowCheckpoint.advance swaps lowState03 lowStep04.1 lowStep04.2 = lowState04 := by
+  decide +kernel
+
+private def lowStep05 : Segment := ([48196060,49269311,49463717,50009053,50500506,50800025,51209769,51575134],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState05 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState04 lowStep05.1 lowStep05.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge05 : FourthWindowCheckpoint.advance swaps lowState04 lowStep05.1 lowStep05.2 = lowState05 := by
+  decide +kernel
+
+private def lowStep06 : Segment := ([41460926,42282747,42677833,43437268,45482493,47206994,47465747,47960124],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState06 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState05 lowStep06.1 lowStep06.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge06 : FourthWindowCheckpoint.advance swaps lowState05 lowStep06.1 lowStep06.2 = lowState06 := by
+  decide +kernel
+
+private def lowStep07 : Segment := ([29210743,31268072,31924181,33806530,35564364,37203299,39685480,40146288],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState07 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState06 lowStep07.1 lowStep07.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge07 : FourthWindowCheckpoint.advance swaps lowState06 lowStep07.1 lowStep07.2 = lowState07 := by
+  decide +kernel
+
+private def lowStep08 : Segment := ([3726271,11666161,13749970,14762358,16729349,23032779,27015291,27762826],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState08 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState07 lowStep08.1 lowStep08.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge08 : FourthWindowCheckpoint.advance swaps lowState07 lowStep08.1 lowStep08.2 = lowState08 := by
+  decide +kernel
+
+private def lowStep09 : Segment := ([0],[293601280,286932907,278859716,267903528,252435218,230588514,203676177,171447764,135532160])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def lowState09 : Saved := eval% (FourthWindowCheckpoint.advance swaps lowState08 lowStep09.1 lowStep09.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem lowEdge09 : FourthWindowCheckpoint.advance swaps lowState08 lowStep09.1 lowStep09.2 = lowState09 := by
+  decide +kernel
+
+private def lowSteps : List Segment := [lowStep01,lowStep02,lowStep03,lowStep04,lowStep05,lowStep06,lowStep07,lowStep08,lowStep09]
+
+set_option maxHeartbeats 2000000 in
+private theorem lowPath : Chain swaps seed lowSteps lowState09 := by
+  exact Chain.step lowEdge01 (Chain.step lowEdge02 (Chain.step lowEdge03 (Chain.step lowEdge04 (Chain.step lowEdge05 (Chain.step lowEdge06 (Chain.step lowEdge07 (Chain.step lowEdge08 (Chain.step lowEdge09 (Chain.nil _)))))))))
+
+private def highStep01 : Segment := ([35915604,32228413,26912337,21846704,15468310,10956188,8073191,6668373],[0,0,0,10640395,85322674,148176904,202172920,251934083,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState01 : Saved := eval% (FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState09) highStep01.1 highStep01.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge01 : FourthWindowCheckpoint.advance swaps (reverseSaved swaps lowState09) highStep01.1 highStep01.2 = highState01 := by
+  decide +kernel
+
+private def highStep02 : Segment := ([92725864,90038464,77151893,74682279,62854230,53996016,49761163,41667197],[0,0,0,0,0,0,85854537,192586838,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState02 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState01 highStep02.1 highStep02.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge02 : FourthWindowCheckpoint.advance swaps highState01 highStep02.1 highStep02.2 = highState02 := by
+  decide +kernel
+
+private def highStep03 : Segment := ([165605228,144437059,137733960,134446907,127999946,115604356,106732301,101014442],[0,0,0,0,0,0,0,112971210,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState03 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState02 highStep03.1 highStep03.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge03 : FourthWindowCheckpoint.advance swaps highState02 highStep03.1 highStep03.2 = highState03 := by
+  decide +kernel
+
+private def highStep04 : Segment := ([258000817,253259578,225937695,212981818,204598251,188425545,180630070],[0,0,0,0,0,0,0,0,293601280])
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private def highState04 : Saved := eval% (FourthWindowCheckpoint.advance swaps highState03 highStep04.1 highStep04.2)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+private theorem highEdge04 : FourthWindowCheckpoint.advance swaps highState03 highStep04.1 highStep04.2 = highState04 := by
+  decide +kernel
+
+private def highSteps : List Segment := [highStep01,highStep02,highStep03,highStep04]
+
+set_option maxHeartbeats 2000000 in
+private theorem highPath : Chain swaps (reverseSaved swaps lowState09) highSteps highState04 := by
+  exact Chain.step highEdge01 (Chain.step highEdge02 (Chain.step highEdge03 (Chain.step highEdge04 (Chain.nil _))))
+
+private def retained : List Window :=
+  runFrom swaps (BalancedWindows.reverseTable swaps (PureReverse.firstTable 65 swaps cap))
+    (weights highSteps) (fronts swaps heavy (PureReverse.lastNeed 65 swaps cap))
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem low_shape : weights lowSteps = PureReverse.lowWs 65 := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem high_shape : PureReverse.highWs 65 = heavy ++ weights highSteps := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem low_compatible : compatible swaps lowStart lowSteps (PureReverse.firstNeed 65 swaps cap) = true := by
+  decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem high_compatible :
+    compatible swaps (BalancedWindows.reverseLimits swaps (PureReverse.firstNeed 65 swaps cap)) highSteps
+      (fronts swaps heavy (PureReverse.lastNeed 65 swaps cap)) = true := by decide +kernel
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem certified : highState04 = pack retained := by
+  have lo := checked_from lowPath [⟨0,1⟩] [] lowStart _ (by rfl) low_compatible
+  rw [List.append_nil, low_shape] at lo
+  have hi := checked_from highPath (BalancedWindows.reverseTable swaps (PureReverse.firstTable 65 swaps cap))
+    [] _ _ (by rw [lo, reverse_pack] <;> rfl) high_compatible
+  rw [List.append_nil] at hi
+  exact hi
+
+private theorem unpack_retained : unpack highState04 = retained := by
+  rw [certified, unpack_pack]
+
+private def bitmap : ℕ := expanded (row (unpack highState04) swaps)
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem archived_final :
+    PureReverse.finalTable 65 swaps cap =
+      runFrom swaps retained heavy (PureReverse.lastNeed 65 swaps cap) := by
+  rw [PureReverse.finalTable, high_shape, Numeric.append_from] <;> rfl
 
 private theorem base_eq : Limits.initial 65 = base := by decide +kernel
 
@@ -1990,10 +2423,26 @@ private theorem bound_check : Limits.checkBounds 65 swaps cap = true := by decid
 
 private theorem high_iff (q : ℕ) (in_range : q < cut) :
     FourthRep.Reach 65 q ↔ base ≤ q ∧ bitmap.testBit (q-base)=true := by
-  have h := PureReverse.upper_bit 65 swaps cap q bound_check (by omega)
-  rw [PureReverse.upper,expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq,base_eq] at h
-  rw [bitmap_eq,raw_eq]
-  exact h.symm
+  change q < 902420240 at in_range
+  have kept : q-base < limit (PureReverse.lastNeed 65 swaps cap) swaps := by
+    change q-base < limit (needs (cap-Limits.initial 65+1) swaps [(swaps,0)]) swaps
+    rw [need_get _ _ _ _ (by decide : swaps ≤ swaps), base_eq]
+    change q - 608818960 < 293601280
+    omega
+  have large : ∀ w ∈ heavy, 293601280 ≤ w := by decide +kernel
+  have around : q-base < 293601280 := by
+    change q - 608818960 < 293601280
+    omega
+  have same := PureReverse.heavy_rows swaps 293601280 swaps (q-base) heavy retained
+    (PureReverse.lastNeed 65 swaps cap) large (by decide) around kept
+  have in_cap : q ≤ cap := by
+    change q ≤ 902420239
+    omega
+  have hi := PureReverse.upper_bit 65 swaps cap q bound_check in_cap
+  rw [PureReverse.upper, archived_final, expand_shift, Nat.testBit_shiftLeft, Bool.and_eq_true,
+    decide_eq_true_eq, base_eq, same] at hi
+  rw [bitmap, unpack_retained]
+  exact hi.symm
 
 private theorem zero_iff (q : ℕ) : FourthRep.Reach 0 q ↔ q = 0 := by
   change Reach FourthRep.weight (FourthRep.primes 764) 0 q ↔ q=0
@@ -2001,19 +2450,27 @@ private theorem zero_iff (q : ℕ) : FourthRep.Reach 0 q ↔ q = 0 := by
 
 private theorem representable (q : ℕ) (in_range : q < cut) :
     FourthRep.BRep (240*q+81) ↔ q=0 ∨ (base≤q ∧ bitmap.testBit (q-base)=true) := by
-  have bound : 240*q+81 ≤ FourthRep.B := by omega
+  change q < 902420240 at in_range
+  have bound : 240*q+81 ≤ FourthRep.B := by
+    change 240*q+81 ≤ 340250525752
+    omega
+  have quotient_bound : q ≤ FourthRep.B/240 := by
+    change q ≤ 1417710523
+    omega
   constructor
   · intro h
     obtain ⟨e,he,k,hk,t,ht,eq,found⟩ := (FourthRep.rep_iff bound).mp h
     simp only [FourthRep.offsets,Finset.mem_insert,Finset.mem_singleton] at he
     have options : (k=0 ∧ t=q) ∨ (k=65 ∧ t=q) := by
       rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
-    rcases options with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-    · exact Or.inl ((zero_iff q).mp found)
-    · exact Or.inr ((high_iff q in_range).mp found)
+    rcases options with ⟨low_card, index_eq⟩ | ⟨high_card, index_eq⟩
+    · rw [low_card,index_eq] at found
+      exact Or.inl ((zero_iff q).mp found)
+    · rw [high_card,index_eq] at found
+      exact Or.inr ((high_iff q in_range).mp found)
   · rintro (zero|high)
-    · exact (FourthRep.rep_iff bound).mpr ⟨81,by decide,0,by decide,q,by omega,by omega,(zero_iff q).mpr zero⟩
-    · exact (FourthRep.rep_iff bound).mpr ⟨16,by decide,65,by decide,q,by omega,by omega,(high_iff q in_range).mpr high⟩
+    · exact (FourthRep.rep_iff bound).mpr ⟨81,by decide,0,by decide,q,quotient_bound,by omega,(zero_iff q).mpr zero⟩
+    · exact (FourthRep.rep_iff bound).mpr ⟨16,by decide,65,by decide,q,quotient_bound,by omega,(high_iff q in_range).mpr high⟩
 
 
 
@@ -2157,11 +2614,17 @@ private theorem middle_count :
     apply sum_congr rfl
     intro q hq
     have h := mem_range.mp hq
-    have lim : 751425296+q < cut := by omega
+    have lim : 751425296+q < cut := by
+      change 751425296+q < 902420240
+      omega
     rw [representable (751425296+q) lim,SevenCount.Tally.slice_bit _ _ _ _ h]
     have pos : ¬ (751425296+q) = 0 := by omega
-    have ge : base ≤ 751425296+q := by omega
-    have eq : 751425296+q-base=142606336+q := by omega
+    have ge : base ≤ 751425296+q := by
+      change 608818960 ≤ 751425296+q
+      omega
+    have eq : 751425296+q-base=142606336+q := by
+      change 751425296+q-608818960=142606336+q
+      omega
     cases hit : bitmap.testBit (142606336+q) <;> simp [pos,ge,eq,hit]
   exact same.trans tally
 
