@@ -1761,7 +1761,7 @@ private theorem step_good (n : ℕ) (s : Bank) (caps : List (Option ℕ)) (befor
 theorem replay_good (steps : List (List (Option ℕ))) (n : ℕ) (s : Bank) (before : Sound n s) :
     Sound (n+steps.length) (replay n s steps) := by
   induction steps generalizing n s with
-  | nil => simpa using before
+  | nil => simpa only [List.length_nil,Nat.add_zero,replay] using before
   | cons cap more ih =>
     have next := ih (n+1) (step n s cap) (step_good n s cap before)
     simpa only [replay,List.length_cons,Nat.add_assoc,Nat.add_comm 1 more.length] using next

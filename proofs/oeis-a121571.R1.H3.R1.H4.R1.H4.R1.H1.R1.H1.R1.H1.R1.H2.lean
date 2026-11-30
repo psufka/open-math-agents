@@ -1,17 +1,48 @@
 import OMAReductions.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H1_R1
 import Mathlib
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.Nat.Bitwise
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Set.Card
-import Mathlib.Tactic.Eval
+
+namespace FourthQuotientCount
+open Finset
+def Reach (w : ℕ → ℕ) (P : Finset ℕ) (k q : ℕ) : Prop :=
+  ∃ s ⊆ P, s.card=k ∧ (∑ i ∈ s, w i)=q
+
+theorem reach_step {w : ℕ → ℕ} {P : Finset ℕ} {p k q : ℕ} (fresh : p ∉ P) :
+    Reach w (insert p P) (k+1) q ↔ Reach w P (k+1) q ∨ (w p ≤ q ∧ Reach w P k (q-w p)) := by
+  constructor
+  · rintro ⟨s,hs,hk,hw⟩
+    by_cases hp : p ∈ s
+    · right
+      have wt := Finset.add_sum_erase s w hp
+      constructor
+      · omega
+      · refine ⟨s.erase p, ?_, ?_, ?_⟩
+        · intro i hi
+          obtain ⟨ne,mem⟩ := Finset.mem_erase.mp hi
+          exact (Finset.mem_insert.mp (hs mem)).resolve_left ne
+        · rw [Finset.card_erase_of_mem hp,hk]; omega
+        · omega
+    · left
+      refine ⟨s, ?_, hk, hw⟩
+      intro i hi
+      rcases Finset.mem_insert.mp (hs hi) with eq | mem
+      · exact (hp (eq ▸ hi)).elim
+      · exact mem
+  · rintro (⟨s,hs,hk,hw⟩ | ⟨le,s,hs,hk,hw⟩)
+    · exact ⟨s, hs.trans (Finset.subset_insert _ _), hk, hw⟩
+    · have no : p ∉ s := fun h => fresh (hs h)
+      refine ⟨insert p s, Finset.insert_subset_insert p hs, ?_, ?_⟩
+      · rw [Finset.card_insert_of_notMem no,hk]
+      · rw [Finset.sum_insert no,hw]; omega
+
+theorem empty_card {w : ℕ → ℕ} {P : Finset ℕ} {q : ℕ} : Reach w P 0 q ↔ q=0 := by
+  constructor
+  · rintro ⟨s,_,hk,hw⟩
+    have hz : s=∅ := Finset.card_eq_zero.mp hk
+    simpa [hz] using hw.symm
+  · rintro rfl
+    exact ⟨∅, by simp, by simp, by simp⟩
+
+end FourthQuotientCount
 
 namespace FourthQuotientCount
 def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
@@ -334,8 +365,9 @@ def Exact (ws lo hi : List ℕ) (s : Saved) : Prop :=
 
 private def fitsOne (lo hi : List ℕ) (t : Step) : Bool :=
   (List.range 7).all fun i => decide (
-    limit lo i ≤ limit t.lo i ∧ limit t.hi i ≤ limit hi i ∧
-    (i<6 → limit lo i ≤ limit t.lo (i+1)-t.weight ∧ limit t.hi (i+1)-t.weight ≤ limit hi i))
+    (limit t.lo i < limit t.hi i → limit lo i ≤ limit t.lo i ∧ limit t.hi i ≤ limit hi i) ∧
+    (i<6 → limit t.lo (i+1) < limit t.hi (i+1) → t.weight < limit t.hi (i+1) →
+      limit lo i ≤ limit t.lo (i+1)-t.weight ∧ limit t.hi (i+1)-t.weight ≤ limit hi i))
 
 def fits (lo hi : List ℕ) : List Step → Bool
   | [] => true
@@ -363,8 +395,8 @@ private theorem one (ws lo hi : List ℕ) (s : Saved) (t : Step)
   intro k hk q lower upper
   have demand (i : ℕ) (iBound : i≤6) :=
     of_decide_eq_true (List.all_eq_true.mp legal i (List.mem_range.mpr (by omega)))
-  have current := demand k hk
-  have same := old k hk q (current.1.trans lower) (lt_of_lt_of_le upper current.2.1)
+  have current := (demand k hk).1 (lt_of_le_of_lt lower upper)
+  have same := old k hk q (current.1.trans lower) (lt_of_lt_of_le upper current.2)
   rw [at_row _ _ _ hk,dense_step 6 _ _ _ hk]
   cases k with
   | zero =>
@@ -373,7 +405,7 @@ private theorem one (ws lo hi : List ℕ) (s : Saved) (t : Step)
     simp only [next,FourthPaged.denseCell,expand_union,Nat.testBit_lor,clip_bit _ lower upper,
       same,expand_shift,Nat.testBit_shiftLeft]
     by_cases shiftOK : t.weight≤q
-    · have prev := (demand k (by omega)).2.2 (by omega)
+    · have prev := (demand k (by omega)).2 (by omega) (lt_of_le_of_lt lower upper) (by omega)
       have prevLow : limit lo k≤q-t.weight := le_trans prev.1 (Nat.sub_le_sub_right lower _)
       have prevHigh : q-t.weight<limit hi k :=
         lt_of_lt_of_le (by omega : q-t.weight<limit t.hi (k+1)-t.weight) prev.2
@@ -399,168 +431,108 @@ theorem init (lo hi : List ℕ) : Exact [] lo hi seed := by
 
 end SixBand
 
+
 namespace SixBand
 open Finset FourthWindow FourthWindowCheckpoint FourthQuotientCount
-private def lower : List ℕ := [0,0,0,0,0,0,0]
-private def upper0 : List ℕ := [16774967,16776133,16776676,16777024,16777143,16777204,16777214]
-private theorem good0 : Exact [] lower upper0 seed := init _ _
 
-private def group1 : List Step := [⟨10,[0,0,0,0,0,0,0],[16772030,16774977,16776143,16776686,16777034,16777153,16777214]⟩,⟨61,[0,0,0,0,0,0,0],[16768243,16772091,16775038,16776204,16776747,16777095,16777214]⟩,⟨119,[0,0,0,0,0,0,0],[16760553,16768362,16772210,16775157,16776323,16776866,16777214]⟩,⟨348,[0,0,0,0,0,0,0],[16749127,16760901,16768710,16772558,16775505,16776671,16777214]⟩,⟨543,[0,0,0,0,0,0,0],[16735425,16749670,16761444,16769253,16773101,16776048,16777214]⟩,⟨1166,[0,0,0,0,0,0,0],[16716259,16736591,16750836,16762610,16770419,16774267,16777214]⟩,⟨2947,[0,0,0,0,0,0,0],[16686329,16719206,16739538,16753783,16765557,16773366,16777214]⟩,⟨3848,[0,0,0,0,0,0,0],[16639688,16690177,16723054,16743386,16757631,16769405,16777214]⟩]
-private def upper1 : List ℕ := [16639688,16690177,16723054,16743386,16757631,16769405,16777214]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def state1 : Saved := eval% run seed group1
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def edge1 : run seed group1=state1 := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem good1 : Exact [3848,2947,1166,543,348,119,61,10] lower upper1 state1 := by
-  have legal : fits lower upper0 group1=true := by decide +kernel
-  have model := run_exact group1 [] lower upper0 seed legal good0
-  rw [edge1] at model
-  exact model
+private def low0 : List ℕ := [0,0,0,0,0,0,0]
+private def high0 : List ℕ := [8386359,8387525,8388068,8388416,8388535,8388596,8388606]
+private theorem good0 : Exact [] low0 high0 seed := init _ _
 
-private def group2 : List Step := [⟨7809,[0,0,0,0,0,0,0],[16589806,16647497,16697986,16730863,16751195,16765440,16777214]⟩,⟨11774,[0,0,0,0,0,0,0],[16517617,16601580,16659271,16709760,16742637,16762969,16777214]⟩,⟨14245,[0,0,0,0,0,0,0],[16425980,16531862,16615825,16673516,16724005,16756882,16777214]⟩,⟨20332,[0,0,0,0,0,0,0],[16327986,16446312,16552194,16636157,16693848,16744337,16777214]⟩,⟨32877,[0,0,0,0,0,0,0],[16198571,16360863,16479189,16585071,16669034,16726725,16777214]⟩,⟨50489,[0,0,0,0,0,0,0],[16051317,16249060,16411352,16529678,16635560,16719523,16777214]⟩,⟨57691,[0,0,0,0,0,0,0],[15847582,16109008,16306751,16469043,16587369,16693251,16777214]⟩,⟨83963,[0,0,0,0,0,0,0],[15562673,15931545,16192971,16390714,16553006,16671332,16777214]⟩]
-private def upper2 : List ℕ := [15562673,15931545,16192971,16390714,16553006,16671332,16777214]
+private def steps1 : List Step := [⟨10,[0,0,0,0,0,0,0],[8383422,8386369,8387535,8388078,8388426,8388545,8388606]⟩,⟨61,[0,0,0,0,0,0,0],[8379635,8383483,8386430,8387596,8388139,8388487,8388606]⟩,⟨119,[0,0,0,0,0,0,0],[8371945,8379754,8383602,8386549,8387715,8388258,8388606]⟩,⟨348,[0,0,0,0,0,0,0],[8360519,8372293,8380102,8383950,8386897,8388063,8388606]⟩,⟨543,[0,0,0,0,0,0,0],[8346817,8361062,8372836,8380645,8384493,8387440,8388606]⟩,⟨1166,[0,0,0,0,0,0,0],[8327651,8347983,8362228,8374002,8381811,8385659,8388606]⟩,⟨2947,[0,0,0,0,0,0,0],[8297721,8330598,8350930,8365175,8376949,8384758,8388606]⟩,⟨3848,[0,0,0,0,0,0,0],[8251080,8301569,8334446,8354778,8369023,8380797,8388606]⟩,⟨7809,[0,0,0,0,0,0,0],[8201198,8258889,8309378,8342255,8362587,8376832,8388606]⟩,⟨11774,[0,0,0,0,0,0,0],[8129009,8212972,8270663,8321152,8354029,8374361,8388606]⟩,⟨14245,[0,0,0,0,0,0,0],[8037372,8143254,8227217,8284908,8335397,8368274,8388606]⟩,⟨20332,[0,0,0,0,0,0,0],[7939378,8057704,8163586,8247549,8305240,8355729,8388606]⟩]
+private def low1 : List ℕ := [0,0,0,0,0,0,0]
+private def high1 : List ℕ := [7939378,8057704,8163586,8247549,8305240,8355729,8388606]
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def state2 : Saved := eval% run state1 group2
+private def state1 : Saved := eval% run seed steps1
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def edge2 : run state1 group2=state2 := by decide +kernel
+private def edge1 : run seed steps1=state1 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem good2 : Exact [83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper2 state2 := by
-  have legal : fits lower upper1 group2=true := by decide +kernel
-  have model := run_exact group2 [3848,2947,1166,543,348,119,61,10] lower upper1 state1 legal good1
-  rw [edge2] at model
-  exact model
+private theorem good1 : Exact [20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low1 high1 state1 := by
+  have legal : fits low0 high0 steps1=true := by decide +kernel
+  have sound := run_exact steps1 [] low0 high0 seed legal good0
+  rw [edge1] at sound
+  exact sound
 
-private def group3 : List Step := [⟨105882,[0,0,0,0,0,0,0],[15234970,15668555,16037427,16298853,16496596,16658888,16777214]⟩,⟨118326,[0,0,0,0,0,0,0],[14884334,15353296,15786881,16155753,16417179,16614922,16777214]⟩,⟨162292,[0,0,0,0,0,0,0],[14500461,15046626,15515588,15949173,16318045,16579471,16777214]⟩,⟨197743,[0,0,0,0,0,0,0],[14110045,14698204,15244369,15713331,16146916,16515788,16777214]⟩,⟨261426,[0,0,0,0,0,0,0],[13692107,14371471,14959630,15505795,15974757,16408342,16777214]⟩,⟨368872,[0,0,0,0,0,0,0],[12977043,14060979,14740343,15328502,15874667,16343629,16777214]⟩,⟨433585,[0,0,0,0,0,0,0],[12183545,13410628,14494564,15173928,15762087,16308252,16777214]⟩,⟨468962,[0,0,0,0,0,0,0],[11184693,12652507,13879590,14963526,15642890,16231049,16777214]⟩]
-private def upper3 : List ℕ := [11184693,12652507,13879590,14963526,15642890,16231049,16777214]
+private def steps2 : List Step := [⟨32877,[0,0,0,0,0,0,0],[7809963,7972255,8090581,8196463,8280426,8338117,8388606]⟩,⟨50489,[0,0,0,0,0,0,0],[7662709,7860452,8022744,8141070,8246952,8330915,8388606]⟩,⟨57691,[0,0,0,0,0,0,0],[7458974,7720400,7918143,8080435,8198761,8304643,8388606]⟩,⟨83963,[0,0,0,0,0,0,0],[7174065,7542937,7804363,8002106,8164398,8282724,8388606]⟩,⟨105882,[0,0,0,0,0,0,0],[6846362,7279947,7648819,7910245,8107988,8270280,8388606]⟩,⟨118326,[0,0,0,0,0,0,0],[6495726,6964688,7398273,7767145,8028571,8226314,8388606]⟩,⟨162292,[0,0,0,0,0,0,0],[6111853,6658018,7126980,7560565,7929437,8190863,8388606]⟩,⟨197743,[0,0,0,0,0,0,0],[5721437,6309596,6855761,7324723,7758308,8127180,8388606]⟩,⟨261426,[0,0,0,0,0,0,0],[5303499,5982863,6571022,7117187,7586149,8019734,8388606]⟩,⟨368872,[0,0,0,0,0,0,0],[4588435,5672371,6351735,6939894,7486059,7955021,8388606]⟩,⟨433585,[0,0,0,0,0,0,0],[3794937,5022020,6105956,6785320,7373479,7919644,8388606]⟩,⟨468962,[0,0,0,0,0,0,0],[2796085,4263899,5490982,6574918,7254282,7842441,8388606]⟩]
+private def low2 : List ℕ := [0,0,0,0,0,0,0]
+private def high2 : List ℕ := [2796085,4263899,5490982,6574918,7254282,7842441,8388606]
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def state3 : Saved := eval% run state2 group3
+private def state2 : Saved := eval% run state1 steps2
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def edge3 : run state2 group3=state3 := by decide +kernel
+private def edge2 : run state1 steps2=state2 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem good3 : Exact [468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper3 state3 := by
-  have legal : fits lower upper2 group3=true := by decide +kernel
-  have model := run_exact group3 [83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper2 state2 legal good2
-  rw [edge3] at model
-  exact model
+private theorem good2 : Exact [468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low2 high2 state2 := by
+  have legal : fits low1 high1 steps2=true := by decide +kernel
+  have sound := run_exact steps2 [20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low1 high1 state1 legal good1
+  rw [edge2] at sound
+  exact sound
 
-private def group4 : List Step := [⟨546165,[0,0,0,0,0,0,0],[10175437,11730858,13198672,14425755,15509691,16189055,16777214]⟩,⟨588159,[0,0,0,0,0,0,0],[8709911,10763596,12319017,13786831,15013914,16097850,16777214]⟩,⟨679364,[0,0,0,0,0,0,0],[7223085,9389275,11442960,12998381,14466195,15693278,16777214]⟩,⟨1083936,[0,0,0,0,0,0,0],[5775466,8307021,10473211,12526896,14082317,15550131,16777214]⟩,⟨1227083,[0,0,0,0,0,0,0],[4061250,7002549,9534104,11700294,13753979,15309400,16777214]⟩,⟨1467814,[0,0,0,0,0,0,0],[2288246,5529064,8470363,11001918,13168108,15221793,16777214]⟩,⟨1555421,[0,0,0,0,0,0,0],[111396,3843667,7084485,10025784,12557339,14723529,16777214]⟩,⟨2053685,[0,0,0,0,0,0,0],[0,2165081,5897352,9138170,12079469,14611024,16777214]⟩]
-private def upper4 : List ℕ := [0,2165081,5897352,9138170,12079469,14611024,16777214]
+private def steps3 : List Step := [⟨546165,[0,0,0,0,0,0,0],[1786829,3342250,4810064,6037147,7121083,7800447,8388606]⟩,⟨588159,[0,0,0,0,0,0,0],[321303,2374988,3930409,5398223,6625306,7709242,8388606]⟩,⟨679364,[0,0,0,0,0,0,0],[0,1000667,3054352,4609773,6077587,7304670,8388606]⟩,⟨1083936,[0,0,0,0,0,0,0],[0,0,2084603,4138288,5693709,7161523,8388606]⟩,⟨1227083,[0,0,0,0,0,0,0],[0,0,1145496,3311686,5365371,6920792,8388606]⟩,⟨1467814,[0,0,0,0,0,0,0],[0,0,81755,2613310,4779500,6833185,8388606]⟩,⟨1555421,[0,0,0,0,0,0,0],[0,0,0,1637176,4168731,6334921,8388606]⟩,⟨2053685,[0,0,0,0,0,0,0],[0,0,0,749562,3690861,6222416,8388606]⟩,⟨2166190,[0,0,0,0,0,0,0],[0,0,0,0,2915752,5857051,8388606]⟩,⟨2531555,[0,0,0,0,0,0,0],[0,0,0,0,2206489,5447307,8388606]⟩,⟨2941299,[0,0,0,0,0,0,0],[0,0,0,0,1415517,5147788,8388606]⟩,⟨3240818,[0,0,0,0,0,0,0],[0,0,0,0,378728,4656335,8388606]⟩]
+private def low3 : List ℕ := [0,0,0,0,0,0,0]
+private def high3 : List ℕ := [0,0,0,0,378728,4656335,8388606]
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def state4 : Saved := eval% run state3 group4
+private def state3 : Saved := eval% run state2 steps3
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def edge4 : run state3 group4=state4 := by decide +kernel
+private def edge3 : run state2 steps3=state3 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem good4 : Exact [2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper4 state4 := by
-  have legal : fits lower upper3 group4=true := by decide +kernel
-  have model := run_exact group4 [468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper3 state3 legal good3
-  rw [edge4] at model
-  exact model
+private theorem good3 : Exact [3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low3 high3 state3 := by
+  have legal : fits low2 high2 steps3=true := by decide +kernel
+  have sound := run_exact steps3 [468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low2 high2 state2 legal good2
+  rw [edge3] at sound
+  exact sound
 
-private def group5 : List Step := [⟨2166190,[0,0,0,0,0,0,0],[0,53664,4331271,8063542,11304360,14245659,16777214]⟩,⟨2531555,[0,0,0,0,0,0,0],[0,0,2585219,6862826,10595097,13835915,16777214]⟩,⟨2941299,[0,0,0,0,0,0,0],[0,0,1054505,5526518,9804125,13536396,16777214]⟩,⟨3240818,[0,0,0,0,0,0,0],[0,0,0,4295323,8767336,13044943,16777214]⟩,⟨3732271,[0,0,0,0,0,0,0],[0,0,0,2482330,8027594,12499607,16777214]⟩,⟨4277607,[0,0,0,0,0,0,0],[0,0,0,978737,6759937,12305201,16777214]⟩,⟨4472013,[0,0,0,0,0,0,0],[0,0,0,0,5450750,11231950,16777214]⟩,⟨5545264,[0,0,0,0,0,0,0],[0,0,0,0,4720437,10996014,16777214]⟩]
-private def upper5 : List ℕ := [0,0,0,0,4720437,10996014,16777214]
+private def steps4 : List Step := [⟨3732271,[0,0,0,0,0,0,0],[0,0,0,0,0,4110999,8388606]⟩,⟨4277607,[0,0,0,0,0,0,0],[0,0,0,0,0,3916593,8388606]⟩,⟨4472013,[0,0,0,0,0,0,0],[0,0,0,0,0,2843342,8388606]⟩,⟨5545264,[0,0,0,0,0,0,0],[0,0,0,0,0,2607406,8388606]⟩,⟨5781200,[0,0,0,0,0,0,0],[0,0,0,0,0,2113029,8388606]⟩,⟨6275577,[0,0,0,0,0,0,0],[0,0,0,0,0,1854276,8388606]⟩,⟨6534330,[0,0,0,0,0,0,0],[0,0,0,0,0,129775,8388606]⟩,⟨8258831,[0,0,0,0,0,0,0],[0,0,0,0,0,0,8388606]⟩,⟨10304056,[0,0,0,0,0,0,0],[0,0,0,0,0,0,8388606]⟩,⟨11063491,[0,0,0,0,0,0,0],[0,0,0,0,0,0,8388606]⟩,⟨11458577,[0,0,0,0,0,0,0],[0,0,0,0,0,0,8388606]⟩,⟨12280398,[0,0,0,0,0,0,0],[0,0,0,0,0,0,8388606]⟩]
+private def low4 : List ℕ := [0,0,0,0,0,0,0]
+private def high4 : List ℕ := [0,0,0,0,0,0,8388606]
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def state5 : Saved := eval% run state4 group5
+private def state4 : Saved := eval% run state3 steps4
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def edge5 : run state4 group5=state5 := by decide +kernel
+private def edge4 : run state3 steps4=state4 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem good5 : Exact [5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper5 state5 := by
-  have legal : fits lower upper4 group5=true := by decide +kernel
-  have model := run_exact group5 [2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper4 state4 legal good4
-  rw [edge5] at model
-  exact model
+private theorem good4 : Exact [12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low4 high4 state4 := by
+  have legal : fits low3 high3 steps4=true := by decide +kernel
+  have sound := run_exact steps4 [3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low3 high3 state3 legal good3
+  rw [edge4] at sound
+  exact sound
 
-private def group6 : List Step := [⟨5781200,[0,0,0,0,0,0,0],[0,0,0,0,3967307,10501637,16777214]⟩,⟨6275577,[0,0,0,0,0,0,0],[0,0,0,0,1984053,10242884,16777214]⟩,⟨6534330,[0,0,0,0,0,0,0],[0,0,0,0,0,8518383,16777214]⟩,⟨8258831,[0,0,0,0,0,0,0],[0,0,0,0,0,6473158,16777214]⟩,⟨10304056,[0,0,0,0,0,0,0],[0,0,0,0,0,5713723,16777214]⟩,⟨11063491,[0,0,0,0,0,0,0],[0,0,0,0,0,5318637,16777214]⟩,⟨11458577,[0,0,0,0,0,0,0],[0,0,0,0,0,4496816,16777214]⟩,⟨12280398,[0,0,0,0,0,0,0],[0,0,0,0,0,3182178,16777214]⟩]
-private def upper6 : List ℕ := [0,0,0,0,0,3182178,16777214]
+private def steps5 : List Step := [⟨13595036,[0,0,0,0,0,0,0],[0,0,0,0,0,0,8388606]⟩,⟨14055844,[0,0,0,0,0,0,0],[0,0,0,0,0,0,8388606]⟩,⟨16538025,[0,0,0,0,0,0,0],[0,0,0,0,0,0,8388606]⟩]
+private def low5 : List ℕ := [0,0,0,0,0,0,0]
+private def high5 : List ℕ := [0,0,0,0,0,0,8388606]
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def state6 : Saved := eval% run state5 group6
+private def state5 : Saved := eval% run state4 steps5
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def edge6 : run state5 group6=state6 := by decide +kernel
+private def edge5 : run state4 steps5=state5 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem good6 : Exact [12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper6 state6 := by
-  have legal : fits lower upper5 group6=true := by decide +kernel
-  have model := run_exact group6 [5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper5 state5 legal good5
-  rw [edge6] at model
-  exact model
+private theorem good5 : Exact [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low5 high5 state5 := by
+  have legal : fits low4 high4 steps5=true := by decide +kernel
+  have sound := run_exact steps5 [12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] low4 high4 state4 legal good4
+  rw [edge5] at sound
+  exact sound
 
-private def group7 : List Step := [⟨13595036,[0,0,0,0,0,0,0],[0,0,0,0,0,2721370,16777214]⟩,⟨14055844,[0,0,0,0,0,0,0],[0,0,0,0,0,239189,16777214]⟩,⟨16538025,[0,0,0,0,0,0,0],[0,0,0,0,0,0,16777214]⟩]
-private def upper7 : List ℕ := [0,0,0,0,0,0,16777214]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def state7 : Saved := eval% run state6 group7
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def edge7 : run state6 group7=state7 := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem good7 : Exact [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper7 state7 := by
-  have legal : fits lower upper6 group7=true := by decide +kernel
-  have model := run_exact group7 [12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lower upper6 state6 legal good6
-  rw [edge7] at model
-  exact model
-
-abbrev terminal := row (unpack state7) 6
-
-theorem bounds (q : ℕ) (inside : q<16777214) :
+abbrev terminal := row (unpack state5) 6
+theorem bounds (q : ℕ) (lower : 0≤q) (under : q<8388606) :
     (expanded terminal).testBit q = (lookup (FourthPaged.dense 6 [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]) 6).testBit q :=
-  good7 6 (by decide) q (Nat.zero_le q) inside
-
+  good5 6 (by decide) q lower under
 end SixBand
 
-namespace Row151
+namespace R151Relation
 open Finset FourthQuotientCount FourthWindow
 open scoped Classical
-
-private def publicBit := (fun (ws : List ℕ) (q : ℕ) =>
-  let row := fun (table : List ℕ) (k : ℕ) => table[k]?.getD 0
-  let step := fun (w : ℕ) (old : List ℕ) =>
-    (List.range 7).map fun
-      | 0 => row old 0
-      | k+1 => row old (k+1) ||| (row old k <<< w)
-  2≤q ∧ (row (ws.foldr step [1]) 6).testBit (q-2) = true)
-
-private theorem dense_fold (ws : List ℕ) :
-    FourthPaged.dense 6 ws = ws.foldr
-      (fun w (old : List ℕ) => (List.range 7).map fun
-        | 0 => old[0]?.getD 0
-        | k+1 => old[k+1]?.getD 0 ||| (old[k]?.getD 0 <<< w)) [1] := by
-  induction ws with
-  | nil => rfl
-  | cons w ws ih =>
-    rw [FourthPaged.dense,List.foldr_cons,← ih]
-    rfl
-
-
-private theorem publicBit_iff (ws : List ℕ) (q : ℕ) :
-    publicBit ws q ↔ 2≤q ∧ (lookup (FourthPaged.dense 6 ws) 6).testBit (q-2)=true := by
-  rw [dense_fold]
-  rfl
-
-
-
-private theorem indicator_same (p : Prop) (d₁ d₂ : Decidable p) :
-    @ite ℕ p d₁ 1 0 = @ite ℕ p d₂ 1 0 := by
-  have same : d₁=d₂ := Subsingleton.elim _ _
-  cases same
-  rfl
 
 private def slice (v offset start width : ℕ) : ℕ :=
   if offset ≤ start then trim (v >>> (start-offset)) width
@@ -597,64 +569,112 @@ theorem pop_eq_sum (v len : ℕ) (small : (len+31)/32 < 4294967295) :
     _ = _ := by simp [expanded]
 
 
-private def holesBefore (v : Window) (n : ℕ) := ((range n).filter (fun q => (expanded v).testBit q=false)).card
 
-private theorem extend (v : Window) (a n : ℕ) (small : (n+31)/32<4294967295) :
-    holesBefore v (a+n) = holesBefore v a + FourthWinFast.pop n (slice v.bits v.offset a n) := by
-  unfold holesBefore
-  rw [pop_eq_sum _ _ small]
-  simp only [Finset.card_filter,missingSum,Finset.sum_range_add]
-  congr 1
+
+private theorem dense_at (k : ℕ) (h : k≤6) (w : ℕ) (ws : List ℕ) :
+    lookup (FourthPaged.dense 6 (w::ws)) k =
+      FourthPaged.denseCell w (FourthPaged.dense 6 ws) k := by
+  simp [FourthPaged.dense,FourthPaged.denseUp,lookup,List.getElem?_range (show k<7 by omega)]
+
+private theorem dense_reach (f : ℕ → ℕ) (ps : List ℕ) (nd : ps.Nodup)
+    (k q : ℕ) (within : k≤6) :
+    (lookup (FourthPaged.dense 6 (ps.map f)) k).testBit q=true ↔ Reach f ps.toFinset k q := by
+  revert nd k q
+  induction ps with
+  | nil =>
+    intro _nd k q within
+    cases k with
+    | zero =>
+      rw [empty_card]
+      simp [FourthPaged.dense,lookup,Nat.testBit_one_eq_true_iff_self_eq_zero]
+    | succ j =>
+      constructor
+      · simp [FourthPaged.dense,lookup]
+      · rintro ⟨s, sub, card, _⟩
+        have empty : s=∅ := Finset.subset_empty.mp (by simpa using sub)
+        simp [empty] at card
+  | cons p ps ih =>
+    intro nd k q within
+    have nd' := List.nodup_cons.mp nd
+    have fresh : p∉ps.toFinset := by simpa using nd'.1
+    rw [List.map_cons,dense_at _ within,List.toFinset_cons]
+    cases k with
+    | zero =>
+      simpa only [FourthPaged.denseCell,empty_card] using ih nd'.2 0 q within
+    | succ j =>
+      rw [reach_step fresh]
+      simp only [FourthPaged.denseCell,Nat.testBit_lor,Nat.testBit_shiftLeft,Bool.or_eq_true,
+        Bool.and_eq_true,decide_eq_true_eq,ih nd'.2 (j+1) q within,
+        ih nd'.2 j (q-f p) (by omega : j≤6)]
+
+private def offsetWeight (p : ℕ) : ℕ := p^4 / 240
+private def selectedPrimes : List ℕ := [251,241,239,233,229,227,223,211,199,197,193,191,181,179,173,167,163,157,151,149,139,137,131,127,113,109,107,103,101,97,89,83,79,73,71,67,61,59,53,47,43,41,37,31,29,23,19,17,13,11,7]
+private def checkedPrimes : selectedPrimes.toFinset=(range 252).filter (fun p => 7≤p ∧ p.Prime) :=
+  by decide +kernel
+private def primesNodup : selectedPrimes.Nodup := by decide +kernel
+private def checkedWeights : selectedPrimes.map offsetWeight = [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] := by decide +kernel
+
+private theorem selected_reach (q : ℕ) :
+    (lookup (FourthPaged.dense 6 [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]) 6).testBit q=true ↔
+      ∃ s : Finset ℕ, s ⊆ (range 252).filter (fun p => 7≤p ∧ p.Prime) ∧
+        s.card=6 ∧ (∑ p ∈ s, p^4 / 240)=q := by
+  have h := dense_reach offsetWeight selectedPrimes primesNodup 6 q (le_refl _)
+  rw [checkedWeights,checkedPrimes] at h
+  exact h
+
+private theorem page_tally (P : ℕ → Prop) (v : Window) (start width total : ℕ)
+    (point : ∀ q<width, P (start+q) ↔ (expanded v).testBit (start+q)=true)
+    (small : (width+31)/32<4294967295)
+    (numeric : FourthWinFast.pop width (slice v.bits v.offset start width)=total) :
+    ((range width).filter (fun q => ¬P (start+q))).card=total := by
+  rw [Finset.card_filter,← numeric,pop_eq_sum _ _ small]
+  unfold missingSum
   apply sum_congr rfl
   intro q hq
-  rw [sevenWindowSlice_bit _ _ _ _ (mem_range.mp hq)] <;> first | rfl | exact indicator_same _ _ _
+  have h := mem_range.mp hq
+  have bit := sevenWindowSlice_bit v.bits v.offset start width q h
+  change (slice v.bits v.offset start width).testBit q=(expanded v).testBit (start+q) at bit
+  rw [bit]
+  cases b : (expanded v).testBit (start+q)
+  · have absent : ¬P (start+q) := fun h' => by simpa [b] using (point q h).mp h'
+    simp [b,absent]
+  · have present := (point q h).mpr b
+    simp [b,present]
 
+end R151Relation
 
+namespace R151Relation
+open Finset FourthWindow FourthQuotientCount
+open scoped Classical
 
-private abbrev win : Window := shift SixBand.terminal 2
+private abbrev terminal := shift SixBand.terminal 2
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def check0 : FourthWinFast.pop 8388608 (slice win.bits win.offset 0 8388608)=5738346 :=
-  by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def check1 : FourthWinFast.pop 8388608 (slice win.bits win.offset 8388608 8388608)=4689445 :=
-  by decide +kernel
+private def checked :
+    FourthWinFast.pop 8388608 (slice terminal.bits terminal.offset 0 8388608)=5738346 := by
+  decide +kernel
 
-private theorem numeric : holesBefore win 16777216=10427791 := by
-  have first := extend win 0 8388608 (by decide)
-  rw [check0] at first
-  have second := extend win 8388608 8388608 (by decide)
-  rw [check1] at second
-  have zero : holesBefore win 0=0 := by simp [holesBefore]
-  exact second.trans ((congrArg (·+4689445) (first.trans (congrArg (·+5738346) zero))).trans (by decide))
-
-private theorem semantic (q : ℕ) (inside : q<16777216) :
-    publicBit [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] q ↔ (expanded win).testBit q=true := by
-  unfold win
-  rw [publicBit_iff]
-  simp only [expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq]
+private theorem at_point (q : ℕ) (lower : 0≤q) (under : q<8388608) :
+    ((fun q : ℕ => 2≤q ∧ ∃ s : Finset ℕ, s ⊆ (range 252).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=6 ∧ (∑ p ∈ s, p^4 / 240)=q-2) (q)) ↔ (expanded terminal).testBit q=true := by
   by_cases beyond : 2≤q
-  · have limit : q-2<16777214 := by omega
-    rw [SixBand.bounds (q-2) limit]
-  · simp [beyond]
+  · have lower' : 0≤q-2 := by omega
+    have upper' : q-2<8388606 := by omega
+    have bit := SixBand.bounds (q-2) lower' upper'
+    simp only [expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq,beyond,true_and]
+    exact (selected_reach (q-2)).symm.trans (by rw [bit])
+  · simp only [expand_shift,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq,beyond,false_and]
 
-private theorem transport_gaps (v : Window) (w : ℕ) (P : ℕ → Prop)
-    (point : ∀ q<w, P q ↔ (expanded v).testBit q=true) :
-    ((range w).filter (fun q => ¬P q)).card=holesBefore v w := by
-  unfold holesBefore
-  apply congrArg Finset.card
-  ext q
-  simp only [Finset.mem_filter,Finset.mem_range]
-  by_cases inside : q<w
-  · rw [point q inside]
-    cases (expanded v).testBit q <;> simp [inside]
-  · simp [inside]
+theorem result : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H1_R1.H2 := by
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H1_R1.H2
+  let P (q : ℕ) : Prop := ((fun q : ℕ => 2≤q ∧ ∃ s : Finset ℕ, s ⊆ (range 252).filter (fun p => 7≤p ∧ p.Prime) ∧ s.card=6 ∧ (∑ p ∈ s, p^4 / 240)=q-2) (q))
+  have count := page_tally P terminal 0 8388608 5738346
+    (fun q h => at_point (0+q) (by omega) (by omega)) (by decide) checked
+  refine (congrArg Finset.card ?_).trans count
+  apply Finset.ext
+  intro q
+  simp only [Finset.mem_filter] <;> rfl
 
-theorem count : ((range 16777216).filter (fun q => ¬ publicBit [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] q)).card=10427791 :=
-  (transport_gaps win 16777216 (publicBit [16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]) semantic).trans numeric
+end R151Relation
 
-end Row151
-
-theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H1_R1.H2 := Row151.count
+theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H1_R1_H1_R1_H1_R1.H2 := R151Relation.result

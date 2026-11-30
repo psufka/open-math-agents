@@ -33,6 +33,10 @@ universe u
 def forceNat {β : Type u} (x : Nat) (cont : Nat → β) : β :=
   match x with | 0 => cont 0 | n+1 => cont (n+1)
 
+@[simp] theorem forceNat_eq {β : Type u} (x : ℕ) (cont : ℕ → β) : forceNat x cont = cont x := by
+  cases x <;> rfl
+
+
 def strictSum (f : Nat → Nat) : List Nat → Nat → Nat
   | [], acc => acc
   | x::xs, acc => forceNat (acc+f x) (fun value => strictSum f xs value)
@@ -218,6 +222,12 @@ theorem missing_count (v l n : ℕ) (enough : l ≤ 32*n) (small:n<4294967295) :
 
 end FourthAssembly
 namespace FourthNative
+theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ i ∈ Finset.range n, f i := by
+  unfold sumN
+  induction n with
+  | zero => simp
+  | succ n ih => simp [List.range_succ,Finset.sum_range_succ,ih]
+
 theorem bits_eq (n x : ℕ) : countBits n x=FourthPop.fastCount n x := by
   simp [countBits,FourthPop.fastCount,FourthPop.fastMask,sumN_eq]
 
@@ -285,6 +295,8 @@ def seed : Saved := [(0,1)]
   | cons a xs ih => cases a; simp only [pack,unpack,List.map_cons,List.cons.injEq,true_and] at ih ⊢; exact ih
 
 end FourthWindowCheckpoint
+def r152QuarterWeights : List ℕ := [95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]
+
 namespace SevenBand
 open Finset FourthWindow FourthWindowCheckpoint FourthQuotientCount
 
@@ -299,7 +311,7 @@ private theorem clip_bit (win : Window) {lo hi q : ℕ} (inside : lo≤q) (under
     have small : q-max lo win.offset < hi-max lo win.offset := by omega
     simp only [clip,expanded,Nat.testBit_shiftLeft,decide_eq_true reach,decide_eq_true here,
       Bool.true_and,FourthWindow.trim_bit _ _ _ small,Nat.testBit_shiftRight]
-    rw [show q-(max lo win.offset)+(max lo win.offset-win.offset)=q-win.offset by omega]
+    rw [show (max lo win.offset-win.offset)+(q-max lo win.offset)=q-win.offset by omega]
   · have outside : ¬ max lo win.offset≤q := by omega
     simp [clip,expanded,Nat.testBit_shiftLeft,here,outside]
 
@@ -413,6 +425,8 @@ end SevenBand
 
 
 namespace SevenBand
+open FourthWindow FourthWindowCheckpoint FourthQuotientCount
+
 private def seedLo : List ℕ := [0,0,0,0,0,0,0,0]
 private def seedHi : List ℕ := [100658102,100661049,100662215,100662758,100663106,100663225,100663286,100663296]
 private theorem good0 : Exact [] seedLo seedHi seed := init _ _
@@ -530,15 +544,17 @@ set_option maxHeartbeats 0 in
 private def edge7 : run state6 group7=state7 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem good7 : Exact [95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo7 hi7 state7 := by
+private theorem good7 : Exact r152QuarterWeights lo7 hi7 state7 := by
   have legal : fits lo6 hi6 group7=true := by decide +kernel
   have model := run_exact group7 [85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] lo6 hi6 state6 legal good6
   rw [edge7] at model
   exact model
 
 abbrev terminal : Window := row (unpack state7) 7
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
 theorem bounds (q : ℕ) (lo : 0≤q) (hi : q<100663296) :
-    (expanded terminal).testBit q = (lookup (FourthPaged.dense 7 [95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]) 7).testBit q :=
+    (expanded terminal).testBit q = (lookup (FourthPaged.dense 7 r152QuarterWeights) 7).testBit q :=
   good7 7 (by decide) q lo hi
 
 end SevenBand
@@ -561,13 +577,11 @@ private theorem dense_fold (ws : List ℕ) :
   induction ws with
   | nil => rfl
   | cons w ws ih =>
-    rw [FourthPaged.dense,List.foldr_cons,← ih]
-    rfl
+    rw [FourthPaged.dense,List.foldr_cons,← ih] <;> rfl
 
 private theorem publicBit_iff (ws : List ℕ) (q : ℕ) :
     publicBit ws q ↔ (lookup (FourthPaged.dense 7 ws) 7).testBit q = true := by
-  rw [dense_fold]
-  rfl
+  rw [dense_fold] <;> rfl
 
 open Finset FourthWindow
 open scoped Classical
@@ -583,14 +597,16 @@ private theorem sevenWindowSlice_bit (v offset start width q : ℕ) (hq : q < wi
   by_cases before : offset ≤ start
   · simp only [if_pos before,trim_bit _ _ _ hq,Nat.testBit_shiftRight,Nat.testBit_shiftLeft]
     have reaches : offset ≤ start+q := by omega
-    simp [reaches, show q+(start-offset)=start+q-offset by omega]
+    simp [reaches, show (start-offset)+q=start+q-offset by omega]
   · simp only [if_neg before]
     by_cases reach : offset-start ≤ q
     · have within : ¬ width < offset-start := by omega
       have later : offset ≤ start+q := by omega
-      simp only [if_neg within,trim_bit _ _ _ hq,Nat.testBit_shiftLeft]
-      simp [reach,later,trim_bit _ _ _ (show q-(offset-start)<width by omega),
-        show q-(offset-start)=start+q-offset by omega]
+      have inner : q-(offset-start)<width := by omega
+      simp only [if_neg within, trim_bit _ _ _ hq, Nat.testBit_shiftLeft,
+        decide_eq_true reach, decide_eq_true later, Bool.true_and]
+      rw [trim_bit _ _ _ inner]
+      rw [show q-(offset-start)=start+q-offset by omega]
     · have earlier : ¬ offset ≤ start+q := by omega
       by_cases far : width < offset-start
       · simp [far, Nat.testBit_shiftLeft, earlier]
@@ -617,40 +633,7 @@ private theorem extend (v : Window) (a n : ℕ) (small : (n+31)/32<4294967295) :
   congr 1
   apply sum_congr rfl
   intro q hq
-  rw [sevenWindowSlice_bit _ _ _ _ (mem_range.mp hq)] <;> rfl
-
-private theorem interval (v : Window) (a b : ℕ) (ab : a≤b) (P : ℕ → Prop)
-    (point : ∀ q, a≤q → q<b → P q ↔ (expanded v).testBit q=true) :
-    ((range b).filter (fun q => a≤q ∧ ¬P q)).card + holesBefore v a = holesBefore v b := by
-  classical
-  let early := (range a).filter (fun q => (expanded v).testBit q=false)
-  let late := (range b).filter (fun q => a≤q ∧ (expanded v).testBit q=false)
-  have disj : Disjoint late early := disjoint_left.mpr (by
-    intro q x y
-    have lo := (mem_filter.mp x).2.1
-    have hi := mem_range.mp (mem_filter.mp y).1
-    omega)
-  have joined : late ∪ early = (range b).filter (fun q => (expanded v).testBit q=false) := by
-    apply Finset.ext
-    intro q
-    simp only [late,early,mem_union,mem_filter,mem_range]
-    by_cases no : (expanded v).testBit q=false
-    · simp only [no,and_true]
-      omega
-    · simp [no]
-  have agree : ((range b).filter (fun q => a≤q ∧ ¬P q))=late := by
-    apply Finset.ext
-    intro q
-    simp only [late,mem_filter,mem_range]
-    by_cases h : q<b
-    · by_cases lo : a≤q
-      · rw [point q lo h]
-        cases (expanded v).testBit q <;> simp [h,lo]
-      · simp [lo]
-    · simp [h]
-  rw [agree]
-  exact (card_union_of_disjoint disj).symm.trans (congrArg card joined)
-
+  rw [sevenWindowSlice_bit v.bits v.offset a n q (mem_range.mp hq)] <;> rfl
 
 private abbrev win : Window := SevenBand.terminal
 
@@ -733,16 +716,40 @@ private theorem tally : holesBefore win 100663296=holesBefore win 0+3027097 := b
   exact w5
 
 
-private theorem correct (q : ℕ) (lo : 0≤q) (hi : q<100663296) :
-    publicBit [95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] q ↔ (expanded win).testBit q=true :=
-  calc
-    _ ↔ (lookup (FourthPaged.dense 7 [95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]) 7).testBit q = true := publicBit_iff _ _
-    _ ↔ _ := ⟨fun h => (SevenBand.bounds q lo hi).trans h,
-      fun h => (SevenBand.bounds q lo hi).symm.trans h⟩
+private def represents (q : ℕ) : Prop := publicBit r152QuarterWeights q
 
-theorem count : ((range 100663296).filter (fun q => ¬ publicBit [95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10] q)).card = 3027097 := by
-  have eq := interval win 0 100663296 (by decide) (publicBit [95408521,89656928,85969737,80653661,75588028,69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]) correct
-  exact Nat.add_right_cancel (eq.trans (tally.trans (Nat.add_comm _ _)))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem correct (q : ℕ) (hq : q < 100663296) :
+    represents q ↔ (expanded win).testBit q = true := by
+  have point := SevenBand.bounds q (Nat.zero_le q) hq
+  exact (publicBit_iff r152QuarterWeights q).trans
+    ⟨fun h => point.trans h, fun h => point.symm.trans h⟩
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem tally_exact : holesBefore win 100663296 = 3027097 := by
+  have empty (v : Window) : holesBefore v 0 = 0 := by simp [holesBefore]
+  rw [tally, empty, Nat.zero_add]
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+theorem count : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H1_R1.H2 := by
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H1_R1.H2
+  refine (congrArg Finset.card ?_).trans tally_exact
+  unfold holesBefore
+  apply Finset.ext
+  intro q
+  simp only [mem_filter, mem_range]
+  by_cases h : q < 100663296
+  · simp only [h, true_and]
+    change ¬ represents q ↔ (expanded win).testBit q = false
+    rw [correct q h]
+    cases (expanded win).testBit q <;> simp
+  · simp only [h, false_and]
 
 end Pilot
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H4_R1_H2_R1_H1_R1_H1_R1.H2 := Pilot.count

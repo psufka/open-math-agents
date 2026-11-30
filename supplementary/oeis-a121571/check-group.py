@@ -32,6 +32,28 @@ PROC_ROOT = Path("/proc")
 CGROUP_ROOT = Path("/sys/fs/cgroup")
 REQUIRED = ("file", "sha256", "parent", "parent_blob", "target", "theorem")
 
+# The unmodified project script keeps its full compiler output in LOG until exit.
+# Copy the first diagnostic blocks after it writes its verdict. The monitor reads
+# this separate file for troubleshooting and never uses it to decide acceptance.
+ERROR_HOOK = r"""unset BASH_ENV
+noe_save_compiler_errors() {
+    local original=$?
+    if [[ "$0" == tools/check.sh && $original -eq 1 && -n ${SUB-} && -n ${LOG-} ]]; then
+      printf '%s\n' "$LOG" | LC_ALL=C awk '
+        /^OMASubmission_[0-9]+\.lean:[0-9]+:[0-9]+: error:/ {
+          if (++errors > 8) exit
+          remaining = 6
+          print substr($0,1,300)
+          next
+        }
+        /^OMASubmission_[0-9]+\.lean:/ { remaining = 0 }
+        remaining > 0 { print substr($0,1,260); --remaining }
+      ' > "$NOE_DIAGNOSTIC_PATH" || :
+    fi
+    return "$original"
+}
+trap noe_save_compiler_errors EXIT
+"""
 
 def sha256_file(path):
     with path.open("rb") as stream:
@@ -187,6 +209,10 @@ def stop_on_sigterm(signum, frame):
 
 def monitor_checker(item, head, verdict_path, output):
     cmd = ["tools/check.sh", item["file"], str(verdict_path)]
+    hook = verdict_path.with_suffix(".bash")
+    diagnostics = verdict_path.with_suffix(".first-errors")
+    hook.write_text(ERROR_HOOK,encoding="utf-8")
+    checker_env = {**os.environ,"BASH_ENV":str(hook),"NOE_DIAGNOSTIC_PATH":str(diagnostics)}
     start = time.monotonic()
     identity = {key: item[key] for key in ("file", "sha256")}
     identity["head"] = head
@@ -196,7 +222,7 @@ def monitor_checker(item, head, verdict_path, output):
             def attach():
                 (group / "cgroup.procs").write_text(str(os.getpid()))
         try:
-            checker = subprocess.Popen(cmd, stdout=output, stderr=subprocess.STDOUT,
+            checker = subprocess.Popen(cmd, env=checker_env, stdout=output, stderr=subprocess.STDOUT,
                                        start_new_session=True, preexec_fn=attach)
         except subprocess.SubprocessError as exc:
             if group is None:
@@ -205,7 +231,7 @@ def monitor_checker(item, head, verdict_path, output):
             # without the cgroup and record that the limit is unavailable.
             unavailable = f"could not attach to delegated cgroup: {exc}"
             group = None
-            checker = subprocess.Popen(cmd, stdout=output, stderr=subprocess.STDOUT,
+            checker = subprocess.Popen(cmd, env=checker_env, stdout=output, stderr=subprocess.STDOUT,
                                        start_new_session=True)
 
         evidence_group = group
@@ -284,6 +310,11 @@ def monitor_checker(item, head, verdict_path, output):
         finally:
             signal.signal(signal.SIGTERM, previous_handler)
 
+        if diagnostics.is_file():
+            with diagnostics.open("rb") as stream:
+                early = stream.read(16_000).decode("utf-8",errors="replace").strip()
+            if early:
+                emit("NOE_COMPILER_ERRORS",{**identity,"excerpt":early})
         return checker.returncode, resources()
 
 
