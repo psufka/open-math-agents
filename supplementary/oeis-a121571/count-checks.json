@@ -3,54 +3,124 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "r85-window3-archive-pages-00-71-join": [
+    "r85-range1-shard1-ordered-grid-cell3": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.lean",
-        "sha256": "2628d7cc364d718ab943e4481d39aa0230280f3df514fcb7bcf1edd707a52b7c",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.lean",
-        "parent_blob": "cb9e0d36adcb4cff7a2c6df3fa984fb15076f466",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1.H3"
-      }
-    ],
-    "r85-window3-last-page-positive-split": [
-      {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.lean",
-        "sha256": "91cacddd8cca8bb22f1cc3907a489e5d920a111bb87317546a1e6beb661909c4",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.lean",
-        "parent_blob": "66f7f86776f2049afab897a3becbc30afe57b7f7",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1.H4"
-      }
-    ],
-    "r85-window3-tail-first16k-and-rest": [
-      {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.lean",
-        "sha256": "bc52cb71f748a2d0816e0b49a83e8eeffdac7590be0fe69c41aeb8b2ca5fc5ce",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.lean",
-        "parent_blob": "76c34f0408eced2f923afd620e78a9964af26ce2",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1_H2_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1.H2"
-      }
-    ],
-    "r85-window3-first16k-pilot-and-rest": [
-      {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "sha256": "ee3081909cfe27fcb7762f97c266feb6181ff1c735b7fcce3cfe59cac4631965",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.lean",
-        "parent_blob": "f5a390881dab5394ebee2362bb4069adc1a4dbf0",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1_H2_R1_H1_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1_H2_R1.H1"
-      }
-    ],
-    "r85-window3-first1024-shared-omission": [
-      {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.H1.lean",
-        "sha256": "3643a8e6171fb5e39e18595f1231980cdf33c7db5c5fbecd6127d41d7309d182",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H3.R1.H4.R1.H2.R1.H1.R1.lean",
-        "parent_blob": "4bb0d4902ae6d2189a5bda55a5208c2f101cc1a8",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H1.R1.H3.lean",
+        "sha256": "15a00e7fda565bfee71db4c8af745df23b328f08097e375bbe49c60b56ddbd98",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "1ea514646778448f5c1c24636b79e7b0d0c99add",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H3_R1_H4_R1_H2_R1_H1_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H1_R1.H3"
+      }
+    ],
+    "r85-range1-shard1-ordered-grid-cell4": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H1.R1.H4.lean",
+        "sha256": "e7b9e8b89e26abdbedf355e251b24f8dc124407c80485f132c5553d6463e5bc2",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "1ea514646778448f5c1c24636b79e7b0d0c99add",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H1_R1.H4"
+      }
+    ],
+    "r85-range1-shard2-ordered-grid-join": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.lean",
+        "sha256": "ada1ece4d40cdfdff8f10c105b7b338e930ddc28d02233f97b869fc94e9b4620",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.lean",
+        "parent_blob": "1ed77fa9006e89958e2c29ea3d3d3fe4fe9db336",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1.H2"
+      }
+    ],
+    "r85-range1-shard2-ordered-grid-cell1": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.H1.lean",
+        "sha256": "e0656ec8c259d0384ea5df02a355fc8a3a7b6a6a55cc14d0bfaefd2682985ab9",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "33cdf33482bbaad65e627ebc880ecd5e2be443e2",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1.H1"
+      }
+    ],
+    "r85-range1-shard2-ordered-grid-cell2": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.lean",
+        "sha256": "34613454bce4a9436b481a3c16b0c0622e164b67a9da39ae4337ea42bf14f4d0",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "33cdf33482bbaad65e627ebc880ecd5e2be443e2",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1.H2"
+      }
+    ],
+    "r85-range1-shard2-ordered-grid-cell3": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.H3.lean",
+        "sha256": "abedf09d4544f0eafa79706003c436cd84402b127aef2cb8bb942a28b35404d2",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "33cdf33482bbaad65e627ebc880ecd5e2be443e2",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1.H3"
+      }
+    ],
+    "r85-range1-shard2-ordered-grid-cell4": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.H4.lean",
+        "sha256": "4a5f74e83461896fd8433b233e6660a5ed2e141dbf38dc956cbfcd7c765c7b55",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.lean",
+        "parent_blob": "33cdf33482bbaad65e627ebc880ecd5e2be443e2",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1.H4"
+      }
+    ],
+    "r85-range1-shard3-ordered-grid-join": [
+      {
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean",
+        "sha256": "d33ed20878b906245f79b8fcdaf459036b2874372bfcc79f04e8a8d7a01e34f0",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.lean",
+        "parent_blob": "1ed77fa9006e89958e2c29ea3d3d3fe4fe9db336",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1.H3"
+      }
+    ],
+    "r85-range1-shard3-ordered-grid-cell1": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.H1.lean",
+        "sha256": "5ab70b6c276581565b33877ee8204f1bfec61243cef085a507b3260cdd98b4ae",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "d38a4b5c19a5c720d81284512d90edd1df6a87a3",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1.H1"
+      }
+    ],
+    "r85-range1-shard3-ordered-grid-cell2": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.H2.lean",
+        "sha256": "69f0188f5401fc6988c80cdb1144b85e42622f034ef3bcdcc4f3444b8ccfaa74",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "d38a4b5c19a5c720d81284512d90edd1df6a87a3",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1.H2"
+      }
+    ],
+    "r85-range1-shard3-ordered-grid-cell3": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.H3.lean",
+        "sha256": "f80364832969e976547ced514e1b07df5a06981e4aa1d1ff624400fff9389abd",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "d38a4b5c19a5c720d81284512d90edd1df6a87a3",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1.H3"
+      }
+    ],
+    "r85-range1-shard3-ordered-grid-cell4": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.H4.lean",
+        "sha256": "83adcd43fd373bdb39d944e4089105490b4d98cc4c5ffc2f5f36c7d89b3ce286",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.R1.lean",
+        "parent_blob": "d38a4b5c19a5c720d81284512d90edd1df6a87a3",
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1.H4"
       }
     ]
   },
@@ -78,5 +148,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "check-1024-positions-with-reused-five-prime-sums"
+  "verification_series": "finish-first-three-four-prime-grid-groups"
 }
