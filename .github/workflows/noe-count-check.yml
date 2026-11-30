@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-independent-lower-r146-small-structural
+  group: noe-count-independent-lower-nine-and-partitions
   cancel-in-progress: false
 jobs:
   count:
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        group: ["r146-small-bridge", "r146-small-minimum"]
+        group: ["r146-nine-absent", "lower-regroup-r145", "lower-regroup-r146", "lower-regroup-r147"]
     env:
       ELAN_HOME: /mnt/oma/elan
       OMA_FC: /mnt/oma/fc
