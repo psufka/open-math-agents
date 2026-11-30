@@ -1,4 +1,4 @@
-name: Check tighter Noe R148 interval trees
+name: Check seven bounded R148 Page 2 numerical proofs
 on:
   push:
     branches: [codex/noe-count-inventory-band3-page2-tail]
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 255
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
         group: ${{ fromJSON(needs.plan.outputs.groups) }}
     env:
@@ -71,7 +71,7 @@ jobs:
           export PATH="$ELAN_HOME/bin:$PATH"
           echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
           test -r /sys/fs/cgroup/cgroup.controllers
-          for cap in 10; do
+          for cap in 6 8; do
             sudo -n systemd-run --quiet --wait --collect --pipe \
               --uid="$(id -u)" --gid="$(id -g)" \
               "--property=MemoryMax=${cap}G" --property=MemorySwapMax=0 --property=OOMPolicy=kill \
