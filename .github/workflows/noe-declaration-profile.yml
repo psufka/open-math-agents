@@ -1,0 +1,59 @@
+name: Noe mixed proof memory measurements
+on:
+  push:
+    branches: [codex/noe-count-profile]
+permissions:
+  contents: read
+jobs:
+  profile:
+    if: github.repository == 'psufka/open-math-agents'
+    name: Record memory by declaration
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /supplementary/oeis-a121571/profile-mixed-lean.py
+            /supplementary/oeis-a121571/profile-lower-lean.py
+            /statements/oeis-a121571.lean
+            /reductions/oeis-a121571.R1*.lean
+            /proofs/oeis-a121571.R1.H3*.lean
+      - name: Prepare the pinned Lean toolchain and Mathlib
+        id: prepare
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          commit=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$commit"
+          git -C "$OMA_FC" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$OMA_FC" rev-parse HEAD)" = "$commit"
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          lake exe cache get || lake exe cache get
+      - name: Measure the exact mixed proof prefixes
+        run: |
+          set -euo pipefail
+          python3 -I supplementary/oeis-a121571/profile-mixed-lean.py --probe-helper supplementary/oeis-a121571/profile-lower-lean.py | tee "$RUNNER_TEMP/mixed-profile.jsonl"
+          grep -q '^NOE_MIXED_PROFILE {"event":"summary"' "$RUNNER_TEMP/mixed-profile.jsonl"
+      - name: Preserve the declaration-level measurements
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mixed-row-81-profile
+          path: ${{ runner.temp }}/mixed-profile.jsonl
+          if-no-files-found: error
+          retention-days: 7

@@ -15,7 +15,7 @@ import time
 
 
 SOURCE = Path("reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.lean")
-SOURCE_SHA = "78765df8d7b9a48b64937a392fa45ed96ec8842dc50bae283178480ae2a85197"
+SOURCE_SHA = "e13f11ebe5fed94b5eb1e2d4a2bc92567194da8f2438182b4bd9c973741e90d3"
 PARENT = Path("reductions/oeis-a121571.R1.H3.R1.H4.R1.lean")
 PARENT_BLOB = "07e0d2c8cb589720f955d49a88222bbe7e36a75e"
 PARENT_MODULE = "OMAReductions.R_oeis_a121571_R1_H3_R1_H4_R1"
@@ -59,7 +59,7 @@ def emit(**record):
 def source_bytes():
     raw = SOURCE.read_bytes()
     if hashlib.sha256(raw).hexdigest() != SOURCE_SHA:
-        raise ValueError(f"{SOURCE} is not the fixed v4 H2 source")
+        raise ValueError(f"{SOURCE} is not the fixed v3 H2 source")
     return raw
 
 
