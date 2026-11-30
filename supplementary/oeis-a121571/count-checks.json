@@ -3,24 +3,24 @@
   "count_reduction_blob": "c3821da9b6776062523683085dcba98e08b491c6",
   "checker_blob": "0863c4994bab16c572c45e96c10ce850144e9a47",
   "groups": {
-    "81-band-3-join": [
+    "81-band-4-join": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H3.R1.lean",
-        "sha256": "28a9989375e671e823056f5a0f5e1e8b101892b6dbd791fdf6a73a1786889ef9",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H4.R1.lean",
+        "sha256": "36e980742790e8f155c16b0013b6de2cbe3dae991f11ee033735caeb87207a14",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean",
         "parent_blob": "bd93bb01961a9470873743159e2a61e801840035",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H3_R1.main",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.H3"
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H4_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.H4"
       }
     ],
-    "81-band-3-tile-1": [
+    "81-band-4-tile-1": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H3.R1.H1.lean",
-        "sha256": "719f27f310eeab15d43a48f7db26e974bb82f01b752ccb849bc465bac00654e3",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H3.R1.lean",
-        "parent_blob": "366b813425f1530740f82d1b3e409334e83f689f",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H4.R1.H1.lean",
+        "sha256": "c5ff6f05324021ef0cf0e32c857d19f7ddc0871d65f0d30472ab7f05025c9c7c",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H4.R1.lean",
+        "parent_blob": "6e966ae36f7a70396085e7891962332a1c541d5d",
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H3_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H4_R1.H1"
       }
     ]
   },
@@ -48,5 +48,5 @@
       "commit": "4f1cd923184037e6bbce989fc870580bfe263ab7"
     }
   ],
-  "verification_series": "middle-81-band-3-checks"
+  "verification_series": "middle-81-band-4-checks"
 }
