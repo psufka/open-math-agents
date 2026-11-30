@@ -167,6 +167,10 @@ def profile(case, manifest, row, raw, points):
         if full == "passed":
             emit(event="summary", outcome="full_source_compiled", probes=count)
             return 0
+        if row.get("first_errors_only") and full == "compiler_error":
+            emit(event="summary", outcome="compiler_errors_captured", probes=count,
+                 errors=observations[count]["first_compiler_errors"])
+            return 0
         if full not in BLOCKED:
             emit(event="summary", outcome="infrastructure", observed=full, probes=count)
             return 1

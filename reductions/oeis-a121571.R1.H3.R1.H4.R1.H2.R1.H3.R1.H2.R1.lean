@@ -117,10 +117,36 @@ private theorem high_bound (q : ℕ) (h : q<236760139) :
 private theorem low_bound (q : ℕ) (h : q<236760139) :
     240*q+147≤340250525752 ∧ 0<240*q+147 := by omega
 
-theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1.H2 :=
-  wrapper 236760139 140121294 (((((range 490).filter (fun p => 7 ≤ p ∧ p.Prime)).powersetCard 2).image (fun s => (∑ p ∈ s, p^4/240)+2)).filter (·<236760139))
-    (fun q => OMA.S_oeis_a121571.Rep (240*q+66)) (fun q => OMA.S_oeis_a121571.Rep (240*q+147))
-    (subset_bound 236760139 ((((range 490).filter (fun p => 7 ≤ p ∧ p.Prime)).powersetCard 2).image (fun s => (∑ p ∈ s, p^4/240)+2))) high_bound low_bound
+private theorem filter_card_congr (n : ℕ) (A B : ℕ → Prop)
+    [DecidablePred A] [DecidablePred B] (eq : ∀ q, A q ↔ B q) :
+    ((range n).filter A).card=((range n).filter B).card := by
+  apply congrArg Finset.card
+  ext q
+  simp only [Finset.mem_filter, eq q]
+
+set_option maxRecDepth 4000 in
+theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1.H2 := by
+  intro pair below upper lower
+  unfold H1 at pair
+  unfold H2 at below
+  unfold H3 at upper
+  unfold H4 at lower
+  have contained : (((((range 490).filter (fun p => 7 ≤ p ∧ p.Prime)).powersetCard 2).image (fun s => (∑ p ∈ s, p^4/240)+2)).filter (·<236760139)) ⊆ range 236760139 :=
+    subset_bound 236760139 (((((range 490).filter (fun p => 7 ≤ p ∧ p.Prime)).powersetCard 2).image (fun s => (∑ p ∈ s, p^4/240)+2)))
+  generalize (((((range 490).filter (fun p => 7 ≤ p ∧ p.Prime)).powersetCard 2).image (fun s => (∑ p ∈ s, p^4/240)+2)).filter (·<236760139)) = candidates at pair upper lower contained
+  let P (q : ℕ) : Prop := OMA.S_oeis_a121571.Rep (240*q+66)
+  let Q (q : ℕ) : Prop := OMA.S_oeis_a121571.Rep (240*q+147)
+  have difference := wrapper 236760139 140121294 candidates P Q
+    contained high_bound low_bound pair below upper lower
+  have left := filter_card_congr 236760139
+    (fun q => 240*q+66≤340250525752 ∧ 0<240*q+66 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+66))
+    (fun q => 240*q+66≤340250525752 ∧ 0<240*q+66 ∧ ¬ P q) (fun _ => Iff.rfl)
+  have right := filter_card_congr 236760139
+    (fun q => 240*q+147≤340250525752 ∧ 0<240*q+147 ∧ ¬ Q q)
+    (fun q => 240*q+147≤340250525752 ∧ 0<240*q+147 ∧ ¬ OMA.S_oeis_a121571.Rep (240*q+147))
+    (fun _ => Iff.rfl)
+  unfold OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1.H2
+  exact left.trans (difference.trans (congrArg (fun k => k+3556) right))
 
 end Proof
 end OMA.R_oeis_a121571_R1_H3_R1_H4_R1_H2_R1_H3_R1_H2_R1

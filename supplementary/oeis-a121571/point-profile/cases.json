@@ -1,11 +1,19 @@
 {
-  "base": "577d4ee4a3edbc45662149fa66fb1b1d644fd8f4",
+  "base": "2d06df679052c8c032cb8d8d6a13df2e50201d6a",
   "cases": {
-    "pruned-seven-cover": {
-      "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.H2.lean",
-      "sha256": "5a46f5d421944d6c706950e606d0075e2d50b6e67362c988ae3511178d31cd5a",
-      "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H4.R1.lean",
-      "parent_blob": "19f438b37faddd98e8fa304b3525112080fabb4b",
+    "radix-pair-errors": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.lean",
+      "sha256": "662acc439557da73e3f5e46481e10aa1c14fcf2ca7594a3ee18077d0f7bf7aa0",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H2.R1.H3.R1.H2.R1.H1.R1.lean",
+      "parent_blob": "b38ca0a23d2f0c81c4bb40cc1ee4523dd7917516",
+      "last": "OMA.solution",
+      "first_errors_only": true
+    },
+    "first-seven-window": {
+      "file": "proofs/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.H1.lean",
+      "sha256": "4c5cde4e79cc0865f959c0c8d67897d237157f0f328bf8247bc8955b37d04a58",
+      "parent": "reductions/oeis-a121571.R1.H3.R1.H4.R1.H4.R1.H2.R1.H1.R1.lean",
+      "parent_blob": "ca41aa93545972d75fb8cb4717f6c3ef1ff5fa9a",
       "last": "OMA.solution"
     }
   }
