@@ -14,12 +14,12 @@
   "groups": {
     "shard-01": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H3.lean",
-        "sha256": "e1e0a3aa8f08413745c88be35974aef711cd9b7400d30f67b39f2dda7412544f",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H4.R1.lean",
+        "sha256": "60554d33bfcf9b8b62ccecdf531c71f9dbc8385c33eef438b19ddab1959aaf84",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.lean",
         "parent_blob": "2c895493ca77c00e4949e583b644bfbf51f39ace",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1.H3",
-        "theorem": "OMA.solution",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1_H4_R1.main",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1.H4",
         "ancestors": {
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.lean": "2c895493ca77c00e4949e583b644bfbf51f39ace",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.lean": "3c08b685c2b42b0ba0502ce552ac9a3e660ac915",
@@ -44,7 +44,7 @@
     ]
   },
   "alternate": {
-    "accepted_parent": {
+    "same_router": {
       "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.lean",
       "sha256": "605692a282841fe2a8743ab299cb4e2c448f3478ba6f8cd168db8e43354be4a1",
       "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.lean",
@@ -66,8 +66,37 @@
       "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1.H4",
       "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1.main"
     },
-    "accepted_parent_run": 46692457352,
-    "mask_width": 65536,
-    "or_popcount": 31838
+    "accepted_router_run": 46692457352,
+    "accepted_merge_run": 46693785107,
+    "count_children": [
+      {
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1_H4_R1.H1",
+        "kind": "high popcount",
+        "count": 33698,
+        "chunk_counts": [
+          2146,
+          2133,
+          2109,
+          2123,
+          2063,
+          2095,
+          2061,
+          2100,
+          2086,
+          2108,
+          2100,
+          2161,
+          2130,
+          2138,
+          2061,
+          2084
+        ]
+      },
+      {
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1_H4_R1.H2",
+        "kind": "low sparse tally",
+        "count": 4
+      }
+    ]
   }
 }
