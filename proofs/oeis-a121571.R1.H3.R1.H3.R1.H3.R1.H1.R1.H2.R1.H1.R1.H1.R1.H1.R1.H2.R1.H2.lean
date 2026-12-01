@@ -750,47 +750,58 @@ private theorem sound (q : ℕ) (seen : q ∈ emitted) :
   obtain ⟨i,j,ij,jk,lo,hi,total⟩ := runs_sound k l _ 0 q valid out
   unfold value at total
   exact ⟨lo,hi,i,j,k,l,ij,jk,by have m := bounds.1; omega,by have m := bounds.2.2.1; omega,by omega⟩
-private def smallCount : List ℕ → ℕ
-  | [] => 0
-  | x :: xs => if x ∈ xs then smallCount xs else smallCount xs + 1
+private def pushBit (state : ℕ × ℕ) (value : ℕ) : ℕ × ℕ :=
+  let offset := value - 864092160
+  (state.1 ||| 2 ^ offset, if state.1.testBit offset then state.2 else state.2 + 1)
 
-private theorem smallCount_eq (xs : List ℕ) : smallCount xs = xs.toFinset.card := by
-  induction xs with
-  | nil => simp [smallCount]
+private def tracks (state : ℕ × ℕ) (s : Finset ℕ) : Prop :=
+  (∀ q, q ∈ s ↔ 864092160 ≤ q ∧ state.1.testBit (q - 864092160) = true) ∧
+    state.2 = s.card
+
+private theorem tracks_empty : tracks (0, 0) ∅ := by
+  constructor <;> simp
+
+private theorem tracks_push (state : ℕ × ℕ) (s : Finset ℕ) (value : ℕ)
+    (valid : tracks state s) (lo : 864092160 ≤ value) : tracks (pushBit state value) (insert value s) := by
+  constructor
+  · intro q
+    change q ∈ insert value s ↔ 864092160 ≤ q ∧
+      (state.1 ||| 2 ^ (value - 864092160)).testBit (q - 864092160) = true
+    rw [Finset.mem_insert, Nat.testBit_or, Bool.or_eq_true, Nat.testBit_two_pow, decide_eq_true_eq,
+      valid.1 q]
+    constructor
+    · rintro (rfl | ⟨hq, hit⟩)
+      · exact ⟨lo, Or.inr rfl⟩
+      · exact ⟨hq, Or.inl hit⟩
+    · rintro ⟨hq, hit | eq⟩
+      · exact Or.inr ⟨hq, hit⟩
+      · exact Or.inl (by omega)
+  · by_cases seen : value ∈ s
+    · have bit := ((valid.1 value).mp seen).2
+      simp [pushBit, bit, valid.2, Finset.insert_eq_of_mem seen]
+    · have bit : state.1.testBit (value - 864092160) = false := by
+        cases test : state.1.testBit (value - 864092160) with
+        | false => rfl
+        | true => exact (seen ((valid.1 value).mpr ⟨lo, test⟩)).elim
+      simp [pushBit, bit, valid.2, Finset.card_insert_of_notMem seen]
+
+private theorem tracks_fold (xs : List ℕ) (state : ℕ × ℕ) (s : Finset ℕ)
+    (valid : tracks state s) (bounded : ∀ q ∈ xs, 864092160 ≤ q) :
+    tracks (xs.foldl pushBit state) (xs.toFinset ∪ s) := by
+  induction xs generalizing state s with
+  | nil => simpa using valid
   | cons x xs ih =>
-    by_cases h : x ∈ xs
-    · have mem : x ∈ xs.toFinset := List.mem_toFinset.mpr h
-      simp [smallCount, h, ih, Finset.insert_eq_of_mem mem]
-    · have absent : x ∉ xs.toFinset := fun m => h (List.mem_toFinset.mp m)
-      simp [smallCount, h, ih, Finset.card_insert_of_notMem absent]
+    have low := bounded x (by simp)
+    have tail : ∀ q ∈ xs, 864092160 ≤ q := fun q h => bounded q (List.mem_cons_of_mem x h)
+    have same : xs.toFinset ∪ insert x s = (x :: xs).toFinset ∪ s := by
+      ext q
+      simp only [Finset.mem_union, Finset.mem_insert, List.mem_toFinset, List.mem_cons]
+      tauto
+    change tracks (xs.foldl pushBit (pushBit state x)) ((x :: xs).toFinset ∪ s)
+    rw [← same]
+    exact ih (pushBit state x) (insert x s) (tracks_push state s x valid low) tail
 
-private def half (k : ℕ) (b : Bool) (xs : List ℕ) : List ℕ :=
-  xs.filter fun x => x.testBit k == b
 
-private theorem half_mem (k : ℕ) (b : Bool) (xs : List ℕ) (x : ℕ) :
-    x ∈ (half k b xs).toFinset ↔ x ∈ xs ∧ x.testBit k = b := by
-  simp [half]
-
-private def tally : ℕ → List ℕ → ℕ
-  | 0, xs => smallCount xs
-  | k + 1, xs => tally k (half k false xs) + tally k (half k true xs)
-
-private theorem tally_eq (k : ℕ) (xs : List ℕ) : tally k xs = xs.toFinset.card := by
-  induction k generalizing xs with
-  | zero => exact smallCount_eq xs
-  | succ k ih =>
-    have disj : Disjoint (half k false xs).toFinset (half k true xs).toFinset := by
-      apply Finset.disjoint_left.mpr
-      intro x hl hr
-      have l := ((half_mem k false xs x).mp hl).2
-      have r := ((half_mem k true xs x).mp hr).2
-      simp [l] at r
-    have cover : (half k false xs).toFinset ∪ (half k true xs).toFinset = xs.toFinset := by
-      ext x
-      rw [Finset.mem_union, half_mem, half_mem, List.mem_toFinset]
-      cases x.testBit k <;> simp
-    change tally k (half k false xs) + tally k (half k true xs) = _
-    rw [ih, ih, ← Finset.card_union_of_disjoint disj, cover]
 private theorem relative_count (P : ℕ→Prop) (xs : List ℕ) (a width support missing : ℕ)
     (law : ∀ q, q∈xs ↔ a≤q ∧ q<a+width ∧ P q)
     (computed : xs.toFinset.card=support) (tally : support+missing=width) :
@@ -822,150 +833,602 @@ private theorem relative_count (P : ℕ→Prop) (xs : List ℕ) (a width support
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def points0 : List ℕ := eval% (indices 2 10).flatMap (fun k =>
+private def points2 : List ℕ := eval% (indices 2 4).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem points0Eq : (indices 2 10).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points0 := by decide +kernel
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def points1 : List ℕ := eval% (indices 10 18).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem points1Eq : (indices 10 18).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points1 := by decide +kernel
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def points2 : List ℕ := eval% (indices 18 26).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem points2Eq : (indices 18 26).flatMap (fun k =>
+private theorem points2Eq : (indices 2 4).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points2 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def points3 : List ℕ := eval% (indices 26 34).flatMap (fun k =>
+private def points4 : List ℕ := eval% (indices 4 6).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem points3Eq : (indices 26 34).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points3 := by decide +kernel
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def points4 : List ℕ := eval% (indices 34 42).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem points4Eq : (indices 34 42).flatMap (fun k =>
+private theorem points4Eq : (indices 4 6).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points4 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def points5 : List ℕ := eval% (indices 42 50).flatMap (fun k =>
+private def points6 : List ℕ := eval% (indices 6 8).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem points5Eq : (indices 42 50).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points5 := by decide +kernel
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def points6 : List ℕ := eval% (indices 50 58).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem points6Eq : (indices 50 58).flatMap (fun k =>
+private theorem points6Eq : (indices 6 8).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points6 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def points7 : List ℕ := eval% (indices 58 66).flatMap (fun k =>
+private def points8 : List ℕ := eval% (indices 8 10).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem points7Eq : (indices 58 66).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points7 := by decide +kernel
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def points8 : List ℕ := eval% (indices 66 74).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem points8Eq : (indices 66 74).flatMap (fun k =>
+private theorem points8Eq : (indices 8 10).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points8 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def points9 : List ℕ := eval% (indices 74 82).flatMap (fun k =>
+private def points10 : List ℕ := eval% (indices 10 12).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem points9Eq : (indices 74 82).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points9 := by decide +kernel
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def points10 : List ℕ := eval% (indices 82 90).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem points10Eq : (indices 82 90).flatMap (fun k =>
+private theorem points10Eq : (indices 10 12).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points10 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def points11 : List ℕ := eval% (indices 90 98).flatMap (fun k =>
+private def points12 : List ℕ := eval% (indices 12 14).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem points11Eq : (indices 90 98).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points11 := by decide +kernel
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def points12 : List ℕ := eval% (indices 98 106).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem points12Eq : (indices 98 106).flatMap (fun k =>
+private theorem points12Eq : (indices 12 14).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points12 := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def points13 : List ℕ := eval% (indices 106 114).flatMap (fun k =>
+private def points14 : List ℕ := eval% (indices 14 16).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem points13Eq : (indices 106 114).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points13 := by decide +kernel
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def points14 : List ℕ := eval% (indices 114 118).flatMap (fun k =>
-  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem points14Eq : (indices 114 118).flatMap (fun k =>
+private theorem points14Eq : (indices 14 16).flatMap (fun k =>
   (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points14 := by decide +kernel
 
-private def lowPoints : List ℕ := points0 ++ points1 ++ points2 ++ points3 ++ points4 ++ points5 ++ points6 ++ points7 ++ points8 ++ points9 ++ points10 ++ points11 ++ points12 ++ points13 ++ points14
-private def points : List ℕ := lowPoints
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem indexSplit : indices 2 118 = indices 2 10 ++ indices 10 18 ++ indices 18 26 ++ indices 26 34 ++ indices 34 42 ++ indices 42 50 ++ indices 50 58 ++ indices 58 66 ++ indices 66 74 ++ indices 74 82 ++ indices 82 90 ++ indices 90 98 ++ indices 98 106 ++ indices 106 114 ++ indices 114 118 := by decide +kernel
+private def points16 : List ℕ := eval% (indices 16 18).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points16Eq : (indices 16 18).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points16 := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem emissionsEq : emitted=lowPoints := by
-  unfold emitted
-  rw [indexSplit]
-  simp only [lowPoints,List.flatMap_append,points0Eq,points1Eq,points2Eq,points3Eq,points4Eq,points5Eq,points6Eq,points7Eq,points8Eq,points9Eq,points10Eq,points11Eq,points12Eq,points13Eq,points14Eq]
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points18 : List ℕ := eval% (indices 18 20).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points18Eq : (indices 18 20).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points18 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points20 : List ℕ := eval% (indices 20 22).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points20Eq : (indices 20 22).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points20 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points22 : List ℕ := eval% (indices 22 24).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points22Eq : (indices 22 24).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points22 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points24 : List ℕ := eval% (indices 24 26).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points24Eq : (indices 24 26).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points24 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points26 : List ℕ := eval% (indices 26 28).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points26Eq : (indices 26 28).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points26 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points28 : List ℕ := eval% (indices 28 30).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points28Eq : (indices 28 30).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points28 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points30 : List ℕ := eval% (indices 30 32).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points30Eq : (indices 30 32).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points30 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points32 : List ℕ := eval% (indices 32 34).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points32Eq : (indices 32 34).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points32 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points34 : List ℕ := eval% (indices 34 36).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points34Eq : (indices 34 36).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points34 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points36 : List ℕ := eval% (indices 36 38).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points36Eq : (indices 36 38).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points36 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points38 : List ℕ := eval% (indices 38 40).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points38Eq : (indices 38 40).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points38 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points40 : List ℕ := eval% (indices 40 42).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points40Eq : (indices 40 42).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points40 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points42 : List ℕ := eval% (indices 42 44).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points42Eq : (indices 42 44).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points42 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points44 : List ℕ := eval% (indices 44 46).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points44Eq : (indices 44 46).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points44 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points46 : List ℕ := eval% (indices 46 48).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points46Eq : (indices 46 48).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points46 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points48 : List ℕ := eval% (indices 48 50).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points48Eq : (indices 48 50).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points48 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points50 : List ℕ := eval% (indices 50 52).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points50Eq : (indices 50 52).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points50 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points52 : List ℕ := eval% (indices 52 54).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points52Eq : (indices 52 54).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points52 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points54 : List ℕ := eval% (indices 54 56).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points54Eq : (indices 54 56).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points54 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points56 : List ℕ := eval% (indices 56 58).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points56Eq : (indices 56 58).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points56 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points58 : List ℕ := eval% (indices 58 60).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points58Eq : (indices 58 60).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points58 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points60 : List ℕ := eval% (indices 60 62).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points60Eq : (indices 60 62).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points60 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points62 : List ℕ := eval% (indices 62 64).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points62Eq : (indices 62 64).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points62 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points64 : List ℕ := eval% (indices 64 66).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points64Eq : (indices 64 66).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points64 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points66 : List ℕ := eval% (indices 66 68).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points66Eq : (indices 66 68).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points66 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points68 : List ℕ := eval% (indices 68 70).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points68Eq : (indices 68 70).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points68 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points70 : List ℕ := eval% (indices 70 72).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points70Eq : (indices 70 72).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points70 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points72 : List ℕ := eval% (indices 72 74).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points72Eq : (indices 72 74).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points72 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points74 : List ℕ := eval% (indices 74 76).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points74Eq : (indices 74 76).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points74 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points76 : List ℕ := eval% (indices 76 78).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points76Eq : (indices 76 78).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points76 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points78 : List ℕ := eval% (indices 78 80).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points78Eq : (indices 78 80).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points78 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points80 : List ℕ := eval% (indices 80 82).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points80Eq : (indices 80 82).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points80 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points82 : List ℕ := eval% (indices 82 84).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points82Eq : (indices 82 84).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points82 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points84 : List ℕ := eval% (indices 84 86).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points84Eq : (indices 84 86).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points84 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points86 : List ℕ := eval% (indices 86 88).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points86Eq : (indices 86 88).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points86 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points88 : List ℕ := eval% (indices 88 90).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points88Eq : (indices 88 90).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points88 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points90 : List ℕ := eval% (indices 90 92).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points90Eq : (indices 90 92).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points90 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points92 : List ℕ := eval% (indices 92 94).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points92Eq : (indices 92 94).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points92 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points94 : List ℕ := eval% (indices 94 96).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points94Eq : (indices 94 96).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points94 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points96 : List ℕ := eval% (indices 96 98).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points96Eq : (indices 96 98).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points96 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points98 : List ℕ := eval% (indices 98 100).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points98Eq : (indices 98 100).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points98 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points100 : List ℕ := eval% (indices 100 102).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points100Eq : (indices 100 102).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points100 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points102 : List ℕ := eval% (indices 102 104).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points102Eq : (indices 102 104).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points102 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points104 : List ℕ := eval% (indices 104 106).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points104Eq : (indices 104 106).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points104 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points106 : List ℕ := eval% (indices 106 108).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points106Eq : (indices 106 108).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points106 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points108 : List ℕ := eval% (indices 108 110).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points108Eq : (indices 108 110).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points108 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points110 : List ℕ := eval% (indices 110 112).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points110Eq : (indices 110 112).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points110 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points112 : List ℕ := eval% (indices 112 114).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points112Eq : (indices 112 114).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points112 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points114 : List ℕ := eval% (indices 114 116).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points114Eq : (indices 114 116).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points114 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def points116 : List ℕ := eval% (indices 116 118).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0))
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem points116Eq : (indices 116 118).flatMap (fun k =>
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)) = points116 := by decide +kernel
+
+private def lowPoints : List ℕ := points2 ++ points4 ++ points6 ++ points8 ++ points10 ++ points12 ++ points14 ++ points16 ++ points18 ++ points20 ++ points22 ++ points24 ++ points26 ++ points28 ++ points30 ++ points32 ++ points34 ++ points36 ++ points38 ++ points40 ++ points42 ++ points44 ++ points46 ++ points48 ++ points50 ++ points52 ++ points54 ++ points56 ++ points58 ++ points60 ++ points62 ++ points64 ++ points66 ++ points68 ++ points70 ++ points72 ++ points74 ++ points76 ++ points78 ++ points80 ++ points82 ++ points84 ++ points86 ++ points88 ++ points90 ++ points92 ++ points94 ++ points96 ++ points98 ++ points100 ++ points102 ++ points104 ++ points106 ++ points108 ++ points110 ++ points112 ++ points114 ++ points116
+private def points : List ℕ := lowPoints
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem indexSplit : indices 2 118 = indices 2 4 ++ indices 4 6 ++ indices 6 8 ++ indices 8 10 ++ indices 10 12 ++ indices 12 14 ++ indices 14 16 ++ indices 16 18 ++ indices 18 20 ++ indices 20 22 ++ indices 22 24 ++ indices 24 26 ++ indices 26 28 ++ indices 28 30 ++ indices 30 32 ++ indices 32 34 ++ indices 34 36 ++ indices 36 38 ++ indices 38 40 ++ indices 40 42 ++ indices 42 44 ++ indices 44 46 ++ indices 46 48 ++ indices 48 50 ++ indices 50 52 ++ indices 52 54 ++ indices 54 56 ++ indices 56 58 ++ indices 58 60 ++ indices 60 62 ++ indices 62 64 ++ indices 64 66 ++ indices 66 68 ++ indices 68 70 ++ indices 70 72 ++ indices 72 74 ++ indices 74 76 ++ indices 76 78 ++ indices 78 80 ++ indices 80 82 ++ indices 82 84 ++ indices 84 86 ++ indices 86 88 ++ indices 88 90 ++ indices 90 92 ++ indices 92 94 ++ indices 94 96 ++ indices 96 98 ++ indices 98 100 ++ indices 100 102 ++ indices 102 104 ++ indices 104 106 ++ indices 106 108 ++ indices 108 110 ++ indices 110 112 ++ indices 112 114 ++ indices 114 116 ++ indices 116 118 := by decide +kernel
+
+private def rowEmissions (k : ℕ) : List ℕ :=
+  (indices (cut k) (stop k)).flatMap (fun l => emitRuns k l (decode (payload k l)) 0)
+
+private theorem joinEmissions {a b x y : List ℕ}
+    (ha : a.flatMap rowEmissions = x) (hb : b.flatMap rowEmissions = y) :
+    (a ++ b).flatMap rowEmissions = x ++ y := by
+  rw [List.flatMap_append, ha, hb]
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem emissionsEq : emitted = lowPoints := by
+  have through4 := joinEmissions points2Eq points4Eq
+  have through6 := joinEmissions through4 points6Eq
+  have through8 := joinEmissions through6 points8Eq
+  have through10 := joinEmissions through8 points10Eq
+  have through12 := joinEmissions through10 points12Eq
+  have through14 := joinEmissions through12 points14Eq
+  have through16 := joinEmissions through14 points16Eq
+  have through18 := joinEmissions through16 points18Eq
+  have through20 := joinEmissions through18 points20Eq
+  have through22 := joinEmissions through20 points22Eq
+  have through24 := joinEmissions through22 points24Eq
+  have through26 := joinEmissions through24 points26Eq
+  have through28 := joinEmissions through26 points28Eq
+  have through30 := joinEmissions through28 points30Eq
+  have through32 := joinEmissions through30 points32Eq
+  have through34 := joinEmissions through32 points34Eq
+  have through36 := joinEmissions through34 points36Eq
+  have through38 := joinEmissions through36 points38Eq
+  have through40 := joinEmissions through38 points40Eq
+  have through42 := joinEmissions through40 points42Eq
+  have through44 := joinEmissions through42 points44Eq
+  have through46 := joinEmissions through44 points46Eq
+  have through48 := joinEmissions through46 points48Eq
+  have through50 := joinEmissions through48 points50Eq
+  have through52 := joinEmissions through50 points52Eq
+  have through54 := joinEmissions through52 points54Eq
+  have through56 := joinEmissions through54 points56Eq
+  have through58 := joinEmissions through56 points58Eq
+  have through60 := joinEmissions through58 points60Eq
+  have through62 := joinEmissions through60 points62Eq
+  have through64 := joinEmissions through62 points64Eq
+  have through66 := joinEmissions through64 points66Eq
+  have through68 := joinEmissions through66 points68Eq
+  have through70 := joinEmissions through68 points70Eq
+  have through72 := joinEmissions through70 points72Eq
+  have through74 := joinEmissions through72 points74Eq
+  have through76 := joinEmissions through74 points76Eq
+  have through78 := joinEmissions through76 points78Eq
+  have through80 := joinEmissions through78 points80Eq
+  have through82 := joinEmissions through80 points82Eq
+  have through84 := joinEmissions through82 points84Eq
+  have through86 := joinEmissions through84 points86Eq
+  have through88 := joinEmissions through86 points88Eq
+  have through90 := joinEmissions through88 points90Eq
+  have through92 := joinEmissions through90 points92Eq
+  have through94 := joinEmissions through92 points94Eq
+  have through96 := joinEmissions through94 points96Eq
+  have through98 := joinEmissions through96 points98Eq
+  have through100 := joinEmissions through98 points100Eq
+  have through102 := joinEmissions through100 points102Eq
+  have through104 := joinEmissions through102 points104Eq
+  have through106 := joinEmissions through104 points106Eq
+  have through108 := joinEmissions through106 points108Eq
+  have through110 := joinEmissions through108 points110Eq
+  have through112 := joinEmissions through110 points112Eq
+  have through114 := joinEmissions through112 points114Eq
+  have through116 := joinEmissions through114 points116Eq
+  exact (congrArg (fun xs : List ℕ => xs.flatMap rowEmissions) indexSplit).trans through116
 
 private def support (q : ℕ) : Prop := ordered q
 
@@ -976,15 +1439,497 @@ private theorem law (q : ℕ) : q∈points ↔ 864092160≤q ∧ q<864092160+858
   change _ ↔ 864092160≤q ∧ q<864950318 ∧ support q
   exact memberships
 
+private def state0 : ℕ × ℕ := (0, 0)
+
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem distinct : tally 12 points = 4860 := by decide +kernel
+private def state1 : ℕ × ℕ := eval% points2.foldl pushBit state0
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state1Eq : points2.foldl pushBit state0 = state1 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state2 : ℕ × ℕ := eval% points4.foldl pushBit state1
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state2Eq : points4.foldl pushBit state1 = state2 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state3 : ℕ × ℕ := eval% points6.foldl pushBit state2
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state3Eq : points6.foldl pushBit state2 = state3 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state4 : ℕ × ℕ := eval% points8.foldl pushBit state3
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state4Eq : points8.foldl pushBit state3 = state4 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state5 : ℕ × ℕ := eval% points10.foldl pushBit state4
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state5Eq : points10.foldl pushBit state4 = state5 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state6 : ℕ × ℕ := eval% points12.foldl pushBit state5
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state6Eq : points12.foldl pushBit state5 = state6 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state7 : ℕ × ℕ := eval% points14.foldl pushBit state6
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state7Eq : points14.foldl pushBit state6 = state7 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state8 : ℕ × ℕ := eval% points16.foldl pushBit state7
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state8Eq : points16.foldl pushBit state7 = state8 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state9 : ℕ × ℕ := eval% points18.foldl pushBit state8
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state9Eq : points18.foldl pushBit state8 = state9 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state10 : ℕ × ℕ := eval% points20.foldl pushBit state9
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state10Eq : points20.foldl pushBit state9 = state10 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state11 : ℕ × ℕ := eval% points22.foldl pushBit state10
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state11Eq : points22.foldl pushBit state10 = state11 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state12 : ℕ × ℕ := eval% points24.foldl pushBit state11
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state12Eq : points24.foldl pushBit state11 = state12 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state13 : ℕ × ℕ := eval% points26.foldl pushBit state12
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state13Eq : points26.foldl pushBit state12 = state13 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state14 : ℕ × ℕ := eval% points28.foldl pushBit state13
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state14Eq : points28.foldl pushBit state13 = state14 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state15 : ℕ × ℕ := eval% points30.foldl pushBit state14
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state15Eq : points30.foldl pushBit state14 = state15 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state16 : ℕ × ℕ := eval% points32.foldl pushBit state15
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state16Eq : points32.foldl pushBit state15 = state16 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state17 : ℕ × ℕ := eval% points34.foldl pushBit state16
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state17Eq : points34.foldl pushBit state16 = state17 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state18 : ℕ × ℕ := eval% points36.foldl pushBit state17
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state18Eq : points36.foldl pushBit state17 = state18 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state19 : ℕ × ℕ := eval% points38.foldl pushBit state18
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state19Eq : points38.foldl pushBit state18 = state19 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state20 : ℕ × ℕ := eval% points40.foldl pushBit state19
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state20Eq : points40.foldl pushBit state19 = state20 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state21 : ℕ × ℕ := eval% points42.foldl pushBit state20
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state21Eq : points42.foldl pushBit state20 = state21 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state22 : ℕ × ℕ := eval% points44.foldl pushBit state21
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state22Eq : points44.foldl pushBit state21 = state22 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state23 : ℕ × ℕ := eval% points46.foldl pushBit state22
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state23Eq : points46.foldl pushBit state22 = state23 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state24 : ℕ × ℕ := eval% points48.foldl pushBit state23
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state24Eq : points48.foldl pushBit state23 = state24 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state25 : ℕ × ℕ := eval% points50.foldl pushBit state24
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state25Eq : points50.foldl pushBit state24 = state25 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state26 : ℕ × ℕ := eval% points52.foldl pushBit state25
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state26Eq : points52.foldl pushBit state25 = state26 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state27 : ℕ × ℕ := eval% points54.foldl pushBit state26
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state27Eq : points54.foldl pushBit state26 = state27 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state28 : ℕ × ℕ := eval% points56.foldl pushBit state27
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state28Eq : points56.foldl pushBit state27 = state28 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state29 : ℕ × ℕ := eval% points58.foldl pushBit state28
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state29Eq : points58.foldl pushBit state28 = state29 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state30 : ℕ × ℕ := eval% points60.foldl pushBit state29
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state30Eq : points60.foldl pushBit state29 = state30 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state31 : ℕ × ℕ := eval% points62.foldl pushBit state30
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state31Eq : points62.foldl pushBit state30 = state31 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state32 : ℕ × ℕ := eval% points64.foldl pushBit state31
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state32Eq : points64.foldl pushBit state31 = state32 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state33 : ℕ × ℕ := eval% points66.foldl pushBit state32
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state33Eq : points66.foldl pushBit state32 = state33 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state34 : ℕ × ℕ := eval% points68.foldl pushBit state33
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state34Eq : points68.foldl pushBit state33 = state34 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state35 : ℕ × ℕ := eval% points70.foldl pushBit state34
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state35Eq : points70.foldl pushBit state34 = state35 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state36 : ℕ × ℕ := eval% points72.foldl pushBit state35
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state36Eq : points72.foldl pushBit state35 = state36 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state37 : ℕ × ℕ := eval% points74.foldl pushBit state36
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state37Eq : points74.foldl pushBit state36 = state37 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state38 : ℕ × ℕ := eval% points76.foldl pushBit state37
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state38Eq : points76.foldl pushBit state37 = state38 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state39 : ℕ × ℕ := eval% points78.foldl pushBit state38
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state39Eq : points78.foldl pushBit state38 = state39 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state40 : ℕ × ℕ := eval% points80.foldl pushBit state39
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state40Eq : points80.foldl pushBit state39 = state40 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state41 : ℕ × ℕ := eval% points82.foldl pushBit state40
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state41Eq : points82.foldl pushBit state40 = state41 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state42 : ℕ × ℕ := eval% points84.foldl pushBit state41
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state42Eq : points84.foldl pushBit state41 = state42 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state43 : ℕ × ℕ := eval% points86.foldl pushBit state42
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state43Eq : points86.foldl pushBit state42 = state43 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state44 : ℕ × ℕ := eval% points88.foldl pushBit state43
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state44Eq : points88.foldl pushBit state43 = state44 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state45 : ℕ × ℕ := eval% points90.foldl pushBit state44
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state45Eq : points90.foldl pushBit state44 = state45 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state46 : ℕ × ℕ := eval% points92.foldl pushBit state45
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state46Eq : points92.foldl pushBit state45 = state46 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state47 : ℕ × ℕ := eval% points94.foldl pushBit state46
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state47Eq : points94.foldl pushBit state46 = state47 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state48 : ℕ × ℕ := eval% points96.foldl pushBit state47
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state48Eq : points96.foldl pushBit state47 = state48 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state49 : ℕ × ℕ := eval% points98.foldl pushBit state48
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state49Eq : points98.foldl pushBit state48 = state49 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state50 : ℕ × ℕ := eval% points100.foldl pushBit state49
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state50Eq : points100.foldl pushBit state49 = state50 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state51 : ℕ × ℕ := eval% points102.foldl pushBit state50
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state51Eq : points102.foldl pushBit state50 = state51 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state52 : ℕ × ℕ := eval% points104.foldl pushBit state51
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state52Eq : points104.foldl pushBit state51 = state52 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state53 : ℕ × ℕ := eval% points106.foldl pushBit state52
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state53Eq : points106.foldl pushBit state52 = state53 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state54 : ℕ × ℕ := eval% points108.foldl pushBit state53
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state54Eq : points108.foldl pushBit state53 = state54 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state55 : ℕ × ℕ := eval% points110.foldl pushBit state54
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state55Eq : points110.foldl pushBit state54 = state55 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state56 : ℕ × ℕ := eval% points112.foldl pushBit state55
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state56Eq : points112.foldl pushBit state55 = state56 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state57 : ℕ × ℕ := eval% points114.foldl pushBit state56
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state57Eq : points114.foldl pushBit state56 = state57 := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def state58 : ℕ × ℕ := eval% points116.foldl pushBit state57
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem state58Eq : points116.foldl pushBit state57 = state58 := by decide +kernel
+
+private theorem joinBitmap {left right : List ℕ} {start middle finish : ℕ × ℕ}
+    (first : left.foldl pushBit start = middle) (second : right.foldl pushBit middle = finish) :
+    (left ++ right).foldl pushBit start = finish :=
+  List.foldl_append.trans ((congrArg (right.foldl pushBit) first).trans second)
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem foldPoints :
+    points.foldl pushBit state0 = state58 := by
+  have joined2 := joinBitmap state1Eq state2Eq
+  have joined3 := joinBitmap joined2 state3Eq
+  have joined4 := joinBitmap joined3 state4Eq
+  have joined5 := joinBitmap joined4 state5Eq
+  have joined6 := joinBitmap joined5 state6Eq
+  have joined7 := joinBitmap joined6 state7Eq
+  have joined8 := joinBitmap joined7 state8Eq
+  have joined9 := joinBitmap joined8 state9Eq
+  have joined10 := joinBitmap joined9 state10Eq
+  have joined11 := joinBitmap joined10 state11Eq
+  have joined12 := joinBitmap joined11 state12Eq
+  have joined13 := joinBitmap joined12 state13Eq
+  have joined14 := joinBitmap joined13 state14Eq
+  have joined15 := joinBitmap joined14 state15Eq
+  have joined16 := joinBitmap joined15 state16Eq
+  have joined17 := joinBitmap joined16 state17Eq
+  have joined18 := joinBitmap joined17 state18Eq
+  have joined19 := joinBitmap joined18 state19Eq
+  have joined20 := joinBitmap joined19 state20Eq
+  have joined21 := joinBitmap joined20 state21Eq
+  have joined22 := joinBitmap joined21 state22Eq
+  have joined23 := joinBitmap joined22 state23Eq
+  have joined24 := joinBitmap joined23 state24Eq
+  have joined25 := joinBitmap joined24 state25Eq
+  have joined26 := joinBitmap joined25 state26Eq
+  have joined27 := joinBitmap joined26 state27Eq
+  have joined28 := joinBitmap joined27 state28Eq
+  have joined29 := joinBitmap joined28 state29Eq
+  have joined30 := joinBitmap joined29 state30Eq
+  have joined31 := joinBitmap joined30 state31Eq
+  have joined32 := joinBitmap joined31 state32Eq
+  have joined33 := joinBitmap joined32 state33Eq
+  have joined34 := joinBitmap joined33 state34Eq
+  have joined35 := joinBitmap joined34 state35Eq
+  have joined36 := joinBitmap joined35 state36Eq
+  have joined37 := joinBitmap joined36 state37Eq
+  have joined38 := joinBitmap joined37 state38Eq
+  have joined39 := joinBitmap joined38 state39Eq
+  have joined40 := joinBitmap joined39 state40Eq
+  have joined41 := joinBitmap joined40 state41Eq
+  have joined42 := joinBitmap joined41 state42Eq
+  have joined43 := joinBitmap joined42 state43Eq
+  have joined44 := joinBitmap joined43 state44Eq
+  have joined45 := joinBitmap joined44 state45Eq
+  have joined46 := joinBitmap joined45 state46Eq
+  have joined47 := joinBitmap joined46 state47Eq
+  have joined48 := joinBitmap joined47 state48Eq
+  have joined49 := joinBitmap joined48 state49Eq
+  have joined50 := joinBitmap joined49 state50Eq
+  have joined51 := joinBitmap joined50 state51Eq
+  have joined52 := joinBitmap joined51 state52Eq
+  have joined53 := joinBitmap joined52 state53Eq
+  have joined54 := joinBitmap joined53 state54Eq
+  have joined55 := joinBitmap joined54 state55Eq
+  have joined56 := joinBitmap joined55 state56Eq
+  have joined57 := joinBitmap joined56 state57Eq
+  have joined58 := joinBitmap joined57 state58Eq
+  exact joined58
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem finalCount : state58.2 = 4860 := by decide +kernel
+
+private theorem distinct : points.toFinset.card = 4860 := by
+  have bounded : ∀ q ∈ points, 864092160 ≤ q := fun q h => ((law q).mp h).1
+  have certificate := tracks_fold points state0 ∅ tracks_empty bounded
+  rw [foldPoints, Finset.union_empty] at certificate
+  exact certificate.2.symm.trans finalCount
 
 set_option maxRecDepth 12000 in
 theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1.H2 := by
   unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1.H2
   have computed := relative_count support points 864092160 858158 4860 853298
-    law ((tally_eq 12 _).symm.trans distinct) (by decide)
+    law distinct (by decide)
   refine (congrArg Finset.card ?_).trans computed
   ext offset
   simp only [mem_filter]
