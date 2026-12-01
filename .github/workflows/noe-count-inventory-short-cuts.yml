@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-modular-5d2707215a455044c8f920481909fcda51222a41
+  group: noe-count-inventory-r85-routing-pages15-27
   cancel-in-progress: false
 jobs:
   plan:
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 4
       matrix:
         group: ${{ fromJSON(needs.plan.outputs.groups) }}
     env:
