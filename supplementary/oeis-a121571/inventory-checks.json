@@ -38,15 +38,38 @@
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
         }
       }
+    ],
+    "shard-02": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.lean",
+        "sha256": "bb034f9931621f2021c5a8d41a4b24a9d9ca53a3b0ca172056b74003ae23d2a1",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "38538cdeab9c68df2eaa5c2b28c29d935ae841e2",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1.H2",
+        "theorem": "OMA.solution",
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.lean": "38538cdeab9c68df2eaa5c2b28c29d935ae841e2",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.lean": "0ef66e55a603767a3afe08ab5666cfa88e1872b7",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.lean": "d8bd65f9dd714aeb3c0f5a2c230a032ec275b1b9",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.lean": "43e0a3cf196bd979291e5568ded6ef49dabb756f",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.lean": "9e2b93ca0205632a403ca2177848a4dddbf2fe7c",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.lean": "ae7824ca26cfe20f31feb7cf3074b4e75c1cfef7",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        }
+      }
     ]
   },
   "repair": {
     "isolated": [
-      "shard-01"
+      "shard-01",
+      "shard-02"
     ]
   },
   "alternate": {
     "approval_sha256": "a012aef4bebb7c53498daa1bb7f3415ff6eaa6212ce1ac0b30223d55a1a88379",
-    "base_overlay": "6800f384a64f3866d5ce758c7e1a9c0edfbcaa21"
+    "base_overlay": "6800f384a64f3866d5ce758c7e1a9c0edfbcaa21",
+    "additional_approval_sha256": "5e3b8656b2617be1bb23381b10c83bb12fb25d7300145a5acf424792c2675015"
   }
 }
