@@ -18,7 +18,7 @@ theorem parts_join (cut bits : ℕ) :
   intro i
   by_cases low : i < cut
   · simp [partBits,Nat.testBit_lor,Nat.testBit_land,Nat.testBit_shiftLeft,
-      Nat.one_shiftLeft,Nat.testBit_two_pow_sub_one,low,show ¬cut≤i by omega]
+      Nat.one_shiftLeft,Nat.testBit_two_pow_sub_one,low,show ¬ (cut ≤ i) by omega]
   · have upper : cut≤i := by omega
     simp [partBits,Nat.testBit_lor,Nat.testBit_land,Nat.testBit_shiftLeft,Nat.testBit_shiftRight,
       Nat.one_shiftLeft,Nat.testBit_two_pow_sub_one,low,upper,show cut+(i-cut)=i by omega,
