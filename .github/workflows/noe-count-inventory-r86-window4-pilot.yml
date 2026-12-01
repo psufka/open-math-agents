@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-r86-window4-pilot
+  group: noe-count-inventory-r86-window4-low-symbolic
   cancel-in-progress: false
 jobs:
   plan:
