@@ -1,11 +1,11 @@
-name: Check seven bounded R148 Page 2 numerical proofs
+name: Check bounded R148 Page 2 interval siblings
 on:
   push:
     branches: [codex/noe-count-inventory-band3-page2-tail]
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-highgroup3-pilot
+  group: noe-count-inventory-r148-page2-interval-wave
   cancel-in-progress: false
 jobs:
   plan:
