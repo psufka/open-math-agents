@@ -2704,47 +2704,56 @@ private def insertLo0 : List ℕ := [0,0,0,0,0,24835158,754974720]
 private def insertHi0 : List ℕ := [224326430,327828917,423237438,512894366,598864103,679517764,755105792]
 
 private def cutRow (s : Saved) : Saved :=
-  (List.range 7).map (fun j =>
-    if j=3 then (0,R87SeedMask.seedBits (expanded (row (unpack s) 3)) 146791294 512894366) else (0,0))
+  (List.range 7).map (fun j => if j = 3 then rankPair (row (unpack s) 3) else (0,0))
 
-private theorem atCutRow (s : Saved) (j : ℕ) (hj : j≤6) :
-    row (unpack (cutRow s)) j =
-      if j=3 then ⟨0,R87SeedMask.seedBits (expanded (row (unpack s) 3)) 146791294 512894366⟩ else empty := by
-  simp only [cutRow,row,unpack,List.getElem?_map,List.getElem?_range (show j<7 by omega),
+private theorem atCutRow (s : Saved) (j : ℕ) (hj : j ≤ 6) :
+    row (unpack (cutRow s)) j = if j = 3 then row (unpack s) 3 else empty := by
+  simp only [cutRow,row,unpack,List.getElem?_map,List.getElem?_range (show j < 7 by omega),
     Option.map_some,Option.getD_some]
-  by_cases eq : j=3 <;> simp [eq,empty]
+  by_cases eq : j = 3
+  · subst j
+    simp only [if_pos rfl]
+    exact unpack_pair _
+  · simp [eq,empty]
+
+private theorem upperSeedBit (w : Window) (v cut q : ℕ) (floor : cut ≤ w.offset)
+    (known : cut ≤ q → (expanded w).testBit q = v.testBit q) :
+    (expanded w).testBit q = (R87SeedPartition.partBits true cut v).testBit q := by
+  by_cases reaches : cut ≤ q
+  · have index : (q-cut)+cut = q := by omega
+    have index' : cut+(q-cut) = q := by omega
+    simpa [R87SeedPartition.partBits,Nat.testBit_shiftLeft,Nat.testBit_shiftRight,
+      reaches,index,index'] using known reaches
+  · have earlier : ¬ (w.offset ≤ q) := by omega
+    simp [expanded,R87SeedPartition.partBits,Nat.testBit_shiftLeft,reaches,earlier]
+
+private theorem selectUpper (s : Saved) (ref : List ℕ) (cut : ℕ) (lo hi : List ℕ)
+    (floor : cut ≤ (row (unpack s) 3).offset)
+    (known : ∀ q, q ≤ ceiling → cut ≤ q → q < limit hi 3 →
+      (expanded (row (unpack s) 3)).testBit q = (lookup ref 3).testBit q) :
+    Exact (R87SeedPartition.seed true cut ref 3) lo hi (cutRow s) := by
+  intro k hk q cap lower upper
+  rw [atCutRow _ _ hk, R87SeedPartition.seed_at _ _ _ _ _ hk]
+  by_cases eq : k = 3
+  · subst k
+    rw [if_pos rfl, if_pos rfl]
+    exact upperSeedBit _ _ _ _ floor (fun reached => known q cap reached upper)
+  · simp [eq,empty,expanded]
 
 private def selectedState : Saved := cutRow omitState6
 private def selectedRef : List ℕ :=
   R87SeedPartition.seed true 146791294 (referenceRun [1] lowWeights) 3
 
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
 private theorem insertGood0 : Exact selectedRef insertLo0 insertHi0 selectedState := by
-  intro k hk q cap lower upper
-  rw [selectedState, atCutRow _ _ hk, selectedRef, R87SeedPartition.seed_at _ _ _ _ _ hk]
-  by_cases eq : k=3
-  · subst k
-    simp only [if_pos rfl]
-    change (R87SeedMask.seedBits (expanded (row (unpack omitState6) 3)) 146791294 512894366).testBit q =
-      (R87SeedPartition.partBits true 146791294 (lookup (referenceRun [1] lowWeights) 3)).testBit q
-    have bound : q < 512894366 := by
-      have pin : limit insertHi0 3 = 512894366 := by decide
-      simpa only [pin] using upper
-    have alias : (R87SeedPartition.partBits true 146791294 (lookup (referenceRun [1] lowWeights) 3)).testBit q =
-        (R87SeedMask.seedBits (lookup (referenceRun [1] lowWeights) 3) 146791294 512894366).testBit q := by
-      rw [R87SeedMask.seedBits_at]
-      by_cases floor : 146791294 ≤ q
-      · have idx : 146791294+(q-146791294)=q := by omega
-        simp [R87SeedPartition.partBits, Nat.testBit_shiftLeft, Nat.testBit_shiftRight, floor,
-          bound, idx, show q-146791294+146791294=q by omega]
-      · simp [R87SeedPartition.partBits, Nat.testBit_shiftLeft, floor]
-    rw [alias]
-    apply R87SeedMask.clipped_seed_exact
-    intro qlo qhi
+  apply selectUpper
+  · decide +kernel
+  · intro q cap lower upper
     have pinLo : limit omitLo6 3 = 146791294 := by decide
-    have pinHi : limit omitHi6 3 = 512894366 := by decide
-    simpa only [lowWeights] using omitGood6 3 (by decide) q cap (by simpa only [pinLo] using qlo)
-      (by simpa only [pinHi] using qhi)
-  · simp [eq,empty,expanded]
+    have pinHi : limit omitHi6 3 = limit insertHi0 3 := by decide
+    exact omitGood6 3 (by decide) q cap (by simpa only [pinLo] using lower)
+      (by simpa only [pinHi] using upper)
 
 private def insertGroup1 : List Step := [⟨75588028,[0,0,0,0,0,24835158,754974720],[192177118,299914458,403416945,498825466,588482394,674452131,755105792]⟩,⟨80653661,[0,0,0,0,0,24835158,754974720],[156235225,272830779,380568119,484070606,579479127,669136055,755105792]⟩,⟨85969737,[0,0,0,0,0,24835158,754974720],[113781359,242204962,358800516,466537856,570040343,665448864,755105792]⟩,⟨89656928,[0,0,0,0,0,24835158,754974720],[72545070,203438287,331861890,448457444,556194784,659697271,755105792]⟩,⟨95408521,[0,0,0,0,0,24835158,754974720],[24173803,167953591,298846808,427270411,543865965,651603305,755105792]⟩,⟨103502487,[0,0,0,0,0,24835158,754974720],[0,127676290,271456078,402349295,530772898,647368452,755105792]⟩]
 private def insertLo1 : List ℕ := [0,0,0,0,0,24835158,754974720]
@@ -3016,7 +3025,17 @@ private theorem insertGood6 : Exact (referenceRun selectedRef [757602647,7301395
   rw [insertEdge6] at checked
   exact checked
 
-private abbrev terminal : Window := row (unpack insertState6) 6
+private theorem bitViaTerminalSlice (w : Window) (mask a width i : ℕ) (v : Bool)
+    (inside : i < width)
+    (computed : FourthExchange.GlobalLow.slice w.bits w.offset a width = mask)
+    (exactBit : (expanded w).testBit (a+i) = v) : mask.testBit i = v := by
+  calc
+    mask.testBit i = (FourthExchange.GlobalLow.slice w.bits w.offset a width).testBit i :=
+      congrArg (fun bits : ℕ => bits.testBit i) computed.symm
+    _ = (expanded w).testBit (a+i) := FourthExchange.GlobalLow.bit_slice w.bits w.offset a width i inside
+    _ = v := exactBit
+
+private def terminal : Window := row (unpack insertState6) 6
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 private theorem mask_exact :
@@ -3026,12 +3045,15 @@ set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 theorem result (i : ℕ) (inside : i<131072) :
     modelMask.testBit i = R87SeedPartition.branch 146791294 true 755499007 3 lowWeights highWeights (754974720+i) := by
-  rw [←mask_exact,FourthExchange.GlobalLow.bit_slice _ _ _ _ _ inside]
+  apply bitViaTerminalSlice terminal modelMask 754974720 131072 i _ inside mask_exact
   have clipped := insertGood6 6 (by decide) (754974720+i) (by change 754974720+i≤755499007; omega)
     (by change 754974720≤754974720+i; omega) (by change 754974720+i<755105792; omega)
-  simpa only [expanded,terminal,selectedRef,shared_reference,lowWeights,highWeights,R87SeedPartition.branch] using clipped
+  change (expanded terminal).testBit (754974720+i) = _ at clipped
+  simpa only [selectedRef,shared_reference,lowWeights,highWeights,R87SeedPartition.branch] using clipped
 end HighBand
 
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1.H2 := by
   intro i inside
   exact HighBand.result i inside
