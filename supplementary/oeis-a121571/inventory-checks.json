@@ -15,7 +15,7 @@
     "shard-01": [
       {
         "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H3.lean",
-        "sha256": "d950eefaf14e4bfba7b6b0ff9e8d713c075c7005c28f139454039ffc02abcf20",
+        "sha256": "c1b8cbe6e9f69e2a7ebb3d07a056e64109c0ee38334bd54191d65fcbbe40a316",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.lean",
         "parent_blob": "ea3a6eba1c6bc8f530b43abebf2399f8ea806d96",
         "ancestors": {
