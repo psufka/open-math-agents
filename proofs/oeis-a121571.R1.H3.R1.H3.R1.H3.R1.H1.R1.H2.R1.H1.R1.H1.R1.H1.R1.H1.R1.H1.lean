@@ -700,98 +700,134 @@ open scoped Classical
 private def primesTable : Array ℕ := #[ 7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673]
 private def cost (i : ℕ) := (primesTable[i]?.getD 0)^4/240
 
-private def points : List ℕ := (((List.range 378).foldl (fun (s : ℕ × List ℕ) i => let x := s.1 + ((0x90db6000d846a7d130c700d92b0682044a0ff0243fc1099f0fe4144d08314e0a81e86104c11cc08390c20343e03202a0ec1501a0cc0e8198060e4138019ba0a21a00ba0b0d80709e88402e1e03b15f0440245d02a01e0185303a0662d0da0220d81995106d0a401c078080761ac0a0342340a4368a62101940087627e5081b8bf1940f822882130be41304004c7b4348a000c1b4ae0520e23941d033036728528880761c81e0370740cc2c15f08025c1b0492323943ba8b0a61a4188792287201e8f30fa2743a02c13e5b06d04511a1103382808a0c81d09d0f01d89e8041562d43981b2265044a82e1ca0e8198aa1f40a0550360820b45d1713c216496a10018580bc2b71b03b01f1051540d01a80e52e055441321001741e9061421c81008614a28040c550266d004a4a2201dc6281c12e2401b0dd1681c4b10fc0562746581500228008a85352bd8111432263482e94321801c13847160184c186c15421c1391c0b42e40c8c31001941d02401e1041d82f0560b8060330221d41003a01809d9882428f2c0120650d03a00b8713222510c84603e1480301107e030412230743a58c89418a3057285c0161f8ce0210ca1c03181219017c4725d02c1a0070240fc16c360810da1485088600e3480e8c31ca0e81980a0ca0a97b05b10c0088199d1581018881c3aa024082960ae3708901c4301ec278d609c6d036116134970631b30c65c010873 >>> (11*i)) &&& 2047); (x,x::s.2)) (0,[])).2)
+private theorem lower_weight {k q t : ℕ} (rep : FourthRep.Reach k q)
+    (small_card : (FourthRep.primes t).card ≤ k) :
+    (∑ p ∈ FourthRep.primes t, FourthRep.weight p) ≤ q := by
+  obtain ⟨s,hs,card,sum⟩ := rep
+  have left : ∀ p ∈ FourthRep.primes t, FourthRep.weight p≤FourthRep.weight t := by
+    intro p hp
+    have range := Finset.mem_range.mp (Finset.mem_filter.mp hp).1
+    exact Nat.div_le_div_right (Nat.pow_le_pow_left (by omega) 4)
+  have right : ∀ p ∈ s \ FourthRep.primes t, FourthRep.weight t≤FourthRep.weight p := by
+    intro p hp
+    have present := Finset.mem_sdiff.mp hp
+    have good := (Finset.mem_filter.mp (hs present.1)).2
+    have ge : t≤p := by
+      by_contra! h
+      exact present.2 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr h,good⟩)
+    exact Nat.div_le_div_right (Nat.pow_le_pow_left ge 4)
+  have compared := FourthRep.minimum_sum (FourthRep.primes t) s FourthRep.weight (FourthRep.weight t) left right (by simpa only [card] using small_card)
+  simpa only [sum] using compared
 
-private def valid (row : ℕ × List ℕ) : Bool :=
-  decide (row.2.toFinset ⊆ range 132 ∧ row.2.toFinset.card=4 ∧
-    (∑ i ∈ row.2.toFinset, weight i)=864026624+row.1)
 
-private def chunk0 : List (ℕ × List ℕ) := [(65065,[61,63,97,98]),(65047,[27,77,88,104]),(64828,[22,29,91,109]),(64060,[27,37,87,111]),(64006,[21,66,72,113]),(63865,[16,27,98,102]),(63228,[52,71,80,110]),(63076,[8,33,99,101]),(62280,[10,45,73,115]),(62253,[7,43,65,117]),(61954,[25,51,93,107]),(61902,[57,66,96,99]),(61773,[51,60,74,112]),(61625,[35,40,92,108]),(61370,[24,65,92,105]),(61352,[6,43,65,117]),(61097,[10,64,92,106]),(61064,[48,79,86,104]),(60649,[41,52,75,114]),(60522,[16,76,84,107]),(60261,[53,54,72,114]),(60107,[49,63,89,107]),(59976,[68,82,86,101]),(59809,[9,45,73,115])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk0OK : chunk0.all valid = true := by decide +kernel
-private def chunk1 : List (ℕ × List ℕ) := [(59767,[49,51,77,112]),(59706,[28,30,42,118]),(59609,[11,18,82,112]),(59571,[5,43,65,117]),(59500,[38,67,93,104]),(59115,[7,33,99,101]),(59058,[20,59,68,115]),(58961,[13,72,93,103]),(58948,[4,43,65,117]),(58824,[23,25,43,118]),(58774,[21,32,99,101]),(58753,[3,43,65,117]),(58694,[18,52,98,101]),(58652,[17,40,81,112]),(58626,[9,64,92,106]),(58524,[2,43,65,117]),(58466,[1,43,65,117]),(58415,[0,43,65,117]),(58409,[76,78,81,102]),(58295,[35,56,97,102]),(58217,[35,78,96,97]),(58214,[6,33,99,101]),(57772,[38,48,90,109]),(57691,[45,77,85,105])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk1OK : chunk1.all valid = true := by decide +kernel
-private def chunk2 : List (ℕ × List ℕ) := [(57587,[32,36,81,112]),(57564,[33,64,90,107]),(57041,[36,76,94,100]),(56933,[57,65,67,113]),(56905,[47,56,61,116]),(56588,[67,71,87,104]),(56456,[42,69,92,104]),(56433,[5,33,99,101]),(56313,[74,79,87,99]),(56195,[40,41,86,111]),(55844,[8,45,73,115]),(55810,[42,46,89,110]),(55801,[36,54,75,114]),(55615,[3,33,99,101]),(55573,[29,70,92,104]),(55558,[24,67,73,112]),(55552,[35,62,96,102]),(55386,[2,33,99,101]),(55328,[1,33,99,101]),(55277,[0,33,99,101]),(55097,[38,46,95,105]),(54661,[8,64,92,106]),(54627,[16,61,91,107]),(54519,[75,76,92,97])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk2OK : chunk2.all valid = true := by decide +kernel
-private def chunk3 : List (ℕ × List ℕ) := [(54417,[25,75,88,105]),(53743,[25,48,80,112]),(53634,[56,75,95,99]),(53552,[36,71,93,103]),(53545,[28,72,83,109]),(53530,[25,34,40,118]),(53522,[10,18,82,112]),(53463,[37,45,85,111]),(53356,[64,65,94,101]),(53336,[16,34,78,114]),(53284,[12,36,39,118]),(53002,[14,17,82,112]),(52961,[12,67,68,114]),(52852,[36,63,92,106]),(52686,[12,34,74,115]),(52422,[27,37,80,113]),(52321,[40,47,90,109]),(52320,[23,43,95,106]),(52202,[49,71,74,111]),(51883,[7,45,73,115]),(51561,[17,79,91,102]),(51506,[59,62,88,107]),(51315,[44,77,84,106]),(51113,[32,42,99,100])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk3OK : chunk3.all valid = true := by decide +kernel
-private def chunk4 : List (ℕ × List ℕ) := [(51051,[9,18,82,112]),(50982,[6,45,73,115]),(50852,[23,51,63,117]),(50700,[7,64,92,106]),(49939,[21,26,43,118]),(49901,[17,68,91,105]),(49837,[61,69,95,100]),(49799,[6,64,92,106]),(49306,[31,55,62,117]),(49201,[5,45,73,115]),(49041,[35,44,67,116]),(49035,[15,59,95,104]),(48926,[41,70,76,111]),(48578,[4,45,73,115]),(48496,[51,66,70,112]),(48383,[3,45,73,115]),(48154,[2,45,73,115]),(48096,[1,45,73,115]),(48045,[0,45,73,115]),(48018,[5,64,92,106]),(47560,[41,45,76,114]),(47395,[4,64,92,106]),(47259,[77,84,90,95]),(47200,[3,64,92,106])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk4OK : chunk4.all valid = true := by decide +kernel
-private def chunk5 : List (ℕ × List ℕ) := [(47086,[8,18,82,112]),(47026,[34,40,95,106]),(46971,[2,64,92,106]),(46913,[1,64,92,106]),(46862,[0,64,92,106]),(46774,[28,33,39,118]),(46423,[64,69,78,109]),(46359,[23,31,99,101]),(46208,[16,40,81,112]),(46154,[25,46,86,111]),(46081,[37,63,97,100]),(45800,[13,17,82,112]),(45571,[45,58,67,115]),(45452,[23,65,86,110]),(44801,[22,64,87,110]),(44718,[17,49,80,112]),(44613,[61,63,66,113]),(44564,[17,33,69,116]),(44443,[46,72,88,106]),(44167,[58,76,77,108]),(43711,[15,34,41,118]),(43650,[22,33,74,115]),(43407,[17,82,92,100]),(43282,[49,57,93,106])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk5OK : chunk5.all valid = true := by decide +kernel
-private def chunk6 : List (ℕ × List ℕ) := [(43125,[7,18,82,112]),(43009,[22,43,99,100]),(42965,[48,80,90,102]),(42806,[29,86,89,100]),(42442,[58,75,94,99]),(42224,[6,18,82,112]),(42155,[47,52,77,112]),(42014,[39,47,65,116]),(41946,[15,27,98,102]),(41843,[17,71,89,106]),(41803,[48,67,90,106]),(41734,[56,74,87,105]),(41684,[29,30,41,118]),(41626,[78,79,80,101]),(41469,[56,88,94,95]),(41349,[12,72,93,103]),(41231,[28,37,77,114]),(40914,[18,47,96,103]),(40910,[24,64,97,100]),(40739,[11,36,39,118]),(40558,[14,16,82,112]),(40443,[5,18,82,112]),(40416,[11,67,68,114]),(40141,[11,34,74,115])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk6OK : chunk6.all valid = true := by decide +kernel
-private def chunk7 : List (ℕ × List ℕ) := [(39820,[4,18,82,112]),(39671,[41,57,88,110]),(39625,[3,18,82,112]),(39396,[2,18,82,112]),(39338,[1,18,82,112]),(39287,[0,18,82,112]),(39117,[16,79,91,102]),(38867,[21,73,75,111]),(38827,[37,61,72,114]),(38657,[24,37,38,118]),(38603,[15,76,84,107]),(38538,[55,75,85,106]),(38493,[56,74,88,104]),(38307,[35,40,68,116]),(37938,[69,75,93,98]),(37457,[16,68,91,105]),(37368,[58,71,84,107]),(37067,[28,59,61,116]),(36539,[57,67,68,112]),(36527,[25,31,69,116]),(36175,[34,57,60,117]),(35799,[36,48,76,114]),(35104,[18,82,85,104]),(34888,[18,58,69,115])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk7OK : chunk7.all valid = true := by decide +kernel
-private def chunk8 : List (ℕ × List ℕ) := [(34652,[10,36,39,118]),(34590,[44,64,89,107]),(34329,[10,67,68,114]),(34159,[82,84,90,93]),(34107,[24,66,94,103]),(34054,[10,34,74,115]),(34040,[27,30,69,116]),(33377,[41,67,72,112]),(33356,[13,16,82,112]),(32708,[15,61,91,107]),(32402,[20,50,72,115]),(32274,[16,49,80,112]),(32181,[9,36,39,118]),(32120,[16,33,69,116]),(31858,[9,67,68,114]),(31697,[25,56,62,117]),(31583,[9,34,74,115]),(31551,[25,32,42,118]),(31417,[15,34,78,114]),(31252,[48,85,88,101]),(31092,[27,36,38,118]),(30963,[16,82,92,100]),(29854,[30,71,85,108]),(29835,[23,32,69,116])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk8OK : chunk8.all valid = true := by decide +kernel
-private def chunk9 : List (ℕ × List ℕ) := [(29399,[16,71,89,106]),(29390,[29,30,78,114]),(28804,[11,72,93,103]),(28532,[42,58,68,115]),(28413,[20,56,98,100]),(28216,[8,36,39,118]),(28188,[12,17,82,112]),(28037,[44,46,84,111]),(27893,[8,67,68,114]),(27839,[40,45,79,112]),(27618,[8,34,74,115]),(27438,[24,77,86,106]),(27325,[44,86,88,101]),(26971,[55,81,95,97]),(26719,[24,52,71,115]),(26676,[56,77,92,101]),(26519,[19,56,75,114]),(26316,[20,35,40,118]),(26295,[54,64,69,113]),(26294,[64,66,95,100]),(26134,[24,41,66,117]),(26117,[85,87,88,91]),(25472,[52,53,67,115]),(25047,[32,42,95,106])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk9OK : chunk9.all valid = true := by decide +kernel
-private def chunk10 : List (ℕ × List ℕ) := [(24289,[15,40,81,112]),(24255,[7,36,39,118]),(23932,[7,67,68,114]),(23657,[7,34,74,115]),(23447,[22,25,43,118]),(23354,[6,36,39,118]),(23031,[6,67,68,114]),(22763,[14,59,95,104]),(22756,[6,34,74,115]),(22717,[10,72,93,103]),(22646,[33,71,96,99]),(22470,[35,63,70,114]),(22373,[23,26,98,102]),(21986,[32,73,81,110]),(21878,[56,57,64,115]),(21708,[36,65,85,110]),(21573,[5,36,39,118]),(21534,[42,44,79,112]),(21250,[5,67,68,114]),(21160,[55,64,90,106]),(20975,[5,34,74,115]),(20950,[4,36,39,118]),(20755,[3,36,39,118]),(20627,[4,67,68,114])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk10OK : chunk10.all valid = true := by decide +kernel
-private def chunk11 : List (ℕ × List ℕ) := [(20526,[2,36,39,118]),(20468,[1,36,39,118]),(20432,[3,67,68,114]),(20417,[0,36,39,118]),(20352,[4,34,74,115]),(20293,[27,60,91,107]),(20246,[9,72,93,103]),(20203,[2,67,68,114]),(20157,[3,34,74,115]),(20145,[1,67,68,114]),(20094,[0,67,68,114]),(20077,[45,54,90,108]),(19960,[24,51,93,107]),(19928,[2,34,74,115]),(19870,[1,34,74,115]),(19858,[30,53,77,113]),(19819,[0,34,74,115]),(19002,[35,48,79,112]),(18966,[23,33,41,118]),(18639,[14,15,82,112]),(17439,[14,34,41,118]),(17403,[19,36,67,117]),(17302,[28,81,94,98]),(17198,[15,79,91,102])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk11OK : chunk11.all valid = true := by decide +kernel
-private def chunk12 : List (ℕ × List ℕ) := [(16966,[39,72,94,102]),(16943,[22,43,95,106]),(16830,[23,24,43,118]),(16429,[31,46,67,116]),(16281,[8,72,93,103]),(15744,[12,16,82,112]),(15674,[14,27,98,102]),(15643,[11,17,82,112]),(15561,[13,59,95,104]),(15555,[29,57,63,116]),(15538,[15,68,91,105]),(15475,[22,51,63,117]),(15463,[31,34,37,118]),(15333,[43,52,63,116]),(14786,[29,88,90,98]),(14728,[17,52,98,101]),(14495,[19,66,87,109]),(13702,[78,80,93,94]),(13554,[33,37,66,117]),(13357,[36,37,79,113]),(13164,[48,52,90,108]),(12423,[24,75,88,105]),(12331,[14,76,84,107]),(12320,[7,72,93,103])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk12OK : chunk12.all valid = true := by decide +kernel
-private def chunk13 : List (ℕ × List ℕ) := [(12194,[52,62,87,109]),(11782,[46,64,73,112]),(11749,[24,48,80,112]),(11648,[28,47,67,116]),(11536,[24,34,40,118]),(11437,[13,15,82,112]),(11419,[6,72,93,103]),(11219,[32,62,72,114]),(11124,[30,35,38,118]),(10982,[22,31,99,101]),(10377,[43,59,96,102]),(10355,[15,49,80,112]),(10251,[26,31,42,118]),(10237,[13,34,41,118]),(10201,[15,33,69,116]),(10075,[22,65,86,110]),(9984,[56,70,90,104]),(9876,[37,65,68,114]),(9747,[30,32,39,118]),(9638,[5,72,93,103]),(9556,[10,17,82,112]),(9395,[33,34,77,114]),(9261,[30,84,93,98]),(9254,[53,76,94,99])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk13OK : chunk13.all valid = true := by decide +kernel
-private def chunk14 : List (ℕ × List ℕ) := [(9044,[15,82,92,100]),(9015,[4,72,93,103]),(8820,[3,72,93,103]),(8591,[2,72,93,103]),(8533,[1,72,93,103]),(8482,[0,72,93,103]),(8472,[13,27,98,102]),(8371,[24,25,98,102]),(8329,[54,80,91,100]),(7571,[26,35,67,117]),(7480,[15,71,89,106]),(7346,[36,56,78,112]),(7344,[68,69,78,108]),(7085,[9,17,82,112]),(6672,[23,33,78,114]),(6500,[19,33,42,118]),(6436,[14,61,91,107]),(5651,[36,59,93,106]),(5623,[29,42,79,113]),(5154,[35,49,76,114]),(5145,[14,34,78,114]),(5129,[13,76,84,107]),(4467,[36,49,65,116]),(4380,[46,51,60,117])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk14OK : chunk14.all valid = true := by decide +kernel
-private def chunk15 : List (ℕ × List ℕ) := [(4160,[24,46,86,111]),(3886,[69,77,87,102]),(3858,[36,38,65,117]),(3322,[29,58,77,112]),(3199,[11,16,82,112]),(3120,[8,17,82,112]),(2906,[56,68,94,102]),(2828,[68,78,94,96]),(2392,[43,64,87,109]),(2284,[16,52,98,101]),(2006,[45,59,97,101]),(1852,[42,77,89,103]),(1248,[29,59,73,114]),(1050,[32,50,93,107]),(615,[61,62,92,104]),(516,[41,51,64,116]),(148,[20,42,66,117]),(115,[21,29,91,109])]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private def chunk15OK : chunk15.all valid = true := by decide +kernel
-private def witnesses := chunk0 ++ chunk1 ++ chunk2 ++ chunk3 ++ chunk4 ++ chunk5 ++ chunk6 ++ chunk7 ++ chunk8 ++ chunk9 ++ chunk10 ++ chunk11 ++ chunk12 ++ chunk13 ++ chunk14 ++ chunk15
-private theorem checks : witnesses.all valid = true := by
-  simp only [witnesses,List.all_append,chunk0OK,chunk1OK,chunk2OK,chunk3OK,chunk4OK,chunk5OK,chunk6OK,chunk7OK,chunk8OK,chunk9OK,chunk10OK,chunk11OK,chunk12OK,chunk13OK,chunk14OK,chunk15OK,Bool.and_self]
+private theorem narrow_index (w : ℕ → ℕ) (n cap q : ℕ)
+    (le : n≤132) (bounded : q≤cap)
+    (wide : ∀ i ∈ range 132 \ range n, cap<w i) :
+    FourthQuotientCount.Reach w (range n) 4 q ↔ FourthQuotientCount.Reach w (range 132) 4 q := by
+  constructor
+  · rintro ⟨s,inside,card,exactSum⟩
+    exact ⟨s,inside.trans (Finset.range_mono le),card,exactSum⟩
+  · rintro ⟨s,inside,card,exactSum⟩
+    refine ⟨s,?_,card,exactSum⟩
+    intro i hi
+    by_contra outside
+    have large := wide i (mem_sdiff.mpr ⟨inside hi,outside⟩)
+    have small : w i ≤ ∑ j ∈ s, w j :=
+      Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
+    omega
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private def indexes : witnesses.map Prod.fst = points := by decide +kernel
+private def allCosts : ((List.range 119).all (fun i => decide (cost i=FourthQuotientCount.DAG.Audit.Data.weight i)))=true := by decide +kernel
+
+private theorem cost_matches (i : ℕ) (hi : i<119) : cost i=FourthQuotientCount.DAG.Audit.Data.weight i :=
+  of_decide_eq_true (List.all_eq_true.mp allCosts i (List.mem_range.mpr hi))
+private def excluded : ∀ i ∈ range 132 \ range 119, 864092159<FourthQuotientCount.DAG.Audit.Data.weight i := by decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private def first69 : (FourthRep.primes 367).card=69 ∧
+    (∑ p ∈ FourthRep.primes 367, FourthRep.weight p)=864950318 := by decide +kernel
+
+private theorem sorted_four (w : ℕ → ℕ) (q : ℕ) :
+    FourthQuotientCount.Reach w (range 119) 4 q →
+      ∃ i j k l, i<j ∧ j<k ∧ k<l ∧ l<119 ∧ w i+w j+w k+w l=q := by
+  rintro ⟨s,sub,card,total⟩
+  have len : (s.sort).length=4 := by rw [Finset.length_sort,card]
+  obtain ⟨i,j,k,l,seq⟩ := List.length_eq_four.mp len
+  have strict := s.sortedLT_sort.pairwise
+  rw [seq] at strict
+  have step := List.pairwise_cons.mp strict
+  have ij : i<j := step.1 j (by simp)
+  have jk : j<k := (List.pairwise_cons.mp step.2).1 k (by simp)
+  have kl : k<l := (List.pairwise_cons.mp (List.pairwise_cons.mp step.2).2).1 l (by simp)
+  have lm : l ∈ s.sort := by rw [seq]; simp
+  have lmS : l ∈ s := by simpa only [Finset.mem_sort] using lm
+  have inl := mem_range.mp (sub lmS)
+  have sum : ∑ p ∈ (s.sort).toFinset, w p = ((s.sort).map w).sum :=
+    List.sum_toFinset _ (Finset.sort_nodup _ _)
+  rw [Finset.sort_toFinset,total,seq] at sum
+  simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Nat.add_zero] at sum
+  exact ⟨i,j,k,l,ij,jk,kl,inl,by omega⟩
+
+
+private def ordered (q : ℕ) : Prop :=
+  ∃ i j k l : ℕ, i < j ∧ j < k ∧ k < l ∧ l < 119 ∧ cost i+cost j+cost k+cost l=q
+
+private theorem lowPhysical (q : ℕ) (hi : q < 864092160) :
+    FourthRep.Reach 4 q ↔ ordered q := by
+  rw [Index81.index_iff, ← narrow_index FourthQuotientCount.DAG.Audit.Data.weight
+      119 864092159 q (by decide) (by omega) excluded]
+  constructor
+  · intro hit
+    obtain ⟨i,j,k,l,ij,jk,kl,il,eq⟩ := sorted_four FourthQuotientCount.DAG.Audit.Data.weight q hit
+    refine ⟨i,j,k,l,ij,jk,kl,il,?_⟩
+    rw [cost_matches i (by omega),cost_matches j (by omega),cost_matches k (by omega),cost_matches l il]
+    exact eq
+  · rintro ⟨i,j,k,l,ij,jk,kl,cap,total⟩
+    let xs := [i,j,k,l]
+    have nd : xs.Nodup := by
+      simp [xs, Nat.ne_of_lt ij, Nat.ne_of_lt jk, Nat.ne_of_lt kl,
+        Nat.ne_of_lt (ij.trans jk), Nat.ne_of_lt (jk.trans kl), Nat.ne_of_lt (ij.trans (jk.trans kl))]
+    refine ⟨xs.toFinset,?_,by rw [List.toFinset_card_of_nodup nd]; rfl,?_⟩
+    · intro t member
+      have mem := List.mem_toFinset.mp member
+      simp only [xs,List.mem_cons,List.not_mem_nil,or_false] at mem
+      rcases mem with rfl | rfl | rfl | rfl <;> exact Finset.mem_range.mpr (by omega)
+    · rw [List.sum_toFinset _ nd]
+      have eq : xs.map FourthQuotientCount.DAG.Audit.Data.weight = xs.map cost := by
+        apply List.map_congr_left
+        intro t mem
+        have bound : t < 119 := by
+          simp only [xs,List.mem_cons,List.not_mem_nil,or_false] at mem
+          rcases mem with rfl | rfl | rfl | rfl <;> omega
+        exact (cost_matches t bound).symm
+      rw [eq]
+      simp only [xs,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Nat.add_zero]
+      omega
+
 
 set_option maxRecDepth 12000 in
-theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1.H1 := by
-  intro q low high seen
-  change q-864026624 ∈ points at seen
-  rw [← indexes] at seen
-  obtain ⟨row,present,same⟩ := List.mem_map.mp seen
-  have facts : row.2.toFinset ⊆ range 132 ∧ row.2.toFinset.card=4 ∧
-      (∑ i ∈ row.2.toFinset, weight i)=864026624+row.1 :=
-    of_decide_eq_true (List.all_eq_true.mp checks row present)
-  have reach : FourthRep.Reach 4 q := (Index81.index_iff 4 q).mpr
-    ⟨row.2.toFinset,facts.1,facts.2.1,by have := facts.2.2; omega⟩
-  have bound : 240*q+85≤FourthRep.B := by change 240*q+85≤340250525752; omega
-  have quotient : q≤FourthRep.B/240 := by change q≤1417710523; omega
-  change FourthRep.BRep (240*q+85)
-  exact (FourthRep.rep_iff bound).mpr ⟨81,by decide,4,by decide,q,quotient,by omega,reach⟩
+private theorem represented (q : ℕ) (lo : 864026624 ≤ q) (hi : q < 864092160) :
+    OMA.S_oeis_a121571.Rep (240*q+85) ↔ ordered q := by
+  change FourthRep.BRep (240*q+85) ↔ _
+  rw [FourthRep.rep_iff (by change 240*q+85≤340250525752; omega)]
+  constructor
+  · rintro ⟨e,he,k,hk,t,ht,sum,hit⟩
+    simp only [FourthRep.offsets,Finset.mem_insert,Finset.mem_singleton] at he
+    have choices : (k=4 ∧ t=q) ∨ (69≤k ∧ t≤q) := by
+      rcases he with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
+    rcases choices with ⟨hK,hT⟩ | ⟨hK,hT⟩
+    · rw [hK,hT] at hit
+      exact (lowPhysical q hi).mp hit
+    · have large := lower_weight (t:=367) hit (by rw [first69.1]; exact hK)
+      rw [first69.2] at large
+      omega
+  · intro hit
+    have cap : q≤FourthRep.B/240 := by change q≤1417710523; omega
+    exact ⟨81,by decide,4,by decide,q,cap,by omega,(lowPhysical q hi).mpr hit⟩
+
+theorem answer : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1.H1 := represented
+
 end Ordered85
 theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1.H1 := Ordered85.answer
