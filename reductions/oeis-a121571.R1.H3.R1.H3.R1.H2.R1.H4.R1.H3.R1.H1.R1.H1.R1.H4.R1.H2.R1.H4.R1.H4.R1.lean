@@ -2617,7 +2617,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_
     rw [maskMerge,Nat.testBit_lor,one i inside,two i inside]
     have sound := (Sparse84.public_rep (1048510464+i) (by omega)).symm
     rw [← highComplete i inside] at sound
-    simpa only [Bool.or_assoc] using sound
+    simpa only [Sparse84.represented, OMA.S_oeis_a121571.Rep, FourthRep.BRep, Bool.or_assoc] using sound
   unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1.H4
   exact Sparse84.difference_page 1048510464 65536 merged 33698 4 33694
     maskSound (by decide) highMiss lowExtra rfl
