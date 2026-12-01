@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-r85-page20-23-slice-close
+  group: noe-count-inventory-r85-page21-23-close
   cancel-in-progress: false
 jobs:
   plan:
