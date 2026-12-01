@@ -3050,10 +3050,62 @@ theorem result (i : ℕ) (inside : i<131072) :
     (by change 754974720≤754974720+i; omega) (by change 754974720+i<755105792; omega)
   change (expanded terminal).testBit (754974720+i) = _ at clipped
   simpa only [selectedRef,shared_reference,lowWeights,highWeights,R87SeedPartition.branch] using clipped
+
+private def canonicalStep (cap : ℕ) : ℕ → List ℕ → List ℕ :=
+  fun (w : ℕ) (rows : List ℕ) => (List.range 7).map fun r =>
+      @Nat.casesOn (fun _ => ℕ) r (rows[0]?.getD 0) (fun j =>
+        let x := rows[j]?.getD 0
+        let y := rows[j+1]?.getD 0
+        if w ≤ cap then y ||| ((if x.log2 ≤ cap-w then x else x % (1 <<< (cap-w+1))) <<< w) else y)
+
+private theorem ref_fold (cap : ℕ) (seed ws : List ℕ) :
+    R87RankSplit.ref cap seed ws = ws.foldr (canonicalStep cap) seed := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    simp only [R87RankSplit.ref, List.foldr_cons, ih] <;> rfl
+
+private theorem branchCanonical (cut cap rank : ℕ) (upper : Bool) (lo hi : List ℕ) (q : ℕ) :
+    R87SeedPartition.branch cut upper cap rank lo hi q =
+      ((let step := fun (w : ℕ) (rows : List ℕ) => (List.range 7).map fun r =>
+      @Nat.casesOn (fun _ => ℕ) r (rows[0]?.getD 0) (fun j =>
+        let x := rows[j]?.getD 0
+        let y := rows[j+1]?.getD 0
+        if w ≤ cap then y ||| ((if x.log2 ≤ cap-w then x else x % (1 <<< (cap-w+1))) <<< w) else y)
+    let x := ((lo : List ℕ).foldr step [1])[rank]?.getD 0
+    let part := if upper then (x >>> cut) <<< cut else x &&& ((1 <<< cut)-1)
+    let seed := (List.range 7).map (fun j => if j = rank then part else 0)
+    ((hi : List ℕ).foldr step seed)[6]?.getD 0).testBit (q)) := by
+  unfold R87SeedPartition.branch
+  rw [ref_fold cap (R87SeedPartition.seed upper cut (R87RankSplit.ref cap [1] lo) rank) hi,
+      ref_fold cap [1] lo]
+  all_goals rfl
+
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
+theorem canonicalResult (lo hi : List ℕ) (loFixed : lo = [69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]) (hiFixed : hi = [757602647,730139562,712250315,703429984,660550758,611718133,603850478,588343089,565644440,543609010,536408990,515237580,494699149,461840496,442928057,436754938,418622279,401060175,373025107,356925699,311742141,307000902,279679019,266723142,258339575,242166869,234371394,219346552,198178383,191475284,188188231,181741270,169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028])
+    (i : ℕ) (inside : i<131072) :
+    modelMask.testBit i =
+      ((let step := fun (w : ℕ) (rows : List ℕ) => (List.range 7).map fun r =>
+      @Nat.casesOn (fun _ => ℕ) r (rows[0]?.getD 0) (fun j =>
+        let x := rows[j]?.getD 0
+        let y := rows[j+1]?.getD 0
+        if w ≤ 755499007 then y ||| ((if x.log2 ≤ 755499007-w then x else x % (1 <<< (755499007-w+1))) <<< w) else y)
+    let x := ((lo : List ℕ).foldr step [1])[3]?.getD 0
+    let part := if true then (x >>> 146791294) <<< 146791294 else x &&& ((1 <<< 146791294)-1)
+    let seed := (List.range 7).map (fun j => if j = 3 then part else 0)
+    ((hi : List ℕ).foldr step seed)[6]?.getD 0).testBit (754974720+i)) := by
+  have loEq : lo = lowWeights := loFixed.trans rfl
+  have hiEq : hi = highWeights := hiFixed.trans rfl
+  have bits := congrArg₂
+    (fun lo hi => R87SeedPartition.branch 146791294 true 755499007 3 lo hi (754974720+i)) loEq hiEq
+  exact (result i inside).trans (bits.symm.trans (branchCanonical 146791294 755499007 3 true lo hi (754974720+i)))
+
 end HighBand
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 0 in
 theorem OMA.solution : OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1.H2 := by
-  intro i inside
-  exact HighBand.result i inside
+  intro lo hi loFixed hiFixed i inside
+  exact HighBand.canonicalResult lo hi loFixed hiFixed i inside
