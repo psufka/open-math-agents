@@ -16,8 +16,7 @@ ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 SOURCE = re.compile(r"(?:statements|proofs|reductions)/oeis-a121571(?:\.[A-Za-z0-9]+)*\.lean\Z")
 SUBMISSION_SECONDS = 1800
-NORMAL_MEMORY = "6G"
-ISOLATED_MEMORY = "8G"
+MEMORY_LIMIT = "10G"
 SHARD_SECONDS = 13900
 
 
@@ -64,8 +63,13 @@ def axioms(report, theorem):
 
 
 def host_memory():
-    match = re.search(r"^MemTotal:\s+(\d+) kB$", Path("/proc/meminfo").read_text(), re.M)
-    require(match and int(match[1]) >= 13 * 1024 * 1024, "Linux runner lacks memory isolation headroom")
+    fields = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+) kB$",
+                             Path("/proc/meminfo").read_text(), re.M))
+    require(set(fields) == {"MemTotal", "MemAvailable"} and
+            int(fields["MemAvailable"]) >= 13 * 1024 * 1024,
+            "Linux runner lacks 13 GiB available memory before checking")
+    return {"host_total_bytes": int(fields["MemTotal"]) * 1024,
+            "host_available_before_bytes": int(fields["MemAvailable"]) * 1024}
 
 
 def service_action(*command):
@@ -101,7 +105,12 @@ test -n "$group"
 test "$(cat "/sys/fs/cgroup$group/memory.max")" = "$1"
 test "$(cat "/sys/fs/cgroup$group/memory.swap.max")" = 0
 printf '%s\n' "$1" > "$2"
-exec /usr/bin/bash tools/check.sh "$3" "$4"
+code=0
+/usr/bin/bash tools/check.sh "$3" "$4" || code=$?
+if [ -r "/sys/fs/cgroup$group/memory.peak" ]; then
+  cat "/sys/fs/cgroup$group/memory.peak" >> "$2"
+fi
+exit "$code"
 '''
     return [
         "sudo", "-n", "systemd-run", "--quiet", "--wait", "--pipe",
@@ -115,6 +124,8 @@ exec /usr/bin/bash tools/check.sh "$3" "$4"
 
 
 def check(item, result, budget, memory):
+    measured_host = host_memory()
+    result["isolation"] = measured_host
     with tempfile.TemporaryDirectory(prefix="noe-inventory-check-") as workspace:
         tmp = Path(workspace)
         report_path = tmp / "verdict.json"
@@ -128,12 +139,18 @@ def check(item, result, budget, memory):
                     stdout=log, stderr=subprocess.STDOUT, timeout=budget + 30, check=False,
                 )
                 result["returncode"] = process.returncode
-                isolation = service_state(unit)
+                isolation = {**measured_host, **service_state(unit)}
                 result["isolation"] = isolation
                 expected = int(memory[:-1]) * 2**30
-                require(isolation_path.is_file() and isolation_path.read_text().strip() == str(expected),
+                lines = isolation_path.read_text().splitlines() if isolation_path.is_file() else []
+                require(lines and lines[0] == str(expected),
                         "Checker did not verify the hard memory and swap limits before launch")
                 isolation["verified_memory_limit_bytes"] = expected
+                if len(lines) == 2 and lines[1].isdigit():
+                    isolation["MemoryPeak"] = lines[1]
+                elif not isolation.get("MemoryPeak", "").isdigit():
+                    isolation["MemoryPeak"] = None
+                require(isolation["MemoryPeak"] is not None, "Memory peak measurement unavailable")
                 if isolation.get("Result") == "oom-kill":
                     result["reason"] = f"Lean exceeded the isolated {memory} memory limit"
                     return
@@ -192,8 +209,8 @@ def main():
     except (ValueError, OSError) as exc:
         failure = str(exc)
     isolated = group in manifest["repair"]["isolated"]
-    require(not isolated or len(items) <= 8, "Grouped isolated shard exceeds its row limit")
-    memory = ISOLATED_MEMORY if isolated else NORMAL_MEMORY
+    require(not isolated or len(items) == 1, "Hard source assigned to a shared shard")
+    memory = MEMORY_LIMIT
     deadline = time.monotonic() + SHARD_SECONDS
     failures = 0
     with (Path(os.environ["RUNNER_TEMP"]) / "receipt.jsonl").open("w") as output:
