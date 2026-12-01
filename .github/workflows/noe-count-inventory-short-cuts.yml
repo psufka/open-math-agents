@@ -1,11 +1,11 @@
-name: Verify exact Noe balanced proof families
+name: Check the remaining R85 window 3 coverage banks
 on:
   push:
     branches: [codex/noe-count-inventory-short-cuts]
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-balanced-full
+  group: noe-count-inventory-modular-5d2707215a455044c8f920481909fcda51222a41
   cancel-in-progress: false
 jobs:
   plan:
