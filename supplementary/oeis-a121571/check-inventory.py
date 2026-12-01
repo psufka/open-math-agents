@@ -15,9 +15,9 @@ MANIFEST = Path("supplementary/oeis-a121571/inventory-checks.json")
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 SOURCE = re.compile(r"(?:statements|proofs|reductions)/oeis-a121571(?:\.[A-Za-z0-9]+)*\.lean\Z")
-SUBMISSION_SECONDS = 1800
+SUBMISSION_SECONDS = 360
 MEMORY_LIMIT = "10G"
-SHARD_SECONDS = 13900
+SHARD_SECONDS = 1200
 
 
 def sha(data):
