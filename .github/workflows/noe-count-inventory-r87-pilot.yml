@@ -1,11 +1,11 @@
-name: Check comparable R87 early memory failures
+name: Recover interrupted R87 early numerical checks
 on:
   push:
     branches: [codex/noe-count-inventory-r87-pilot]
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-r87-postthreshold-pilot
+  group: noe-count-inventory-r87-interrupted-recovery
   cancel-in-progress: false
 jobs:
   plan:
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 255
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         group: ${{ fromJSON(needs.plan.outputs.groups) }}
     env:
