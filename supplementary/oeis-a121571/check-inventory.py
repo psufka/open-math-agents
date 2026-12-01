@@ -62,12 +62,13 @@ def axioms(report, theorem):
     return sorted({part.strip() for result in results for part in result.split(",") if part.strip()})
 
 
-def host_memory():
+def host_memory(enforce=True):
     fields = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+) kB$",
                              Path("/proc/meminfo").read_text(), re.M))
-    require(set(fields) == {"MemTotal", "MemAvailable"} and
-            int(fields["MemAvailable"]) >= 13 * 1024 * 1024,
-            "Linux runner lacks 13 GiB available memory before checking")
+    require(set(fields) == {"MemTotal", "MemAvailable"}, "Cannot read Linux host memory")
+    if enforce:
+        require(int(fields["MemAvailable"]) >= 13 * 1024 * 1024,
+                "Linux runner lacks 13 GiB available memory before checking")
     return {"host_total_bytes": int(fields["MemTotal"]) * 1024,
             "host_available_before_bytes": int(fields["MemAvailable"]) * 1024}
 
@@ -123,8 +124,27 @@ exit "$code"
     ]
 
 
+def await_headroom(result, end):
+    started = time.monotonic()
+    maximum = min(end, started + 45)
+    while True:
+        last = host_memory(enforce=False)
+        if (last["host_available_before_bytes"] >= 13 * 2**30):
+            result["host_recovery_seconds"] = round(time.monotonic() - started, 3)
+            return last
+        remaining = maximum - time.monotonic()
+        if remaining <= 0:
+            result["host_memory_before_admission"] = last
+            result["host_recovery_seconds"] = round(time.monotonic() - started, 3)
+            raise ValueError("Linux runner lacks 13 GiB available memory before checking")
+        time.sleep(min(3, remaining))
+
+
 def check(item, result, budget, memory):
-    measured_host = host_memory()
+    end = time.monotonic() + budget
+    measured_host = await_headroom(result, end - 10)
+    budget = end - time.monotonic()
+    require(budget > 10, "Checker budget exhausted awaiting host memory")
     result["isolation"] = measured_host
     with tempfile.TemporaryDirectory(prefix="noe-inventory-check-") as workspace:
         tmp = Path(workspace)
