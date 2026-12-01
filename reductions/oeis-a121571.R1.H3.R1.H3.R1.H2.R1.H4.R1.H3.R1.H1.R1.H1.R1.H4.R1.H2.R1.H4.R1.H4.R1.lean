@@ -2615,9 +2615,9 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_
   have maskSound (i : ℕ) (inside : i<65536) :
       Sparse84.represented (1048510464+i) ↔ FourthRep.Reach 3 (1048510464+i) ∨ merged.testBit i=true := by
     rw [maskMerge,Nat.testBit_lor,one i inside,two i inside]
-    have all : (R84PivotRank.branch 252835315 0 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 1 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 2 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 3 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 4 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 5 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 6 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 7 lowWeights highWeights (1048510464+i-795740684)) = (R84PivotRank.branch 252835315 0 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 1 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 2 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 3 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 4 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 5 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 6 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 7 lowWeights highWeights (1048510464+i-795740684)) := by ac_rfl
-    rw [← all,highComplete i inside]
-    exact (Sparse84.public_rep _ (by omega)).symm
+    have sound := (Sparse84.public_rep (1048510464+i) (by omega)).symm
+    rw [← highComplete i inside] at sound
+    simpa only [Bool.or_assoc] using sound
   unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1.H4
   exact Sparse84.difference_page 1048510464 65536 merged 33698 4 33694
     maskSound (by decide) highMiss lowExtra rfl
