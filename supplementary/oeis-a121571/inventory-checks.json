@@ -15,7 +15,7 @@
     "shard-01": [
       {
         "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.lean",
-        "sha256": "74bc4b3ac2e432e9ab619a035a50a3d9fc95da032ba1ec825e01064962afd38e",
+        "sha256": "d10785a25670f0db058aa33398927bec74fcc0450466a3acfe15b4d186a6ebab",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.lean",
         "parent_blob": "3c08b685c2b42b0ba0502ce552ac9a3e660ac915",
         "ancestors": {
@@ -83,6 +83,8 @@
         "name": "lowExtra",
         "statement": "Sparse84.tally 12 ((Sparse84.candidates 1048510464 (1048510464+65536)).filter (fun q => !(merged.testBit (q-1048510464))))=4"
       }
-    ]
+    ],
+    "fixes_run": 46679990681,
+    "fixes_sha256": "74bc4b3ac2e432e9ab619a035a50a3d9fc95da032ba1ec825e01064962afd38e"
   }
 }

@@ -2566,7 +2566,7 @@ private theorem difference_page (a width bits count guess miss : ℕ)
       · rintro ⟨above,below,reach,missBit⟩
         have back : a+(q-a)=q := by omega
         exact ⟨q-a,⟨by omega,by simpa only [back] using reach,missBit⟩,back⟩
-    exact (card_map.symm.trans (congrArg Finset.card sets)).trans card_xs
+    simpa only [Finset.card_map] using (congrArg Finset.card sets).trans card_xs
   exact subtract_filter represented (FourthRep.Reach 3) a width guess miss bits meaning shifting (pure.trans net)
 
 
@@ -2616,7 +2616,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_
       Sparse84.represented (1048510464+i) ↔ FourthRep.Reach 3 (1048510464+i) ∨ merged.testBit i=true := by
     rw [maskMerge,Nat.testBit_lor,one i inside,two i inside]
     have all : (R84PivotRank.branch 252835315 0 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 1 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 2 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 3 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 4 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 5 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 6 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 7 lowWeights highWeights (1048510464+i-795740684)) = (R84PivotRank.branch 252835315 0 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 1 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 2 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 3 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 4 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 5 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 6 lowWeights highWeights (1048510464+i-795740684) || R84PivotRank.branch 252835315 7 lowWeights highWeights (1048510464+i-795740684)) := by ac_rfl
-    rw [all,highComplete i inside]
+    rw [← all,highComplete i inside]
     exact (Sparse84.public_rep _ (by omega)).symm
   unfold OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1.H4
   exact Sparse84.difference_page 1048510464 65536 merged 33698 4 33694
