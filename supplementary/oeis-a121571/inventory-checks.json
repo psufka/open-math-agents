@@ -14,11 +14,11 @@
   "groups": {
     "shard-01": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.lean",
-        "sha256": "b8b0978400f0c158fb7579f631ffa9873d1a6fc5343a70d1ecea15b5e1b67614",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.lean",
+        "sha256": "674240dedabbc3ac286fbf784470a9d87fff7ea1f3e3d76866fc605fa7e41127",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean",
         "parent_blob": "2f6abb1cb4e2338f4c40c618f430fd282afd3b38",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.H2",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.H1",
         "theorem": "OMA.solution",
         "ancestors": {
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.lean": "fcf2b5ad498c41eae43d378ab3cf1201a8cd725b",
@@ -51,18 +51,18 @@
     ]
   },
   "alternate": {
-    "upper_seed_calibration": 46693956121,
-    "lower_seed_census_sha256": "28434da2cfe4195efc24cb2dc4e163a0ae154f6ee0173abc1bb372bbd8c114e8",
-    "seed_range": {
+    "q2_calibration_run": 46699140938,
+    "q2_calibration_peak_bytes": 5589848064,
+    "seed_evidence": {
       "seed": [
-        48930558,
-        97860926
+        0,
+        48930558
       ],
-      "modeled_peak_bytes": 60762524,
-      "modeled_transition_bytes": 1429653523,
-      "native_peak_bytes": 96795904
+      "modeled_peak_bytes": 65677221,
+      "modeled_transition_bytes": 1570237853,
+      "native_peak_bytes": 108692120
     },
-    "seed_reduction": {
+    "active_parent": {
       "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean",
       "sha256": "16368cab47351f772005576610bc5dec518330b33a9d32852868c2423f816aea",
       "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.lean",
