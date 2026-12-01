@@ -1,4 +1,4 @@
-name: Check the remaining R85 window 3 coverage banks
+name: Check R85 strip 4 bitmap proof
 on:
   push:
     branches: [codex/noe-count-inventory-short-cuts]
@@ -71,7 +71,9 @@ jobs:
           export PATH="$ELAN_HOME/bin:$PATH"
           echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
           test -r /sys/fs/cgroup/cgroup.controllers
-          for cap in 6 8; do
+          awk '$1 == "MemAvailable:" { ok=($2 >= 13631488) } END { exit !ok }' /proc/meminfo
+          awk '$1 == "MemTotal:" || $1 == "MemAvailable:" { print }' /proc/meminfo
+          for cap in 10; do
             sudo -n systemd-run --quiet --wait --collect --pipe \
               --uid="$(id -u)" --gid="$(id -g)" \
               "--property=MemoryMax=${cap}G" --property=MemorySwapMax=0 --property=OOMPolicy=kill \
