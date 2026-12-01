@@ -14,8 +14,8 @@
   "groups": {
     "shard-01": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H1.R1.H4.R1.H2.R1.H1.lean",
-        "sha256": "707b7fcbc7ea354d0a5d0fe064e7ddc93f067e91df176768dafd96cc0d8eeb68",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H1.R1.H4.R1.H2.R1.H2.lean",
+        "sha256": "5ad2010417b96202618990774e8bf21dbb81c6749fb21e80179a9b6873f2641d",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H1.R1.H4.R1.H2.R1.lean",
         "parent_blob": "49bc9420d9f626f8ed226aae7f2f6d0f9000a53d",
         "ancestors": {
@@ -32,47 +32,80 @@
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
         },
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H1_R1_H4_R1_H2_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H1_R1_H4_R1_H2_R1.H2"
+      }
+    ],
+    "shard-02": [
+      {
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.lean",
+        "sha256": "a2f4799df705fb640e2a02ee07bf2a8f8aebc029ce4301d299c36c3865161c03",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H1.R1.H4.R1.H2.R1.lean",
+        "parent_blob": "49bc9420d9f626f8ed226aae7f2f6d0f9000a53d",
+        "ancestors": {
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H1.R1.H4.R1.H2.R1.lean": "49bc9420d9f626f8ed226aae7f2f6d0f9000a53d",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H1.R1.H4.R1.lean": "7c8b2dbebdc031c8e88356db2d060643e22a6eaf",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H1.R1.lean": "eaeea6df259132020f36f37d66fa834a6a24c326",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.lean": "989cc77e59fe0ee3f1532f35899c54ceffd76a12",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.lean": "a977e863119a7f6c7666557d9a4357a7b596f815",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.lean": "cb9e0d36adcb4cff7a2c6df3fa984fb15076f466",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.lean": "9e2b93ca0205632a403ca2177848a4dddbf2fe7c",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.lean": "ae7824ca26cfe20f31feb7cf3074b4e75c1cfef7",
+          "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
+          "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
+          "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
+        },
+        "theorem": "OMA.solution",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H1_R1_H4_R1_H2_R1.H3"
       }
     ]
   },
   "repair": {
     "isolated": [
-      "shard-01"
+      "shard-01",
+      "shard-02"
     ]
   },
   "alternate": {
     "bitmap_calibration": {
-      "31-1": {
+      "31-2": {
         "ratios": {
           "blocks": 1.0,
-          "full_support": 1.2228559788144224,
-          "high_entries": 1.0232429441062534,
-          "low_emissions": 0.8524096385542169,
-          "distinct": 0.9014675052410901,
-          "width": 0.9999992847446038
+          "full_support": 1.0,
+          "high_entries": 1.1368307193077338,
+          "low_emissions": 0.9383097762073027,
+          "distinct": 0.9797674418604652,
+          "width": 1.0
         },
-        "projected_peak_bytes": 4806241450,
-        "projected_seconds": 113,
+        "projected_peak_bytes": 4061651914,
+        "projected_seconds": 72,
         "donor_receipts": [
           [
-            3343011840,
-            85.714,
-            46768170907
-          ],
+            3572785152,
+            63.015,
+            46769585663
+          ]
+        ]
+      },
+      "31-3": {
+        "ratios": {
+          "blocks": 1.0,
+          "full_support": 1.0,
+          "high_entries": 1.1097890751757706,
+          "low_emissions": 0.9846878680800942,
+          "distinct": 1.0120930232558139,
+          "width": 1.0000007152559078
+        },
+        "projected_peak_bytes": 3965037930,
+        "projected_seconds": 70,
+        "donor_receipts": [
           [
-            3930341376,
-            72.694,
-            46768882048
-          ],
-          [
-            3545931776,
-            92.574,
-            46768882048
+            3572785152,
+            63.015,
+            46769585663
           ]
         ]
       }
     },
-    "predecessor": "r85-page30-bitmap-peers"
+    "predecessor": "r85-page31-bitmap-pilot"
   }
 }
