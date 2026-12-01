@@ -14,13 +14,13 @@
   "groups": {
     "shard-01": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.lean",
-        "sha256": "e04b5b5082c17bcf8e9f26397780e9aa8dbac29068045c30c9e4f1f4799cc9ae",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H4.R1.lean",
-        "parent_blob": "56eed810c08132db2e2233363d72c9c8a57bb45e",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H3.lean",
+        "sha256": "d950eefaf14e4bfba7b6b0ff9e8d713c075c7005c28f139454039ffc02abcf20",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.lean",
+        "parent_blob": "ea3a6eba1c6bc8f530b43abebf2399f8ea806d96",
         "ancestors": {
-          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H4.R1.lean": "56eed810c08132db2e2233363d72c9c8a57bb45e",
-          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean": "6baa3bd8dec1d1202e6638c1d1e183d58039abf2",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.lean": "ea3a6eba1c6bc8f530b43abebf2399f8ea806d96",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.lean": "c2b74d10535cee9fd6a772aa0225bae1f939cac9",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.R1.lean": "d0c319f5b72d0136a580c33bd1693cb91b41ec81",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.lean": "642000e30d17e317c3825c3db90cecf7d90c14c9",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.lean": "a977e863119a7f6c7666557d9a4357a7b596f815",
@@ -32,7 +32,7 @@
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
         },
         "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H4_R1.H2"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1_H1_R1_H3_R1_H2_R1.H3"
       }
     ]
   },
