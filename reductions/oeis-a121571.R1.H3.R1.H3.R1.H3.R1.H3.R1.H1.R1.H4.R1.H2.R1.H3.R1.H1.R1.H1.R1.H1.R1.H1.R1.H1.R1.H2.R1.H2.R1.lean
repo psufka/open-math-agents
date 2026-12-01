@@ -43,6 +43,8 @@ def H3 : Prop := ∀ i, 262144 ≤ i → i < 393216 → agree i
 def H4 : Prop := ∀ i, 393216 ≤ i → i < 524288 → agree i
 
 section Proof
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 0 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1.H2 := by
   intro first second third fourth i inside
   change agree i
