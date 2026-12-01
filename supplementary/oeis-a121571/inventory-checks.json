@@ -1,6 +1,5 @@
 {
   "schema": 1,
-  "coverage_sha256": "8c271de253340d7dece9dda8c2c3464e5a4fdfadeec9b72b28b8b949f86c4ac9",
   "tooling": {
     "tools/check.sh": "573f0c22a8b533a220dc66b3b3f1bacae5236866",
     "tools/lint.py": "914bb07844255fbc60d56444be5cb9542ddf0823",
@@ -11,11 +10,12 @@
     "data/placeholders.json": "c7e3a90b0b2fa2534c58799709dbd2416c98ab3a",
     "data/catalog.json": "dfdf3b5d704e110e83e6559721093cfcd7b338d3"
   },
+  "coverage_sha256": "8c271de253340d7dece9dda8c2c3464e5a4fdfadeec9b72b28b8b949f86c4ac9",
   "groups": {
     "shard-01": [
       {
         "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.lean",
-        "sha256": "85f7e6a37ef10bd4a7d194a1ab90a535a1b9a8eb88a3b7ced6be5abe292d48ca",
+        "sha256": "74bc4b3ac2e432e9ab619a035a50a3d9fc95da032ba1ec825e01064962afd38e",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.lean",
         "parent_blob": "3c08b685c2b42b0ba0502ce552ac9a3e660ac915",
         "ancestors": {
@@ -43,7 +43,7 @@
     ]
   },
   "alternate": {
-    "source_repair": {
+    "same_target": {
       "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.lean",
       "sha256": "21b4a25e4dc19ac7e332c66648c9da1ce819f2b99b2d5a9d2bd15f679be6e388",
       "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.lean",
@@ -65,25 +65,24 @@
       "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1.H4",
       "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1.main"
     },
-    "accepted_parent_run": 46671054704,
-    "bounded_pop_width": 4096,
-    "counts": [
-      2146,
-      2133,
-      2109,
-      2123,
-      2063,
-      2095,
-      2061,
-      2100,
-      2086,
-      2108,
-      2100,
-      2161,
-      2130,
-      2138,
-      2061,
-      2084
+    "previous_join_run": 46674582344,
+    "verified_parent_run": 46671054704,
+    "deferred_arithmetic": [
+      {
+        "hypothesis": "H3",
+        "name": "maskMerge",
+        "statement": "merged=(mask1 ||| mask2)"
+      },
+      {
+        "hypothesis": "H4",
+        "name": "highMiss",
+        "statement": "FourthWinFast.pop 65536 merged=33698"
+      },
+      {
+        "hypothesis": "H4",
+        "name": "lowExtra",
+        "statement": "Sparse84.tally 12 ((Sparse84.candidates 1048510464 (1048510464+65536)).filter (fun q => !(merged.testBit (q-1048510464))))=4"
+      }
     ]
   }
 }
