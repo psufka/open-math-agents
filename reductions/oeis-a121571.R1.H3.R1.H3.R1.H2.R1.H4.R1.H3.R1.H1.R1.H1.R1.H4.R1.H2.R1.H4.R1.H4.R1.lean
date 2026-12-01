@@ -2605,9 +2605,123 @@ private theorem highComplete (i : ℕ) (inside : i<65536) :
   rw [dense, R84PivotRank.split _ _ _ _ (by omega)] at reached
   exact ⟨fun good => reached.mpr ⟨floor,good⟩, fun good => (reached.mp good).2⟩
 
+private theorem highPrefix0 : FourthWindow.missingSum merged 0=0 := by
+  simp [FourthWindow.missingSum]
+
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 0 in
-private theorem highMiss : FourthWinFast.pop 65536 merged=33698 := by decide +kernel
+private theorem highChunk1 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 0 4096)=2146 := by decide +kernel
+private theorem highPrefix1 : FourthWindow.missingSum merged 4096=2146 :=
+  SevenCount.Tally.extend highPrefix0 highChunk1 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk2 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 4096 4096)=2133 := by decide +kernel
+private theorem highPrefix2 : FourthWindow.missingSum merged 8192=4279 :=
+  SevenCount.Tally.extend highPrefix1 highChunk2 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk3 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 8192 4096)=2109 := by decide +kernel
+private theorem highPrefix3 : FourthWindow.missingSum merged 12288=6388 :=
+  SevenCount.Tally.extend highPrefix2 highChunk3 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk4 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 12288 4096)=2123 := by decide +kernel
+private theorem highPrefix4 : FourthWindow.missingSum merged 16384=8511 :=
+  SevenCount.Tally.extend highPrefix3 highChunk4 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk5 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 16384 4096)=2063 := by decide +kernel
+private theorem highPrefix5 : FourthWindow.missingSum merged 20480=10574 :=
+  SevenCount.Tally.extend highPrefix4 highChunk5 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk6 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 20480 4096)=2095 := by decide +kernel
+private theorem highPrefix6 : FourthWindow.missingSum merged 24576=12669 :=
+  SevenCount.Tally.extend highPrefix5 highChunk6 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk7 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 24576 4096)=2061 := by decide +kernel
+private theorem highPrefix7 : FourthWindow.missingSum merged 28672=14730 :=
+  SevenCount.Tally.extend highPrefix6 highChunk7 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk8 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 28672 4096)=2100 := by decide +kernel
+private theorem highPrefix8 : FourthWindow.missingSum merged 32768=16830 :=
+  SevenCount.Tally.extend highPrefix7 highChunk8 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk9 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 32768 4096)=2086 := by decide +kernel
+private theorem highPrefix9 : FourthWindow.missingSum merged 36864=18916 :=
+  SevenCount.Tally.extend highPrefix8 highChunk9 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk10 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 36864 4096)=2108 := by decide +kernel
+private theorem highPrefix10 : FourthWindow.missingSum merged 40960=21024 :=
+  SevenCount.Tally.extend highPrefix9 highChunk10 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk11 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 40960 4096)=2100 := by decide +kernel
+private theorem highPrefix11 : FourthWindow.missingSum merged 45056=23124 :=
+  SevenCount.Tally.extend highPrefix10 highChunk11 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk12 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 45056 4096)=2161 := by decide +kernel
+private theorem highPrefix12 : FourthWindow.missingSum merged 49152=25285 :=
+  SevenCount.Tally.extend highPrefix11 highChunk12 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk13 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 49152 4096)=2130 := by decide +kernel
+private theorem highPrefix13 : FourthWindow.missingSum merged 53248=27415 :=
+  SevenCount.Tally.extend highPrefix12 highChunk13 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk14 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 53248 4096)=2138 := by decide +kernel
+private theorem highPrefix14 : FourthWindow.missingSum merged 57344=29553 :=
+  SevenCount.Tally.extend highPrefix13 highChunk14 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk15 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 57344 4096)=2061 := by decide +kernel
+private theorem highPrefix15 : FourthWindow.missingSum merged 61440=31614 :=
+  SevenCount.Tally.extend highPrefix14 highChunk15 (by decide)
+
+set_option maxRecDepth 25000 in
+set_option maxHeartbeats 0 in
+private theorem highChunk16 :
+    FourthWinFast.pop 4096 (SevenCount.Tally.slice merged 61440 4096)=2084 := by decide +kernel
+private theorem highPrefix16 : FourthWindow.missingSum merged 65536=33698 :=
+  SevenCount.Tally.extend highPrefix15 highChunk16 (by decide)
+
+private theorem highMiss : FourthWinFast.pop 65536 merged=33698 := by
+  exact (SevenCount.Tally.pop_eq_sum _ _ (by decide)).trans highPrefix16
 set_option maxRecDepth 25000 in
 set_option maxHeartbeats 0 in
 private theorem lowExtra :
