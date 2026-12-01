@@ -43,6 +43,7 @@
   },
   "alternate": {
     "approval_sha256": "0c846a4e9c8dfcec87dcb9149f42d283cb883b89d9b7f5f19f0c84be3ebd96b5",
-    "base_overlay": "b9293980858d932a0f0b418679dbd7cdd3bc5e44"
+    "base_overlay": "b9293980858d932a0f0b418679dbd7cdd3bc5e44",
+    "resubmits_zero_job_head": "1836cda7f20ed851e76475764c63dd9357c0e574"
   }
 }
