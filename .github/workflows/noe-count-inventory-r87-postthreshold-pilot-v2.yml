@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-r87-postthreshold-pilot
+  group: noe-count-inventory-r87-lower-seed-pilot
   cancel-in-progress: false
 jobs:
   plan:
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 255
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         group: ${{ fromJSON(needs.plan.outputs.groups) }}
     env:
