@@ -12,7 +12,7 @@
   },
   "coverage_sha256": "8c271de253340d7dece9dda8c2c3464e5a4fdfadeec9b72b28b8b949f86c4ac9",
   "groups": {
-    "hard-01": [
+    "shard-01": [
       {
         "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean",
         "sha256": "585ea9c37dbf38842857659cf67b65ce0bb6488701e48ee4196743c502080207",
@@ -42,7 +42,7 @@
   },
   "repair": {
     "isolated": [
-      "hard-01"
+      "shard-01"
     ]
   },
   "alternate": {
