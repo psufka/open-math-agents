@@ -15,7 +15,7 @@
     "shard-01": [
       {
         "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.lean",
-        "sha256": "f8ab2b3f7d721e1d11727c864935d79d3991e1ab19862075278a03c64ed5c783",
+        "sha256": "4835ebd45d71351773c72a005a4eaadbb43ef33917e068af57343d938b2c7036",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H3.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.lean",
         "parent_blob": "fcf2b5ad498c41eae43d378ab3cf1201a8cd725b",
         "ancestors": {
@@ -70,6 +70,8 @@
         "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
       }
     },
-    "accepted_rank2_checkpoint_rows": 29
+    "accepted_rank2_checkpoint_rows": 29,
+    "fixture_log_sha256": "d5a159f84ae6d073ed72bb1a2c9d7a967597fcd7333db842e0b472dbfd57d737",
+    "replaced_compile_failure": "f8ab2b3f7d721e1d11727c864935d79d3991e1ab19862075278a03c64ed5c783"
   }
 }

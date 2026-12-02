@@ -2,6 +2,33 @@ import OMAReductions.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1
 import Mathlib.Tactic
 import Mathlib.Data.Nat.Bitwise
 
+namespace FourthQuotientCount
+private def lookup (table : List ℕ) (k : ℕ) := table[k]?.getD 0
+
+private def trim (v cap : ℕ) : ℕ := if v.log2 ≤ cap then v else v % (1 <<< (cap+1))
+
+private def newCell (cap d : ℕ) (old : List ℕ) : ℕ → ℕ
+  | 0 => lookup old 0
+  | k+1 => if d ≤ cap then lookup old (k+1) ||| ((trim (lookup old k) (cap-d)) <<< d)
+            else lookup old (k+1)
+
+private def advance (C H d : ℕ) (old : List ℕ) : List ℕ :=
+  (List.range (C+1)).map (newCell H d old)
+end FourthQuotientCount
+
+namespace R87RankSplit
+open FourthQuotientCount
+private def keepRow (xs : List ℕ) (k : ℕ) : List ℕ :=
+  (List.range 7).map (fun j => if j = k then lookup xs k else 0)
+
+private def ref (cap : ℕ) (seed : List ℕ) : List ℕ → List ℕ
+  | [] => seed
+  | w::ws => FourthQuotientCount.advance 6 cap w (ref cap seed ws)
+
+private def branch (cap k : ℕ) (lo hi : List ℕ) (q : ℕ) : Bool :=
+  (lookup (ref cap (keepRow (ref cap [1] lo) k) hi) 6).testBit q
+end R87RankSplit
+
 namespace OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1
 private def lowWeights : List ℕ := [69209634,64697512,61814515,60409697,53741324,50015053,42075163,39991354,38978966,37011975,30708545,26726033,25978498,24530581,22473252,21817143,19934794,18176960,16538025,14055844,13595036,12280398,11458577,11063491,10304056,8258831,6534330,6275577,5781200,5545264,4472013,4277607,3732271,3240818,2941299,2531555,2166190,2053685,1555421,1467814,1227083,1083936,679364,588159,546165,468962,433585,368872,261426,197743,162292,118326,105882,83963,57691,50489,32877,20332,14245,11774,7809,3848,2947,1166,543,348,119,61,10]
 private def highWeights : List ℕ := [757602647,730139562,712250315,703429984,660550758,611718133,603850478,588343089,565644440,543609010,536408990,515237580,494699149,461840496,442928057,436754938,418622279,401060175,373025107,356925699,311742141,307000902,279679019,266723142,258339575,242166869,234371394,219346552,198178383,191475284,188188231,181741270,169345680,160473625,154755766,146467188,143779788,130893217,128423603,116595554,107737340,103502487,95408521,89656928,85969737,80653661,75588028]
