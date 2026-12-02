@@ -15,9 +15,9 @@ MANIFEST = Path("supplementary/oeis-a121571/inventory-checks.json")
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 SOURCE = re.compile(r"(?:statements|proofs|reductions)/oeis-a121571(?:\.[A-Za-z0-9]+)*\.lean\Z")
-SUBMISSION_SECONDS = 360
-MEMORY_LIMIT = "10G"
-SHARD_SECONDS = 1200
+SUBMISSION_SECONDS = 600
+MEMORY_LIMIT = "6G"
+SHARD_SECONDS = 660
 
 
 def sha(data):
@@ -34,7 +34,8 @@ def require(condition, message):
 
 
 def validate(data, items):
-    require(data["schema"] == 1 and items, "Invalid batch manifest")
+    require(data["schema"] == 1 and len(items) == 1 and set(data["groups"]) == {"shard-01", "shard-02"},
+            "Expected one assigned reduction in each of two isolated shards")
     for item in items:
         require(SOURCE.fullmatch(item["file"]) and item["file"].startswith(("proofs/", "reductions/")),
                 "Noncanonical submission path")
@@ -105,7 +106,7 @@ done < /proc/self/cgroup
 test -n "$group"
 test "$(cat "/sys/fs/cgroup$group/memory.max")" = "$1"
 test "$(cat "/sys/fs/cgroup$group/memory.swap.max")" = 0
-printf '%s\n' "$1" > "$2"
+printf '%s\n' "$1" 0 > "$2"
 code=0
 /usr/bin/bash tools/check.sh "$3" "$4" || code=$?
 if [ -r "/sys/fs/cgroup$group/memory.peak" ]; then
@@ -163,11 +164,12 @@ def check(item, result, budget, memory):
                 result["isolation"] = isolation
                 expected = int(memory[:-1]) * 2**30
                 lines = isolation_path.read_text().splitlines() if isolation_path.is_file() else []
-                require(lines and lines[0] == str(expected),
+                require(len(lines) >= 2 and lines[:2] == [str(expected), "0"],
                         "Checker did not verify the hard memory and swap limits before launch")
                 isolation["verified_memory_limit_bytes"] = expected
-                if len(lines) == 2 and lines[1].isdigit():
-                    isolation["MemoryPeak"] = lines[1]
+                isolation["verified_swap_limit_bytes"] = 0
+                if len(lines) == 3 and lines[2].isdigit():
+                    isolation["MemoryPeak"] = lines[2]
                 elif not isolation.get("MemoryPeak", "").isdigit():
                     isolation["MemoryPeak"] = None
                 require(isolation["MemoryPeak"] is not None, "Memory peak measurement unavailable")
@@ -196,6 +198,7 @@ def check(item, result, budget, memory):
         if not identity:
             result["reason"] = "Checker report identity differs from the assigned file"
         elif (result["returncode"] == 0 and report["verdict"] == "accepted"
+              and 0 < int(isolation["MemoryPeak"]) <= expected
               and result["axioms"] is not None and set(result["axioms"]) <= ALLOWED_AXIOMS):
             require(sha(Path(item["file"]).read_bytes()) == item["sha256"], "Source changed during verification")
             result["verdict"] = "accepted"
