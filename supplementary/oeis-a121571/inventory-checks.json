@@ -1,6 +1,5 @@
 {
   "schema": 1,
-  "coverage_sha256": "8c271de253340d7dece9dda8c2c3464e5a4fdfadeec9b72b28b8b949f86c4ac9",
   "tooling": {
     "tools/check.sh": "573f0c22a8b533a220dc66b3b3f1bacae5236866",
     "tools/lint.py": "914bb07844255fbc60d56444be5cb9542ddf0823",
@@ -11,15 +10,14 @@
     "data/placeholders.json": "c7e3a90b0b2fa2534c58799709dbd2416c98ab3a",
     "data/catalog.json": "dfdf3b5d704e110e83e6559721093cfcd7b338d3"
   },
+  "coverage_sha256": "8c271de253340d7dece9dda8c2c3464e5a4fdfadeec9b72b28b8b949f86c4ac9",
   "groups": {
     "shard-01": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.lean",
-        "sha256": "1898b8d74f122bcdfc70f83d23c4885e3f344a98b6d27e1488e2c0a2ff772dc1",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.lean",
+        "sha256": "4bfc716e4eacc32b1a8046e7e92e8b24967d21389a2d9396981a06a4f751dca9",
         "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.H1",
-        "theorem": "OMA.solution",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean",
-        "parent_blob": "d48c6ff32fb2afa5e3e7f2c78b3ac72a06dbc912",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1.main",
         "ancestors": {
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean": "d48c6ff32fb2afa5e3e7f2c78b3ac72a06dbc912",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.lean": "92fcfe8d7e1041421126e7a2582ca8fb70c911dc",
@@ -40,7 +38,9 @@
           "reductions/oeis-a121571.R1.H3.R1.lean": "c3821da9b6776062523683085dcba98e08b491c6",
           "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
-        }
+        },
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean",
+        "parent_blob": "d48c6ff32fb2afa5e3e7f2c78b3ac72a06dbc912"
       }
     ]
   },
@@ -50,9 +50,7 @@
     ]
   },
   "alternate": {
-    "local_physical_footprint_guard_bytes": 6442450944,
-    "maximum_command_bank_bytes": 45471705,
-    "compiler_failure_run": 46783259199,
-    "replaced_sha256": "4c355b86c692285cac9b8a02846c408d76096bb2ec319ce140e1caf8fd589b21"
+    "requires_official_mac_pass": "4bfc716e4eacc32b1a8046e7e92e8b24967d21389a2d9396981a06a4f751dca9",
+    "isolated_position": 4564
   }
 }
