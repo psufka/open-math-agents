@@ -12,10 +12,10 @@
     "data/catalog.json": "dfdf3b5d704e110e83e6559721093cfcd7b338d3"
   },
   "groups": {
-    "shard-01": [
+    "shard-02": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H1.R1.H3.R1.H1.lean",
-        "sha256": "f74db63b3e8d901282977dfdab29177bc86c991a3452b89f791c994df9bf5b36",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H1.R1.H3.R1.H2.lean",
+        "sha256": "ed4890f3410ecfb85a36486eca216e73ce1807e13f62e2e38897cec5130b7057",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H3.R1.H1.R1.H4.R1.H2.R1.H1.R1.H3.R1.lean",
         "parent_blob": "acccc83a768b4a2df9c1ff557ea2fddf869169eb",
         "ancestors": {
@@ -31,14 +31,14 @@
           "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
         },
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H1_R1_H3_R1.H1",
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H1_R1_H3_R1.H2",
         "theorem": "OMA.solution"
       }
     ]
   },
   "repair": {
     "isolated": [
-      "shard-01"
+      "shard-02"
     ]
   },
   "pilot": {
@@ -596,15 +596,16 @@
     "previous_head": "938139b27ea13191d74d2d0a3c708f476c766bc5",
     "previous_manifest_sha256": "43815c0b0418f1db7fa51e853b6d1a932106d20236ef363a77cf7763dcc2c260",
     "measured_original": {
-      "page": "r87-early3-page-168-six-prime-v1",
-      "sha256": "f74db63b3e8d901282977dfdab29177bc86c991a3452b89f791c994df9bf5b36",
-      "group": "shard-33",
-      "artifact_sha256": "sha256:74d21a07a084148dc01e2839c5cc29869d08ed41bf83c1e942b42b94ddfb4c41",
-      "seconds": 154.54,
-      "bank": 176979749,
-      "retained": 2261925087,
-      "projected_peak": 8802330044,
+      "page": "r87-early3-page-169-six-prime-v1",
+      "sha256": "ed4890f3410ecfb85a36486eca216e73ce1807e13f62e2e38897cec5130b7057",
+      "group": "shard-32",
+      "artifact_sha256": "sha256:be658562e0ebb8e44ce28d449595220cd8564f80fd6f38f73bdc392e7aa9a3a5",
+      "seconds": 141.399,
+      "bank": 178179826,
+      "retained": 2283289063,
+      "projected_peak": 8862017516,
       "disposition": "reserved"
-    }
+    },
+    "latest_calibrated_projection": 9058806679
   }
 }
