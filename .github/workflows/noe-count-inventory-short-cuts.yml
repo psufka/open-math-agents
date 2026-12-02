@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: noe-count-inventory-r85-page36-rank2-frontier-16
+  group: noe-count-inventory-r85-page36-rank2-frontier-17
   cancel-in-progress: false
 jobs:
   plan:
