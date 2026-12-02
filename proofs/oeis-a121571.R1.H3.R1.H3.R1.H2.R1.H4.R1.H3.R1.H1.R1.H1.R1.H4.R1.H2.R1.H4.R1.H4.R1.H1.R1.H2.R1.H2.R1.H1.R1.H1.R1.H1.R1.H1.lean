@@ -3028,14 +3028,18 @@ private theorem certified (i : ℕ) (inside : i<8192) :
     (by change 252769780+i < 252777972; omega)
   have cutBit : (GlobalLow.slice terminal.bits terminal.offset 252769780 8192).testBit i =
       (expanded terminal).testBit (252769780+i) := GlobalLow.bit_slice _ _ _ _ _ inside
+  have runBridge := @denseRunBridge
+  delta importedRunRows at runBridge
+  have reverseBridge := @denseReverseBridge
+  delta importedReverseRows at reverseBridge
   have seedShape : seedRange0To1 =
     partBits false 25025538 (lookup (_root_.R84Rank3FirstLocal.Balanced.reverseRows 7 down06Dense) 3) := by
     unfold seedRange0To1
     unfold seedRange0To2 seedRange0To4 rankBits
-    rw [narrow _ _ _ (by decide), narrow _ _ _ (by decide), _root_.R84PivotRank.ref_run, denseRunBridge, denseReverseBridge]
+    rw [narrow _ _ _ (by decide), narrow _ _ _ (by decide), _root_.R84PivotRank.ref_run, runBridge, reverseBridge]
     rw [← downShape]
   unfold seeded
-  rw [rel,_root_.R84PivotRank.ref_run,denseRunBridge,seedShape]
+  rw [rel,_root_.R84PivotRank.ref_run,runBridge,seedShape]
   change _ = (lookup (_root_.R84Rank3FirstLocal.Balanced.runRows id 7 252835315 pivotDense [1332723874,1303573973,1260707188,1205127898,1178003099,1138133611,1099231254,1048838636,988169937,941448083,885252927,842019101,810575289,790071984,730718989,721135767,692905135,665442050,647552803,638732472,595853246,547020621,539152966,523645577,500946928,478911498,471711478,450540068,430001637,397142984,378230545,372057426,353924767,336362663,308327595,292228187,247044629,242303390,214981507,202025630,193642063,177469357,169673882,154649040,133480871,126777772,123490719,117043758,104648168,95776113,90058254,81769676,79082276,66195705,63726091,51898042,43039828,38804975,30711009,24959416,21272225,15956149,10890516,4512122]) 7).testBit _
   rw [← upShape,← near]
   have clippedBit : (maskRange0To1 &&& ((2 ^ 8192) - 1)).testBit i = maskRange0To1.testBit i := by

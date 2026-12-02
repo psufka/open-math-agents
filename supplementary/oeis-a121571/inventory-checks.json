@@ -15,7 +15,7 @@
     "shard-01": [
       {
         "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.lean",
-        "sha256": "4c355b86c692285cac9b8a02846c408d76096bb2ec319ce140e1caf8fd589b21",
+        "sha256": "1898b8d74f122bcdfc70f83d23c4885e3f344a98b6d27e1488e2c0a2ff772dc1",
         "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1_H1_R1_H1_R1_H4_R1_H2_R1_H4_R1_H4_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.H1",
         "theorem": "OMA.solution",
         "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H1.R1.H1.R1.H4.R1.H2.R1.H4.R1.H4.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.lean",
@@ -51,6 +51,8 @@
   },
   "alternate": {
     "local_physical_footprint_guard_bytes": 6442450944,
-    "maximum_command_bank_bytes": 45471705
+    "maximum_command_bank_bytes": 45471705,
+    "compiler_failure_run": 46783259199,
+    "replaced_sha256": "4c355b86c692285cac9b8a02846c408d76096bb2ec319ce140e1caf8fd589b21"
   }
 }
