@@ -14,10 +14,10 @@
   "groups": {
     "shard-01": [
       {
-        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean",
-        "sha256": "585ea9c37dbf38842857659cf67b65ce0bb6488701e48ee4196743c502080207",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.R1.lean",
-        "parent_blob": "6a9b43667bea614b003efca75b4498c744c7efbb",
+        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.lean",
+        "sha256": "4722a1332b24c45a1ded611376234fc6fdd1c835b73c67758ca626e7eec5e318",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean",
+        "parent_blob": "8bad50bea0dc468751e51eb386cfb3a93488b399",
         "ancestors": {
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.lean": "38538cdeab9c68df2eaa5c2b28c29d935ae841e2",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.lean": "0ef66e55a603767a3afe08ab5666cfa88e1872b7",
@@ -33,10 +33,11 @@
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.lean": "41e1db2ca13e6ad8cef3f524036d139a3802844b",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.lean": "4bd86a10e240e2832ef5ea1c751ae27509ba3845",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.lean": "e8bfd92244c3eea0019dcf53d919c002269714cf",
-          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.R1.lean": "6a9b43667bea614b003efca75b4498c744c7efbb"
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.R1.lean": "6a9b43667bea614b003efca75b4498c744c7efbb",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H2.R1.H4.R1.H1.R1.H1.R1.H2.R1.H4.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean": "8bad50bea0dc468751e51eb386cfb3a93488b399"
         },
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1_H4_R1_H2_R1_H1_R1_H1_R1_H2_R1.H2",
-        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1_H4_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.main"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1_H4_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.H1",
+        "theorem": "OMA.solution"
       }
     ]
   },
@@ -97,6 +98,9 @@
       "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H2_R1_H4_R1_H1_R1_H1_R1_H2_R1_H4_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.main"
     },
     "native_engine_sha256": "5e1859c2a4ea528dc4c0597f6f159a7c8431349042bc435a2a26caf78a956cd3",
-    "checkpoint_window": null
+    "checkpoint_window": [
+      0,
+      5
+    ]
   }
 }
