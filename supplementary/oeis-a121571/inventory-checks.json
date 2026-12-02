@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "coverage_sha256": "14a3d32ff81fddbb0eceb9b416adb7f98d1e1817aeffe7f2b8a622f99d1c5f27",
+  "coverage_sha256": "ea84ac43940239dc9da4527ecfa7b471e969bb788d49d7c8326bcd8eef2382a5",
   "tooling": {
     "tools/check.sh": "86418813a1ec40ac6f59c89920c7201c5788af1a",
     "tools/lint.py": "1de1860775096b64aa201a05483e73a5b8309d61",
@@ -22,12 +22,13 @@
   "groups": {
     "shard-01": [
       {
-        "file": "proofs/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.R1.H1.R1.H1.lean",
-        "sha256": "28cd2e503f862c8a8f68dc29e9054d3cecdf2fbf515e87e053fd1dfc59dfaa7e",
-        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.R1.H1.R1.lean",
-        "parent_blob": "49e9407ff6e4bcf86a5de1bf62304ad7b58f42ba",
+        "file": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.H2.R1.lean",
+        "sha256": "526ccbd4333bff4bab0a1c22e01e4d73c0c6024ac996040dbc24fdb1e1307e97",
+        "parent": "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.lean",
+        "parent_blob": "a271ff1f0c4de5f0f37754a2d82221c4c0c894b9",
         "ancestors": {
-          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.R1.H1.R1.lean": "49e9407ff6e4bcf86a5de1bf62304ad7b58f42ba",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1.R1.lean": "a271ff1f0c4de5f0f37754a2d82221c4c0c894b9",
+          "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.R1.H2.R1.lean": "34fada5fa12918d7533ef8500a8e01671b2befdc",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.R1.lean": "5a566273217eb9b7aae141327b08bb9744dce4a1",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.H2.R1.lean": "d4cf72688617fa6a42d5abe39b78eecb342e51a1",
           "reductions/oeis-a121571.R1.H3.R1.H3.R1.H3.R1.H1.R1.H2.R1.H3.R1.H3.R1.H1.R1.H1.R1.H3.R1.lean": "692681064df0cab1c7b76810908b377cdb50e93e",
@@ -43,8 +44,8 @@
           "reductions/oeis-a121571.R1.lean": "f15f71a373a8e74a5e1d16617f27f315fdfe1ae6",
           "statements/oeis-a121571.lean": "f0b099e0543ced7ae9637bb99b43f66bb917401a"
         },
-        "theorem": "OMA.solution",
-        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H3_R1_H1_R1_H1_R1_H3_R1_H2_R1_H1_R1_H1_R1.H1"
+        "target": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H3_R1_H1_R1_H1_R1_H3_R1_H2_R1_H1_R1_H2_R1_H1_R1.H2",
+        "theorem": "OMA.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H1_R1_H2_R1_H3_R1_H3_R1_H1_R1_H1_R1_H3_R1_H2_R1_H1_R1_H2_R1_H1_R1_H2_R1.main"
       }
     ]
   }

@@ -1,11 +1,11 @@
-name: Check one R85 page 36 packed interval
+name: Check R85 page36 interval router 10917–11301
 on:
   push:
-    branches: [codex/noe-r85-packed-page36-8869-9637]
+    branches: [codex/noe-r85-page36-10917-11301]
 permissions:
   contents: read
 concurrency:
-  group: noe-r85-packed-page36-8869-9637
+  group: noe-r85-page36-10917-11301
   cancel-in-progress: false
 jobs:
   plan:
