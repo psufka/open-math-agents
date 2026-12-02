@@ -2793,8 +2793,10 @@ private theorem insertGood0 : Exact selectedRef insertLo0 insertHi0 selectedStat
   rw [selectedState, onlyAt _ _ _ hk, selectedRef, R86RankSplit.kept _ _ _ hk]
   by_cases eq : k=2
   · subst k
-    simp only [if_pos rfl]
-    exact omitGood8 2 (by decide) q cap lower upper
+    have lowerFits : limit omitLo8 2 ≤ limit insertLo0 2 := by decide
+    have upperFits : limit insertHi0 2 ≤ limit omitHi8 2 := by decide
+    exact omitGood8 2 (by decide) q cap (Nat.le_trans lowerFits lower)
+      (Nat.lt_of_lt_of_le upper upperFits)
   · simp [eq,empty,expanded]
 
 private def insertGroup1 : List Step := [⟨128423603,[0,0,0,0,17301630,0],[8325385,163081151,309548339,453328127,584221344,0]⟩,⟨130893217,[0,0,0,0,17301630,0],[0,139218602,293974368,440441556,584221344,0]⟩,⟨143779788,[0,0,0,0,17301630,0],[0,122524765,282998390,437754156,584221344,0]⟩,⟨146467188,[0,0,0,0,17301630,0],[0,99646273,268991953,429465578,584221344,0]⟩,⟨154755766,[0,0,0,0,17301630,0],[0,72660769,254402039,423747719,584221344,0]⟩,⟨160473625,[0,0,0,0,17301630,0],[0,44946163,233134394,414875664,584221344,0]⟩]
