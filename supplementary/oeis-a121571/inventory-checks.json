@@ -608,6 +608,8 @@
     },
     "latest_calibrated_projection": 9058806679,
     "startup_failure_run": 46880563277,
-    "alternate_workflow_reference_run": 46844034465
+    "alternate_workflow_reference_run": 46844034465,
+    "superseded_head": "b7ab10751e4c440ea5470fa65941280ce053b081",
+    "one_hour_checkpoint_utc": 1796219010.2224636
   }
 }
