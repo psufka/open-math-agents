@@ -19,7 +19,7 @@ theorem parts_join (cut bits : ℕ) :
   by_cases low : i < cut
   · simp [partBits,Nat.testBit_lor,Nat.testBit_land,Nat.testBit_shiftLeft,
       Nat.one_shiftLeft,Nat.testBit_two_pow_sub_one,low,show ¬ (cut ≤ i) by omega]
-  · have upper : cut≤i := by omega
+  · have upper : cut ≤ i := by omega
     simp [partBits,Nat.testBit_lor,Nat.testBit_land,Nat.testBit_shiftLeft,Nat.testBit_shiftRight,
       Nat.one_shiftLeft,Nat.testBit_two_pow_sub_one,low,upper,show cut+(i-cut)=i by omega,
       show i-cut+cut=i by omega]
@@ -27,9 +27,9 @@ theorem parts_join (cut bits : ℕ) :
 private def seed (bits rank : ℕ) : List ℕ :=
   (List.range 8).map (fun j => if j=rank then bits else 0)
 
-theorem seed_at (bits rank j : ℕ) (hj:j≤7) :
+theorem seed_at (bits rank j : ℕ) (hj:j ≤ 7) :
     lookup (seed bits rank) j = if j=rank then bits else 0 := by
-  simp [seed,lookup,List.getElem?_range (show j<8 by omega)]
+  simp [seed,lookup,List.getElem?_range (show j < 8 by omega)]
 
 private def seeded (cap rank bits : ℕ) (hi : List ℕ) (q : ℕ) : Bool :=
   (lookup (ref cap (seed bits rank) hi) 7).testBit q
@@ -37,13 +37,13 @@ private def seeded (cap rank bits : ℕ) (hi : List ℕ) (q : ℕ) : Bool :=
 private def rankBits (cap rank : ℕ) (lo : List ℕ) : ℕ :=
   lookup (reverseRows 7 (ref cap [1] lo)) rank
 
-theorem splitSeed (cut cap rank bits : ℕ) (hi : List ℕ) (q : ℕ) (h:q≤cap) :
+theorem splitSeed (cut cap rank bits : ℕ) (hi : List ℕ) (q : ℕ) (h:q ≤ cap) :
     seeded cap rank bits hi q =
       (seeded cap rank (partBits false cut bits) hi q ||
        seeded cap rank (partBits true cut bits) hi q) := by
   let left := seed (partBits false cut bits) rank
   let right := seed (partBits true cut bits) rank
-  have same : ∀ j≤7, lookup (mergeRows left right) j=lookup (seed bits rank) j := by
+  have same : ∀ j ≤ 7, lookup (mergeRows left right) j=lookup (seed bits rank) j := by
     intro j hj
     rw [merged _ _ _ hj]
     dsimp only [left,right]
@@ -59,7 +59,7 @@ theorem splitSeed (cut cap rank bits : ℕ) (hi : List ℕ) (q : ℕ) (h:q≤cap
 theorem originalSeed (cap rank : ℕ) (lo hi : List ℕ) (q : ℕ) :
     branch cap rank lo hi q = seeded cap rank (rankBits cap rank lo) hi q := by
   let rows := reverseRows 7 (ref cap [1] lo)
-  have same : ∀ j≤7, lookup (keepRow rows rank) j = lookup (seed (lookup rows rank) rank) j := by
+  have same : ∀ j ≤ 7, lookup (keepRow rows rank) j = lookup (seed (lookup rows rank) rank) j := by
     intro j hj
     rw [kept _ _ _ hj,seed_at _ _ _ hj]
   have agree := ref_congr cap (keepRow rows rank) (seed (lookup rows rank) rank) hi same 7 (by decide)
