@@ -8,15 +8,12 @@ open private kept rankWindow_at from OMAReductions.R_oeis_a121571_R1_H3_R1_H3_R1
 open private FourthQuotientCount.advance FourthQuotientCount.newCell FourthQuotientCount.trim
   FourthQuotientCount.trim_bit from OMAReductions.R_oeis_a121571_R1_H3_R1_H3_R1_H3_R1_H3_R1_H1_R1_H4_R1_H2_R1_H3_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
 
-private abbrev advance := FourthQuotientCount.advance
-private abbrev newCell := FourthQuotientCount.newCell
-private abbrev trim := FourthQuotientCount.trim
 
 private def cap : ℕ := 755499007
 
 private theorem advanceAt (w : ℕ) (rows : List ℕ) (k : ℕ) (hk : k ≤ 6) :
-    lookup (advance 6 cap w rows) k = newCell cap w rows k := by
-  simp [advance, lookup, List.getElem?_range (show k<7 by omega)]
+    lookup (FourthQuotientCount.advance 6 cap w rows) k = FourthQuotientCount.newCell cap w rows k := by
+  simp [FourthQuotientCount.advance, lookup, List.getElem?_range (show k<7 by omega)]
 
 private theorem lowRankBound (ws : List ℕ) (wbound : ∀ w ∈ ws, w ≤ 69209634) :
     ∀ k≤6, ∀ q≤cap, k*69209634 < q → (lookup (ref cap [1] ws) k).testBit q = false := by
@@ -26,7 +23,10 @@ private theorem lowRankBound (ws : List ℕ) (wbound : ∀ w ∈ ws, w ≤ 69209
     cases k with
     | zero =>
       have nq : q ≠ 0 := by omega
-      simp [ref, lookup, Nat.testBit_one_eq_true_iff_self_eq_zero, nq]
+      change (1 : ℕ).testBit q = false
+      cases tested : (1 : ℕ).testBit q
+      · rfl
+      · exact False.elim (nq (Nat.testBit_one_eq_true_iff_self_eq_zero.mp tested))
     | succ k => simp [ref, lookup]
   | cons w ws ih =>
     have small : w ≤ 69209634 := wbound w (by simp)
@@ -36,14 +36,17 @@ private theorem lowRankBound (ws : List ℕ) (wbound : ∀ w ∈ ws, w ≤ 69209
     cases k with
     | zero => exact ih each 0 hk q hq above
     | succ k =>
-      simp only [newCell]
+      simp only [FourthQuotientCount.newCell]
       by_cases inside : w ≤ cap
       · have absent := ih each (k+1) hk q hq above
         simp only [if_pos inside, Nat.testBit_lor, absent, Bool.false_or, Nat.testBit_shiftLeft]
         by_cases use : w ≤ q
-        · have prior : k*69209634 < q-w := by omega
-          have shifted := ih each k (by omega) (q-w) (by omega) prior
-          simp [use, FourthQuotientCount.trim_bit _ _ _ (show q-w≤cap-w by omega), shifted]
+        · have stepBound : k*69209634 + 69209634 < q := by
+            simpa only [Nat.add_mul, Nat.one_mul] using above
+          have prior : k*69209634 < q-w :=
+            Nat.lt_sub_of_add_lt (lt_of_le_of_lt (Nat.add_le_add_left small _) stepBound)
+          have shifted := ih each k (Nat.le_of_succ_le hk) (q-w) (le_trans (Nat.sub_le _ _) hq) prior
+          simp [use, FourthQuotientCount.trim_bit _ _ _ (Nat.sub_le_sub_right hq w), shifted]
         · simp [use]
       · simpa only [if_neg inside] using ih each (k+1) hk q hq above
 
@@ -61,7 +64,7 @@ private theorem aggregateBound (initial : List ℕ)
     cases k with
     | zero => exact ih 0 hk q hq old
     | succ k =>
-      simp only [newCell]
+      simp only [FourthQuotientCount.newCell]
       by_cases inside : w ≤ cap
       · have absent := ih (k+1) hk q hq old
         simp only [if_pos inside, Nat.testBit_lor, absent, Bool.false_or, Nat.testBit_shiftLeft]
@@ -72,8 +75,8 @@ private theorem aggregateBound (initial : List ℕ)
         · simp [use]
       · simpa only [if_neg inside] using ih (k+1) hk q hq old
 
-private theorem trimZero (bound : ℕ) : trim 0 bound = 0 := by
-  unfold trim
+private theorem trimZero (bound : ℕ) : FourthQuotientCount.trim 0 bound = 0 := by
+  unfold FourthQuotientCount.trim
   split <;> simp
 
 private theorem stable (rows : List ℕ)
@@ -87,7 +90,7 @@ private theorem stable (rows : List ℕ)
     cases k with
     | zero => exact ih 0 hk
     | succ k =>
-      simp only [newCell]
+      simp only [FourthQuotientCount.newCell]
       by_cases inside : w ≤ cap
       · simp only [if_pos inside, ih (k+1) hk, ih k (by omega), empty k (by omega),
           trimZero, Nat.zero_shiftLeft, Nat.or_zero]
